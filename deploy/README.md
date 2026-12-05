@@ -38,10 +38,14 @@ En hPanel → Dominios → educa360.com.ar → Zona DNS:
 
 ## 4. Desplegar o actualizar
 
+El administrador de Docker de Hostinger **no armó imágenes** en las pruebas (con `build:`, la acción figuraba como exitosa y no aparecía ningún contenedor). Por eso `hostinger.yml` usa la imagen oficial de Python, y el contenedor descarga de GitHub el código del commit indicado en `VERSION` la primera vez que arranca (tarda menos de un minuto).
+
 1. Subí los cambios a GitHub (`git push`).
-2. En `hostinger.yml`, reemplazá `COMMIT` por el commit que querés publicar (`git rev-parse HEAD`).
-3. En hPanel → VPS → Administrador de Docker → «Componer», o con la API de Hostinger: crear el proyecto **`educa360-tutor`** con ese contenido y las variables del paso 3. Si el proyecto ya existe, se reemplaza: los datos están en el volumen `datos` y se conservan.
+2. En `hostinger.yml`, reemplazá `COMMIT` por el commit completo que querés publicar (`git rev-parse HEAD`).
+3. Creá el proyecto **`educa360-tutor`** con ese contenido y las variables del paso 3: en hPanel → VPS → Administrador de Docker → «Componer», o con la API de Hostinger (`vps_docker_create`). Si el proyecto ya existe, se reemplaza; el volumen `datos` se conserva.
 4. Revisá <https://educa360.com.ar/health> (tiene que decir `ok`). El primer certificado puede tardar un minuto.
+
+También se puede actualizar por SSH (`ssh root@<IP del VPS>`): el proyecto vive en `/docker/educa360-tutor/`, con las variables en `.env`. Ahí, después de cambiar `VERSION` en `docker-compose.yml`, alcanza con `docker compose up -d`.
 
 ## Datos y copias de seguridad
 

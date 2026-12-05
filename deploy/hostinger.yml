@@ -1,16 +1,36 @@
 # Despliegue en el VPS de Hostinger (Docker + Traefik), con el administrador de Docker.
 #
-# La imagen se arma desde GitHub, en el commit indicado en `context` (cambiarlo
-# es lo que hace que el servidor arme la versión nueva). Las variables van en el
-# campo de entorno del proyecto, no en este archivo. Ver deploy/README.md.
+# El administrador de Docker de Hostinger no arma imágenes (ignora `build:`), así
+# que se usa la imagen oficial de Python: la primera vez que arranca, el
+# contenedor descarga de GitHub el código del commit indicado en VERSION, instala
+# las dependencias y queda listo. Cambiar VERSION publica otra versión. Las
+# variables secretas van en el campo de entorno del proyecto, no en este archivo.
+# Ver deploy/README.md.
 services:
   tutor:
-    build:
-      context: https://github.com/TataInti/tutor-matematica.git#COMMIT
+    image: python:3.12-slim
     restart: unless-stopped
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        DIR=/opt/tutor/$${VERSION}
+        if [ ! -f "$${DIR}/listo" ]; then
+          mkdir -p "$${DIR}"
+          python -c "import io, sys, tarfile, urllib.request; tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen('https://codeload.github.com/TataInti/tutor-matematica/tar.gz/' + sys.argv[1]).read())).extractall(sys.argv[2], filter='data')" "$${VERSION}" "$${DIR}"
+          cd "$${DIR}"/tutor-matematica-* && pip install --no-cache-dir --root-user-action=ignore --disable-pip-version-check -q .
+          touch "$${DIR}/listo"
+        fi
+        id tutor >/dev/null 2>&1 || useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin tutor
+        chown tutor /data
+        cd "$${DIR}"/tutor-matematica-*
+        exec setpriv --reuid=10001 --regid=10001 --clear-groups uvicorn app.main:app --host 0.0.0.0 --port 8090 --proxy-headers --forwarded-allow-ips=*
     volumes:
       - datos:/data
     environment:
+      VERSION: COMMIT
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
       URL_PUBLICA: https://educa360.com.ar
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?falta GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?falta GOOGLE_CLIENT_SECRET}
@@ -19,6 +39,11 @@ services:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_TUTOR_MODEL: ${OPENROUTER_TUTOR_MODEL:-}
       OPENROUTER_VISION_MODEL: ${OPENROUTER_VISION_MODEL:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=4)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 300s
     mem_limit: 768m
     cpus: "1.0"
     labels:
