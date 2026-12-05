@@ -1,0 +1,385 @@
+id: pca
+titulo: Análisis de componentes principales (PCA)
+objetivos:
+  - Centrar los datos, calcular la matriz de covarianza y la varianza en una dirección $\mathbf{u}$, $\mathbf{u}^\top \Sigma \mathbf{u}$.
+  - Deducir con multiplicadores de Lagrange que la dirección de máxima varianza es el autovector de mayor autovalor.
+  - Calcular la proporción de varianza explicada y elegir cuántas componentes conservar.
+  - Proyectar y reconstruir datos, y relacionar el error de reconstrucción con los autovalores descartados.
+  - Obtener las componentes con la descomposición en valores singulares (SVD) de los datos centrados.
+intuicion: |
+  Fotografiar una bicicleta: desde arriba se ve una raya; de frente, un manubrio con una rueda; de costado, se ve todo: las dos ruedas, el cuadro, el asiento. La foto de costado es la que **conserva más información** de un objeto de tres dimensiones en una imagen de dos. Elegir esa vista es lo que hace el análisis de componentes principales.
+
+  Con datos de muchas variables pasa lo mismo. Si las medidas de una persona (altura, largo de brazo, largo de pierna, talla de calzado) están muy correlacionadas, casi toda la información se resume en un solo número: «qué tan grande es». PCA busca las **direcciones** en las que los datos varían más. La primera componente principal es la dirección de mayor dispersión; la segunda, la de mayor dispersión entre las perpendiculares a la primera, y así.
+
+  Quedarse con las primeras componentes permite **reducir la dimensión**: dibujar en el plano datos de 50 variables, comprimir, quitar ruido o acelerar otros modelos. Toda la matemática que hace falta ya la viste: varianza, covarianza, autovalores y la SVD.
+bloques:
+  - tipo: formula
+    titulo: La varianza en una dirección
+    latex: '\operatorname{Var}(\ca{\mathbf{u}}^\top \mathbf{x}) = \ca{\mathbf{u}}^\top \cb{\Sigma}\, \ca{\mathbf{u}} \qquad \cb{\Sigma} = \frac{1}{n - 1} \sum_{i=1}^{n} (\mathbf{x}_i - \cc{\bar{\mathbf{x}}})(\mathbf{x}_i - \cc{\bar{\mathbf{x}}})^\top'
+    lectura: '«la varianza de los datos proyectados sobre la dirección u es u transpuesta por la matriz de covarianza por u».'
+    partes:
+      - {simbolo: '\mathbf{u}', color: a, significado: 'Una dirección, con $\|\mathbf{u}\| = 1$. El número $\mathbf{u}^\top(\mathbf{x} - \bar{\mathbf{x}})$ es la **coordenada** del punto sobre esa recta.'}
+      - {simbolo: '\Sigma', color: b, significado: 'La matriz de covarianza: en la diagonal, la varianza de cada variable; fuera de ella, las covarianzas. Es simétrica y semidefinida positiva.'}
+      - {simbolo: '\bar{\mathbf{x}}', color: c, significado: 'El promedio de los datos. PCA siempre trabaja con datos **centrados**: se le resta el promedio a cada punto.'}
+    cuando: 'para medir cuánta dispersión se conserva al mirar los datos «desde» la dirección $\mathbf{u}$. Con $\mathbf{u} = (1;\ 0)$ da la varianza de la primera variable.'
+  - tipo: datos
+    titulo: Buscar la dirección de máxima varianza
+    texto: 'Una nube de puntos correlacionados. La recta pasa por el promedio con ángulo $\theta$; los segmentos grises van de cada punto a su proyección sobre la recta. A la derecha, la varianza de las proyecciones según el ángulo.'
+    datos:
+      grupos:
+        - {n: 80, mx: 0.5, my: 0.3, sx: 1.6, sy: 0.8, rho: 0.7}
+      semilla: 2
+    parametros:
+      - {nombre: th, etiqueta: 'θ (ángulo de la recta, en grados)', min: -90, max: 90, paso: 1, valor: -20}
+    modelo: {tipo: pca, angulo: 'th', optimo: true}
+    panel: true
+    formula: '\text{varianza proyectada} = [[varianza|3]] \text{ de } [[varianza_total|3]] \ ([[= 100*proporcion|1]]\,\%) \qquad \text{error de reconstrucción} = [[error|3]] \qquad \theta^* = [[angulo_optimo|1]]^\circ'
+    consigna: 'Girá la recta. La varianza proyectada y el error (el promedio de los segmentos grises al cuadrado) siempre suman la varianza total: **maximizar la varianza y minimizar el error son lo mismo**. En el óptimo (la línea punteada) la recta conserva cerca del 90 % de la varianza; la perpendicular conserva el resto. Esas dos direcciones son los autovectores de $\Sigma$.'
+  - tipo: formula
+    titulo: Maximizar con Lagrange da un autovector
+    latex: '\max_{\|\mathbf{u}\| = 1} \mathbf{u}^\top \Sigma \mathbf{u} \ \Longrightarrow \ \Sigma\, \ca{\mathbf{u}} = \cb{\lambda}\, \ca{\mathbf{u}}, \quad \mathbf{u}^\top \Sigma \mathbf{u} = \cb{\lambda}'
+    lectura: '«la dirección de máxima varianza cumple Sigma u igual a lambda u: es un autovector, y la varianza en esa dirección es su autovalor».'
+    partes:
+      - {simbolo: '\mathbf{u}', color: a, significado: 'La **componente principal**: un autovector de la matriz de covarianza.'}
+      - {simbolo: '\lambda', color: b, significado: 'Su autovalor, que es justo la varianza de los datos en esa dirección. Para maximizar, se elige el **mayor**.'}
+    cuando: 'sale de derivar el lagrangiano $\mathbf{u}^\top\Sigma\mathbf{u} - \lambda(\mathbf{u}^\top\mathbf{u} - 1)$ e igualar a cero: $2\Sigma\mathbf{u} - 2\lambda\mathbf{u} = 0$. Como $\Sigma$ es simétrica, sus autovectores son perpendiculares entre sí: las componentes principales forman una base ortonormal, ordenada por autovalor.'
+  - tipo: ejemplo_resuelto
+    titulo: Componentes de una matriz de 2 × 2
+    enunciado: 'Dos variables con varianza 2 cada una y covarianza 1: $\Sigma = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$. Encontrá las componentes principales y qué proporción de la varianza explica la primera.'
+    pasos:
+      - texto: 'Autovalores: raíces de $\det(\Sigma - \lambda I) = 0$.'
+        formula: '(2 - \lambda)^2 - 1 = 0 \ \Rightarrow \ 2 - \lambda = \pm 1 \ \Rightarrow \ \lambda_1 = 3, \ \lambda_2 = 1'
+      - texto: 'Autovector de $\lambda_1 = 3$: $(\Sigma - 3I)\mathbf{u} = 0$.'
+        formula: '\begin{pmatrix} -1 & 1 \\ 1 & -1 \end{pmatrix} \mathbf{u} = 0 \ \Rightarrow \ \mathbf{u}_1 = \tfrac{1}{\sqrt{2}}(1;\ 1)'
+        por_que: 'Se divide por $\sqrt{2}$ para que tenga norma 1.'
+      - texto: 'El otro autovector es perpendicular.'
+        formula: '\mathbf{u}_2 = \tfrac{1}{\sqrt{2}}(1;\ -1)'
+      - texto: 'Proporción de varianza explicada por la primera.'
+        formula: '\frac{\lambda_1}{\lambda_1 + \lambda_2} = \frac{3}{4} = 75\,\%'
+        por_que: 'La suma de autovalores es la traza de $\Sigma$: $2 + 2 = 4$, la varianza total.'
+    resultado: 'La primera componente es la diagonal $(1;\ 1)$, «las dos variables juntas», con el 75 % de la varianza. La segunda, $(1;\ -1)$, mide «en qué se diferencian», con el 25 %.'
+  - tipo: formula
+    titulo: Cuánto explica cada componente
+    latex: '\text{proporción}_k = \frac{\ca{\lambda_k}}{\cb{\lambda_1 + \lambda_2 + \cdots + \lambda_d}} \qquad \text{acumulada hasta } m = \frac{\lambda_1 + \cdots + \lambda_m}{\cb{\operatorname{tr}(\Sigma)}}'
+    lectura: '«cada componente explica su autovalor sobre la suma de todos; la suma de todos los autovalores es la traza de Sigma, la varianza total».'
+    partes:
+      - {simbolo: '\lambda_k', color: a, significado: 'La varianza en la dirección de la componente $k$. Ordenados de mayor a menor.'}
+      - {simbolo: '\operatorname{tr}(\Sigma)', color: b, significado: 'La varianza total: la suma de las varianzas de todas las variables (la diagonal de $\Sigma$), que es igual a la suma de los autovalores.'}
+    cuando: 'para decidir cuántas componentes guardar: se elige el menor $m$ que alcance, por ejemplo, el 90 % o el 95 % de la varianza acumulada, o se busca el codo en el gráfico de autovalores.'
+  - tipo: grafico
+    titulo: Varianza acumulada según las componentes
+    texto: 'Datos de 20 variables cuyos autovalores bajan geométricamente: $\lambda_k \propto r^{k - 1}$. Con $r$ chico, unas pocas componentes explican casi todo; con $r$ cerca de 1, la varianza está repartida.'
+    x: [0, 20]
+    y: [0, 1.05]
+    parametros:
+      - {nombre: r, etiqueta: 'r (qué tan rápido bajan los autovalores)', min: 0.3, max: 0.98, paso: 0.01, valor: 0.7}
+      - {nombre: m, etiqueta: 'm (componentes que se guardan)', min: 1, max: 20, paso: 1, valor: 3}
+    funciones:
+      - {expr: '(1 - r^x)/(1 - r^20)', etiqueta: 'proporción acumulada'}
+      - {expr: '0.9 + 0*x', etiqueta: 'meta del 90 %'}
+    puntos:
+      - {x: 'm', y: '(1 - r^m)/(1 - r^20)'}
+    formula: 'm = [[m]] \ \Rightarrow \ \text{varianza explicada} = [[= 100*(1 - r^m)/(1 - r^20) | 1]]\,\% \qquad \text{se descarta el } [[= 100 - 100*(1 - r^m)/(1 - r^20) | 1]]\,\%'
+    consigna: 'Con $r = 0{,}7$, 7 componentes alcanzan el 90 %: se pasa de 20 números por dato a 7. Con $r = 0{,}95$ (variables casi independientes) hacen falta muchas más: PCA solo comprime bien cuando las variables están correlacionadas.'
+  - tipo: formula
+    titulo: Proyectar y reconstruir
+    latex: '\ca{z_k} = \mathbf{u}_k^\top (\mathbf{x} - \bar{\mathbf{x}}) \qquad \cb{\hat{\mathbf{x}}} = \bar{\mathbf{x}} + \sum_{k=1}^{m} \ca{z_k}\, \mathbf{u}_k \qquad \text{error medio} = \cc{\lambda_{m+1} + \cdots + \lambda_d}'
+    lectura: '«las coordenadas nuevas son los productos escalares con las componentes; la reconstrucción suma esas coordenadas por las componentes; el error es la suma de los autovalores que se descartaron».'
+    partes:
+      - {simbolo: 'z_k', color: a, significado: 'La coordenada del dato en la componente $k$ (el «puntaje»). Con $m$ componentes, cada dato pasa de $d$ números a $m$.'}
+      - {simbolo: '\hat{\mathbf{x}}', color: b, significado: 'La reconstrucción: el punto más cercano a $\mathbf{x}$ dentro del subespacio de las $m$ primeras componentes.'}
+      - {simbolo: '\lambda_{m+1} + \cdots + \lambda_d', color: c, significado: 'El error cuadrático medio de reconstrucción (con el mismo divisor que $\Sigma$): la varianza que quedó afuera.'}
+    cuando: 'para comprimir (guardar $z$ en vez de $\mathbf{x}$), quitar ruido (reconstruir sin las últimas componentes) o como entrada reducida para otro modelo.'
+  - tipo: formula
+    titulo: PCA con la SVD
+    latex: '\cb{X_c} = U\, \ca{S}\, \cc{V}^\top \qquad \text{componentes} = \text{columnas de } \cc{V} \qquad \lambda_k = \frac{\ca{s_k}^2}{n - 1}'
+    lectura: '«la SVD de los datos centrados da las componentes en las columnas de V, y cada autovalor es el valor singular al cuadrado dividido por n menos uno».'
+    partes:
+      - {simbolo: 'X_c', color: b, significado: 'La matriz de datos centrados: una fila por dato, una columna por variable. Entonces $\Sigma = \frac{X_c^\top X_c}{n - 1}$.'}
+      - {simbolo: 's_k', color: a, significado: 'Los valores singulares, en la diagonal de $S$, de mayor a menor.'}
+      - {simbolo: 'V', color: c, significado: 'Sus columnas son autovectores de $X_c^\top X_c$, o sea de $\Sigma$: las componentes principales. Además, $U S$ son los puntajes $z$ de cada dato.'}
+    cuando: 'es la forma en que se calcula en la práctica: no hace falta armar $\Sigma$ (que pierde precisión numérica) y sirve aunque haya más variables que datos.'
+  - tipo: tabla
+    titulo: Antes de usar PCA
+    columnas: ['Pregunta', 'Respuesta']
+    filas:
+      - ['¿Hay que centrar?', 'siempre: si no, la primera «componente» apunta al promedio']
+      - ['¿Hay que estandarizar?', 'si las variables están en unidades distintas, sí (equivale a usar la matriz de correlación); si no, la de números más grandes domina']
+      - ['¿La varianza es información?', 'no siempre: una variable con mucho ruido tiene mucha varianza y poca información; y la dirección que separa dos clases puede tener poca varianza']
+      - ['¿Encuentra relaciones curvas?', 'no: es lineal. Para estructuras curvas existen variantes con núcleos o autocodificadores']
+      - ['¿Las componentes se interpretan?', 'a veces: se miran los coeficientes de $\mathbf{u}_k$ (las «cargas»). La primera suele ser un promedio de todo']
+  - tipo: codigo
+    titulo: PCA con autovectores, paso a paso
+    texto: 'Centrar, armar la covarianza, descomponerla con `eigh` (para matrices simétricas) y ordenar de mayor a menor.'
+    codigo: |
+      import numpy as np
+
+      X = np.array([
+          [2.0, 1.0],
+          [3.0, 3.0],
+          [4.0, 3.0],
+          [5.0, 5.0],
+          [6.0, 6.0],
+      ])
+      Xc = X - X.mean(axis=0)
+      C = Xc.T @ Xc / (len(X) - 1)
+      valores, vectores = np.linalg.eigh(C)  # de menor a mayor
+      orden = np.argsort(valores)[::-1]
+      valores, vectores = valores[orden], vectores[:, orden]
+
+      print("covarianza:", C.round(2))
+      print("autovalores:", valores.round(3))
+      print("primera componente:", vectores[:, 0].round(3))
+      print("proporción explicada:", (valores / valores.sum()).round(3))
+      z = Xc @ vectores[:, 0]
+      print("coordenadas en la primera componente:", z.round(2))
+    consigna: 'La primera componente apunta casi a la diagonal: las dos variables suben juntas. Explica más del 95 % de la varianza, así que cada punto se resume con un solo número $z$. `eigh` devuelve los autovalores de menor a mayor: por eso se reordenan.'
+  - tipo: codigo
+    titulo: PCA con la SVD y error de reconstrucción
+    texto: 'Datos de 6 variables que en realidad dependen de 2 factores más ruido. La SVD revela que 2 componentes alcanzan.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(4)
+      n = 500
+      factores = rng.normal(size=(n, 2))
+      cargas = rng.normal(size=(2, 6))
+      X = factores @ cargas + 0.3 * rng.normal(size=(n, 6))
+
+      Xc = X - X.mean(axis=0)
+      U, s, Vt = np.linalg.svd(Xc, full_matrices=False)
+      lam = s**2 / (n - 1)
+      print("autovalores:", lam.round(3))
+      print("varianza acumulada:", (np.cumsum(lam) / lam.sum()).round(3))
+
+      for m in [1, 2, 3, 6]:
+          Z = Xc @ Vt[:m].T  # coordenadas en las m primeras componentes
+          Xr = Z @ Vt[:m]  # reconstrucción (centrada)
+          error = ((Xc - Xr) ** 2).sum() / (n - 1)
+          print(f"m = {m}: error de reconstrucción {error:.3f}  (suma de autovalores descartados {lam[m:].sum():.3f})")
+    consigna: 'Los dos primeros autovalores son grandes y los otros cuatro chicos y parecidos (el ruido): con 2 componentes se explica más del 95 %. El error de reconstrucción coincide exactamente con la suma de los autovalores descartados.'
+ejemplo_vida:
+  titulo: El tamaño de la ropa
+  texto: 'Una fábrica de ropa mide a 1000 personas: altura, contorno de pecho, cintura, cadera, largo de brazo y de pierna. Las seis medidas están muy correlacionadas. La primera componente principal resulta ser casi un promedio de todas: el «tamaño». La segunda contrasta largos con contornos: «alto y delgado» contra «bajo y robusto». Con esos dos números se diseñan los talles, en vez de con seis.'
+  calculo: 'z_1 \approx 0{,}41\,(\text{altura}) + 0{,}40\,(\text{pecho}) + \cdots \qquad \frac{\lambda_1 + \lambda_2}{\operatorname{tr}\Sigma} \approx 0{,}85'
+ejemplo_empresa:
+  titulo: Mirar mil variables en un plano
+  texto: 'Un laboratorio mide la expresión de 1000 genes en 200 muestras de tejido. Nadie puede mirar 1000 dimensiones. Con PCA (vía SVD, porque hay más variables que muestras) proyecta las muestras sobre las dos primeras componentes y las dibuja: los tejidos tumorales quedan en una zona y los sanos en otra. Además usa las 20 primeras componentes como entrada de un clasificador, que así entrena más rápido y sobreajusta menos.'
+  calculo: 'X_c \in \mathbb{R}^{200 \times 1000} = U S V^\top \qquad \text{se guardan } 20 \text{ columnas de } V'
+errores_comunes:
+  - error: 'Aplicar PCA sin centrar los datos.'
+    correccion: 'La primera dirección apuntaría hacia el promedio en vez de hacia la mayor dispersión. Siempre se resta el promedio.'
+  - error: 'No estandarizar variables con unidades distintas.'
+    correccion: 'Si una variable está en metros y otra en gramos, la de números más grandes domina la varianza y la primera componente es casi esa variable.'
+  - error: 'Pensar que la componente con más varianza es la más útil para predecir.'
+    correccion: 'PCA no mira la variable a predecir. La dirección que separa dos clases puede tener poca varianza y quedar descartada.'
+  - error: 'Calcular PCA con todos los datos y después separar entrenamiento y prueba.'
+    correccion: 'El promedio y las componentes se estiman solo con el entrenamiento, y se aplican igual a la prueba. Si no, la prueba «se filtra» en el modelo.'
+  - error: 'Confundir autovalores con valores singulares.'
+    correccion: 'Si $X_c = U S V^\top$, los autovalores de $\Sigma$ son $\frac{s_k^2}{n - 1}$, no $s_k$.'
+resumen:
+  - 'Centrar los datos; la varianza en la dirección $\mathbf{u}$ es $\mathbf{u}^\top\Sigma\mathbf{u}$.'
+  - 'Con Lagrange: la dirección de máxima varianza es el autovector de mayor autovalor, $\Sigma\mathbf{u} = \lambda\mathbf{u}$.'
+  - 'Las componentes son ortonormales; la proporción explicada es $\frac{\lambda_k}{\sum_j \lambda_j}$.'
+  - 'Maximizar la varianza proyectada es lo mismo que minimizar el error de reconstrucción, que vale la suma de los autovalores descartados.'
+  - 'En la práctica se usa la SVD: $X_c = USV^\top$, componentes en $V$, $\lambda_k = \frac{s_k^2}{n - 1}$.'
+  - 'Estandarizar si las unidades difieren; PCA es lineal y no mira la variable a predecir.'
+items_opcion_multiple:
+  - id: cp-01
+    pregunta: 'La matriz de covarianza tiene autovalores $6$, $3$ y $1$. ¿Qué proporción de la varianza explican las dos primeras componentes?'
+    opciones:
+      - {id: a, texto: '90 %'}
+      - {id: b, texto: '60 %', por_que: 'Esa es solo la primera: $\frac{6}{10}$.'}
+      - {id: c, texto: '9 %', por_que: 'Se divide por la suma de los autovalores, 10.'}
+      - {id: d, texto: '67 %', por_que: 'Se compara con la suma total, no con $6 + 3$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{6 + 3}{6 + 3 + 1} = 0{,}9$.'
+  - id: cp-02
+    pregunta: '¿Por qué la primera componente principal es un autovector de $\Sigma$?'
+    opciones:
+      - {id: a, texto: 'Porque al maximizar $\mathbf{u}^\top\Sigma\mathbf{u}$ con $\|\mathbf{u}\| = 1$, la condición de Lagrange es $\Sigma\mathbf{u} = \lambda\mathbf{u}$.'}
+      - {id: b, texto: 'Por definición, sin cuenta.', por_que: 'Se deduce: es la condición de optimalidad del problema con restricción.'}
+      - {id: c, texto: 'Porque $\Sigma$ es diagonal.', por_que: 'En general no lo es; si lo fuera, las componentes serían los ejes.'}
+      - {id: d, texto: 'Porque minimiza la varianza.', por_que: 'Maximiza la varianza proyectada.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Derivando $\mathbf{u}^\top\Sigma\mathbf{u} - \lambda(\mathbf{u}^\top\mathbf{u} - 1)$ se obtiene $\Sigma\mathbf{u} = \lambda\mathbf{u}$, y la varianza resulta $\lambda$: conviene el mayor.'
+  - id: cp-03
+    pregunta: 'Un conjunto tiene la altura en metros y el peso en gramos. Sin estandarizar, la primera componente será casi'
+    opciones:
+      - {id: a, texto: 'la dirección del peso.'}
+      - {id: b, texto: 'la dirección de la altura.', por_que: 'La altura varía en décimas; el peso, en miles de gramos.'}
+      - {id: c, texto: 'la diagonal entre las dos.', por_que: 'Solo si tuvieran varianzas comparables.'}
+      - {id: d, texto: 'imposible de saber.', por_que: 'La varianza del peso en gramos es enorme comparada con la de la altura en metros.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La componente sigue a la variable de mayor varianza, que depende de las unidades. Por eso se estandariza.'
+  - id: cp-04
+    pregunta: 'Se guardan 3 de 10 componentes y los autovalores descartados suman 0,8. ¿Cuánto vale el error cuadrático medio de reconstrucción?'
+    opciones:
+      - {id: a, texto: '0,8'}
+      - {id: b, texto: '0', por_que: 'Solo sería 0 si se guardaran todas las componentes con varianza.'}
+      - {id: c, texto: 'La suma de los 3 autovalores guardados.', por_que: 'Esa es la varianza que se conserva, no el error.'}
+      - {id: d, texto: 'No se puede saber sin los datos.', por_que: 'Es exactamente la suma de los autovalores descartados.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La varianza total se reparte entre lo conservado y lo perdido: el error es la varianza de las direcciones descartadas.'
+  - id: cp-05
+    pregunta: 'Si $X_c = U S V^\top$ con $n = 101$ datos y el primer valor singular es $s_1 = 20$, ¿cuál es el primer autovalor de $\Sigma$?'
+    opciones:
+      - {id: a, texto: '4'}
+      - {id: b, texto: '20', por_que: 'Ese es el valor singular; el autovalor es $\frac{s^2}{n - 1}$.'}
+      - {id: c, texto: '400', por_que: 'Falta dividir por $n - 1 = 100$.'}
+      - {id: d, texto: '0,2', por_que: 'Hay que elevar al cuadrado antes de dividir.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\lambda_1 = \frac{20^2}{100} = 4$.'
+ejercicios:
+  - id: cp-direccion
+    enunciado: 'La matriz de covarianza es $\Sigma = \begin{pmatrix} [[a]] & [[c]] \\ [[c]] & [[b]] \end{pmatrix}$. Calculá la varianza de los datos proyectados sobre la dirección $\mathbf{u} = (0{,}6;\ [[u2]])$, que tiene norma 1.'
+    parametros:
+      a: {min: 2, max: 9}
+      b: {min: 1, max: 6}
+      c: {min: -2, max: 3}
+      s: {valores: [-1, 1]}
+    derivados:
+      u1: 3/5
+      u2: s*4/5
+    respuestas:
+      - {nombre: v, etiqueta: 'varianza proyectada', expr: a*u1**2 + 2*c*u1*u2 + b*u2**2}
+    pistas:
+      - '$\mathbf{u}^\top\Sigma\mathbf{u} = a\,u_1^2 + 2c\,u_1 u_2 + b\,u_2^2$.'
+    solucion:
+      - formula: '[[a]] \cdot 0{,}6^2 + 2 \cdot ([[c]]) \cdot 0{,}6 \cdot ([[u2]]) + [[b]] \cdot ([[u2]])^2 = [[= a*u1**2]] + ([[= 2*c*u1*u2]]) + [[= b*u2**2]] = [[= a*u1**2 + 2*c*u1*u2 + b*u2**2]]'
+    paso_clave: 'La varianza en una dirección es la forma cuadrática $\mathbf{u}^\top\Sigma\mathbf{u}$.'
+  - id: cp-autovalores
+    enunciado: 'Para $\Sigma = \begin{pmatrix} [[a]] & [[c]] \\ [[c]] & [[a]] \end{pmatrix}$, calculá los dos autovalores y la proporción de varianza que explica la primera componente.'
+    parametros:
+      a: {min: 3, max: 9}
+      c: {min: 1, max: 2}
+    respuestas:
+      - {nombre: l1, etiqueta: 'autovalor mayor', expr: a + c, formato: entero}
+      - {nombre: l2, etiqueta: 'autovalor menor', expr: a - c, formato: entero}
+      - {nombre: p, etiqueta: 'proporción explicada', expr: (a + c)/(2*a)}
+    pistas:
+      - '$\det(\Sigma - \lambda I) = ([[a]] - \lambda)^2 - [[c]]^2 = 0$.'
+    solucion:
+      - formula: '[[a]] - \lambda = \pm [[c]] \ \Rightarrow \ \lambda_1 = [[= a + c]], \ \lambda_2 = [[= a - c]]'
+      - formula: '\frac{\lambda_1}{\lambda_1 + \lambda_2} = \frac{[[= a + c]]}{[[= 2*a]]} \approx [[= round((a + c)/(2*a), 4)]]'
+      - texto: 'Las componentes son $(1;\ 1)$ y $(1;\ -1)$ normalizadas. La suma de autovalores es la traza, $[[= 2*a]]$.'
+    paso_clave: 'La proporción explicada es un autovalor sobre la traza.'
+  - id: cp-covarianza
+    enunciado: 'Tres datos de dos variables: $([[x1]];\ [[y1]])$, $([[x2]];\ [[y2]])$ y $([[x3]];\ [[y3]])$. Calculá la varianza de cada variable y su covarianza (dividiendo por $n - 1 = 2$).'
+    parametros:
+      x1: {min: 0, max: 3}
+      x2: {min: 2, max: 5}
+      x3: {min: 4, max: 8}
+      y1: {min: 0, max: 4}
+      y2: {min: 1, max: 5}
+      y3: {min: 3, max: 8}
+    derivados:
+      mx: (x1 + x2 + x3)/3
+      my: (y1 + y2 + y3)/3
+    respuestas:
+      - {nombre: vx, etiqueta: 'varianza de x', expr: ((x1 - mx)**2 + (x2 - mx)**2 + (x3 - mx)**2)/2}
+      - {nombre: vy, etiqueta: 'varianza de y', expr: ((y1 - my)**2 + (y2 - my)**2 + (y3 - my)**2)/2}
+      - {nombre: cxy, etiqueta: 'covarianza', expr: ((x1 - mx)*(y1 - my) + (x2 - mx)*(y2 - my) + (x3 - mx)*(y3 - my))/2}
+    pistas:
+      - 'Primero centrá: los promedios son $\bar{x} = [[= round(mx, 4)]]$ e $\bar{y} = [[= round(my, 4)]]$.'
+    solucion:
+      - texto: 'Datos centrados: $([[= round(x1 - mx, 4)]];\ [[= round(y1 - my, 4)]])$, $([[= round(x2 - mx, 4)]];\ [[= round(y2 - my, 4)]])$, $([[= round(x3 - mx, 4)]];\ [[= round(y3 - my, 4)]])$.'
+      - formula: '\Sigma \approx \begin{pmatrix} [[= round(((x1 - mx)**2 + (x2 - mx)**2 + (x3 - mx)**2)/2, 4)]] & [[= round(((x1 - mx)*(y1 - my) + (x2 - mx)*(y2 - my) + (x3 - mx)*(y3 - my))/2, 4)]] \\ [[= round(((x1 - mx)*(y1 - my) + (x2 - mx)*(y2 - my) + (x3 - mx)*(y3 - my))/2, 4)]] & [[= round(((y1 - my)**2 + (y2 - my)**2 + (y3 - my)**2)/2, 4)]] \end{pmatrix}'
+    paso_clave: 'Centrar primero; después promediar productos (con divisor $n - 1$).'
+  - id: cp-proyectar
+    enunciado: 'El promedio de los datos es $\bar{\mathbf{x}} = ([[m1]];\ [[m2]])$ y la primera componente es $\mathbf{u} = \left(\tfrac{4}{5};\ \tfrac{3}{5}\right)$. Para el dato $\mathbf{x} = ([[x1]];\ [[x2]])$, calculá su coordenada $z$ en esa componente y su reconstrucción $\hat{\mathbf{x}} = \bar{\mathbf{x}} + z\,\mathbf{u}$.'
+    parametros:
+      m1: {min: 1, max: 4}
+      m2: {min: 1, max: 4}
+      x1: {min: 3, max: 9}
+      x2: {min: 0, max: 7}
+    derivados:
+      z: 4/5*(x1 - m1) + 3/5*(x2 - m2)
+    respuestas:
+      - {nombre: z, etiqueta: 'z', expr: z}
+      - {nombre: r1, etiqueta: 'primera coordenada de la reconstrucción', expr: m1 + 4/5*z}
+      - {nombre: r2, etiqueta: 'segunda coordenada de la reconstrucción', expr: m2 + 3/5*z}
+    pistas:
+      - 'Centrá el dato: $\mathbf{x} - \bar{\mathbf{x}} = ([[= x1 - m1]];\ [[= x2 - m2]])$. Después hacé el producto escalar con $\mathbf{u}$.'
+    solucion:
+      - formula: 'z = \tfrac{4}{5} \cdot ([[= x1 - m1]]) + \tfrac{3}{5} \cdot ([[= x2 - m2]]) = [[z]]'
+      - formula: '\hat{\mathbf{x}} = ([[m1]];\ [[m2]]) + [[z]] \cdot \left(\tfrac{4}{5};\ \tfrac{3}{5}\right) = ([[= m1 + 4/5*z]];\ [[= m2 + 3/5*z]])'
+      - texto: 'La reconstrucción es el punto de la recta de la primera componente más cercano al dato.'
+    paso_clave: 'Coordenada: producto escalar con la componente; reconstrucción: volver con la misma componente.'
+  - id: cp-cuantas
+    enunciado: 'Los autovalores de una matriz de covarianza son $[[l1]];\ [[l2]];\ [[l3]];\ [[l4]]$ y $[[l5]]$. ¿Cuántas componentes hacen falta, como mínimo, para explicar al menos el $90\,\%$ de la varianza? ¿Qué proporción explican?'
+    parametros:
+      l1: {valores: [40, 50, 60]}
+      l2: {valores: [20, 25]}
+      l3: {valores: [10, 12]}
+      l4: {valores: [5, 6]}
+      l5: {valores: [2, 3]}
+    derivados:
+      t: l1 + l2 + l3 + l4 + l5
+      m: 1 if l1 >= 0.9*t else (2 if l1 + l2 >= 0.9*t else (3 if l1 + l2 + l3 >= 0.9*t else (4 if l1 + l2 + l3 + l4 >= 0.9*t else 5)))
+      acum: l1 if m == 1 else (l1 + l2 if m == 2 else (l1 + l2 + l3 if m == 3 else (l1 + l2 + l3 + l4 if m == 4 else t)))
+    respuestas:
+      - {nombre: m, etiqueta: 'componentes', expr: m, formato: entero}
+      - {nombre: p, etiqueta: 'proporción explicada', expr: acum / t}
+    pistas:
+      - 'La varianza total es $[[t]]$. Sumá autovalores de mayor a menor hasta llegar a $0{,}9 \cdot [[t]] = [[= 0.9*t]]$.'
+    solucion:
+      - texto: 'Acumulados: $[[l1]]$, $[[= l1 + l2]]$, $[[= l1 + l2 + l3]]$, $[[= l1 + l2 + l3 + l4]]$, $[[t]]$. El primero que llega a $[[= 0.9*t]]$ es con $[[m]]$ componentes.'
+      - formula: '\frac{[[acum]]}{[[t]]} \approx [[= round(acum/t, 4)]]'
+    paso_clave: 'Se acumulan autovalores ordenados hasta pasar la meta.'
+  - id: cp-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      C = np.array([
+          [[[a]], [[c]]],
+          [[[c]], [[a]]],
+      ])
+      valores, vectores = np.linalg.eigh(C)
+      print(valores[0])
+      print(valores[1])
+      print(valores[1] / valores.sum())
+      ```
+    parametros:
+      a: {min: 3, max: 9}
+      c: {min: 1, max: 2}
+    respuestas:
+      - {nombre: l0, etiqueta: 'Primera línea', expr: a - c}
+      - {nombre: l1, etiqueta: 'Segunda línea', expr: a + c}
+      - {nombre: p, etiqueta: 'Tercera línea', expr: (a + c)/(2*a)}
+    pistas:
+      - '`eigh` devuelve los autovalores **de menor a mayor**. Para esta matriz son $a - c$ y $a + c$.'
+    solucion:
+      - texto: 'Autovalores: $[[= a - c]]$ y $[[= a + c]]$, en ese orden.'
+      - texto: 'La última línea es la proporción del mayor: $\frac{[[= a + c]]}{[[= 2*a]]} \approx [[= round((a + c)/(2*a), 6)]]$.'
+    paso_clave: '`eigh` ordena de menor a mayor; la componente principal es la última.'
+ejercicios_papel:
+  - id: cp-papel-lagrange
+    enunciado: |
+      Sea $\Sigma$ una matriz de covarianza simétrica.
+
+      1. Escribí el lagrangiano para maximizar $\mathbf{u}^\top\Sigma\mathbf{u}$ con la condición $\mathbf{u}^\top\mathbf{u} = 1$ y derivalo respecto de $\mathbf{u}$.
+      2. Mostrá que en el óptimo $\Sigma\mathbf{u} = \lambda\mathbf{u}$ y que la varianza proyectada vale $\lambda$.
+      3. Explicá por qué hay que elegir el autovector del **mayor** autovalor.
+      4. Para $\Sigma = \begin{pmatrix} [[a]] & [[c]] \\ [[c]] & [[b]] \end{pmatrix}$, calculá la varianza máxima.
+
+      Escribí la varianza máxima.
+    parametros:
+      a: {valores: [5, 6, 8]}
+      b: {valores: [2, 3]}
+      c: {valores: [2, 3]}
+    respuestas:
+      - {nombre: l, etiqueta: 'varianza máxima', expr: (a + b)/2 + sqrt(((a - b)/2)**2 + c**2)}
+    pistas:
+      - '$\nabla_{\mathbf{u}}(\mathbf{u}^\top\Sigma\mathbf{u}) = 2\Sigma\mathbf{u}$ porque $\Sigma$ es simétrica.'
+      - 'Para una matriz de $2 \times 2$ simétrica, $\lambda = \frac{a + b}{2} \pm \sqrt{\left(\frac{a - b}{2}\right)^2 + c^2}$.'
+    solucion:
+      - texto: '$\mathcal{L} = \mathbf{u}^\top\Sigma\mathbf{u} - \lambda(\mathbf{u}^\top\mathbf{u} - 1)$; $\nabla_{\mathbf{u}}\mathcal{L} = 2\Sigma\mathbf{u} - 2\lambda\mathbf{u} = 0$, o sea $\Sigma\mathbf{u} = \lambda\mathbf{u}$.'
+      - texto: 'Multiplicando por $\mathbf{u}^\top$: $\mathbf{u}^\top\Sigma\mathbf{u} = \lambda\,\mathbf{u}^\top\mathbf{u} = \lambda$. Cada autovector es un punto crítico y su varianza es su autovalor: el máximo es el mayor.'
+      - texto: 'Con los datos: $\lambda_1 = \frac{[[a]] + [[b]]}{2} + \sqrt{\left(\frac{[[a]] - [[b]]}{2}\right)^2 + [[c]]^2} \approx [[= round((a + b)/2 + sqrt(((a - b)/2)**2 + c**2), 4)]]$.'
+    paso_clave: 'La condición de Lagrange con norma 1 es la ecuación de autovalores.'

@@ -1,0 +1,241 @@
+id: producto_punto
+titulo: Producto punto
+objetivos:
+  - Calcular el producto punto (o producto escalar) de dos vectores.
+  - 'Interpretar su signo: si los vectores apuntan parecido, son perpendiculares o son opuestos.'
+  - Usar el producto punto para saber si dos vectores son perpendiculares.
+  - Ver el producto punto como una suma ponderada, que es la cuenta básica de una neurona.
+intuicion: |
+  El producto punto toma **dos vectores** y devuelve **un número**. La cuenta es muy simple: multiplicás componente con componente y sumás.
+
+  Ese número responde una pregunta geométrica: **¿cuánto apuntan los dos vectores hacia el mismo lado?**
+
+  - Muy positivo: apuntan parecido.
+  - Cero: son **perpendiculares** (forman 90°).
+  - Negativo: apuntan a lados opuestos.
+
+  Y tiene una lectura de datos: si $x$ son las características de una casa y $w$ cuánto vale cada característica, $w \cdot x$ es el precio estimado. Esa **suma ponderada** es exactamente lo que calcula una neurona de una red neuronal, y un buscador o un recomendador mide «parecido» entre textos o productos con productos punto.
+bloques:
+  - tipo: formula
+    titulo: La cuenta
+    latex: '\ca{u} \cdot \cb{v} = \ca{u_1}\cb{v_1} + \ca{u_2}\cb{v_2} + \cdots + \ca{u_n}\cb{v_n} = \sum_{i=1}^{n} \ca{u_i}\cb{v_i}'
+    lectura: «u punto v es la suma de los productos componente a componente».
+    partes:
+      - {simbolo: 'u_i', color: a, significado: 'La componente $i$ del primer vector.'}
+      - {simbolo: 'v_i', color: b, significado: 'La componente $i$ del segundo. Se multiplican las que están en el mismo lugar.'}
+      - {simbolo: '\sum', significado: 'Se suman todos esos productos: el resultado es **un número**, no un vector.'}
+    cuando: 'para medir alineación, para sumas ponderadas (precio = cantidades · precios unitarios) y en cada neurona.'
+  - tipo: ejemplo_resuelto
+    titulo: Calcular un producto punto
+    enunciado: 'Calculá $u \cdot v$ con $u = (3;\ -1;\ 2)$ y $v = (4;\ 5;\ -2)$.'
+    pasos:
+      - texto: Multiplico las componentes que están en el mismo lugar.
+        formula: '3 \cdot 4 = 12 \qquad (-1) \cdot 5 = -5 \qquad 2 \cdot (-2) = -4'
+      - texto: Sumo.
+        formula: 'u \cdot v = 12 - 5 - 4 = 3'
+    resultado: '$u \cdot v = 3$. Es positivo: apuntan algo parecido.'
+  - tipo: formula
+    titulo: El significado geométrico
+    latex: 'u \cdot v = \ca{\|u\|} \, \cb{\|v\|} \, \cc{\cos\theta}'
+    lectura: «el producto punto es el largo de u por el largo de v por el coseno del ángulo entre ellos».
+    partes:
+      - {simbolo: '\|u\|', color: a, significado: 'El largo de la flecha $u$ (su **norma**; se calcula con Pitágoras, lo vemos en detalle en la unidad de norma).'}
+      - {simbolo: '\|v\|', color: b, significado: 'El largo de $v$.'}
+      - {simbolo: '\cos\theta', color: c, significado: 'Vale 1 si apuntan igual ($\theta = 0°$), 0 si son perpendiculares ($90°$) y $-1$ si son opuestos ($180°$).'}
+    cuando: 'para entender el **signo** del producto punto y para calcular ángulos.'
+  - tipo: vectores
+    titulo: Mové los vectores y mirá el signo
+    modo: punto
+    u: [3, 1]
+    v: [1, 2]
+    texto: 'La línea punteada es la **proyección** de $v$ sobre la recta de $u$: la «sombra» de $v$ si el sol cae perpendicular a $u$. El producto punto es el largo de $u$ por esa sombra.'
+    consigna: 'Buscá un $v$ que dé producto punto 0 (por ejemplo $v = (-1;\ 3)$): el ángulo es 90°. Después hacé que $v$ apunte al revés de $u$: el producto se vuelve negativo.'
+  - tipo: tabla
+    titulo: Qué dice el signo
+    columnas: ['$u \cdot v$', 'Ángulo $\theta$', 'Se dice']
+    filas:
+      - ['$> 0$', 'menor que 90°', 'apuntan hacia el mismo lado (ángulo agudo)']
+      - ['$= 0$', 'exactamente 90°', 'son **perpendiculares** u **ortogonales**']
+      - ['$< 0$', 'mayor que 90°', 'apuntan hacia lados opuestos (ángulo obtuso)']
+    nota: 'El vector cero es perpendicular a todos, porque su producto punto con cualquiera da 0.'
+  - tipo: ejemplo_resuelto
+    titulo: Hacer perpendiculares dos vectores
+    enunciado: '¿Para qué valor de $k$ son perpendiculares $u = (2;\ k)$ y $v = (3;\ -6)$?'
+    pasos:
+      - texto: 'Perpendiculares significa producto punto cero.'
+        formula: '2 \cdot 3 + k \cdot (-6) = 0'
+      - texto: Despejo.
+        formula: '6 - 6k = 0 \Rightarrow k = 1'
+      - texto: Verifico.
+        formula: '(2;\ 1) \cdot (3;\ -6) = 6 - 6 = 0 \checkmark'
+    resultado: '$k = 1$.'
+  - tipo: formula
+    titulo: Propiedades
+    latex: 'u \cdot v = v \cdot u \qquad u \cdot (v + w) = u \cdot v + u \cdot w \qquad (k\,u) \cdot v = k\,(u \cdot v) \qquad u \cdot u = \|u\|^2'
+    lectura: «se puede conmutar, distribuir y sacar escalares afuera».
+    partes:
+      - {simbolo: 'u \cdot v = v \cdot u', significado: 'El orden no importa.'}
+      - {simbolo: 'u \cdot (v + w)', significado: 'Se distribuye como la multiplicación común.'}
+      - {simbolo: 'u \cdot u = \|u\|^2', significado: 'Un vector consigo mismo da su largo al cuadrado. Por eso las normas y el producto punto están tan conectados.'}
+    cuando: 'para simplificar cuentas con vectores sin pasar a componentes.'
+ejemplo_vida:
+  titulo: La cuenta del supermercado
+  texto: 'Comprás 3 kg de papa, 2 litros de leche y 4 paquetes de fideos, con precios 900, 1200 y 1500 pesos. El total es el producto punto de cantidades y precios:'
+  calculo: '(3;\ 2;\ 4) \cdot (900;\ 1200;\ 1500) = 2700 + 2400 + 6000 = 11\,100 \text{ pesos}'
+ejemplo_empresa:
+  titulo: Una neurona
+  texto: 'Un modelo predice el precio de una casa (en miles) con pesos $w = (30;\ 15;\ -2)$ para (ambientes; baños; antigüedad) y un valor base $b = 50$. Para una casa $x = (3;\ 2;\ 10)$:'
+  calculo: 'w \cdot x + b = 90 + 30 - 20 + 50 = 150'
+errores_comunes:
+  - error: 'Dar como resultado un vector $(u_1 v_1;\ u_2 v_2)$.'
+    correccion: 'El producto punto **suma** esos productos: el resultado es un número.'
+  - error: 'Olvidar los signos al multiplicar componentes negativas.'
+    correccion: 'Escribí cada producto con paréntesis: $(-1) \cdot 5 = -5$.'
+  - error: 'Pensar que producto punto cero significa que algún vector es cero.'
+    correccion: 'Lo más común es que sean **perpendiculares**: $(1;\ 0) \cdot (0;\ 1) = 0$.'
+resumen:
+  - '$u \cdot v = \sum u_i v_i$: un número.'
+  - '$u \cdot v = \|u\|\|v\|\cos\theta$.'
+  - 'Positivo: mismo lado. Cero: perpendiculares. Negativo: opuestos.'
+  - 'Es una suma ponderada, la cuenta de una neurona.'
+items_opcion_multiple:
+  - id: pp-01
+    pregunta: '¿Cuánto es $(2;\ 3) \cdot (4;\ -1)$?'
+    opciones:
+      - {id: a, texto: '$(8;\ -3)$', por_que: 'Faltó sumar: el producto punto es un número.'}
+      - {id: b, texto: '5'}
+      - {id: c, texto: '11', por_que: 'Revisá el signo: $3 \cdot (-1) = -3$.'}
+      - {id: d, texto: '8', por_que: 'Faltó sumar el producto de las segundas componentes.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$8 + (-3) = 5$.'
+  - id: pp-02
+    pregunta: 'Si $u \cdot v = 0$ y ninguno es el vector cero, entonces $u$ y $v$'
+    opciones:
+      - {id: a, texto: 'son paralelos', por_que: 'Paralelos darían $\pm \|u\|\|v\|$, no cero.'}
+      - {id: b, texto: 'son iguales', por_que: '$u \cdot u = \|u\|^2 > 0$.'}
+      - {id: c, texto: 'son perpendiculares'}
+      - {id: d, texto: 'apuntan a lados opuestos', por_que: 'Eso da un producto negativo.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$\cos 90° = 0$.'
+  - id: pp-03
+    pregunta: 'Si $u \cdot v < 0$, el ángulo entre ellos es'
+    opciones:
+      - {id: a, texto: 'agudo (menos de 90°)', por_que: 'Agudo da producto positivo.'}
+      - {id: b, texto: 'recto', por_que: 'Recto da cero.'}
+      - {id: c, texto: 'obtuso (más de 90°)'}
+      - {id: d, texto: 'no se puede saber', por_que: 'El signo alcanza: depende solo de $\cos\theta$.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Las normas son positivas, así que el signo es el de $\cos\theta$, que es negativo para ángulos obtusos.'
+  - id: pp-04
+    pregunta: '¿Cuánto es $u \cdot u$ si $u = (3;\ 4)$?'
+    opciones:
+      - {id: a, texto: '25'}
+      - {id: b, texto: '5', por_que: 'Eso es el largo $\|u\|$; $u \cdot u$ es el largo al cuadrado.'}
+      - {id: c, texto: '7', por_que: 'Se multiplican las componentes y se suma: $9 + 16$.'}
+      - {id: d, texto: '12', por_que: 'Multiplicaste 3 por 4; hay que multiplicar cada componente por sí misma.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$9 + 16 = 25 = \|u\|^2$.'
+ejercicios:
+  - id: pp-plano
+    enunciado: 'Calculá $u \cdot v$ con $u = ([[u1]];\ [[u2]])$ y $v = ([[v1]];\ [[v2]])$.'
+    parametros:
+      u1: {min: -7, max: 7}
+      u2: {min: -7, max: 7}
+      v1: {min: -7, max: 7}
+      v2: {min: -7, max: 7}
+    respuestas:
+      - {nombre: p, etiqueta: '$u \cdot v$', expr: u1 * v1 + u2 * v2, formato: entero}
+    pistas:
+      - 'Multiplicá primera con primera, segunda con segunda, y sumá.'
+    solucion:
+      - texto: Multiplico y sumo.
+        formula: 'u \cdot v = [[u1]] \cdot ([[v1]]) + [[u2]] \cdot ([[v2]]) = [[= u1*v1]] [[= u2*v2 | signo]] = [[= u1*v1 + u2*v2]]'
+    paso_clave: 'Producto componente a componente y suma.'
+  - id: pp-espacio
+    enunciado: 'Calculá $u \cdot v$ con $u = ([[u1]];\ [[u2]];\ [[u3]])$ y $v = ([[v1]];\ [[v2]];\ [[v3]])$.'
+    parametros:
+      u1: {min: -5, max: 5}
+      u2: {min: -5, max: 5}
+      u3: {min: -5, max: 5}
+      v1: {min: -5, max: 5}
+      v2: {min: -5, max: 5}
+      v3: {min: -5, max: 5}
+    respuestas:
+      - {nombre: p, etiqueta: '$u \cdot v$', expr: u1 * v1 + u2 * v2 + u3 * v3, formato: entero}
+    pistas:
+      - 'Son tres productos que se suman.'
+    solucion:
+      - texto: Los tres productos.
+        formula: '[[= u1*v1]] \qquad [[= u2*v2]] \qquad [[= u3*v3]]'
+      - texto: Sumo.
+        formula: 'u \cdot v = [[= u1*v1 + u2*v2 + u3*v3]]'
+    paso_clave: 'Con más componentes, más términos en la suma.'
+  - id: pp-perpendicular
+    enunciado: '¿Para qué valor de $k$ son perpendiculares $u = ([[a]];\ k)$ y $v = ([[c]];\ [[d]])$?'
+    parametros:
+      a: {valores: [-4, -3, -2, -1, 1, 2, 3, 4]}
+      d: {valores: [-4, -3, -2, -1, 1, 2, 3, 4]}
+      k: {min: -6, max: 6, excluir: [0]}
+    derivados:
+      c: -k * d / a
+    condicion: den(c) == 1 and c != 0
+    respuestas:
+      - {nombre: k, etiqueta: '$k$', expr: k}
+    pistas:
+      - 'Perpendiculares: $u \cdot v = 0$.'
+      - '$[[a]] \cdot ([[c]]) + k \cdot ([[d]]) = 0$'
+    solucion:
+      - texto: Igualo el producto punto a cero.
+        formula: '[[a]] \cdot ([[c]]) + k \cdot ([[d]]) = 0 \Rightarrow [[= a*c]] [[d|scoef]]k = 0'
+      - texto: Despejo.
+        formula: 'k = \frac{[[= -a*c]]}{[[d]]} = [[k]]'
+    paso_clave: 'Perpendicular ⇔ producto punto cero.'
+  - id: pp-angulo
+    enunciado: 'Los vectores $u = ([[u1]];\ [[u2]])$ y $v = ([[v1]];\ [[v2]])$ forman un ángulo…'
+    parametros:
+      u1: {min: -5, max: 5}
+      u2: {min: -5, max: 5}
+      v1: {min: -5, max: 5}
+      v2: {min: -5, max: 5}
+    derivados:
+      p: u1 * v1 + u2 * v2
+    condicion: (u1 != 0 or u2 != 0) and (v1 != 0 or v2 != 0)
+    respuestas:
+      - nombre: t
+        etiqueta: Tipo de ángulo
+        expr: "'agudo' if p > 0 else 'recto' if p == 0 else 'obtuso'"
+        formato: opcion
+        opciones: ['agudo', 'recto', 'obtuso']
+    pistas:
+      - 'Calculá el producto punto y mirá su signo.'
+    solucion:
+      - texto: Producto punto.
+        formula: 'u \cdot v = [[= u1*v1]] [[= u2*v2 | signo]] = [[p]]'
+      - texto: 'Positivo: agudo. Cero: recto. Negativo: obtuso.'
+    paso_clave: 'El signo de $u \cdot v$ es el signo de $\cos\theta$.'
+ejercicios_papel:
+  - id: pp-papel-recomendador
+    enunciado: |
+      Un recomendador describe cada película con un vector (acción; romance; comedia), de 0 a 5. A Sofía le gustan las películas parecidas a $s = ([[s1]];\ [[s2]];\ [[s3]])$.
+
+      - Película A: $a = (5;\ 0;\ 1)$
+      - Película B: $b = (0;\ 4;\ 3)$
+      - Película C: $c = (2;\ 2;\ 2)$
+
+      1. Calculá $s \cdot a$, $s \cdot b$ y $s \cdot c$.
+      2. ¿Cuál le recomendarías? ¿Por qué el producto punto mide «parecido»?
+
+      Escribí el mayor de los tres productos.
+    parametros:
+      s1: {min: 0, max: 5}
+      s2: {min: 0, max: 5}
+      s3: {min: 0, max: 5}
+    condicion: s1 + s2 + s3 >= 3
+    respuestas:
+      - {nombre: m, etiqueta: Mayor producto, expr: 'max(5*s1 + s3, 4*s2 + 3*s3, 2*(s1 + s2 + s3))', formato: entero}
+    pistas:
+      - 'Cada producto es una suma de tres términos.'
+    solucion:
+      - texto: '$s \cdot a = [[= 5*s1 + s3]]$, $s \cdot b = [[= 4*s2 + 3*s3]]$, $s \cdot c = [[= 2*(s1 + s2 + s3)]]$.'
+      - texto: 'El mayor es [[= max(5*s1 + s3, 4*s2 + 3*s3, 2*(s1 + s2 + s3))]]: es la película cuyas características coinciden más con lo que le gusta (componentes grandes en los mismos lugares).'
+    paso_clave: 'Componentes grandes en el mismo lugar suman mucho: eso es «apuntar parecido».'

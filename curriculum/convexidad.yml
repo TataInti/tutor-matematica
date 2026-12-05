@@ -1,0 +1,315 @@
+id: convexidad
+titulo: Conjuntos y funciones convexas
+objetivos:
+  - Reconocer conjuntos convexos y funciones convexas con la idea de la cuerda.
+  - Usar los criterios de la tangente y de la derivada segunda (o del hessiano).
+  - Entender por qué en una función convexa todo mínimo local es global.
+  - Identificar qué pérdidas de ML son convexas y cuáles no.
+intuicion: |
+  Un conjunto es **convexo** si, tomando dos puntos cualesquiera de adentro, el segmento que los une queda entero adentro. Un círculo es convexo; una medialuna no (hay segmentos que se salen).
+
+  Una función es **convexa** si tiene forma de cuenco: tomás dos puntos de su gráfico, los unís con una cuerda, y la cuerda queda siempre **por encima** del gráfico. La parábola $x^2$ es convexa; una función con dos valles, no.
+
+  ¿Por qué importa tanto? Porque en una función convexa **no hay trampas**: si llegaste a un punto donde no se puede bajar más mirando alrededor, ese es el mínimo de toda la función. El descenso por gradiente, que vas a ver en la próxima unidad, siempre llega al mejor resultado. La regresión lineal y la regresión logística tienen pérdidas convexas. Las redes neuronales no: tienen muchos valles, y por eso entrenarlas es más delicado.
+bloques:
+  - tipo: formula
+    titulo: Función convexa
+    latex: 'f\big(\ca{t\,a + (1 - t)\,b}\big) \;\leq\; \cb{t\,f(a) + (1 - t)\,f(b)}'
+    lectura: '«para cualquier par de puntos $a$, $b$ y cualquier $t$ entre 0 y 1, el valor de f en un punto intermedio es menor o igual que la altura de la cuerda en ese punto».'
+    partes:
+      - {simbolo: 't\,a + (1 - t)\,b', color: a, significado: 'Un punto entre $a$ y $b$: con $t = 1$ es $a$, con $t = 0$ es $b$, con $t = \frac{1}{2}$ es el punto medio.'}
+      - {simbolo: 't\,f(a) + (1 - t)\,f(b)', color: b, significado: 'La altura de la cuerda en ese mismo punto.'}
+    cuando: 'es la definición. Con varias variables es igual, con $a$ y $b$ vectores. Si la desigualdad es estricta (para $a \neq b$ y $0 < t < 1$), la función es **estrictamente convexa** y tiene a lo sumo un mínimo.'
+  - tipo: grafico
+    titulo: La cuerda y la tangente
+    texto: 'La función $f(x) = \frac{x^4}{4} - k\,x^2$. La cuerda entre $a$ y $b$ (naranja) y la tangente en $a$. Con $k \leq 0$ es convexa.'
+    x: [-3, 3]
+    y: [-4, 8]
+    parametros:
+      - {nombre: k, etiqueta: 'k', min: -1, max: 2, paso: 0.1, valor: 0}
+      - {nombre: a, etiqueta: 'a', min: -2.8, max: 2.8, paso: 0.1, valor: -1.5}
+      - {nombre: b, etiqueta: 'b', min: -2.8, max: 2.8, paso: 0.1, valor: 2}
+    funciones:
+      - {expr: 'x^4/4 - k*x^2', etiqueta: 'f(x)'}
+      - {expr: '(a^4/4 - k*a^2) + ((b^4/4 - k*b^2) - (a^4/4 - k*a^2)) / (b - a) * (x - a)', etiqueta: 'cuerda', desde: 'min(a, b)', hasta: 'max(a, b)'}
+    tangente: {funcion: 0, en: 'a'}
+    puntos:
+      - {x: 'a', y: 'a^4/4 - k*a^2'}
+      - {x: 'b', y: 'b^4/4 - k*b^2'}
+    formula: '\begin{gathered} f''''(x) = 3x^2 - 2k \qquad f''''(0) = -2k = [[= round(0 - 2*k, 1)]] \\[2pt] \text{pendiente de la tangente en } a\text{: } [[pendiente|2]] \end{gathered}'
+    consigna: 'Con $k = 0$ movés $a$ y $b$ como quieras: la cuerda siempre queda arriba y la tangente siempre abajo. Subí $k$ a 1: aparecen dos valles y una joroba en el medio. Poné $a = -0{,}5$ y $b = 0{,}5$: la cuerda pasa **por debajo** de la función. Ya no es convexa.'
+  - tipo: formula
+    titulo: Los dos criterios con derivadas
+    latex: '\ca{f(y) \geq f(x) + f''(x)\,(y - x)} \;\Longleftrightarrow\; \cb{f''''(x) \geq 0}'
+    lectura: '«la tangente siempre queda por debajo» equivale a «la derivada segunda nunca es negativa».'
+    partes:
+      - {simbolo: 'f(x) + f''(x)(y - x)', color: a, significado: 'La recta tangente en $x$, evaluada en $y$. Para una convexa, el gráfico nunca baja de ninguna tangente.'}
+      - {simbolo: 'f''''(x) \geq 0', color: b, significado: 'La pendiente nunca baja: la curva siempre «dobla hacia arriba».'}
+    cuando: 'para funciones derivables (la equivalencia con la derivada segunda vale si $f$ es dos veces derivable). Con varias variables: $\nabla f(\mathbf{x})^T(\mathbf{y} - \mathbf{x})$ y el **hessiano semidefinido positivo** en todo punto.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Es convexa en todo el plano?
+    enunciado: 'Decidí si $f(x, y) = x^2 + xy + y^2 - 4x$ es convexa y encontrá su mínimo.'
+    pasos:
+      - texto: Gradiente.
+        formula: '\nabla f = \begin{pmatrix} 2x + y - 4 \\ x + 2y \end{pmatrix}'
+      - texto: 'Hessiano: es constante porque $f$ es cuadrática.'
+        formula: 'H = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} \qquad \det H = 4 - 1 = 3 > 0, \quad h_{11} = 2 > 0'
+        por_que: 'Con determinante positivo y diagonal positiva, $H$ es definido positivo en **todos** los puntos: la función es estrictamente convexa.'
+      - texto: 'Igualamos el gradiente a cero: de la segunda ecuación $x = -2y$; reemplazando, $-4y + y = 4$.'
+        formula: 'y = -\tfrac{4}{3}, \qquad x = \tfrac{8}{3}'
+      - texto: 'Como $f$ es convexa, ese punto crítico es el **mínimo global**. No hace falta buscar en otro lado.'
+        formula: 'f\left(\tfrac{8}{3};\ -\tfrac{4}{3}\right) = \tfrac{64}{9} - \tfrac{32}{9} + \tfrac{16}{9} - \tfrac{32}{3} = -\tfrac{16}{3}'
+  - tipo: formula
+    titulo: Por qué la convexidad es tan buena
+    latex: 'f(\mathbf{y}) \geq f(\mathbf{x}^*) + \underbrace{\nabla f(\mathbf{x}^*)^T(\mathbf{y} - \mathbf{x}^*)}_{= 0 \text{ si } \nabla f(\mathbf{x}^*) = \mathbf{0}} = f(\mathbf{x}^*)'
+    lectura: '«en una función convexa, un punto donde el gradiente es cero es un mínimo global».'
+    partes:
+      - {simbolo: '\nabla f(\mathbf{x}^*) = \mathbf{0}', significado: 'La tangente (el plano tangente) es horizontal.'}
+      - {simbolo: 'f(\mathbf{y}) \geq f(\mathbf{x}^*)', significado: 'Como la función queda por encima de su tangente horizontal, ningún punto está más bajo.'}
+    cuando: 'para estar seguro de que un algoritmo encontró **el** mejor modelo, no uno de muchos. Por eso se busca formular los problemas de modo que sean convexos.'
+  - tipo: campo
+    titulo: Una función no convexa con dos valles
+    texto: 'La función $f(x, y) = (x^2 - 1)^2 + y^2 + k\,x$. Dos caminos de descenso por gradiente que empiezan cerca uno del otro.'
+    expr: '(x^2 - 1)^2 + y^2 + k*x'
+    x: [-2, 2]
+    y: [-2, 2]
+    z: [-1, 8]
+    vista3d: true
+    niveles: 16
+    parametros:
+      - {nombre: k, etiqueta: 'k (inclinación)', min: -0.5, max: 0.5, paso: 0.05, valor: 0.2}
+      - {nombre: x0, etiqueta: 'x_0 (inicio del 2.º camino)', min: -1, max: 1, paso: 0.05, valor: 0.2}
+    descenso:
+      - {inicio: ['-0.2', '1.8'], eta: '0.05', pasos: 60, etiqueta: 'camino 1'}
+      - {inicio: ['x0', '1.8'], eta: '0.05', pasos: 60, etiqueta: 'camino 2'}
+    formula: '\begin{gathered} \text{camino 1 termina en } ([[xf|2]];\ [[yf|2]]),\ f = [[ff|3]] \\[2pt] \text{camino 2 termina en } ([[xf2|2]];\ [[yf2|2]]),\ f = [[ff2|3]] \end{gathered}'
+    consigna: 'Con $k = 0{,}2$, el valle de la izquierda es más profundo. Si el segundo camino empieza en $x > 0{,}1$, termina en el valle de la derecha: un mínimo **local** que no es el mejor. Con una función convexa esto no podría pasar.'
+  - tipo: tabla
+    titulo: Cómo armar funciones convexas
+    texto: 'No hace falta verificar la definición cada vez: estas reglas preservan la convexidad.'
+    columnas: ['Regla', 'Ejemplo']
+    filas:
+      - ['suma de convexas', '$x^2 + |x|$']
+      - ['múltiplo positivo', '$5x^2$']
+      - ['máximo de convexas', '$\max(x^2,\ 2x + 1)$']
+      - ['convexa compuesta con una función lineal', '$\|A\mathbf{x} - \mathbf{b}\|^2$ (la pérdida de mínimos cuadrados)']
+      - ['normas', '$\|\mathbf{w}\|_1$, $\|\mathbf{w}\|_2$']
+      - ['pérdida logística', '$\ln(1 + e^{-y\,\mathbf{w}^T\mathbf{x}})$']
+  - tipo: codigo
+    titulo: Verificar convexidad numéricamente
+    texto: 'Las diferencias segundas aproximan $f''''$: si alguna es negativa, la función no es convexa en esa zona. También se puede chequear la definición con muchas cuerdas al azar.'
+    codigo: |
+      import numpy as np
+
+      def es_convexa_en(f, x):
+          valores = f(x)
+          d2 = valores[:-2] - 2 * valores[1:-1] + valores[2:]
+          return bool(np.all(d2 >= -1e-12))
+
+      x = np.linspace(-3, 3, 601)
+      print("x²:", es_convexa_en(lambda t: t**2, x))
+      print("|x|:", es_convexa_en(np.abs, x))
+      print("x⁴/4 − x²:", es_convexa_en(lambda t: t**4 / 4 - t**2, x))
+      print("logística:", es_convexa_en(lambda t: np.log(1 + np.exp(-t)), x))
+
+      # Cuerdas al azar para f(x, y) = (x² − 1)² + y²
+      rng = np.random.default_rng(0)
+      f = lambda p: (p[..., 0]**2 - 1)**2 + p[..., 1]**2
+      a, b = rng.uniform(-2, 2, (1000, 2)), rng.uniform(-2, 2, (1000, 2))
+      t = rng.uniform(0, 1, (1000, 1))
+      violaciones = f(t * a + (1 - t) * b) > t[:, 0] * f(a) + (1 - t[:, 0]) * f(b) + 1e-12
+      print("cuerdas que pasan por debajo:", violaciones.sum(), "de 1000")
+    consigna: 'La función de dos valles tiene muchas cuerdas que pasan por debajo: no es convexa. Probá con $(x^2 + y^2)$ y fijate que no aparece ninguna.'
+ejemplo_vida:
+  titulo: Mezclar dos recetas
+  texto: 'Tenés dos mezclas de café que te gustan. Si el conjunto de «mezclas aceptables» es convexo, cualquier combinación de las dos también va a ser aceptable. Si no lo es (por ejemplo, porque te gusta muy suave o muy fuerte, pero no intermedio), mezclar puede salir mal.'
+  calculo: '\text{mezcla} = t\,A + (1 - t)\,B, \quad 0 \leq t \leq 1'
+ejemplo_empresa:
+  titulo: Optimizar una cartera
+  texto: 'Elegir cuánto invertir en cada activo para minimizar el riesgo $\mathbf{w}^T\Sigma\mathbf{w}$ con presupuesto fijo es un problema convexo: $\Sigma$ es semidefinida positiva y las restricciones son lineales. Por eso se resuelve rápido y con garantía de encontrar la mejor cartera, aunque haya miles de activos.'
+  calculo: '\min_{\mathbf{w}}\ \mathbf{w}^T\Sigma\mathbf{w} \quad \text{con} \quad \textstyle\sum w_i = 1,\ w_i \geq 0'
+errores_comunes:
+  - error: 'Confundir convexa con «tiene forma de U» solamente.'
+    correccion: 'Una recta también es convexa (y cóncava): la cuerda coincide con el gráfico. Y $|x|$ es convexa aunque tenga una punta.'
+  - error: 'Pensar que si $f''''(0) > 0$ la función es convexa.'
+    correccion: 'La condición es $f''''(x) \geq 0$ en **todo** el dominio, no en un punto.'
+  - error: 'Creer que el producto de convexas es convexo.'
+    correccion: 'No siempre: $x$ y $x^2$ son convexas, pero $x \cdot x^2 = x^3$ no lo es.'
+  - error: 'Suponer que el descenso por gradiente encuentra siempre el mínimo global.'
+    correccion: 'Solo está garantizado en funciones convexas. En las no convexas puede quedar en un mínimo local o en una silla.'
+resumen:
+  - 'Conjunto convexo: el segmento entre dos puntos queda adentro.'
+  - 'Función convexa: la cuerda queda arriba; la tangente, abajo.'
+  - 'Criterio: $f'''' \geq 0$ (o hessiano semidefinido positivo) en todo punto.'
+  - 'En una convexa, $\nabla f = \mathbf{0}$ implica mínimo global.'
+  - 'Suma, máximo y composición con lineales preservan la convexidad.'
+items_opcion_multiple:
+  - id: cx-01
+    pregunta: '¿Cuál de estos conjuntos **no** es convexo?'
+    opciones:
+      - {id: a, texto: 'un anillo (la zona entre dos círculos concéntricos)'}
+      - {id: b, texto: 'un disco', por_que: 'Cualquier segmento entre dos puntos del disco queda adentro.'}
+      - {id: c, texto: 'un semiplano', por_que: 'Los semiplanos son convexos.'}
+      - {id: d, texto: 'un triángulo', por_que: 'Los polígonos sin «entradas» son convexos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El segmento entre dos puntos opuestos del anillo pasa por el agujero.'
+  - id: cx-02
+    pregunta: '¿Cuál de estas funciones es convexa en todos los reales?'
+    opciones:
+      - {id: a, texto: '$e^x$'}
+      - {id: b, texto: '$\sin x$', por_que: 'Su derivada segunda $-\sin x$ cambia de signo.'}
+      - {id: c, texto: '$x^3$', por_que: '$6x$ es negativa para $x < 0$.'}
+      - {id: d, texto: '$-x^2$', por_que: 'Es cóncava: derivada segunda $-2$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(e^x)'''' = e^x > 0$ siempre.'
+  - id: cx-03
+    pregunta: 'Una función convexa y derivable tiene $\nabla f(\mathbf{p}) = \mathbf{0}$. Entonces $\mathbf{p}$ es'
+    opciones:
+      - {id: a, texto: 'un mínimo global'}
+      - {id: b, texto: 'un mínimo local que puede no ser global', por_que: 'Con convexidad, local implica global.'}
+      - {id: c, texto: 'un punto de silla', por_que: 'Una convexa no tiene sillas.'}
+      - {id: d, texto: 'un máximo', por_que: 'La convexa queda por encima de su tangente horizontal.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$f(\mathbf{y}) \geq f(\mathbf{p}) + \nabla f(\mathbf{p})^T(\mathbf{y} - \mathbf{p}) = f(\mathbf{p})$.'
+  - id: cx-04
+    pregunta: 'La pérdida de mínimos cuadrados $\|X\mathbf{w} - \mathbf{y}\|^2$ como función de $\mathbf{w}$ es'
+    opciones:
+      - {id: a, texto: 'convexa'}
+      - {id: b, texto: 'no convexa', por_que: 'Es una norma al cuadrado compuesta con una función lineal de $\mathbf{w}$.'}
+      - {id: c, texto: 'cóncava', por_que: 'Crece hacia todos lados: es un cuenco.'}
+      - {id: d, texto: 'depende de los datos', por_que: 'Siempre es convexa; si $X$ tiene columnas independientes, estrictamente.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Su hessiano es $2X^TX$, semidefinido positivo.'
+  - id: cx-05
+    pregunta: 'Si $f$ y $g$ son convexas, ¿cuál es seguro convexa?'
+    opciones:
+      - {id: a, texto: '$\max(f, g)$'}
+      - {id: b, texto: '$f - g$', por_que: '$x^2 - 2x^2 = -x^2$ no es convexa.'}
+      - {id: c, texto: '$f \cdot g$', por_que: '$x \cdot x^2 = x^3$ no es convexa.'}
+      - {id: d, texto: '$\min(f, g)$', por_que: 'El mínimo de dos cuencos corridos tiene dos valles.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El máximo de convexas es convexo: cualquier cuerda que queda arriba de las dos queda arriba del máximo.'
+ejercicios:
+  - id: cx-polinomio
+    enunciado: 'Sea $f(x) = [[a|coef]]x^4 [[b|scoef]]x^2 [[c|scoef]]x$. Calculá $f''''(0)$ y decidí si $f$ es convexa en todos los reales.'
+    parametros:
+      a: {valores: [1, 2]}
+      b: {valores: [-3, -2, -1, 1, 2, 3]}
+      c: {valores: [-2, -1, 1, 3]}
+    derivados:
+      tipo: "'convexa' if b >= 0 else 'no convexa'"
+    respuestas:
+      - {nombre: d0, etiqueta: "$f''(0)$", expr: 2*b, formato: entero}
+      - {nombre: tipo, etiqueta: '¿Es convexa?', expr: tipo, formato: opcion, opciones: ['convexa', 'no convexa']}
+    pistas:
+      - "$f''(x) = [[= 12*a]]x^2 [[= 2*b | signo]]$. ¿Puede ser negativa para algún $x$?"
+    solucion:
+      - texto: 'Derivada segunda.'
+        formula: 'f''''(x) = [[= 12*a]]x^2 [[= 2*b | signo]] \qquad f''''(0) = [[= 2*b]]'
+      - texto: 'El término $[[= 12*a]]x^2$ es $\geq 0$ y vale 0 en $x = 0$, así que el mínimo de $f''''$ es $[[= 2*b]]$. La función es **[[tipo]]**.'
+    paso_clave: '$f'''' \geq 0$ en todos los puntos, no solo en algunos.'
+  - id: cx-hessiano
+    enunciado: 'Decidí si $f(x, y) = [[a|coef]]x^2 [[b|scoef]]xy [[c|scoef]]y^2$ es convexa calculando el determinante de su hessiano.'
+    parametros:
+      a: {min: 1, max: 4}
+      b: {valores: [-6, -4, -3, -2, 2, 3, 4, 6]}
+      c: {min: 1, max: 4}
+    derivados:
+      det: 4*a*c - b**2
+      tipo: "'convexa' if det >= 0 else 'no convexa'"
+    respuestas:
+      - {nombre: det, etiqueta: '$\det H$', expr: det, formato: entero}
+      - {nombre: tipo, etiqueta: '¿Es convexa?', expr: tipo, formato: opcion, opciones: ['convexa', 'no convexa']}
+    pistas:
+      - '$H = \begin{pmatrix} [[= 2*a]] & [[b]] \\ [[b]] & [[= 2*c]] \end{pmatrix}$ es constante.'
+    solucion:
+      - texto: 'Hessiano y determinante.'
+        formula: 'H = \begin{pmatrix} [[= 2*a]] & [[b]] \\ [[b]] & [[= 2*c]] \end{pmatrix} \qquad \det H = [[= 2*a]] \cdot [[= 2*c]] - ([[b]])^2 = [[det]]'
+      - texto: 'Con diagonal positiva, $H$ es semidefinido positivo si y solo si $\det H \geq 0$. La función es **[[tipo]]**.'
+    paso_clave: 'Convexa ⇔ hessiano semidefinido positivo en todo punto.'
+  - id: cx-cuerda
+    enunciado: 'Para $f(x) = x^2$, $a = [[a]]$, $b = [[b]]$ y $t = [[t]]$, calculá $f(ta + (1 - t)b)$ y $tf(a) + (1 - t)f(b)$. Verificá la desigualdad de convexidad.'
+    parametros:
+      a: {min: -4, max: 4}
+      b: {min: -4, max: 4}
+      t: {valores: [0.25, 0.5, 0.75]}
+    derivados:
+      m: t*a + (1 - t)*b
+    condicion: a != b
+    respuestas:
+      - {nombre: fm, etiqueta: '$f(ta + (1 - t)b)$', expr: m**2}
+      - {nombre: cu, etiqueta: '$tf(a) + (1 - t)f(b)$', expr: t*a**2 + (1 - t)*b**2}
+    pistas:
+      - 'Primero calculá el punto $ta + (1 - t)b = [[m]]$.'
+    solucion:
+      - texto: 'Punto intermedio y valor de la función.'
+        formula: '[[t]] \cdot ([[a]]) + [[= 1 - t]] \cdot ([[b]]) = [[m]] \qquad f([[m]]) = [[= m**2]]'
+      - texto: 'Altura de la cuerda.'
+        formula: '[[t]] \cdot [[= a**2]] + [[= 1 - t]] \cdot [[= b**2]] = [[= t*a**2 + (1 - t)*b**2]]'
+      - texto: 'Se cumple $[[= m**2]] \leq [[= t*a**2 + (1 - t)*b**2]]$. La diferencia es $t(1 - t)(a - b)^2 = [[= t*(1 - t)*(a - b)**2]]$, siempre $\geq 0$.'
+    paso_clave: 'Para $x^2$, la cuerda supera a la función en $t(1 - t)(a - b)^2$.'
+  - id: cx-anillo
+    enunciado: 'El conjunto $C = \{(x, y) : [[r1]] \leq x^2 + y^2 \leq [[r2]]\}$ contiene a $P = ([[p]];\ 0)$ y a $Q = ([[= -p]];\ 0)$. Calculá el punto medio $M$ del segmento $PQ$ y $x^2 + y^2$ en $M$. ¿Está $M$ en $C$?'
+    parametros:
+      r1: {valores: [1, 4]}
+      r2: {valores: [9, 16, 25]}
+      p: {valores: [2, 3, 4]}
+    condicion: r1 <= p**2 and p**2 <= r2
+    respuestas:
+      - {nombre: d, etiqueta: '$x^2 + y^2$ en $M$', expr: '0', formato: entero}
+      - {nombre: esta, etiqueta: '¿$M \in C$?', expr: "'no'", formato: opcion, opciones: ['sí', 'no']}
+    pistas:
+      - 'El punto medio es el promedio de $P$ y $Q$.'
+    solucion:
+      - texto: '$M = \left(\frac{[[p]] + ([[= -p]])}{2};\ 0\right) = (0;\ 0)$, con $x^2 + y^2 = 0$.'
+      - texto: 'Como $0 < [[r1]]$, $M$ **no** está en $C$: el segmento pasa por el agujero. El anillo no es convexo.'
+    paso_clave: 'Un solo segmento que se sale alcanza para mostrar que no es convexo.'
+  - id: cx-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      x = np.linspace(-2, 2, 5)          # -2, -1, 0, 1, 2
+      f = x**4 - [[k]] * x**2
+      d2 = f[:-2] - 2 * f[1:-1] + f[2:]
+      print(d2.min())
+      print(np.all(d2 >= 0))
+      ```
+    parametros:
+      k: {valores: [1, 2, 3, 5]}
+    derivados:
+      res: "'True' if 2 - 2*k >= 0 else 'False'"
+    respuestas:
+      - {nombre: m, etiqueta: 'Primera línea', expr: 2 - 2*k}
+      - {nombre: todo, etiqueta: 'Segunda línea', expr: res, formato: opcion, opciones: ['True', 'False']}
+    pistas:
+      - 'Calculá $f$ en los 5 puntos: $f(\pm 2) = [[= 16 - 4*k]]$, $f(\pm 1) = [[= 1 - k]]$, $f(0) = 0$.'
+    solucion:
+      - texto: 'Diferencias segundas: $f(-2) - 2f(-1) + f(0) = [[= 14 - 2*k]]$, $f(-1) - 2f(0) + f(1) = [[= 2 - 2*k]]$ y la tercera igual a la primera.'
+      - texto: 'El mínimo es $[[= 2 - 2*k]]$, así que la segunda línea es `[[res]]`.'
+    paso_clave: 'Una diferencia segunda negativa delata una zona no convexa.'
+ejercicios_papel:
+  - id: cx-papel-logistica
+    enunciado: |
+      La pérdida logística de un ejemplo con etiqueta 1 es $L(w) = \ln(1 + e^{-w})$.
+
+      1. Calculá $L'(w)$ y mostrá que $L'(w) = -\frac{1}{1 + e^{w}}$.
+      2. Calculá $L''(w)$ y mostrá que $L''(w) = \frac{e^{w}}{(1 + e^{w})^2}$.
+      3. Explicá por qué $L''(w) > 0$ para todo $w$: la pérdida es convexa.
+      4. ¿Cuánto vale $L''$ en $w = [[w]]$?
+
+      Escribí $L''([[w]])$ con cuatro decimales.
+    parametros:
+      w: {valores: [-2, -1, 0, 1, 2]}
+    respuestas:
+      - {nombre: d2, etiqueta: "$L''([[w]])$", expr: exp(w) / (1 + exp(w))**2}
+    pistas:
+      - 'Derivá $-\frac{1}{1 + e^{w}} = -(1 + e^{w})^{-1}$ con la regla de la cadena.'
+    solucion:
+      - texto: "$L'(w) = \\frac{-e^{-w}}{1 + e^{-w}} = -\\frac{1}{e^{w} + 1}$."
+      - texto: "$L''(w) = \\frac{e^{w}}{(1 + e^{w})^2}$: numerador y denominador positivos, así que $L'' > 0$."
+      - texto: "$L''([[w]]) = \\frac{e^{[[w]]}}{(1 + e^{[[w]]})^2} \\approx [[= round(exp(w)/(1 + exp(w))**2, 4)]]$. El máximo es $0{,}25$, en $w = 0$."
+    paso_clave: 'Derivada segunda positiva en todo punto: convexa.'

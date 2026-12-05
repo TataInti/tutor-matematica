@@ -1,0 +1,489 @@
+id: no_supervisado_numpy
+titulo: Programar k-means y PCA con NumPy
+objetivos:
+  - Calcular de una vez las distancias entre todos los puntos y todos los centros usando *broadcasting*.
+  - Programar k-means completo (asignar, actualizar, detectar la convergencia) con inicialización k-means++.
+  - Entender por qué k-means necesita variables en escalas comparables y estandarizarlas en código.
+  - Programar PCA con `np.linalg.eigh` (cuidando el orden de los autovalores) y con la SVD, y ver que coinciden.
+  - Comprimir y reconstruir datos con $k$ componentes, y medir el error con los autovalores descartados.
+intuicion: |
+  En las unidades de k-means y PCA viste las ideas: k-means alterna entre asignar cada punto al centro más cercano y mover cada centro al promedio de su grupo; PCA busca las direcciones en las que los datos varían más, que son los autovectores de la matriz de covarianza. Ahora los vas a programar.
+
+  El truco central de esta unidad es pensar **en tablas, no en bucles**. Para k-means hace falta la distancia de cada uno de los $n$ puntos a cada uno de los $k$ centros: una tabla de $n \times k$. En vez de dos `for` anidados, NumPy la arma en una línea con *broadcasting*: le agregás un eje a cada arreglo para que «se crucen». Con esa tabla, asignar es `argmin` por filas.
+
+  PCA es todavía más corto: centrar, calcular la covarianza, pedirle a NumPy los autovalores y autovectores, ordenarlos y proyectar. Pero cada paso tiene una trampa: si no centrás, la primera componente apunta hacia la media; `eigh` devuelve los autovalores de **menor a mayor**; y las variables con unidades grandes dominan todo si no las estandarizás.
+
+  Esa última trampa también la tiene k-means. Los dos algoritmos miden distancias, y una distancia mezcla todas las variables: si una está en miles y otra en unidades, la primera decide sola. Vas a ver un ejemplo donde k-means «falla» sin equivocarse: minimiza perfecto la inercia, pero la inercia está midiendo otra cosa que la que querías.
+bloques:
+  - tipo: tabla
+    titulo: De la idea al código
+    texto: '$X$ tiene forma `(n, d)`; los centros `C`, forma `(k, d)`.'
+    columnas: ['Paso', 'Matemática', 'NumPy']
+    filas:
+      - ['k-means: distancias', '$D_{ij} = \|\mathbf{x}_i - \mathbf{c}_j\|^2$', '`D = ((X[:, None, :] - C[None, :, :]) ** 2).sum(axis=2)`']
+      - ['k-means: asignar', '$g_i = \arg\min_j D_{ij}$', '`etiquetas = D.argmin(axis=1)`']
+      - ['k-means: actualizar', '$\mathbf{c}_j = $ promedio del grupo $j$', '`X[etiquetas == j].mean(axis=0)`']
+      - ['k-means: inercia', '$J = \sum_i \min_j D_{ij}$', '`D.min(axis=1).sum()`']
+      - ['PCA: centrar', '$X_c = X - \bar{\mathbf{x}}$', '`Xc = X - X.mean(axis=0)`']
+      - ['PCA: covarianza', '$\Sigma = \frac{1}{n-1}X_c^\top X_c$', '`C = Xc.T @ Xc / (n - 1)`']
+      - ['PCA: componentes', '$\Sigma\mathbf{v} = \lambda\mathbf{v}$', '`lam, V = np.linalg.eigh(C)` (y ordenar)']
+      - ['PCA: proyectar', '$Z = X_c W_k$', '`Z = Xc @ V[:, :k]`']
+    nota: '`X[:, None, :]` tiene forma `(n, 1, d)` y `C[None, :, :]`, forma `(1, k, d)`. Al restarlos, NumPy estira los ejes de tamaño 1 y el resultado tiene forma `(n, k, d)`: todas las restas punto menos centro.'
+  - tipo: formula
+    titulo: Distancias sin armar el arreglo de tres ejes
+    latex: 'D_{ij} = \|\ca{\mathbf{x}_i}\|^2 - 2\,\ca{\mathbf{x}_i} \cdot \cb{\mathbf{c}_j} + \|\cb{\mathbf{c}_j}\|^2'
+    lectura: '«la distancia al cuadrado entre el punto i y el centro j es la norma al cuadrado del punto, menos dos veces el producto escalar, más la norma al cuadrado del centro».'
+    partes:
+      - {simbolo: '\mathbf{x}_i', color: a, significado: 'La fila $i$ de $X$. Las normas de todas las filas: `(X ** 2).sum(axis=1)`, forma `(n,)`.'}
+      - {simbolo: '\mathbf{c}_j', color: b, significado: 'El centro $j$. Todos los productos escalares de una vez: `X @ C.T`, forma `(n, k)`.'}
+    cuando: 'con muchos datos. El arreglo `(n, k, d)` del broadcasting puede no entrar en memoria (un millón de puntos, 100 centros y 50 variables son 5 mil millones de números). Esta fórmula solo arma tablas de `(n, k)`: `D = (X ** 2).sum(axis=1)[:, None] - 2 * X @ C.T + (C ** 2).sum(axis=1)[None, :]`.'
+  - tipo: datos
+    titulo: Cuando la distancia mide otra cosa
+    texto: 'Dos grupos bien separados: uno abajo y otro arriba. Pero cada grupo está muy estirado a lo ancho: la variable horizontal tiene un desvío de 2,2 y la separación vertical entre los grupos es de solo 2. Probá k-means con $k = 2$.'
+    x: [-6, 6]
+    y: [-6, 6]
+    datos:
+      grupos:
+        - {n: 50, mx: 0, my: -1, sx: 2.2, sy: 0.3}
+        - {n: 50, mx: 0, my: 1, sx: 2.2, sy: 0.3}
+      semilla: 4
+    parametros:
+      - {nombre: k, etiqueta: 'k (grupos)', min: 1, max: 4, paso: 1, valor: 2}
+    modelo: {tipo: kmeans, k: 'k'}
+    formula: '\text{iteración } [[iteracion]] \qquad J = [[inercia|1]]'
+    consigna: 'Apretá «Repetir hasta que nada cambie» y esperá a que se detenga. Probá varias veces con «Otros centros iniciales»: k-means termina siempre cortando en izquierda y derecha, con $J \approx 305$, y no en abajo y arriba, que es lo que ve tu ojo. ¿Se equivocó? No: el corte de abajo y arriba tendría $J$ cerca de 500, porque cada grupo conserva todo su ancho. k-means encuentra la partición con menos inercia; el problema es que, con la variable horizontal tan extendida, la inercia premia partir a lo ancho. El programa de más abajo lo arregla estandarizando.'
+  - tipo: codigo
+    titulo: Distancias de todos contra todos
+    texto: 'Tres puntos y dos centros. Seguí las formas en el panel de variables.'
+    codigo: |
+      import numpy as np
+
+      X = np.array([[0.0, 0.0], [1.0, 2.0], [4.0, 4.0]])
+      C = np.array([[0.0, 1.0], [4.0, 3.0]])
+      dif = X[:, None, :] - C[None, :, :]  # forma (3, 2, 2)
+      D = (dif ** 2).sum(axis=2)  # forma (3, 2): fila = punto, columna = centro
+      etiquetas = D.argmin(axis=1)
+      print(D)
+      print("etiquetas:", etiquetas)
+      print("inercia:", D.min(axis=1).sum())
+      D2 = (X ** 2).sum(axis=1)[:, None] - 2 * X @ C.T + (C ** 2).sum(axis=1)[None, :]
+      print("con la fórmula expandida:", np.allclose(D, D2))
+    consigna: 'La fila 0 de `D` tiene las distancias al cuadrado del punto $(0;\ 0)$ a los dos centros: 1 y 25. Los dos primeros puntos quedan con el centro 0 y el tercero con el centro 1. La fórmula expandida da la misma tabla sin armar el arreglo de tres ejes.'
+  - tipo: codigo
+    titulo: k-means completo, con k-means++
+    texto: 'La función repite asignar y actualizar hasta que ninguna etiqueta cambia. Los centros iniciales se eligen al azar (`plus=False`) o con k-means++, que sortea cada centro nuevo con probabilidad proporcional a su distancia al cuadrado a los ya elegidos.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      def kmeans(X, k, semilla=0, plus=True, max_iter=100):
+          rng = np.random.default_rng(semilla)
+          if plus:
+              # k-means++: cada centro nuevo se sortea con probabilidad proporcional a la distancia²
+              centros = [X[rng.integers(len(X))]]
+              for _ in range(1, k):
+                  d2 = ((X[:, None, :] - np.array(centros)[None, :, :]) ** 2).sum(axis=2).min(axis=1)
+                  centros.append(X[rng.choice(len(X), p=d2 / d2.sum())])
+              centros = np.array(centros)
+          else:
+              centros = X[rng.choice(len(X), k, replace=False)]  # k puntos al azar
+          etiquetas = np.full(len(X), -1)
+          for it in range(1, max_iter + 1):
+              D = ((X[:, None, :] - centros[None, :, :]) ** 2).sum(axis=2)  # (n, k)
+              nuevas = D.argmin(axis=1)
+              if np.array_equal(nuevas, etiquetas):
+                  break  # nada cambió: convergió
+              etiquetas = nuevas
+              centros = np.array([X[etiquetas == j].mean(axis=0) if np.any(etiquetas == j) else centros[j] for j in range(k)])
+          inercia = D[np.arange(len(X)), etiquetas].sum()
+          return centros, etiquetas, inercia, it
+
+      rng = np.random.default_rng(0)
+      medias = np.array([[-3, -2], [3, -2], [-3, 2], [3, 2], [0, 0]])
+      X = np.vstack([m + 0.5 * rng.normal(size=(30, 2)) for m in medias])
+
+      azar = np.array([kmeans(X, 5, semilla=s, plus=False)[2] for s in range(8)])
+      masmas = np.array([kmeans(X, 5, semilla=s)[2] for s in range(8)])
+      print("inercia, inicio al azar:", azar.round(1))
+      print("inercia, k-means++:     ", masmas.round(1))
+      print("codo:", np.array([kmeans(X, k)[2] for k in range(1, 9)]).round(1))
+    consigna: 'Hay 5 grupos. Con inicios al azar, 2 de 8 corridas quedan atrapadas en una solución mala (inercia 246 o 253 en vez de 75): dos centros se reparten un grupo y uno solo se queda con dos. k-means++ falla menos (1 de 8) pero no nunca: por eso en la práctica se corre varias veces y se queda la de menor inercia. El codo aparece en $k = 5$: de 259 a 75, y después casi nada. Fijate el caso de un grupo vacío: si a un centro no le toca ningún punto, se queda donde estaba.'
+  - tipo: codigo
+    titulo: Estandarizar antes de agrupar
+    texto: 'Datos como los del gráfico de arriba (con 100 puntos por grupo), generados con NumPy. El «acuerdo» es la proporción de puntos que k-means pone en su grupo verdadero (probando las dos maneras de numerar los grupos).'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      def kmeans2(X, semilla=0):
+          rng = np.random.default_rng(semilla)
+          centros = X[rng.choice(len(X), 2, replace=False)]
+          for _ in range(100):
+              etiquetas = ((X[:, None, :] - centros[None, :, :]) ** 2).sum(axis=2).argmin(axis=1)
+              nuevos = np.array([X[etiquetas == j].mean(axis=0) for j in range(2)])
+              if np.allclose(nuevos, centros):
+                  break
+              centros = nuevos
+          return etiquetas
+
+      rng = np.random.default_rng(1)
+      n = 100
+      grupo = np.repeat([0, 1], n)  # los grupos de verdad: abajo y arriba
+      X = np.column_stack([rng.normal(0, 2.2, 2 * n), np.where(grupo == 1, 1.0, -1.0) + rng.normal(0, 0.3, 2 * n)])
+
+      def acuerdo(etiquetas):
+          # el número de cada grupo es arbitrario: se prueba con las dos correspondencias
+          return max(np.mean(etiquetas == grupo), np.mean(etiquetas != grupo))
+
+      Z = (X - X.mean(axis=0)) / X.std(axis=0)
+      print("desvíos de las columnas:", X.std(axis=0).round(2))
+      print("acuerdo sin estandarizar:", np.array([acuerdo(kmeans2(X, s)) for s in range(4)]).round(2))
+      print("acuerdo estandarizando:  ", np.array([acuerdo(kmeans2(Z, s)) for s in range(4)]).round(2))
+    consigna: 'Sin estandarizar, 3 de 4 inicios dan un acuerdo de 0,52: una moneda. Cortaron a lo ancho. Al dividir cada columna por su desvío, las dos variables pesan lo mismo, la separación vertical pasa a dominar y los 4 inicios encuentran los grupos de verdad. Ojo: estandarizar no siempre es lo correcto. Si las variables ya están en las mismas unidades y sus escalas importan (por ejemplo, coordenadas en un mapa), conviene dejarlas como están.'
+  - tipo: ejemplo_resuelto
+    titulo: PCA de una covarianza de 2 × 2
+    enunciado: 'Los datos centrados tienen covarianza $\Sigma = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$. Encontrá las componentes principales y la varianza explicada por la primera.'
+    pasos:
+      - texto: 'Autovalores: las raíces de $\det(\Sigma - \lambda I) = 0$.'
+        formula: '(2 - \lambda)^2 - 1 = 0 \quad\Rightarrow\quad \lambda_1 = 3,\ \lambda_2 = 1'
+      - texto: 'Autovectores (con norma 1).'
+        formula: '\lambda_1 = 3:\ \mathbf{v}_1 = \tfrac{1}{\sqrt{2}}(1;\ 1) \qquad \lambda_2 = 1:\ \mathbf{v}_2 = \tfrac{1}{\sqrt{2}}(1;\ -1)'
+        por_que: 'Las dos variables están correlacionadas positivamente: varían más juntas, en la diagonal.'
+      - texto: 'Varianza explicada.'
+        formula: '\frac{\lambda_1}{\lambda_1 + \lambda_2} = \frac{3}{4} = 75\,\%'
+    resultado: '`np.linalg.eigh` devolvería `[1., 3.]`: en orden **creciente**. Por eso, en el código, se invierte el orden antes de tomar las primeras componentes. Además, el signo de un autovector es arbitrario: $-\mathbf{v}_1$ es igual de válido.'
+  - tipo: codigo
+    titulo: PCA con eigh
+    texto: 'Cinco puntos en el plano, casi sobre una recta.'
+    codigo: |
+      import numpy as np
+
+      X = np.array([[2.0, 1.0], [3.0, 3.0], [4.0, 3.0], [5.0, 5.0], [6.0, 6.0]])
+      media = X.mean(axis=0)
+      Xc = X - media  # centrar es obligatorio
+      C = Xc.T @ Xc / (len(X) - 1)  # matriz de covarianza
+      lam, V = np.linalg.eigh(C)  # eigh: para matrices simétricas, en orden CRECIENTE
+      orden = np.argsort(lam)[::-1]
+      lam, V = lam[orden], V[:, orden]
+      print("autovalores:", lam.round(3))
+      print("varianza explicada:", (lam / lam.sum()).round(3))
+      print("primera componente:", V[:, 0].round(3))
+      z = Xc @ V[:, 0]  # coordenada de cada dato sobre la componente 1
+      print("coordenadas:", z.round(2))
+    consigna: 'La primera componente explica el 98,7 % de la varianza: los puntos están casi alineados en la dirección $(0{,}63;\ 0{,}78)$. Las coordenadas `z` resumen cada punto con un solo número, y suman 0 porque los datos están centrados. Si sacás el `[::-1]`, la «primera» componente sería la de varianza 0,08.'
+  - tipo: formula
+    titulo: Comprimir y reconstruir
+    latex: '\hat{\mathbf{x}} = \bar{\mathbf{x}} + \cb{W_k}\,\cb{W_k}^\top(\mathbf{x} - \bar{\mathbf{x}}) \qquad \frac{1}{n-1}\sum_{i} \|\mathbf{x}_i - \hat{\mathbf{x}}_i\|^2 = \sum_{j > k} \ca{\lambda_j}'
+    lectura: '«la reconstrucción es la media más la proyección sobre las primeras k componentes; su error cuadrático, dividido por n menos uno, es la suma de los autovalores que se descartaron».'
+    partes:
+      - {simbolo: 'W_k', color: b, significado: 'Las $k$ primeras componentes como columnas: forma `(d, k)`. $W_k^\top(\mathbf{x} - \bar{\mathbf{x}})$ son los $k$ números que guardás; multiplicar por $W_k$ vuelve a $d$ dimensiones.'}
+      - {simbolo: '\lambda_j', color: a, significado: 'La varianza en la dirección $j$. La que no guardás es exactamente lo que perdés.'}
+    cuando: 'para decidir cuántas componentes guardar: se mira la varianza explicada acumulada y se elige el menor $k$ que pierde poco.'
+  - tipo: codigo
+    titulo: PCA con la SVD y reconstrucción
+    texto: '300 ejemplos con 6 variables que en realidad salen de 2 factores ocultos, más un poco de ruido. La SVD de los datos centrados da las mismas componentes sin armar la covarianza.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      np.set_printoptions(suppress=True)  # sin notación científica
+
+      # 300 ejemplos con 6 variables que en realidad dependen de 2 factores ocultos
+      rng = np.random.default_rng(2)
+      n = 300
+      factores = rng.normal(size=(n, 2)) * [3, 1.5]
+      mezcla = rng.normal(size=(2, 6))
+      X = factores @ mezcla + 0.3 * rng.normal(size=(n, 6)) + 10
+
+      Xc = X - X.mean(axis=0)
+      lam = np.sort(np.linalg.eigvalsh(np.cov(Xc.T)))[::-1]
+      U, s, Vt = np.linalg.svd(Xc, full_matrices=False)  # Xc = U diag(s) Vt
+      print("autovalores de la covarianza:", lam.round(3))
+      print("s² / (n - 1) de la SVD:      ", (s ** 2 / (n - 1)).round(3))
+      print("varianza explicada acumulada:", (np.cumsum(lam) / lam.sum()).round(3))
+
+      for k in [1, 2, 3]:
+          Wk = Vt[:k].T  # (6, k): las k primeras componentes
+          Xrec = (Xc @ Wk) @ Wk.T + X.mean(axis=0)  # comprimir a k números y volver
+          error = np.sum((X - Xrec) ** 2) / (n - 1)
+          print("k =", k, "| error de reconstrucción:", round(error, 3), "| suma de autovalores descartados:", round(lam[k:].sum(), 3))
+    consigna: 'Los autovalores de la covarianza y los $s^2 / (n - 1)$ de la SVD coinciden. Las dos primeras componentes explican el 99,6 %: los 6 números de cada ejemplo se pueden guardar como 2 casi sin perder nada. El error de reconstrucción es **exactamente** la suma de los autovalores descartados. Con $k = 3$ casi no mejora: la tercera componente es solo ruido. En la práctica se usa la SVD, que es más precisa numéricamente.'
+ejemplo_vida:
+  titulo: La foto de un objeto
+  texto: 'Para mandarle a alguien la foto de una silla, elegís el ángulo desde donde se entiende mejor: de frente se ven las patas y el respaldo; desde arriba, solo un cuadrado. PCA hace lo mismo con datos: busca el «ángulo» desde donde los datos se ven más desparramados, y guarda esa foto de menos dimensiones. La parte que no sale en la foto es el error de reconstrucción.'
+  calculo: '\text{varianza explicada} = \frac{\lambda_1 + \lambda_2}{\lambda_1 + \cdots + \lambda_d}'
+ejemplo_empresa:
+  titulo: Segmentar clientes sin que mande una sola variable
+  texto: 'Una tienda online agrupó a sus clientes con k-means usando el gasto anual (en pesos, con valores de cientos de miles) y la cantidad de visitas por mes (entre 1 y 30). Los cuatro grupos salieron cortados solo por gasto: las visitas no influían porque sus diferencias eran diminutas comparadas con las del gasto. Después de estandarizar, aparecieron grupos útiles, como «visita mucho pero compra poco» (buenos candidatos para un descuento). Para mostrarlos en una presentación, proyectaron las 12 variables finales en las dos primeras componentes principales.'
+  calculo: 'z_{\text{gasto}} = \frac{\text{gasto} - \overline{\text{gasto}}}{s_{\text{gasto}}} \qquad z_{\text{visitas}} = \frac{\text{visitas} - \overline{\text{visitas}}}{s_{\text{visitas}}}'
+errores_comunes:
+  - error: 'Usar los autovectores de `np.linalg.eigh` en el orden en que vienen.'
+    correccion: '`eigh` los devuelve con los autovalores de menor a mayor. Hay que ordenar de mayor a menor (`np.argsort(lam)[::-1]`) y reordenar las **columnas** de `V`.'
+  - error: 'Tomar las filas de `V` como autovectores.'
+    correccion: 'En `eigh`, los autovectores son las columnas: `V[:, 0]`. En la SVD, `Vt` ya viene traspuesta: ahí son las filas, `Vt[0]`.'
+  - error: 'Hacer PCA sin centrar los datos.'
+    correccion: 'La primera «componente» termina apuntando hacia la media de los datos, no en la dirección de mayor varianza.'
+  - error: 'Agrupar o hacer PCA con variables en escalas muy distintas.'
+    correccion: 'Las dos técnicas usan distancias o varianzas: la variable con números más grandes domina. Si las unidades no son comparables, estandarizá primero.'
+  - error: 'Correr k-means una sola vez y confiar en el resultado.'
+    correccion: 'Puede quedar atrapado en un mínimo local. Se corre con varios inicios (mejor con k-means++) y se queda la solución de menor inercia.'
+resumen:
+  - 'Distancias de todos contra todos: `((X[:, None, :] - C[None, :, :]) ** 2).sum(axis=2)`, forma `(n, k)`.'
+  - 'k-means: `argmin` por filas, promedio por grupo, repetir hasta que nada cambie; varios inicios con k-means++.'
+  - 'k-means y PCA dependen de la escala: estandarizar cuando las unidades no son comparables.'
+  - 'PCA: centrar, covarianza, `eigh`, **ordenar de mayor a menor**, proyectar con `Xc @ V[:, :k]`.'
+  - 'Con la SVD de los datos centrados: componentes = filas de `Vt`, autovalores = $s^2 / (n - 1)$.'
+  - 'Error de reconstrucción con $k$ componentes = suma de los autovalores descartados.'
+items_opcion_multiple:
+  - id: ns-01
+    pregunta: 'Si `X` tiene forma `(100, 3)` y `C` tiene forma `(4, 3)`, ¿qué forma tiene `X[:, None, :] - C[None, :, :]`?'
+    opciones:
+      - {id: a, texto: '`(100, 4, 3)`'}
+      - {id: b, texto: '`(100, 4)`', por_que: 'Esa es la forma después de sumar sobre el último eje (`.sum(axis=2)`).'}
+      - {id: c, texto: '`(100, 3)`', por_que: 'Se cruzan los 100 puntos con los 4 centros: aparece un eje nuevo.'}
+      - {id: d, texto: 'Da error porque 100 y 4 no coinciden.', por_que: 'Con los `None`, los ejes que no coinciden tienen tamaño 1 en uno de los dos arreglos y se estiran.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '`(100, 1, 3)` menos `(1, 4, 3)` da `(100, 4, 3)`: la resta de cada punto con cada centro, en cada coordenada.'
+  - id: ns-02
+    pregunta: 'Hiciste `lam, V = np.linalg.eigh(C)` con una covarianza de $5 \times 5$. ¿Cuál es la primera componente principal?'
+    opciones:
+      - {id: a, texto: '`V[:, -1]`, la última columna, porque los autovalores vienen de menor a mayor.'}
+      - {id: b, texto: '`V[:, 0]`', por_que: 'Esa es la dirección de **menor** varianza: `eigh` ordena de menor a mayor.'}
+      - {id: c, texto: '`V[0]`', por_que: 'Los autovectores son las columnas, no las filas.'}
+      - {id: d, texto: '`V[-1]`', por_que: 'Es una fila: los autovectores son las columnas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Por eso se reordena con `np.argsort(lam)[::-1]` antes de usarlos.'
+  - id: ns-03
+    pregunta: '¿Por qué se corre k-means varias veces con distintos centros iniciales?'
+    opciones:
+      - {id: a, texto: 'Porque puede terminar en un mínimo local; se queda la corrida de menor inercia.'}
+      - {id: b, texto: 'Porque cada corrida da grupos más chicos.', por_que: 'La cantidad de grupos es siempre $k$; cambia la calidad de la partición.'}
+      - {id: c, texto: 'Para promediar los centros de todas las corridas.', por_que: 'Los grupos pueden venir numerados distinto en cada corrida: promediar no tiene sentido. Se elige la mejor.'}
+      - {id: d, texto: 'Porque k-means no converge.', por_que: 'Siempre converge (la inercia no puede bajar para siempre), pero no siempre al mejor resultado.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Cada paso baja la inercia, pero el punto de llegada depende del inicio.'
+  - id: ns-04
+    pregunta: 'Alguien hace PCA sin centrar los datos, que tienen media lejos del origen. ¿Qué pasa?'
+    opciones:
+      - {id: a, texto: 'La primera componente apunta aproximadamente hacia la media, no hacia donde los datos varían más.'}
+      - {id: b, texto: 'Nada: la covarianza ya centra.', por_que: 'La fórmula `Xc.T @ Xc` solo es la covarianza si `Xc` está centrada. `np.cov` sí centra; la cuenta a mano, no.'}
+      - {id: c, texto: 'Los autovalores salen negativos.', por_que: '$X^\top X$ siempre tiene autovalores mayores o iguales a 0.'}
+      - {id: d, texto: 'Da error.', por_que: 'Corre sin errores: el resultado está mal pero no avisa.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Sin centrar, $X^\top X$ mezcla la dispersión con la posición de la nube, y la posición suele dominar.'
+  - id: ns-05
+    pregunta: 'Con la SVD de los datos centrados, $X_c = U\,\mathrm{diag}(\mathbf{s})\,V^\top$ y $n = 101$ ejemplos, el primer valor singular es $s_1 = 30$. ¿Cuánto vale el primer autovalor de la covarianza?'
+    opciones:
+      - {id: a, texto: '$\frac{30^2}{100} = 9$'}
+      - {id: b, texto: '30', por_que: 'Los valores singulares están al cuadrado en $X_c^\top X_c = V\,\mathrm{diag}(\mathbf{s}^2)\,V^\top$.'}
+      - {id: c, texto: '$\frac{30}{100} = 0{,}3$', por_que: 'Falta elevar al cuadrado.'}
+      - {id: d, texto: '900', por_que: 'Falta dividir por $n - 1$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\Sigma = \frac{1}{n-1}X_c^\top X_c = V\,\mathrm{diag}\!\left(\frac{\mathbf{s}^2}{n-1}\right)V^\top$.'
+ejercicios:
+  - id: ns-distancias
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      X = np.array([ [ [[a]], [[b]] ], [0, 0] ])
+      C = np.array([ [1, 1], [ [[c]], [[d]] ] ])
+      D = ((X[:, None, :] - C[None, :, :]) ** 2).sum(axis=2)
+      print(D[0, 0])
+      print(D[0, 1])
+      ```
+    parametros:
+      a: {min: -2, max: 4}
+      b: {min: -1, max: 5}
+      c: {min: 2, max: 6}
+      d: {min: -3, max: 3}
+    respuestas:
+      - {nombre: d00, etiqueta: 'Primera línea', expr: (a - 1)**2 + (b - 1)**2}
+      - {nombre: d01, etiqueta: 'Segunda línea', expr: (a - c)**2 + (b - d)**2}
+    pistas:
+      - '`D[i, j]` es la distancia al cuadrado entre la fila $i$ de `X` y la fila $j$ de `C`.'
+    solucion:
+      - formula: 'D_{00} = ([[a]] - 1)^2 + ([[b]] - 1)^2 = [[= (a - 1)**2 + (b - 1)**2]] \qquad D_{01} = ([[a]] - [[c]])^2 + ([[b]] - ([[d]]))^2 = [[= (a - c)**2 + (b - d)**2]]'
+    paso_clave: 'Fila = punto, columna = centro.'
+  - id: ns-centros
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Es el paso de actualizar de k-means.)
+
+      ```python
+      import numpy as np
+
+      x = np.array([[[x1]], [[x2]], [[x3]], [[x4]], [[x5]]])
+      etiquetas = np.array([0, 0, 1, 1, 1])
+      centros = np.array([x[etiquetas == j].mean() for j in range(2)])
+      print(centros[0])
+      print(centros[1])
+      ```
+    parametros:
+      x1: {min: 0, max: 3}
+      x2: {min: 1, max: 4}
+      x3: {min: 5, max: 9}
+      x4: {min: 6, max: 10}
+      x5: {min: 8, max: 12}
+    respuestas:
+      - {nombre: c0, etiqueta: 'Primera línea', expr: (x1 + x2)/2}
+      - {nombre: c1, etiqueta: 'Segunda línea', expr: (x3 + x4 + x5)/3}
+    pistas:
+      - '`x[etiquetas == j]` son los puntos del grupo $j$.'
+    solucion:
+      - formula: 'c_0 = \frac{[[x1]] + [[x2]]}{2} = [[= (x1 + x2)/2]] \qquad c_1 = \frac{[[x3]] + [[x4]] + [[x5]]}{3} \approx [[= round((x3 + x4 + x5)/3, 4)]]'
+    paso_clave: 'Cada centro se mueve al promedio de su grupo.'
+  - id: ns-inercia
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      x = np.array([[[a]], [[b]], [[c]], [[d]]])
+      centros = np.array([[[m]], [[q]]])
+      D = (x[:, None] - centros[None, :]) ** 2
+      print(D.min(axis=1).sum())
+      ```
+    parametros:
+      a: {min: 0, max: 3}
+      b: {min: 1, max: 4}
+      c: {min: 8, max: 11}
+      d: {min: 9, max: 12}
+      m: {valores: [1, 2]}
+      q: {valores: [9, 10]}
+    respuestas:
+      - {nombre: J, etiqueta: 'Inercia', expr: (a - m)**2 + (b - m)**2 + (c - q)**2 + (d - q)**2}
+    pistas:
+      - 'Para cada punto, la distancia al cuadrado a su centro **más cercano**. Los dos primeros están cerca de $[[m]]$ y los dos últimos, de $[[q]]$.'
+    solucion:
+      - formula: 'J = ([[a]] - [[m]])^2 + ([[b]] - [[m]])^2 + ([[c]] - [[q]])^2 + ([[d]] - [[q]])^2 = [[= (a - m)**2 + (b - m)**2 + (c - q)**2 + (d - q)**2]]'
+    paso_clave: 'La inercia suma, para cada punto, la distancia al cuadrado a su centro.'
+  - id: ns-cov
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      x = np.array([[[a]], [[b]], [[c]]])
+      y = np.array([0, 2, 4])
+      S = np.cov(x, y)
+      print(S[0, 0])
+      print(S[0, 1])
+      ```
+    parametros:
+      a: {min: 1, max: 4}
+      b: {min: 2, max: 6}
+      c: {min: 4, max: 9}
+    derivados:
+      mx: (a + b + c)/3
+    respuestas:
+      - {nombre: vx, etiqueta: 'Primera línea (varianza de x)', expr: ((a - mx)**2 + (b - mx)**2 + (c - mx)**2)/2}
+      - {nombre: cxy, etiqueta: 'Segunda línea (covarianza)', expr: c - a}
+    pistas:
+      - '`np.cov` centra los datos y divide por $n - 1 = 2$.'
+      - 'La media de `y` es 2, así que sus desvíos son $-2$, $0$ y $2$.'
+    solucion:
+      - formula: '\bar{x} \approx [[= round(mx, 4)]] \qquad s_x^2 = \frac{\sum (x_i - \bar{x})^2}{2} \approx [[= round(((a - mx)**2 + (b - mx)**2 + (c - mx)**2)/2, 4)]]'
+      - formula: 's_{xy} = \frac{([[a]] - \bar{x})(-2) + ([[b]] - \bar{x}) \cdot 0 + ([[c]] - \bar{x}) \cdot 2}{2} = [[c]] - [[a]] = [[= c - a]]'
+    paso_clave: '`np.cov(x, y)` devuelve la matriz de $2 \times 2$ con las varianzas en la diagonal.'
+  - id: ns-varianza
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      lam = np.array([[[l4]], [[l3]], [[l2]], [[l1]]])  # como los devuelve eigh: de menor a mayor
+      lam = lam[::-1]
+      print(lam[0] / lam.sum())
+      print(lam[:2].sum() / lam.sum())
+      ```
+    parametros:
+      l1: {valores: [10, 12, 15, 20]}
+      l2: {min: 4, max: 8}
+      l3: {min: 1, max: 3}
+      l4: {min: 0, max: 1}
+    respuestas:
+      - {nombre: v1, etiqueta: 'Primera línea', expr: l1/(l1 + l2 + l3 + l4)}
+      - {nombre: v2, etiqueta: 'Segunda línea', expr: (l1 + l2)/(l1 + l2 + l3 + l4)}
+    pistas:
+      - 'Después de `[::-1]`, el primer autovalor es el mayor: $[[l1]]$.'
+    solucion:
+      - formula: '\frac{[[l1]]}{[[= l1 + l2 + l3 + l4]]} \approx [[= round(l1/(l1 + l2 + l3 + l4), 4)]] \qquad \frac{[[l1]] + [[l2]]}{[[= l1 + l2 + l3 + l4]]} \approx [[= round((l1 + l2)/(l1 + l2 + l3 + l4), 4)]]'
+    paso_clave: 'Varianza explicada por las $k$ primeras = suma de sus autovalores / suma de todos.'
+  - id: ns-proyeccion
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Redondeá a 4 decimales.)
+
+      ```python
+      import numpy as np
+
+      w = np.array([3, 4]) / 5  # la primera componente, con norma 1
+      media = np.array([[[m1]], [[m2]]])
+      x = np.array([[[a]], [[b]]])
+      z = (x - media) @ w
+      print(round(z, 4))
+      print(round(np.sum((x - media - z * w) ** 2), 4))
+      ```
+    parametros:
+      m1: {min: 1, max: 3}
+      m2: {min: 1, max: 3}
+      a: {min: 2, max: 8}
+      b: {min: 0, max: 7}
+    derivados:
+      z: (3*(a - m1) + 4*(b - m2))/5
+    respuestas:
+      - {nombre: zz, etiqueta: 'Primera línea (coordenada)', expr: z}
+      - {nombre: err, etiqueta: 'Segunda línea (error de reconstrucción)', expr: (a - m1)**2 + (b - m2)**2 - z**2}
+    pistas:
+      - 'Centrá: $\mathbf{x} - \bar{\mathbf{x}} = ([[= a - m1]];\ [[= b - m2]])$. La coordenada es el producto escalar con $\mathbf{w} = (0{,}6;\ 0{,}8)$.'
+      - 'Por Pitágoras, el error es $\|\mathbf{x} - \bar{\mathbf{x}}\|^2 - z^2$.'
+    solucion:
+      - formula: 'z = 0{,}6 \cdot ([[= a - m1]]) + 0{,}8 \cdot ([[= b - m2]]) = [[= z]]'
+      - formula: '\|\mathbf{x} - \bar{\mathbf{x}}\|^2 - z^2 = [[= (a - m1)**2 + (b - m2)**2]] - ([[= z]])^2 = [[= (a - m1)**2 + (b - m2)**2 - z**2]]'
+    paso_clave: 'Proyectar: centrar y hacer el producto escalar con la componente; lo que no se proyecta es el error.'
+ejercicios_papel:
+  - id: ns-papel-iteracion
+    ejecutar: true
+    enunciado: |
+      En papel: hacé una iteración de k-means (asignar y actualizar) y calculá lo que imprime el programa.
+
+      ```python
+      import numpy as np
+
+      x = np.array([[[x1]], [[x2]], [[x3]], [[x4]], [[x5]], [[x6]]])
+      centros = np.array([2, 7])
+      etiquetas = np.abs(x[:, None] - centros[None, :]).argmin(axis=1)
+      centros = np.array([x[etiquetas == j].mean() for j in range(2)])
+      print(centros[1])
+      ```
+
+      1. Asigná cada punto al centro más cercano (2 o 7). El punto medio entre los centros es 4,5.
+      2. Calculá el promedio de cada grupo (el programa imprime el del segundo).
+    parametros:
+      x1: {valores: [0, 1]}
+      x2: {valores: [2, 3]}
+      x3: {valores: [4, 5]}
+      x4: {valores: [6, 7]}
+      x5: {valores: [8, 9]}
+      x6: {valores: [10, 11]}
+    derivados:
+      va: 5 - x3
+      n0: 2 + va
+    respuestas:
+      - {nombre: c1, etiqueta: 'Nuevo centro del grupo 1', expr: (x4 + x5 + x6 + (1 - va)*x3)/(6 - n0)}
+    pistas:
+      - 'Todo lo que está por debajo de 4,5 va con el centro 2; lo demás, con el 7. Fijate de qué lado queda $[[x3]]$.'
+    solucion:
+      - texto: 'El punto $[[x3]]$ queda con el centro $[[= 2 + 5*(1 - va)]]$. El grupo del centro 2 tiene $[[n0]]$ puntos y el del centro 7, $[[= 6 - n0]]$.'
+      - formula: 'c_0 = \frac{\text{suma del grupo}}{[[n0]]} = \frac{[[= x1 + x2 + va*x3]]}{[[n0]]} \approx [[= round((x1 + x2 + va*x3)/n0, 4)]] \qquad c_1 = \frac{[[= x4 + x5 + x6 + (1 - va)*x3]]}{[[= 6 - n0]]} \approx [[= round((x4 + x5 + x6 + (1 - va)*x3)/(6 - n0), 4)]]'
+    paso_clave: 'Asignar por el punto medio entre los centros y promediar cada grupo.'

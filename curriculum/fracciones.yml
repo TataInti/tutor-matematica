@@ -1,0 +1,257 @@
+id: fracciones
+titulo: Fracciones y operaciones
+objetivos:
+  - Entender qué significa una fracción como «partes iguales de un entero».
+  - Reconocer fracciones equivalentes y simplificar hasta la fracción irreducible.
+  - Sumar, restar, multiplicar y dividir fracciones.
+  - Calcular una fracción de una cantidad.
+intuicion: |
+  Ya viste que una fracción dice **qué parte de un entero** tomamos: si cortás una pizza en 4 porciones iguales y comés 3, comiste $\frac{3}{4}$ de la pizza. En esta unidad aprendemos a **hacer cuentas** con fracciones.
+
+  - El número de **abajo** (denominador) dice en cuántas partes iguales se cortó el entero.
+  - El número de **arriba** (numerador) dice cuántas de esas partes tomamos.
+
+  Todo lo demás (simplificar, sumar, multiplicar) sale de esta idea.
+bloques:
+  - tipo: fraccion
+    titulo: Mirá la fracción
+    modo: barra
+    numerador: 3
+    denominador: 4
+    max: 12
+    consigna: 'Mové el numerador y el denominador. Después probá «dividir cada parte en k»: la parte pintada **no cambia**, aunque los números sí.'
+  - tipo: formula
+    titulo: Fracciones equivalentes
+    latex: '\frac{\ca{a}}{\cb{b}} = \frac{\ca{a} \cdot \cc{k}}{\cb{b} \cdot \cc{k}}'
+    lectura: «a sobre b es igual a a por k sobre b por k».
+    partes:
+      - {simbolo: 'a', color: a, significado: 'Numerador: cuántas partes tomo.'}
+      - {simbolo: 'b', color: b, significado: 'Denominador: en cuántas partes iguales corté el entero. Nunca puede ser 0.'}
+      - {simbolo: 'k', color: c, significado: 'Cualquier número distinto de 0. Multiplicar (o dividir) arriba y abajo por el mismo número no cambia el valor.'}
+    cuando: 'para **simplificar** (dividir arriba y abajo por un mismo número) o para conseguir **el mismo denominador** antes de sumar.'
+  - tipo: ejemplo_resuelto
+    titulo: 'Simplificar $\frac{12}{18}$'
+    enunciado: Simplificá $\frac{12}{18}$ hasta que no se pueda más (fracción irreducible).
+    pasos:
+      - texto: Busco un número que divida a 12 y a 18. El más grande es el 6 (el máximo común divisor).
+        por_que: 'Los divisores de 12 son 1, 2, 3, 4, 6, 12 y los de 18 son 1, 2, 3, 6, 9, 18. El mayor que comparten es 6.'
+      - texto: Divido arriba y abajo por 6.
+        formula: '\frac{12}{18} = \frac{12 \div 6}{18 \div 6} = \frac{2}{3}'
+      - texto: Compruebo que 2 y 3 no tienen divisores comunes (salvo el 1). Listo.
+    resultado: '$\frac{2}{3}$'
+  - tipo: formula
+    titulo: Sumar y restar fracciones
+    latex: '\frac{\ca{a}}{\cb{b}} + \frac{\ca{c}}{\cb{d}} = \frac{\ca{a} \cdot \cb{d} + \ca{c} \cdot \cb{b}}{\cb{b} \cdot \cb{d}}'
+    lectura: «para sumar, primero llevo las dos fracciones al mismo denominador».
+    partes:
+      - {simbolo: 'b \cdot d', color: b, significado: 'Un denominador común: en esas partes se pueden cortar los dos enteros. También sirve el mínimo común múltiplo, que da números más chicos.'}
+      - {simbolo: 'a \cdot d', color: a, significado: 'El primer numerador, ajustado al nuevo denominador.'}
+      - {simbolo: 'c \cdot b', color: a, significado: 'El segundo numerador, ajustado al nuevo denominador.'}
+    texto: |
+      La idea: **no se pueden sumar porciones de distinto tamaño**. Tercios y cuartos no se suman directamente; los paso a doceavos y ahí sí.
+  - tipo: ejemplo_resuelto
+    titulo: 'Sumar $\frac{2}{3} + \frac{1}{4}$'
+    enunciado: Calculá $\frac{2}{3} + \frac{1}{4}$.
+    pasos:
+      - texto: Los denominadores son distintos (3 y 4). Busco un múltiplo común. El más chico es 12.
+      - texto: Paso cada fracción a doceavos multiplicando arriba y abajo.
+        formula: '\frac{2}{3} = \frac{2 \cdot 4}{3 \cdot 4} = \frac{8}{12} \qquad \frac{1}{4} = \frac{1 \cdot 3}{4 \cdot 3} = \frac{3}{12}'
+      - texto: Ahora las porciones son del mismo tamaño. Sumo los numeradores y dejo el denominador.
+        formula: '\frac{8}{12} + \frac{3}{12} = \frac{11}{12}'
+        por_que: 'Ocho doceavos más tres doceavos son once doceavos, igual que 8 manzanas más 3 manzanas son 11 manzanas.'
+      - texto: Reviso si se puede simplificar. 11 y 12 no tienen divisores comunes, así que queda así.
+    resultado: '$\frac{11}{12}$'
+  - tipo: tabla
+    titulo: Multiplicar y dividir
+    texto: |
+      Multiplicar es más fácil que sumar: **numerador por numerador y denominador por denominador**. Dividir es multiplicar por la fracción dada vuelta.
+    columnas: ['Operación', 'Regla', 'Ejemplo']
+    filas:
+      - ['Multiplicar', '$\frac{a}{b} \cdot \frac{c}{d} = \frac{a \cdot c}{b \cdot d}$', '$\frac{2}{3} \cdot \frac{3}{4} = \frac{6}{12} = \frac{1}{2}$']
+      - ['Dividir', '$\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \cdot \frac{d}{c}$', '$\frac{3}{4} \div \frac{1}{2} = \frac{3}{4} \cdot \frac{2}{1} = \frac{3}{2}$']
+      - ['Fracción de una cantidad', '$\frac{a}{b}$ de $N$ es $\frac{a}{b} \cdot N$', '$\frac{3}{4}$ de 80 es $\frac{3 \cdot 80}{4} = 60$']
+  - tipo: fraccion
+    titulo: Fracciones mayores que un entero
+    modo: circulo
+    numerador: 5
+    denominador: 4
+    max: 8
+    amplificar: false
+    consigna: Poné un numerador más grande que el denominador. Necesitás más de una pizza entera.
+ejemplo_vida:
+  titulo: Repartir una pizza
+  texto: Una pizza se corta en 8 porciones y comés 2. Comiste $\frac{2}{8}$, que es lo mismo que $\frac{1}{4}$ de la pizza.
+  calculo: '\frac{2}{8} = \frac{1}{4} = 0,25'
+ejemplo_empresa:
+  titulo: Avance de un proyecto genérico
+  texto: Un proyecto tiene 20 tareas y se terminaron 15. El avance es $\frac{15}{20}$, que simplificado es $\frac{3}{4}$.
+  calculo: '\frac{15}{20} = \frac{3}{4} = 0,75'
+errores_comunes:
+  - error: 'Sumar numeradores y denominadores: $\frac{1}{2} + \frac{1}{3} = \frac{2}{5}$.'
+    correccion: 'Primero igualá denominadores: $\frac{3}{6} + \frac{2}{6} = \frac{5}{6}$. Fijate que $\frac{2}{5}$ es menos que $\frac{1}{2}$, ¡no puede ser la suma!'
+  - error: 'Simplificar restando: $\frac{12}{18} \to \frac{6}{12}$ (le resté 6 a cada uno).'
+    correccion: Simplificar es **dividir** arriba y abajo por el mismo número, nunca restar.
+  - error: Pensar que un denominador más grande es una fracción más grande ($\frac{1}{8} > \frac{1}{4}$).
+    correccion: 'Más partes significa partes **más chicas**: un octavo de pizza es menos que un cuarto.'
+resumen:
+  - 'Denominador: en cuántas partes iguales corto. Numerador: cuántas tomo.'
+  - 'Equivalentes: multiplicar o dividir arriba y abajo por el mismo número no cambia el valor.'
+  - 'Simplificar: dividir arriba y abajo por el máximo común divisor.'
+  - 'Sumar/restar: primero el mismo denominador, después sumar numeradores.'
+  - 'Multiplicar: arriba por arriba, abajo por abajo. Dividir: multiplicar por la inversa.'
+items_opcion_multiple:
+  - id: fr-01
+    pregunta: La fracción $\frac{12}{18}$ simplificada es
+    opciones:
+      - {id: a, texto: '$\frac{3}{5}$', por_que: 'Restaste en lugar de dividir, o hiciste mal la división. $\frac{3}{5} = 0,6$ y $\frac{12}{18} \approx 0,67$.'}
+      - {id: b, texto: '$\frac{2}{3}$'}
+      - {id: c, texto: '$\frac{4}{6}$', por_que: 'Es equivalente, pero todavía se puede dividir por 2.'}
+      - {id: d, texto: '$\frac{6}{9}$', por_que: 'Es equivalente, pero todavía se puede dividir por 3.'}
+    respuesta_correcta: b
+    explicacion_respuesta: Dividiendo arriba y abajo por 6 (el máximo común divisor) se llega a $\frac{2}{3}$, que ya no se puede simplificar.
+  - id: fr-02
+    pregunta: ¿Cuánto es $\frac{1}{2} + \frac{1}{3}$?
+    opciones:
+      - {id: a, texto: '$\frac{2}{5}$', por_que: 'Sumaste numeradores y denominadores. Eso no vale: primero hay que igualar denominadores.'}
+      - {id: b, texto: '$\frac{5}{6}$'}
+      - {id: c, texto: '$\frac{2}{6}$', por_que: 'El denominador está bien, pero los numeradores se ajustan: $\frac{1}{2} = \frac{3}{6}$ y $\frac{1}{3} = \frac{2}{6}$.'}
+      - {id: d, texto: '$\frac{1}{6}$', por_que: 'Eso es el producto, no la suma.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{1}{2} = \frac{3}{6}$ y $\frac{1}{3} = \frac{2}{6}$; sumando, $\frac{5}{6}$.'
+  - id: fr-03
+    pregunta: ¿Cuánto es $\frac{2}{3} \cdot \frac{3}{4}$?
+    opciones:
+      - {id: a, texto: '$\frac{1}{2}$'}
+      - {id: b, texto: '$\frac{5}{7}$', por_que: Sumaste arriba y abajo. Para multiplicar se multiplica.}
+      - {id: c, texto: '$\frac{8}{9}$', por_que: 'Eso sale de multiplicar «en cruz», que es lo que se hace al dividir, no al multiplicar.'}
+      - {id: d, texto: '$\frac{17}{12}$', por_que: Eso es la suma.}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{2 \cdot 3}{3 \cdot 4} = \frac{6}{12} = \frac{1}{2}$.'
+  - id: fr-04
+    pregunta: ¿Cuánto es $\frac{3}{4}$ de 80?
+    opciones:
+      - {id: a, texto: '20', por_que: 'Eso es $\frac{1}{4}$ de 80. Faltó multiplicar por 3.'}
+      - {id: b, texto: '60'}
+      - {id: c, texto: '75', por_que: 'Parece que pensaste en 75 %, pero 75 % de 80 es 60.'}
+      - {id: d, texto: '106,7', por_que: 'Dividiste por $\frac{3}{4}$ en lugar de multiplicar.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Un cuarto de 80 es 20, y tres cuartos son $3 \cdot 20 = 60$.'
+  - id: fr-05
+    pregunta: ¿Cuál de estas fracciones es la más grande?
+    opciones:
+      - {id: a, texto: '$\frac{3}{5}$', por_que: '$\frac{3}{5} = 0,6$.'}
+      - {id: b, texto: '$\frac{2}{3}$'}
+      - {id: c, texto: '$\frac{5}{9}$', por_que: '$\frac{5}{9} \approx 0,56$.'}
+      - {id: d, texto: '$\frac{1}{2}$', por_que: '$\frac{1}{2} = 0,5$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Pasándolas a decimal: 0,6; 0,67; 0,56 y 0,5. La mayor es $\frac{2}{3}$.'
+ejercicios:
+  - id: fr-simplificar
+    enunciado: Simplificá $\frac{[[n]]}{[[d]]}$ hasta que sea irreducible.
+    parametros:
+      k: {min: 2, max: 7}
+      p: {min: 1, max: 8}
+      q: {min: 2, max: 9}
+    condicion: p < q and gcd(p, q) == 1
+    derivados:
+      n: p * k
+      d: q * k
+    respuestas:
+      - {nombre: r, etiqueta: Fracción irreducible, expr: n / d, formato: fraccion_irreducible}
+    pistas:
+      - Buscá un número que divida a la vez a [[n]] y a [[d]].
+      - El mayor número que divide a los dos es [[= gcd(n, d)]].
+    solucion:
+      - texto: 'Busco el máximo común divisor de [[n]] y [[d]]: es [[= gcd(n, d)]].'
+      - texto: Divido arriba y abajo por [[= gcd(n, d)]].
+        formula: '\frac{[[n]]}{[[d]]} = \frac{[[n]] \div [[= gcd(n, d)]]}{[[d]] \div [[= gcd(n, d)]]} = \frac{[[p]]}{[[q]]}'
+      - texto: '[[p]] y [[q]] no tienen divisores comunes, así que ya es irreducible.'
+    paso_clave: Dividir numerador y denominador por su máximo común divisor, [[= gcd(n, d)]].
+  - id: fr-sumar
+    enunciado: Calculá $\frac{[[a]]}{[[b]]} + \frac{[[c]]}{[[d]]}$ y escribí el resultado como fracción irreducible.
+    parametros:
+      b: {min: 2, max: 9}
+      d: {min: 2, max: 9}
+      a: {min: 1, max: 8}
+      c: {min: 1, max: 8}
+    condicion: b != d and a < b and c < d and gcd(a, b) == 1 and gcd(c, d) == 1
+    derivados:
+      m: lcm(b, d)
+    respuestas:
+      - {nombre: r, etiqueta: Resultado, expr: a / b + c / d, formato: fraccion_irreducible}
+    pistas:
+      - Los denominadores son distintos. Buscá un número que sea múltiplo de [[b]] y de [[d]].
+      - 'Un denominador común es [[m]]. Pasá cada fracción a [[m]]-avos.'
+      - '$\frac{[[a]]}{[[b]]} = \frac{[[= a * m / b]]}{[[m]]}$ y $\frac{[[c]]}{[[d]]} = \frac{[[= c * m / d]]}{[[m]]}$.'
+    solucion:
+      - texto: 'El mínimo común múltiplo de [[b]] y [[d]] es [[m]].'
+      - texto: Paso cada fracción a ese denominador.
+        formula: '\frac{[[a]]}{[[b]]} = \frac{[[= a * m / b]]}{[[m]]} \qquad \frac{[[c]]}{[[d]]} = \frac{[[= c * m / d]]}{[[m]]}'
+      - texto: Sumo los numeradores.
+        formula: '\frac{[[= a * m / b]]}{[[m]]} + \frac{[[= c * m / d]]}{[[m]]} = \frac{[[= a * m / b + c * m / d]]}{[[m]]}'
+      - texto: Simplifico si se puede.
+        formula: '\frac{[[= a * m / b + c * m / d]]}{[[m]]} = [[= a / b + c / d | tfrac]]'
+    paso_clave: Llevar las dos fracciones al mismo denominador ([[m]]) antes de sumar los numeradores.
+  - id: fr-de-cantidad
+    enunciado: ¿Cuánto es $\frac{[[a]]}{[[b]]}$ de [[n]]?
+    parametros:
+      b: {valores: [2, 3, 4, 5, 6, 8, 10]}
+      a: {min: 1, max: 9}
+      m: {min: 3, max: 30}
+    condicion: a < b and gcd(a, b) == 1
+    derivados:
+      n: b * m
+    respuestas:
+      - {nombre: r, etiqueta: Resultado, expr: a * n / b}
+    pistas:
+      - Primero calculá cuánto es $\frac{1}{[[b]]}$ de [[n]] (dividí por [[b]]).
+      - $\frac{1}{[[b]]}$ de [[n]] es [[m]]. Ahora multiplicá por [[a]].
+    solucion:
+      - texto: Un [[b]]-avo de [[n]] es dividir por [[b]].
+        formula: '[[n]] \div [[b]] = [[m]]'
+      - texto: Como quiero [[a]] de esas partes, multiplico por [[a]].
+        formula: '[[a]] \cdot [[m]] = [[= a * m]]'
+    paso_clave: Dividir por el denominador y multiplicar por el numerador.
+  - id: fr-dividir
+    enunciado: Calculá $\frac{[[a]]}{[[b]]} \div \frac{[[c]]}{[[d]]}$ y escribí el resultado como fracción irreducible.
+    parametros:
+      a: {min: 1, max: 9}
+      b: {min: 2, max: 9}
+      c: {min: 1, max: 9}
+      d: {min: 2, max: 9}
+    condicion: gcd(a, b) == 1 and gcd(c, d) == 1 and a * d != b * c
+    respuestas:
+      - {nombre: r, etiqueta: Resultado, expr: (a / b) / (c / d), formato: fraccion_irreducible}
+    pistas:
+      - Dividir por una fracción es multiplicar por esa fracción dada vuelta.
+      - 'Calculá $\frac{[[a]]}{[[b]]} \cdot \frac{[[d]]}{[[c]]}$.'
+    solucion:
+      - texto: Doy vuelta la segunda fracción y multiplico.
+        formula: '\frac{[[a]]}{[[b]]} \div \frac{[[c]]}{[[d]]} = \frac{[[a]]}{[[b]]} \cdot \frac{[[d]]}{[[c]]}'
+      - texto: Arriba por arriba, abajo por abajo.
+        formula: '= \frac{[[= a * d]]}{[[= b * c]]}'
+      - texto: Simplifico.
+        formula: '= [[= (a * d) / (b * c) | tfrac]]'
+    paso_clave: Multiplicar por la inversa de la segunda fracción.
+ejercicios_papel:
+  - id: fr-papel-receta
+    enunciado: |
+      Una receta para [[p]] porciones lleva $\frac{[[a]]}{[[b]]}$ de taza de azúcar. ¿Cuántas tazas de azúcar hacen falta para [[q]] porciones?
+
+      Escribí todos los pasos y el resultado como fracción o decimal.
+    parametros:
+      p: {valores: [2, 4, 6]}
+      q: {valores: [3, 5, 8, 9, 10, 12]}
+      a: {min: 1, max: 3}
+      b: {valores: [2, 3, 4]}
+    condicion: a < b and p != q
+    respuestas:
+      - {nombre: r, etiqueta: Tazas de azúcar, expr: a / b * q / p}
+    pistas:
+      - Calculá primero el azúcar para una porción.
+    solucion:
+      - texto: 'Azúcar para una porción: divido por [[p]].'
+        formula: '\frac{[[a]]}{[[b]]} \div [[p]] = \frac{[[a]]}{[[= b * p]]}'
+      - texto: Multiplico por las [[q]] porciones.
+        formula: '\frac{[[a]]}{[[= b * p]]} \cdot [[q]] = [[= a * q / (b * p) | tfrac]] \approx [[= a * q / (b * p) | 2]]'
+    paso_clave: Pasar por la cantidad para una porción y después multiplicar por las porciones pedidas.

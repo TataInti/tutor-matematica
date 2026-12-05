@@ -1,0 +1,224 @@
+id: correlacion_regresion
+titulo: Nube de puntos, correlación y recta de regresión
+objetivos:
+  - Representar dos variables en una nube de puntos y describir la relación (positiva, negativa o nula; fuerte o débil).
+  - Interpretar el coeficiente de correlación $r$.
+  - Usar la recta de regresión para hacer predicciones y calcular residuos.
+  - Distinguir correlación de causalidad.
+intuicion: |
+  ¿Los que estudian más horas sacan mejores notas? ¿Las casas más grandes cuestan más? Cuando medimos **dos** cosas de cada persona (o casa, o día), cada medición es un punto $(x;\ y)$ y todas juntas forman una **nube**.
+
+  Si la nube sube hacia la derecha, la relación es **positiva**; si baja, **negativa**; si es una mancha sin forma, no hay relación lineal. Cuanto más «apretada» está la nube alrededor de una recta, más **fuerte** es la relación.
+
+  La **recta de regresión** es la recta que mejor pasa por el medio de la nube. Sirve para **predecir**: si alguien estudió 5 horas, ¿qué nota esperamos? Es, en chiquito, lo mismo que hace un modelo de aprendizaje automático.
+bloques:
+  - tipo: estadistica
+    titulo: Horas de estudio y nota
+    texto: 'Cada punto es un estudiante: horas que estudió para la prueba ($x$) y la nota que sacó ($y$). Arrastrá los puntos.'
+    modo: dispersion
+    x: [0, 10]
+    y: [0, 10]
+    ejes: ['horas de estudio', 'nota']
+    puntos: [[1, 3], [2, 4], [2, 5.5], [3, 5], [4, 6], [5, 6.5], [6, 8], [7, 7.5], [8, 9]]
+    paso: 0.5
+    residuos: true
+    parametros:
+      - {nombre: h, etiqueta: 'predecir para (horas)', min: 0, max: 10, paso: 0.5, valor: 4.5}
+    prediccion: h
+    formula: 'r \approx [[= round(r, 3)]] \qquad \hat{y} = [[= round(m, 3)]]\,x [[= round(b, 3) | signo]] \qquad \hat{y}([[h]]) \approx [[= round(pred, 2)]]'
+    explicacion: 'Las líneas punteadas son los **residuos**: lo que cada dato se aleja de la recta. La recta de regresión es la que hace más chica la suma de los residuos al cuadrado, y siempre pasa por el punto de las medias (el círculo grande).'
+    consigna: 'Llevá un punto bien lejos de la nube (un estudiante que estudió 8 horas y sacó 2): mirá cómo un solo dato atípico tira la recta y baja $r$.'
+  - tipo: tabla
+    titulo: Cómo leer $r$
+    columnas: ['$r$', 'Relación', 'Cómo se ve la nube']
+    filas:
+      - ['cerca de $1$', 'positiva fuerte', 'puntos casi en una recta que sube']
+      - ['entre $0{,}4$ y $0{,}8$', 'positiva moderada', 'sube, pero desparramada']
+      - ['cerca de $0$', 'débil o nula', 'una mancha sin dirección']
+      - ['entre $-0{,}8$ y $-0{,}4$', 'negativa moderada', 'baja, pero desparramada']
+      - ['cerca de $-1$', 'negativa fuerte', 'puntos casi en una recta que baja']
+    nota: '$r$ siempre está entre $-1$ y $1$, y no tiene unidades. Solo mide relaciones **lineales**: una nube con forma de U puede tener $r \approx 0$ y una relación muy clara.'
+  - tipo: formula
+    titulo: La recta de regresión
+    latex: '\hat{y} = \ca{m}\,x + \cb{b} \qquad \ca{m} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} \qquad \cb{b} = \bar{y} - \ca{m}\,\bar{x}'
+    lectura: «y sombrero es la predicción».
+    partes:
+      - {simbolo: '\ca{m}', color: a, significado: 'Pendiente: cuánto cambia en promedio $y$ cuando $x$ aumenta 1.'}
+      - {simbolo: '\cb{b}', color: b, significado: 'Ordenada: la recta pasa por el punto de las medias $(\bar{x};\ \bar{y})$.'}
+      - {simbolo: '\hat{y}', color: c, significado: 'El «sombrero» indica que es una predicción, no un dato real.'}
+    cuando: 'El residuo de un dato es $y - \hat{y}$: positivo si el dato quedó arriba de la recta, negativo si quedó abajo.'
+  - tipo: ejemplo_resuelto
+    titulo: Predecir y medir el error
+    enunciado: 'La recta de regresión entre horas de estudio y nota es $\hat{y} = 0{,}7x + 2{,}5$. Martina estudió 6 horas y sacó 8.'
+    pasos:
+      - texto: Predicción para 6 horas.
+        formula: '\hat{y} = 0{,}7 \cdot 6 + 2{,}5 = 6{,}7'
+      - texto: Residuo.
+        formula: 'y - \hat{y} = 8 - 6{,}7 = 1{,}3'
+        por_que: 'Le fue 1,3 puntos mejor de lo que predice la recta.'
+      - texto: 'Interpretación de la pendiente: por cada hora más de estudio, la nota sube en promedio 0,7.'
+    resultado: 'Predicción 6,7; residuo $+1{,}3$.'
+ejemplo_vida:
+  titulo: Helados y calor
+  texto: 'En una heladería, los días más calurosos se venden más helados: correlación positiva fuerte. Pero también hay más ahogados en el mar los días que se venden más helados. ¿Los helados causan ahogos? No: los dos dependen del **calor**. Correlación no es causalidad.'
+  calculo: 'r(\text{helados},\ \text{ahogos}) > 0 \quad \text{pero la causa común es la temperatura}'
+ejemplo_empresa:
+  titulo: El primer modelo de aprendizaje automático
+  texto: 'Una inmobiliaria ajusta una recta entre los metros cuadrados y el precio de las casas vendidas. Con esa recta, estima el precio de una casa nueva. Los modelos de inteligencia artificial que verás más adelante son esta misma idea con muchas variables y curvas más flexibles.'
+  calculo: '\hat{\text{precio}} = m \cdot \text{m}^2 + b'
+errores_comunes:
+  - error: 'Concluir que una variable causa la otra porque $r$ es alto.'
+    correccion: 'Puede haber una tercera variable que mueve a las dos, o puede ser casualidad. Para hablar de causa hace falta un experimento.'
+  - error: 'Predecir muy lejos de los datos (por ejemplo, la nota con 30 horas de estudio).'
+    correccion: 'La recta solo es confiable dentro del rango de los datos. Afuera, la relación puede cambiar (la nota no pasa de 10).'
+  - error: 'Pensar que $r = 0$ significa que no hay ninguna relación.'
+    correccion: 'Significa que no hay relación **lineal**. Puede haber una curva.'
+  - error: 'Calcular el residuo como $\hat{y} - y$.'
+    correccion: 'Es dato menos predicción: $y - \hat{y}$. Positivo si el dato está arriba de la recta.'
+resumen:
+  - 'Nube de puntos: cada dato es un par $(x;\ y)$.'
+  - '$r$ entre $-1$ y $1$: el signo da la dirección; el valor absoluto, la fuerza.'
+  - 'Recta de regresión: $\hat{y} = mx + b$, pasa por $(\bar{x};\ \bar{y})$ y minimiza los residuos al cuadrado.'
+  - 'Residuo $= y - \hat{y}$.'
+  - 'Correlación no implica causalidad; no predecir fuera del rango de los datos.'
+items_opcion_multiple:
+  - id: cor-01
+    pregunta: '¿Qué valor de $r$ indica la relación lineal más fuerte?'
+    opciones:
+      - {id: a, texto: '$0{,}6$', por_que: '$-0{,}9$ tiene mayor valor absoluto.'}
+      - {id: b, texto: '$-0{,}9$'}
+      - {id: c, texto: '$0{,}1$', por_que: 'Esa es casi nula.'}
+      - {id: d, texto: '$-0{,}3$', por_que: 'Esa es débil.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La fuerza la da $|r|$; el signo solo dice si sube o baja.'
+  - id: cor-02
+    pregunta: 'La recta es $\hat{y} = 2x + 10$. Un dato es $(5;\ 17)$. ¿Cuál es su residuo?'
+    opciones:
+      - {id: a, texto: '$-3$'}
+      - {id: b, texto: '$3$', por_que: 'Es $y - \hat{y} = 17 - 20$: el dato quedó abajo de la recta.'}
+      - {id: c, texto: '$20$', por_que: 'Esa es la predicción $\hat{y}$.'}
+      - {id: d, texto: '$7$', por_que: 'Restaste $17 - 10$; hay que restar la predicción completa.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\hat{y} = 20$; residuo $= 17 - 20 = -3$.'
+  - id: cor-03
+    pregunta: 'En muchas ciudades, cuantos más bomberos van a un incendio, más daño hay. ¿Qué conclusión es correcta?'
+    opciones:
+      - {id: a, texto: 'Los bomberos causan daño', por_que: 'Es al revés: los incendios grandes causan las dos cosas.'}
+      - {id: b, texto: 'Hay una tercera variable (el tamaño del incendio) que explica las dos'}
+      - {id: c, texto: 'La correlación es negativa', por_que: 'Más bomberos con más daño: es positiva.'}
+      - {id: d, texto: 'No hay relación', por_que: 'Sí hay correlación; lo que no hay es causa directa.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Correlación no es causalidad: los incendios más grandes reciben más bomberos y producen más daño.'
+  - id: cor-04
+    pregunta: 'La recta $\hat{y} = 0{,}5x + 3$ predice la nota ($y$) según las horas de estudio ($x$). ¿Qué significa el 0,5?'
+    opciones:
+      - {id: a, texto: 'Que con 0 horas se saca 0,5', por_que: 'Eso lo indica la ordenada, que es 3.'}
+      - {id: b, texto: 'Que por cada hora más, la nota sube en promedio medio punto'}
+      - {id: c, texto: 'Que la correlación es 0,5', por_que: 'La pendiente y $r$ son números distintos.'}
+      - {id: d, texto: 'Que la mitad aprueba', por_que: 'La pendiente habla del cambio de $y$ por unidad de $x$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La pendiente es el cambio promedio de $y$ por cada unidad de $x$.'
+  - id: cor-05
+    pregunta: 'Una nube de puntos tiene forma de U perfecta. ¿Qué $r$ es esperable?'
+    opciones:
+      - {id: a, texto: 'Cercano a 1', por_que: 'La mitad baja y la mitad sube: se compensan.'}
+      - {id: b, texto: 'Cercano a 0'}
+      - {id: c, texto: 'Cercano a $-1$', por_que: 'Solo si toda la nube bajara.'}
+      - {id: d, texto: 'Mayor que 1', por_que: '$r$ nunca pasa de 1.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Hay una relación clarísima, pero no es lineal: $r$ queda cerca de 0.'
+ejercicios:
+  - id: cor-tipo
+    enunciado: '¿Qué tipo de correlación esperás entre [[= "la temperatura del día y los helados vendidos" if q == 0 else ("la altura sobre el nivel del mar y la temperatura" if q == 1 else ("el número de calzado y la nota en Matemática" if q == 2 else ("los kilómetros de un auto usado y su precio" if q == 3 else ("las horas de práctica y los goles en penales" if q == 4 else "el día del mes en que naciste y tu altura"))))]]?'
+    parametros:
+      q: {valores: [0, 1, 2, 3, 4, 5]}
+    respuestas:
+      - {nombre: t, etiqueta: 'Correlación', expr: "'positiva' if q == 0 or q == 4 else ('negativa' if q == 1 or q == 3 else 'nula')", formato: opcion, opciones: ['positiva', 'negativa', 'nula']}
+    pistas:
+      - 'Cuando una crece, ¿la otra tiende a crecer, a bajar, o le da igual?'
+    solucion:
+      - texto: '[[= "Cuando una aumenta, la otra tiende a aumentar: positiva." if q == 0 or q == 4 else ("Cuando una aumenta, la otra tiende a bajar: negativa." if q == 1 or q == 3 else "No hay motivo para que estén relacionadas: nula.")]]'
+    paso_clave: 'Pensar la dirección de la relación.'
+  - id: cor-prediccion
+    enunciado: 'Para departamentos de una ciudad, la recta de regresión entre la superficie ($x$, en m²) y el alquiler ($y$, en miles de pesos) es $\hat{y} = [[m]]x [[b | signo]]$. ¿Qué alquiler predice para [[x]] m²?'
+    parametros:
+      m: {valores: [8, 10, 12, 15]}
+      b: {valores: [50, 80, 100, 120]}
+      x: {valores: [35, 40, 48, 55, 60, 72]}
+    respuestas:
+      - {nombre: y, etiqueta: 'Alquiler (miles)', expr: m * x + b}
+    pistas:
+      - 'Reemplazá $x = [[x]]$.'
+    solucion:
+      - formula: '\hat{y} = [[m]] \cdot [[x]] [[b | signo]] = [[= m * x + b]]'
+      - texto: 'Cada m² extra suma en promedio [[m]] mil pesos al alquiler.'
+    paso_clave: 'Reemplazar en la recta.'
+  - id: cor-residuo
+    enunciado: 'La recta de regresión es $\hat{y} = [[m]]x [[b | signo]]$. Para el dato $([[x]];\ [[y]])$, ¿cuál es la predicción y cuál el residuo?'
+    parametros:
+      m: {valores: [0.5, 1.5, 2, 3, -2]}
+      b: {valores: [4, 10, 20, 25]}
+      x: {valores: [2, 4, 6, 8]}
+      e: {valores: [-3, -2, -1.5, 1, 2.5, 4]}
+    derivados:
+      y: m * x + b + e
+    respuestas:
+      - {nombre: p, etiqueta: 'Predicción', expr: m * x + b}
+      - {nombre: r, etiqueta: 'Residuo', expr: e}
+    pistas:
+      - 'Primero $\hat{y}$; después, dato menos predicción.'
+    solucion:
+      - formula: '\hat{y} = [[m]] \cdot [[x]] [[b | signo]] = [[= m * x + b]] \qquad y - \hat{y} = [[y]] - [[= m * x + b]] = [[e]]'
+      - texto: 'El dato quedó [[= "arriba" if e > 0 else "abajo"]] de la recta.'
+    paso_clave: 'Residuo $= y - \hat{y}$.'
+  - id: cor-calcular
+    enunciado: 'Calculá la recta de regresión $\hat{y} = mx + b$ para estos 4 datos: $([[= a]];\ [[= m0 * a + b0 + 1]])$, $([[= a + 1]];\ [[= m0 * (a + 1) + b0 - 1]])$, $([[= a + 2]];\ [[= m0 * (a + 2) + b0 - 1]])$, $([[= a + 3]];\ [[= m0 * (a + 3) + b0 + 1]])$.'
+    parametros:
+      a: {valores: [1, 2, 3, 5]}
+      m0: {valores: [-2, -1, 2, 3, 4]}
+      b0: {valores: [1, 2, 5, 10]}
+    respuestas:
+      - {nombre: m, etiqueta: 'm', expr: m0}
+      - {nombre: b, etiqueta: 'b', expr: b0}
+    pistas:
+      - 'Calculá $\bar{x}$ y $\bar{y}$, y después las restas $x_i - \bar{x}$ e $y_i - \bar{y}$.'
+      - '$m = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}$ y $b = \bar{y} - m\bar{x}$.'
+    solucion:
+      - formula: '\bar{x} = [[= a + 1.5]] \qquad \bar{y} = [[= m0 * (a + 1.5) + b0]]'
+      - texto: '$x_i - \bar{x}$: $-1{,}5;\ -0{,}5;\ 0{,}5;\ 1{,}5$. $\ y_i - \bar{y}$: $[[= -1.5 * m0 + 1]];\ [[= -0.5 * m0 - 1]];\ [[= 0.5 * m0 - 1]];\ [[= 1.5 * m0 + 1]]$.'
+      - formula: 'm = \frac{[[= 5 * m0]]}{5} = [[m0]] \qquad b = [[= m0 * (a + 1.5) + b0]] [[= -m0 * (a + 1.5) | signo]] = [[b0]]'
+      - texto: 'La suma de los productos da $[[= 5 * m0]]$ y la de los cuadrados $2{,}25 + 0{,}25 + 0{,}25 + 2{,}25 = 5$.'
+    paso_clave: 'Medias, desvíos de cada dato, productos y cuadrados.'
+  - id: cor-r
+    enunciado: 'Un estudio encontró $r = [[r]]$ entre dos variables. ¿Cómo describís la relación?'
+    parametros:
+      r: {valores: [-0.95, -0.85, -0.6, -0.5, -0.15, 0.05, 0.2, 0.55, 0.7, 0.88, 0.97]}
+    respuestas:
+      - {nombre: t, etiqueta: 'Relación', expr: "'positiva fuerte' if r >= 0.8 else ('positiva moderada' if r >= 0.4 else ('débil o nula' if r > -0.4 else ('negativa moderada' if r > -0.8 else 'negativa fuerte')))", formato: opcion, opciones: ['positiva fuerte', 'positiva moderada', 'débil o nula', 'negativa moderada', 'negativa fuerte']}
+    pistas:
+      - 'El signo da la dirección. $|r| \ge 0{,}8$: fuerte; entre $0{,}4$ y $0{,}8$: moderada; menos de $0{,}4$: débil.'
+    solucion:
+      - texto: '$|r| = [[= abs(r)]]$ y el signo es [[= "positivo" if r > 0 else "negativo"]].'
+    paso_clave: 'Signo y valor absoluto de $r$.'
+ejercicios_papel:
+  - id: cor-papel-pie
+    enunciado: |
+      Medí el largo del pie y la altura de al menos 8 personas (familia, amigos, compañeros).
+
+      1. Armá una tabla y dibujá la nube de puntos en papel milimetrado (pie en $x$, altura en $y$).
+      2. ¿La correlación es positiva, negativa o nula? ¿Fuerte o débil?
+      3. Trazá a ojo la recta que mejor pasa por la nube: tiene que pasar por el punto $(\bar{x};\ \bar{y})$. Calculá su pendiente con dos puntos de la recta.
+      4. Usá tu recta para predecir la altura de alguien con un pie de 30 cm. ¿Y de un bebé con pie de 8 cm? ¿Confiás en esa predicción?
+
+      Si la recta de un curso dio $\hat{y} = [[m]]x [[b | signo]]$ (en cm), ¿qué altura predice para un pie de [[x]] cm? (Redondeá a dos decimales.)
+    parametros:
+      m: {valores: [3.5, 4, 4.5]}
+      b: {valores: [55, 60, 70]}
+      x: {valores: [22, 23.5, 25, 26, 27.5]}
+    respuestas:
+      - {nombre: y, etiqueta: 'Altura (cm)', expr: m * x + b}
+    pistas:
+      - 'Reemplazá $x = [[x]]$.'
+    solucion:
+      - formula: '\hat{y} = [[m]] \cdot [[x]] [[b | signo]] = [[= m * x + b]]'
+    paso_clave: 'Predecir con la recta, dentro del rango de los datos.'

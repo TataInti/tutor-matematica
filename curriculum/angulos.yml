@@ -1,0 +1,269 @@
+id: angulos
+titulo: Ángulos
+objetivos:
+  - Clasificar ángulos en agudos, rectos, obtusos y llanos.
+  - Medir y operar ángulos en grados y minutos (sistema sexagesimal).
+  - Usar ángulos complementarios, suplementarios y opuestos por el vértice.
+  - Reconocer los ángulos iguales que se forman cuando una recta corta a dos paralelas.
+intuicion: |
+  Un ángulo mide **cuánto se gira**, no qué tan largos son los lados. Si abrís una puerta un poquito, gira un ángulo chico; si la abrís del todo contra la pared, gira mucho. Las agujas del reloj, el volante de un auto, una rampa: todo eso son giros.
+
+  Una vuelta entera son **360°** (grados). Media vuelta, 180°: es una línea recta. Un cuarto de vuelta, 90°: la esquina de una hoja, el **ángulo recto**.
+
+  Lo bueno es que con esos pocos números se deducen un montón de ángulos sin medir: si sabés uno, muchas veces sabés todos los demás de la figura.
+bloques:
+  - tipo: geometria
+    titulo: Abrí el ángulo
+    texto: 'El ángulo azul es $\widehat{AOB}$ y el naranja $\widehat{BOC}$. Juntos forman media vuelta.'
+    x: [-6.5, 6.5]
+    y: [-1, 6]
+    cuadricula: false
+    parametros:
+      - {nombre: g, etiqueta: 'giro (grados)', min: 0, max: 180, paso: 5, valor: 50}
+    puntos:
+      - {id: O, x: '0', y: '0'}
+      - {id: A, x: '5.5', y: '0'}
+      - {id: B, x: '5.5*cos(g*pi/180)', y: '5.5*sin(g*pi/180)'}
+      - {id: C, x: '-5.5', y: '0'}
+    figuras:
+      - {tipo: semirrecta, desde: O, hacia: A}
+      - {tipo: semirrecta, desde: O, hacia: B}
+      - {tipo: semirrecta, desde: O, hacia: C}
+      - {tipo: angulo, vertices: [A, O, B], color: a, radio: 40}
+      - {tipo: angulo, vertices: [B, O, C], color: b, radio: 28}
+    formula: '\ca{\widehat{AOB} = [[g]]°} \qquad \cb{\widehat{BOC} = [[= 180 - g]]°} \qquad [[g]]° + [[= 180 - g]]° = 180°'
+    explicacion: 'Dos ángulos que suman 180° se llaman **suplementarios**. Como están uno al lado del otro y comparten un lado, además son **adyacentes**.'
+    consigna: 'Probá con menos de 90° (agudo), exactamente 90° (recto), entre 90° y 180° (obtuso) y 180° (llano). Con 90°, ¿cuánto vale el naranja?'
+  - tipo: tabla
+    titulo: Tipos de ángulos
+    columnas: ['Nombre', 'Medida', 'Dónde se ve']
+    filas:
+      - ['Nulo', '$0°$', 'La puerta cerrada.']
+      - ['Agudo', 'más de $0°$ y menos de $90°$', 'La punta de una porción de pizza.']
+      - ['Recto', '$90°$', 'La esquina de una hoja, las paredes con el piso.']
+      - ['Obtuso', 'más de $90°$ y menos de $180°$', 'Un reposera bastante reclinada.']
+      - ['Llano', '$180°$', 'Las agujas a las 6 en punto: forman una línea.']
+      - ['Giro completo', '$360°$', 'Una vuelta entera.']
+  - tipo: formula
+    titulo: Parejas de ángulos
+    latex: '\ca{\alpha} + \ca{\beta} = 90° \qquad \cb{\alpha} + \cb{\beta} = 180° \qquad \cc{\alpha} = \cc{\gamma} \text{ (opuestos)}'
+    lectura: «complementarios suman noventa; suplementarios suman ciento ochenta; los opuestos por el vértice son iguales».
+    partes:
+      - {simbolo: '\ca{90°}', color: a, significado: '**Complementarios**: juntos forman un ángulo recto. El complemento de $35°$ es $55°$.'}
+      - {simbolo: '\cb{180°}', color: b, significado: '**Suplementarios**: juntos forman un ángulo llano. El suplemento de $35°$ es $145°$.'}
+      - {simbolo: '\cc{\alpha = \gamma}', color: c, significado: '**Opuestos por el vértice**: cuando dos rectas se cortan, los ángulos enfrentados son iguales.'}
+    cuando: 'para encontrar ángulos que no se pueden medir, a partir de otros que sí conocés.'
+  - tipo: geometria
+    titulo: Dos paralelas cortadas por una transversal
+    texto: 'Las rectas $r$ (abajo) y $s$ (arriba) son paralelas. La transversal las corta en $P$ y en $Q$.'
+    x: [-7, 7]
+    y: [-4, 6]
+    cuadricula: false
+    parametros:
+      - {nombre: t, etiqueta: 'inclinación de la transversal', min: -3, max: 3, paso: 0.25, valor: 1.25}
+    puntos:
+      - {id: A, x: '-6.5', y: '-2', oculto: true}
+      - {id: B, x: '6.5', y: '-2', oculto: true}
+      - {id: C, x: '-6.5', y: '2', oculto: true}
+      - {id: D, x: '6.5', y: '2', oculto: true}
+      - {id: P, x: '-t', y: '-2'}
+      - {id: Q, x: t, y: '2'}
+      - {id: R, x: '3*t', y: '6', oculto: true}
+      - {id: S, x: '-3*t', y: '-6', oculto: true}
+    figuras:
+      - {tipo: recta, por: [A, B]}
+      - {tipo: recta, por: [C, D]}
+      - {tipo: recta, por: [P, Q], color: d}
+      - {tipo: angulo, vertices: [B, P, Q], color: a, radio: 26}
+      - {tipo: angulo, vertices: [D, Q, R], color: a, radio: 30}
+      - {tipo: angulo, vertices: [C, Q, P], color: b, radio: 26}
+      - {tipo: angulo, vertices: [A, P, Q], color: c, radio: 30}
+    formula: '\ca{\widehat{BPQ} = [[= round(ang_BPQ)]]°} \quad \ca{\widehat{DQR} = [[= round(ang_DQR)]]°} \quad \cb{\widehat{CQP} = [[= round(ang_CQP)]]°} \quad \cc{\widehat{APQ} = [[= round(ang_APQ)]]°}'
+    explicacion: 'Los dos azules son **correspondientes** (están en la misma posición en cada cruce): son iguales. El naranja es **alterno interno** del de abajo a la derecha: también es igual. El verde es **conjugado** (o suplementario) del azul de abajo: suman 180°.'
+    consigna: 'Mové la inclinación. Los números cambian, pero los azules y el naranja siempre coinciden, y azul + verde da siempre 180°.'
+  - tipo: ejemplo_resuelto
+    titulo: Operar con grados y minutos
+    enunciado: '¿Cuál es el suplemento de $67° 25\prime$?'
+    pasos:
+      - texto: 'Un grado tiene 60 minutos. Escribo 180° de manera que se pueda restar.'
+        formula: '180° = 179° 60\prime'
+        por_que: 'Le «presto» un grado a los minutos, como al restar con dificultad.'
+      - texto: Resto grados con grados y minutos con minutos.
+        formula: '179° 60\prime - 67° 25\prime = 112° 35\prime'
+      - texto: 'Compruebo: $67° 25\prime + 112° 35\prime = 179° 60\prime = 180°$.'
+    resultado: '$112° 35\prime$'
+  - tipo: ejemplo_resuelto
+    titulo: Deducir sin medir
+    enunciado: 'Dos rectas se cortan y uno de los ángulos mide $48°$. ¿Cuánto miden los otros tres?'
+    pasos:
+      - texto: 'El opuesto por el vértice es igual.'
+        formula: '48°'
+      - texto: 'Los dos de al lado son suplementarios del de 48°.'
+        formula: '180° - 48° = 132°'
+      - texto: 'Compruebo: entre los cuatro tienen que dar una vuelta.'
+        formula: '48° + 132° + 48° + 132° = 360° \checkmark'
+    resultado: '$48°$, $132°$ y $132°$.'
+ejemplo_vida:
+  titulo: Las agujas del reloj
+  texto: 'En una hora, la aguja de los minutos da una vuelta (360°). En un minuto gira $360 : 60 = 6°$. A las 3 en punto las agujas forman un ángulo recto:'
+  calculo: '15 \text{ min} \cdot 6° = 90°'
+ejemplo_empresa:
+  titulo: Rampas accesibles
+  texto: 'Una rampa para silla de ruedas no puede ser muy empinada: se recomiendan ángulos de menos de 5° con el piso. Un arquitecto mide el ángulo de la rampa y el que forma con la pared vertical, que es su complemento:'
+  calculo: '90° - 5° = 85°'
+errores_comunes:
+  - error: 'Creer que un ángulo es más grande si sus lados son más largos.'
+    correccion: 'El ángulo mide la abertura. Si alargás los lados, el giro es el mismo.'
+  - error: 'Restar grados y minutos como si fueran decimales: $180° - 67{,}25° = 112{,}75°$ para $67° 25\prime$.'
+    correccion: '$25\prime$ no es $0{,}25°$: un grado tiene 60 minutos. Hay que pedir prestado de a 60.'
+  - error: 'Confundir complementario con suplementario.'
+    correccion: 'Complementario: a 90° (el «complemento» de una esquina). Suplementario: a 180° (una línea).'
+  - error: 'Decir que los ángulos correspondientes son iguales aunque las rectas no sean paralelas.'
+    correccion: 'La igualdad vale solo si las rectas son paralelas.'
+resumen:
+  - 'Una vuelta: 360°. Recto: 90°. Llano: 180°.'
+  - 'Complementarios suman 90°; suplementarios suman 180°.'
+  - 'Opuestos por el vértice: iguales.'
+  - 'Con paralelas: correspondientes y alternos internos son iguales; conjugados suman 180°.'
+  - '$1° = 60\prime$: al operar, se pide prestado de a 60.'
+items_opcion_multiple:
+  - id: an-01
+    pregunta: '¿Cuál es el complemento de $28°$?'
+    opciones:
+      - {id: a, texto: '$152°$', por_que: 'Ese es el suplemento ($180° - 28°$).'}
+      - {id: b, texto: '$62°$'}
+      - {id: c, texto: '$72°$', por_que: 'Revisá la resta: $90 - 28 = 62$.'}
+      - {id: d, texto: '$332°$', por_que: 'Eso es lo que le falta para 360°.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$90° - 28° = 62°$.'
+  - id: an-02
+    pregunta: 'Un ángulo de $135°$ es:'
+    opciones:
+      - {id: a, texto: 'agudo', por_que: 'Los agudos son menores que 90°.'}
+      - {id: b, texto: 'recto', por_que: 'El recto mide exactamente 90°.'}
+      - {id: c, texto: 'obtuso'}
+      - {id: d, texto: 'llano', por_que: 'El llano mide 180°.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Está entre 90° y 180°.'
+  - id: an-03
+    pregunta: 'Dos rectas se cortan y uno de los ángulos mide $70°$. ¿Cuánto mide su opuesto por el vértice?'
+    opciones:
+      - {id: a, texto: '$70°$'}
+      - {id: b, texto: '$110°$', por_que: 'Ese es el adyacente (el de al lado), no el opuesto.'}
+      - {id: c, texto: '$20°$', por_que: 'Ese es el complemento; acá no hay ángulo recto.'}
+      - {id: d, texto: '$290°$', por_que: 'Lo que falta para 360° no es un ángulo de la figura.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los opuestos por el vértice son iguales.'
+  - id: an-04
+    pregunta: 'Una transversal corta a dos paralelas. Si un ángulo mide $55°$, su alterno interno mide:'
+    opciones:
+      - {id: a, texto: '$125°$', por_que: 'Eso suman los conjugados. Los alternos internos son iguales.'}
+      - {id: b, texto: '$35°$', por_que: 'Es el complemento, no tiene que ver.'}
+      - {id: c, texto: '$55°$'}
+      - {id: d, texto: 'No se puede saber', por_que: 'Con rectas paralelas sí se puede.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Con paralelas, los alternos internos son iguales.'
+  - id: an-05
+    pregunta: '¿Cuánto es $40° 50\prime + 25° 30\prime$?'
+    opciones:
+      - {id: a, texto: '$65° 80\prime$', por_que: '80 minutos es más que un grado: hay que pasarlo.'}
+      - {id: b, texto: '$66° 20\prime$'}
+      - {id: c, texto: '$66° 80\prime$', por_que: 'Si pasás un grado, a los minutos les restás 60.'}
+      - {id: d, texto: '$65° 20\prime$', por_que: 'Le sacaste 60 a los minutos pero no sumaste el grado.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$65° 80\prime = 65° + 1° 20\prime = 66° 20\prime$.'
+ejercicios:
+  - id: an-complemento
+    enunciado: '¿Cuál es el [[= "complemento" if c == 0 else "suplemento"]] de un ángulo de $[[a]]°$?'
+    parametros:
+      a: {min: 5, max: 85}
+      c: {valores: [0, 1]}
+    respuestas:
+      - {nombre: r, etiqueta: Grados, expr: '90 - a if c == 0 else 180 - a', formato: entero}
+    pistas:
+      - 'Complemento: lo que falta para 90°. Suplemento: lo que falta para 180°.'
+    solucion:
+      - texto: Resto.
+        formula: '[[= 90 if c == 0 else 180]]° - [[a]]° = [[= 90 - a if c == 0 else 180 - a]]°'
+    paso_clave: 'Complementarios: 90°. Suplementarios: 180°.'
+  - id: an-minutos
+    enunciado: '¿Cuál es el suplemento de $[[g]]° [[m]]\prime$? Respondé grados y minutos.'
+    parametros:
+      g: {min: 20, max: 160}
+      m: {min: 5, max: 55}
+    respuestas:
+      - {nombre: gr, etiqueta: Grados, expr: 179 - g, formato: entero}
+      - {nombre: mi, etiqueta: Minutos, expr: 60 - m, formato: entero}
+    pistas:
+      - 'Escribí $180°$ como $179° 60\prime$.'
+    solucion:
+      - texto: Pido prestado un grado.
+        formula: '180° = 179° 60\prime'
+      - texto: Resto por separado.
+        formula: '179° 60\prime - [[g]]° [[m]]\prime = [[= 179 - g]]° [[= 60 - m]]\prime'
+    paso_clave: 'Un grado son 60 minutos.'
+  - id: an-cruce
+    enunciado: 'Dos rectas se cortan. Uno de los cuatro ángulos mide $[[a]]°$. ¿Cuánto mide el ángulo de al lado (adyacente) y cuánto el opuesto por el vértice?'
+    parametros:
+      a: {min: 15, max: 165}
+    condicion: a != 90
+    respuestas:
+      - {nombre: ady, etiqueta: Adyacente (grados), expr: 180 - a, formato: entero}
+      - {nombre: op, etiqueta: Opuesto (grados), expr: a, formato: entero}
+    pistas:
+      - 'El adyacente forma una línea recta con el que conocés.'
+    solucion:
+      - texto: Adyacente, suplementario.
+        formula: '180° - [[a]]° = [[= 180 - a]]°'
+      - texto: Opuesto por el vértice, igual.
+        formula: '[[a]]°'
+    paso_clave: 'Adyacentes suman 180°; opuestos son iguales.'
+  - id: an-paralelas
+    enunciado: 'Una transversal corta a dos rectas paralelas. Uno de los ángulos mide $[[a]]°$. ¿Cuánto mide su ángulo [[= "correspondiente" if c == 0 else ("alterno interno" if c == 1 else "conjugado interno")]]?'
+    parametros:
+      a: {min: 20, max: 160}
+      c: {valores: [0, 1, 2]}
+    condicion: a != 90
+    respuestas:
+      - {nombre: r, etiqueta: Grados, expr: 'a if c < 2 else 180 - a', formato: entero}
+    pistas:
+      - 'Correspondientes y alternos internos son iguales. Los conjugados suman 180°.'
+    solucion:
+      - texto: '[[= "Correspondientes: iguales." if c == 0 else ("Alternos internos: iguales." if c == 1 else "Conjugados: suman 180°.")]]'
+        formula: '[[= a if c < 2 else 180 - a]]°'
+    paso_clave: 'Con paralelas, se repiten dos medidas: $\alpha$ y $180° - \alpha$.'
+  - id: an-partes
+    enunciado: 'Dos ángulos son suplementarios y uno es el [[= "doble" if k == 2 else ("triple" if k == 3 else ("cuádruple" if k == 4 else "quíntuple"))]] del otro. ¿Cuánto mide el más chico?'
+    parametros:
+      k: {valores: [2, 3, 4, 5]}
+    respuestas:
+      - {nombre: r, etiqueta: Grados, expr: 180 / (k + 1), formato: entero}
+    pistas:
+      - 'Si el chico es «una parte», el grande son [[k]] partes. ¿Cuántas partes hay en total?'
+    solucion:
+      - texto: 'Entre los dos hay [[= k + 1]] partes iguales que suman 180°.'
+        formula: '180° : [[= k + 1]] = [[= 180 / (k + 1)]]°'
+      - texto: 'El grande mide $[[k]] \cdot [[= 180 / (k + 1)]]° = [[= 180 * k / (k + 1)]]°$.'
+    paso_clave: 'Pensar en partes iguales.'
+ejercicios_papel:
+  - id: an-papel-transportador
+    enunciado: |
+      Con regla y transportador:
+
+      1. Dibujá un ángulo de $[[a]]°$ y su suplementario adyacente. Medí el suplementario para comprobar.
+      2. Dibujá dos rectas paralelas (usá las líneas de la hoja) y una transversal. Marcá con el mismo color los ángulos iguales.
+      3. Dibujá un ángulo de $[[b]]°$ y su complemento.
+
+      ¿Cuánto mide el suplemento de $[[a]]°$?
+    parametros:
+      a: {valores: [35, 50, 65, 110, 125, 140]}
+      b: {valores: [20, 30, 40, 55, 70]}
+    respuestas:
+      - {nombre: r, etiqueta: Grados, expr: 180 - a, formato: entero}
+    pistas:
+      - 'Juntos forman una línea recta.'
+    solucion:
+      - texto: Suplemento.
+        formula: '180° - [[a]]° = [[= 180 - a]]°'
+      - texto: 'El complemento de $[[b]]°$ es $[[= 90 - b]]°$.'
+    paso_clave: 'Medir con el transportador desde el cero de un lado.'

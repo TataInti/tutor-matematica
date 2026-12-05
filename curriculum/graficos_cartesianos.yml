@@ -1,0 +1,250 @@
+id: graficos_cartesianos
+titulo: Ejes cartesianos y lectura de gráficos
+objetivos:
+  - Ubicar y leer puntos en el plano con coordenadas $(x; y)$.
+  - Reconocer los cuatro cuadrantes por los signos de las coordenadas.
+  - Calcular distancias horizontales y verticales entre puntos.
+  - Leer un gráfico de una situación real (cuándo sube, cuándo baja, cuándo se queda quieto, el máximo).
+intuicion: |
+  Para encontrar un asiento en el cine necesitás dos datos: la **fila** y el **número**. En una planilla de cálculo, la celda B3 es columna B, fila 3. En un mapa, latitud y longitud.
+
+  El plano cartesiano es lo mismo, pero con números: dos rectas numéricas que se cruzan en el **origen** $(0; 0)$. La horizontal es el eje $x$ y la vertical el eje $y$. Cada punto tiene una dirección de dos números $(x; y)$: **primero cuánto me muevo a la derecha o a la izquierda, después cuánto subo o bajo**.
+
+  El orden importa: $(2; 5)$ y $(5; 2)$ son lugares distintos, como la fila 2 asiento 5 no es la fila 5 asiento 2.
+bloques:
+  - tipo: geometria
+    titulo: Mové el punto y mirá sus coordenadas
+    x: [-7, 7]
+    y: [-6, 6]
+    ejes: true
+    parametros:
+      - {nombre: px, etiqueta: 'x', min: -6, max: 6, paso: 1, valor: 3}
+      - {nombre: py, etiqueta: 'y', min: -5, max: 5, paso: 1, valor: 2}
+    puntos:
+      - {id: P, x: px, y: py, etiqueta: 'P([[px]]; [[py]])'}
+      - {id: Q, x: px, y: '0', oculto: true}
+      - {id: R, x: '0', y: py, oculto: true}
+      - {id: O, x: '0', y: '0', oculto: true}
+    figuras:
+      - {tipo: segmento, de: O, a: Q, color: a}
+      - {tipo: segmento, de: Q, a: P, color: b}
+      - {tipo: segmento, de: R, a: P, punteado: true, color: c}
+    formula: 'P = (\ca{[[px]]};\ \cb{[[py]]})'
+    explicacion: 'Desde el origen: [[= abs(px)]] lugares en horizontal (a la derecha si $x$ es positivo, a la izquierda si es negativo) y después [[= abs(py)]] en vertical (arriba si $y$ es positivo, abajo si es negativo).'
+    consigna: 'Arrastrá el punto a cada cuadrante y fijate los signos: arriba a la derecha $(+; +)$, arriba a la izquierda $(-; +)$, abajo a la izquierda $(-; -)$, abajo a la derecha $(+; -)$.'
+  - tipo: tabla
+    titulo: Los cuatro cuadrantes
+    columnas: ['Cuadrante', 'Dónde está', 'Signo de $x$', 'Signo de $y$', 'Ejemplo']
+    filas:
+      - ['I (primero)', 'arriba a la derecha', '$+$', '$+$', '$(3; 2)$']
+      - ['II (segundo)', 'arriba a la izquierda', '$-$', '$+$', '$(-3; 2)$']
+      - ['III (tercero)', 'abajo a la izquierda', '$-$', '$-$', '$(-3; -2)$']
+      - ['IV (cuarto)', 'abajo a la derecha', '$+$', '$-$', '$(3; -2)$']
+      - ['Sobre un eje', 'en el eje $x$ o en el eje $y$', '$0$ en el eje $y$', '$0$ en el eje $x$', '$(4; 0)$, $(0; -1)$']
+    nota: 'Los cuadrantes se numeran en sentido contrario a las agujas del reloj, empezando arriba a la derecha.'
+  - tipo: grafico
+    titulo: Leer un gráfico de una situación
+    texto: 'Un micro sale de la terminal, viaja 2 horas, para 1 hora en una ciudad y vuelve. El gráfico muestra **la distancia a la terminal** según **el tiempo**.'
+    x: [0, 5.5]
+    y: [0, 100]
+    ejes: ['tiempo (h)', 'distancia (km)']
+    funciones:
+      - {expr: 'min(40*x, 80, 200 - 40*x)', etiqueta: 'distancia', desde: '0', hasta: '5'}
+    parametros:
+      - {nombre: t, etiqueta: 'tiempo (h)', min: 0, max: 5, paso: 0.25, valor: 1}
+    puntos:
+      - {x: t, y: 'min(40*t, 80, 200 - 40*t)', etiqueta: '([[t]] h; [[= min(40*t, 80, 200 - 40*t)]] km)'}
+    formula: 't = [[t]] \text{ h} \quad\Rightarrow\quad \text{distancia} = [[= min(40*t, 80, 200 - 40*t)]] \text{ km}'
+    consigna: 'Mové el tiempo. Cuando la línea **sube**, se aleja; cuando es **horizontal**, está quieto (la distancia no cambia); cuando **baja**, vuelve. El punto más alto (80 km) es lo más lejos que llegó.'
+  - tipo: formula
+    titulo: Distancia entre puntos alineados
+    latex: '\text{misma } y: \ d = |\ca{x_2} - \ca{x_1}| \qquad \text{misma } x: \ d = |\cb{y_2} - \cb{y_1}|'
+    lectura: «si están a la misma altura, la distancia es la diferencia de las x, sin signo».
+    partes:
+      - {simbolo: '\ca{x_2} - \ca{x_1}', color: a, significado: 'Cuánto hay que moverse en horizontal.'}
+      - {simbolo: '\cb{y_2} - \cb{y_1}', color: b, significado: 'Cuánto hay que moverse en vertical.'}
+      - {simbolo: '|\ \ |', color: c, significado: 'El valor absoluto: la distancia nunca es negativa.'}
+    cuando: 'para calcular lados de rectángulos dibujados en el plano. (Para puntos en diagonal se usa Pitágoras, más adelante).'
+  - tipo: ejemplo_resuelto
+    titulo: El área de un rectángulo en el plano
+    enunciado: 'Un rectángulo tiene vértices $A(-2; -1)$, $B(4; -1)$, $C(4; 3)$ y $D(-2; 3)$. ¿Cuál es su área?'
+    pasos:
+      - texto: '$A$ y $B$ tienen la misma $y$: el lado $AB$ es horizontal.'
+        formula: 'AB = |4 - (-2)| = 6'
+      - texto: '$B$ y $C$ tienen la misma $x$: el lado $BC$ es vertical.'
+        formula: 'BC = |3 - (-1)| = 4'
+      - texto: Multiplico base por altura.
+        formula: '6 \cdot 4 = 24'
+    resultado: 'Área $= 24$ unidades cuadradas.'
+ejemplo_vida:
+  titulo: La batalla naval
+  texto: 'En la batalla naval cada disparo es una coordenada: «C5» quiere decir columna C, fila 5. Es un plano cartesiano con letras en un eje.'
+  calculo: '\text{C5} \leftrightarrow (3; 5)'
+ejemplo_empresa:
+  titulo: El gráfico de ventas
+  texto: 'Un kiosco anota cuántas bebidas vende por hora. En el gráfico, el eje $x$ es la hora y el eje $y$ las ventas. El punto más alto marca la hora pico: ahí conviene tener más heladeras llenas.'
+  calculo: '(13; 42) \Rightarrow \text{a las 13 h se vendieron 42 bebidas}'
+errores_comunes:
+  - error: 'Ubicar $(2; 5)$ subiendo 2 y yendo 5 a la derecha.'
+    correccion: 'Primero se mueve en horizontal ($x$), después en vertical ($y$). Pensá «primero camino, después subo la escalera».'
+  - error: 'Creer que en un gráfico distancia-tiempo, un tramo horizontal significa que va recto por una ruta.'
+    correccion: 'Horizontal quiere decir que la distancia **no cambia**: está quieto.'
+  - error: 'Calcular la distancia entre $x = -2$ y $x = 4$ como $4 - 2 = 2$.'
+    correccion: 'Es $4 - (-2) = 6$. Contá los cuadraditos para comprobar.'
+resumen:
+  - 'Un punto es $(x; y)$: primero horizontal, después vertical.'
+  - 'Cuadrantes: I $(+;+)$, II $(-;+)$, III $(-;-)$, IV $(+;-)$.'
+  - 'Puntos con la misma $y$: distancia $|x_2 - x_1|$. Con la misma $x$: $|y_2 - y_1|$.'
+  - 'En un gráfico de una situación: sube = aumenta, horizontal = no cambia, baja = disminuye.'
+items_opcion_multiple:
+  - id: gc-01
+    pregunta: '¿En qué cuadrante está el punto $(-4; 7)$?'
+    opciones:
+      - {id: a, texto: 'I', por_que: 'En el I las dos coordenadas son positivas.'}
+      - {id: b, texto: 'II'}
+      - {id: c, texto: 'III', por_que: 'En el III las dos son negativas.'}
+      - {id: d, texto: 'IV', por_que: 'En el IV, $x$ es positiva e $y$ negativa.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$x$ negativa (a la izquierda) e $y$ positiva (arriba): segundo cuadrante.'
+  - id: gc-02
+    pregunta: '¿Dónde está el punto $(0; -3)$?'
+    opciones:
+      - {id: a, texto: 'Sobre el eje $x$', por_que: 'Los puntos del eje $x$ tienen $y = 0$.'}
+      - {id: b, texto: 'Sobre el eje $y$'}
+      - {id: c, texto: 'En el cuadrante III', por_que: 'Con $x = 0$ no está en ningún cuadrante.'}
+      - {id: d, texto: 'En el origen', por_que: 'El origen es $(0; 0)$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Con $x = 0$ no se mueve en horizontal: queda sobre el eje vertical.'
+  - id: gc-03
+    pregunta: 'En un gráfico distancia-tiempo de una caminata hay un tramo horizontal de 20 minutos. ¿Qué pasó?'
+    opciones:
+      - {id: a, texto: 'Caminó en línea recta', por_que: 'El gráfico no muestra la forma del camino, sino la distancia.'}
+      - {id: b, texto: 'Caminó más rápido', por_que: 'Más rápido sería una línea más empinada.'}
+      - {id: c, texto: 'Se quedó quieto 20 minutos'}
+      - {id: d, texto: 'Volvió al punto de partida', por_que: 'Volver sería una línea que baja.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Pasó el tiempo pero la distancia no cambió.'
+  - id: gc-04
+    pregunta: '¿Cuál es la distancia entre $(-3; 2)$ y $(5; 2)$?'
+    opciones:
+      - {id: a, texto: '2', por_que: 'Hiciste $5 - 3$; es $5 - (-3)$.'}
+      - {id: b, texto: '8'}
+      - {id: c, texto: '4', por_que: 'Las $y$ son iguales; la distancia es horizontal.'}
+      - {id: d, texto: '0', por_que: 'Son puntos distintos.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Misma $y$: $|5 - (-3)| = 8$.'
+  - id: gc-05
+    pregunta: 'Si un punto está en el cuadrante IV, ¿qué signos tiene?'
+    opciones:
+      - {id: a, texto: '$x > 0$, $y < 0$'}
+      - {id: b, texto: '$x < 0$, $y > 0$', por_que: 'Ese es el cuadrante II.'}
+      - {id: c, texto: '$x < 0$, $y < 0$', por_que: 'Ese es el III.'}
+      - {id: d, texto: '$x > 0$, $y > 0$', por_que: 'Ese es el I.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El IV está abajo a la derecha.'
+ejercicios:
+  - id: gc-cuadrante
+    enunciado: '¿En qué cuadrante está el punto $([[a]]; [[b]])$?'
+    parametros:
+      a: {valores: [-8, -6, -5, -3, -2, -1, 1, 2, 4, 5, 7, 9]}
+      b: {valores: [-9, -7, -4, -2, -1, 1, 3, 4, 6, 8]}
+    respuestas:
+      - {nombre: r, etiqueta: Cuadrante, expr: "'I' if a > 0 and b > 0 else ('II' if a < 0 and b > 0 else ('III' if a < 0 else 'IV'))", formato: opcion, opciones: ['I', 'II', 'III', 'IV']}
+    pistas:
+      - 'Mirá el signo de cada coordenada: $x$ positiva es a la derecha, $y$ positiva es arriba.'
+    solucion:
+      - texto: '$x = [[a]]$ está a la [[= "derecha" if a > 0 else "izquierda"]] y $y = [[b]]$ está [[= "arriba" if b > 0 else "abajo"]].'
+      - texto: 'Cuadrante [[= "I" if a > 0 and b > 0 else ("II" if a < 0 and b > 0 else ("III" if a < 0 else "IV"))]].'
+    paso_clave: 'I $(+;+)$, II $(-;+)$, III $(-;-)$, IV $(+;-)$.'
+  - id: gc-distancia
+    enunciado: '¿Cuál es la distancia entre $A([[a]]; [[y]])$ y $B([[b]]; [[y]])$?'
+    parametros:
+      a: {min: -9, max: 9}
+      b: {min: -9, max: 9}
+      y: {min: -6, max: 6}
+    condicion: a < b and a < 0
+    respuestas:
+      - {nombre: r, etiqueta: Distancia, expr: b - a, formato: entero}
+    pistas:
+      - 'Tienen la misma $y$: la distancia es horizontal.'
+      - '$|[[b]] - ([[a]])|$.'
+    solucion:
+      - texto: Misma $y$, resto las $x$.
+        formula: '|[[b]] - ([[a]])| = [[= b - a]]'
+    paso_clave: 'Restar un negativo es sumar.'
+  - id: gc-simetrico
+    enunciado: 'Reflejá el punto $P([[a]]; [[b]])$ como en un espejo sobre el eje [[= "x" if c == 0 else "y"]]. ¿Cuáles son las coordenadas del punto reflejado?'
+    parametros:
+      a: {valores: [-7, -5, -3, -2, 1, 2, 4, 6, 8]}
+      b: {valores: [-6, -4, -3, -1, 2, 3, 5, 7]}
+      c: {valores: [0, 1]}
+    respuestas:
+      - {nombre: x, etiqueta: 'x', expr: 'a if c == 0 else -a', formato: entero}
+      - {nombre: y, etiqueta: 'y', expr: '-b if c == 0 else b', formato: entero}
+    pistas:
+      - 'Si el espejo es el eje $x$ (horizontal), el punto pasa de arriba a abajo: ¿qué coordenada cambia de signo?'
+    solucion:
+      - texto: '[[= "El espejo es horizontal: la x queda igual y la y cambia de signo." if c == 0 else "El espejo es vertical: la y queda igual y la x cambia de signo."]]'
+        formula: '([[a]]; [[b]]) \rightarrow ([[= a if c == 0 else -a]]; [[= -b if c == 0 else b]])'
+    paso_clave: 'Simetría respecto del eje $x$: $(x; -y)$. Respecto del eje $y$: $(-x; y)$.'
+  - id: gc-area
+    enunciado: 'Un rectángulo tiene vértices $A([[a]]; [[c]])$, $B([[b]]; [[c]])$, $C([[b]]; [[d]])$ y $D([[a]]; [[d]])$. ¿Cuál es su área?'
+    parametros:
+      a: {min: -6, max: 2}
+      b: {min: -2, max: 7}
+      c: {min: -5, max: 1}
+      d: {min: -1, max: 6}
+    condicion: b - a >= 2 and d - c >= 2
+    respuestas:
+      - {nombre: r, etiqueta: Área, expr: (b - a) * (d - c), formato: entero}
+    pistas:
+      - '$AB$ es horizontal y $BC$ es vertical.'
+      - 'Base $= [[= b - a]]$. ¿Y la altura?'
+    solucion:
+      - texto: Base (misma $y$).
+        formula: 'AB = |[[b]] - ([[a]])| = [[= b - a]]'
+      - texto: Altura (misma $x$).
+        formula: 'BC = |[[d]] - ([[c]])| = [[= d - c]]'
+      - texto: Área.
+        formula: '[[= b - a]] \cdot [[= d - c]] = [[= (b - a)*(d - c)]]'
+    paso_clave: Calcular cada lado con la resta de coordenadas.
+  - id: gc-viaje
+    enunciado: 'Un ciclista se aleja de su casa a [[v]] km por hora durante [[t1]] horas, descansa [[p]] hora(s) y vuelve a la misma velocidad. En un gráfico distancia-tiempo, ¿cuál es la altura del punto más alto (en km) y a las cuántas horas de salir vuelve a casa?'
+    parametros:
+      v: {valores: [10, 12, 15, 18, 20]}
+      t1: {valores: [2, 3, 4]}
+      p: {valores: [1, 2]}
+    respuestas:
+      - {nombre: d, etiqueta: Distancia máxima (km), expr: v * t1}
+      - {nombre: t, etiqueta: Llega a casa (h), expr: 2 * t1 + p}
+    pistas:
+      - 'Lo más lejos que llega es al terminar la ida.'
+      - 'Tarda lo mismo en volver que en ir.'
+    solucion:
+      - texto: Distancia máxima.
+        formula: '[[v]] \cdot [[t1]] = [[= v * t1]] \text{ km}'
+      - texto: Tiempo total (ida + descanso + vuelta).
+        formula: '[[t1]] + [[p]] + [[t1]] = [[= 2*t1 + p]] \text{ h}'
+    paso_clave: 'Subida = ida, horizontal = descanso, bajada = vuelta.'
+ejercicios_papel:
+  - id: gc-papel-figura
+    enunciado: |
+      En una hoja cuadriculada dibujá los ejes y ubicá los puntos $A(-3; -2)$, $B([[b]]; -2)$, $C([[b]]; [[d]])$ y $D(-3; [[d]])$.
+
+      1. Uní los puntos en orden y nombrá la figura.
+      2. Indicá en qué cuadrante está cada vértice.
+      3. Calculá el perímetro.
+
+      ¿Cuál es el área de la figura?
+    parametros:
+      b: {valores: [2, 3, 4, 5]}
+      d: {valores: [1, 2, 3, 4]}
+    respuestas:
+      - {nombre: r, etiqueta: Área, expr: (b + 3) * (d + 2), formato: entero}
+    pistas:
+      - 'Contá los cuadraditos o restá coordenadas.'
+    solucion:
+      - texto: 'Es un rectángulo. Base: $[[b]] - (-3) = [[= b + 3]]$. Altura: $[[d]] - (-2) = [[= d + 2]]$.'
+      - texto: Área.
+        formula: '[[= b + 3]] \cdot [[= d + 2]] = [[= (b + 3)*(d + 2)]]'
+    paso_clave: 'Restar coordenadas para obtener los lados.'

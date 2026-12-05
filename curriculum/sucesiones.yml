@@ -1,0 +1,252 @@
+id: sucesiones
+titulo: Sucesiones aritméticas y geométricas
+objetivos:
+  - Leer una sucesión con su término general $a_n$ y con una regla recursiva.
+  - Reconocer sucesiones aritméticas (se suma siempre lo mismo) y geométricas (se multiplica siempre por lo mismo).
+  - Calcular cualquier término, la diferencia $d$ o la razón $r$, y la posición de un término.
+  - Sumar los primeros términos de una sucesión aritmética.
+intuicion: |
+  Una sucesión es una lista ordenada de números: el 1.º, el 2.º, el 3.º… Hay dos formas muy comunes de armarlas:
+
+  - Ahorrás 500 pesos por semana: 500, 1000, 1500, 2000… Cada término es el anterior **más 500**. Es **aritmética**.
+  - Una bacteria se divide en dos cada hora: 1, 2, 4, 8, 16… Cada término es el anterior **por 2**. Es **geométrica**.
+
+  La gracia es no tener que calcular todos los anteriores para llegar al término 100: con una fórmula (el **término general**) se salta directo.
+bloques:
+  - tipo: grafico
+    titulo: 'Aritmética: los puntos quedan en una recta'
+    x: [0, 9]
+    y: [-15, 45]
+    funciones:
+      - {expr: 'a + (x - 1)*d', etiqueta: 'a_n = a_1 + (n - 1) d', desde: '1', hasta: '8'}
+    parametros:
+      - {nombre: a, etiqueta: 'a₁ (primer término)', min: -10, max: 10, paso: 1, valor: 2}
+      - {nombre: d, etiqueta: 'd (diferencia)', min: -5, max: 5, paso: 0.5, valor: 3}
+    puntos:
+      - {x: '1', y: a}
+      - {x: '2', y: 'a + d'}
+      - {x: '3', y: 'a + 2*d'}
+      - {x: '4', y: 'a + 3*d'}
+      - {x: '5', y: 'a + 4*d'}
+      - {x: '6', y: 'a + 5*d'}
+      - {x: '7', y: 'a + 6*d'}
+      - {x: '8', y: 'a + 7*d', etiqueta: 'a₈ = [[= a + 7*d]]'}
+    formula: '[[a]],\ [[= a + d]],\ [[= a + 2*d]],\ [[= a + 3*d]],\ \ldots \qquad a_n = [[a]] + (n - 1) \cdot [[d]]'
+    consigna: 'La diferencia $d$ es la pendiente de la recta. Con $d$ negativo, la sucesión baja; con $d = 0$, es constante.'
+  - tipo: grafico
+    titulo: 'Geométrica: los puntos se disparan (o se achican)'
+    x: [0, 9]
+    y: [-5, 60]
+    funciones:
+      - {expr: 'a*r^(x - 1)', etiqueta: 'a_n = a_1 \cdot r^{n - 1}', desde: '1', hasta: '8'}
+    parametros:
+      - {nombre: a, etiqueta: 'a₁', min: 0.5, max: 10, paso: 0.5, valor: 1}
+      - {nombre: r, etiqueta: 'r (razón)', min: 0.25, max: 2.5, paso: 0.25, valor: 2}
+    puntos:
+      - {x: '1', y: a}
+      - {x: '2', y: 'a*r'}
+      - {x: '3', y: 'a*r^2'}
+      - {x: '4', y: 'a*r^3'}
+      - {x: '5', y: 'a*r^4'}
+      - {x: '6', y: 'a*r^5'}
+    formula: '[[a]],\ [[= round(a*r, 3)]],\ [[= round(a*r^2, 3)]],\ [[= round(a*r^3, 3)]],\ \ldots \qquad a_n = [[a]] \cdot [[r]]^{n - 1}'
+    consigna: 'Con $r > 1$ crece cada vez más rápido. Con $r$ entre 0 y 1, se achica y se acerca a 0 sin llegar nunca.'
+  - tipo: tabla
+    titulo: Aritméticas y geométricas, lado a lado
+    columnas: ['', 'Aritmética', 'Geométrica']
+    filas:
+      - ['Regla recursiva', '$a_{n+1} = a_n + d$', '$a_{n+1} = a_n \cdot r$']
+      - ['Término general', '$a_n = a_1 + (n - 1)\,d$', '$a_n = a_1 \cdot r^{\,n-1}$']
+      - ['Se reconoce porque', 'la **resta** de dos seguidos es constante', 'el **cociente** de dos seguidos es constante']
+      - ['Ejemplo', '$3, 7, 11, 15, \dots$ ($d = 4$)', '$3, 6, 12, 24, \dots$ ($r = 2$)']
+      - ['Gráfico', 'puntos sobre una recta', 'puntos sobre una curva exponencial']
+      - ['Suma de los primeros $n$', '$S_n = \frac{n\,(a_1 + a_n)}{2}$', '$S_n = a_1 \frac{r^n - 1}{r - 1}$ ($r \neq 1$)']
+  - tipo: formula
+    titulo: La suma de una aritmética (el truco de Gauss)
+    latex: 'S_n = \frac{\cb{n} \cdot (\ca{a_1} + \cc{a_n})}{2}'
+    lectura: «la suma es la cantidad de términos por el primero más el último, dividido dos».
+    partes:
+      - {simbolo: '\ca{a_1} + \cc{a_n}', color: a, significado: 'Primero más último. El segundo más el anteúltimo da lo mismo, y así: todos los pares suman igual.'}
+      - {simbolo: '\cb{n}', color: b, significado: 'Cuántos términos sumamos.'}
+      - {simbolo: '2', color: c, significado: 'Hay $\frac{n}{2}$ pares de términos.'}
+    cuando: '$1 + 2 + \dots + 100 = \frac{100 \cdot 101}{2} = 5050$. Lo profundizamos en la unidad de sumatorias.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿En qué lugar aparece?
+    enunciado: 'En la sucesión $7, 11, 15, 19, \dots$, ¿qué lugar ocupa el 207?'
+    pasos:
+      - texto: Es aritmética con $a_1 = 7$ y $d = 4$.
+        formula: 'a_n = 7 + (n - 1) \cdot 4 = 4n + 3'
+      - texto: Planteo que el término valga 207.
+        formula: '4n + 3 = 207 \Rightarrow 4n = 204 \Rightarrow n = 51'
+        por_que: 'Si $n$ no diera entero, el 207 no estaría en la sucesión.'
+    resultado: 'Es el término 51.'
+ejemplo_vida:
+  titulo: El plan de ahorro
+  texto: 'Ahorrás 1000 pesos la primera semana y cada semana 200 más que la anterior. En la semana 20 ahorrás $1000 + 19 \cdot 200 = 4800$. En total, en 20 semanas:'
+  calculo: 'S_{20} = \frac{20 \cdot (1000 + 4800)}{2} = 58\,000'
+ejemplo_empresa:
+  titulo: Depreciación de una máquina
+  texto: 'Una máquina que cuesta 10 000 000 pierde el 20 % de su valor cada año: cada año vale $0{,}8$ del anterior (geométrica con $r = 0{,}8$). A los 5 años vale:'
+  calculo: '10\,000\,000 \cdot 0{,}8^5 \approx 3\,276\,800'
+errores_comunes:
+  - error: 'Usar $a_n = a_1 + n \cdot d$.'
+    correccion: 'Desde el primero hasta el $n$-ésimo hay $n - 1$ saltos. Probá con $n = 1$: tiene que dar $a_1$.'
+  - error: 'Pensar que $2, 4, 8, 16$ es aritmética porque «va de dos en dos».'
+    correccion: 'Las restas son 2, 4, 8: no son constantes. Los cocientes sí (2): es geométrica.'
+  - error: 'Confundir la razón con la diferencia en una geométrica decreciente: $80, 40, 20$ con $r = -40$.'
+    correccion: 'La razón es el cociente: $\frac{40}{80} = 0{,}5$.'
+resumen:
+  - 'Aritmética: se suma $d$; $a_n = a_1 + (n - 1)d$.'
+  - 'Geométrica: se multiplica por $r$; $a_n = a_1 r^{n-1}$.'
+  - 'Para identificar: restas constantes o cocientes constantes.'
+  - 'Suma aritmética: $S_n = \frac{n(a_1 + a_n)}{2}$.'
+items_opcion_multiple:
+  - id: suc-01
+    pregunta: '¿Cuál es el término 10 de la sucesión $5, 8, 11, 14, \dots$?'
+    opciones:
+      - {id: a, texto: '35', por_que: 'Usaste $5 + 10 \cdot 3$: son 9 saltos, no 10.'}
+      - {id: b, texto: '32'}
+      - {id: c, texto: '30', por_que: 'Revisá: $5 + 9 \cdot 3 = 32$.'}
+      - {id: d, texto: '50', por_que: 'Multiplicaste $5 \cdot 10$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$a_{10} = 5 + 9 \cdot 3 = 32$.'
+  - id: suc-02
+    pregunta: '¿Qué tipo de sucesión es $3, 6, 12, 24, \dots$?'
+    opciones:
+      - {id: a, texto: 'Aritmética con $d = 3$', por_que: 'Las restas son 3, 6, 12: no son constantes.'}
+      - {id: b, texto: 'Geométrica con $r = 2$'}
+      - {id: c, texto: 'Geométrica con $r = 3$', por_que: 'Revisá: $\frac{6}{3} = 2$.'}
+      - {id: d, texto: 'Ninguna de las dos', por_que: 'El cociente es siempre 2.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Cada término es el doble del anterior.'
+  - id: suc-03
+    pregunta: 'En una geométrica, $a_1 = 2$ y $r = 3$. ¿Cuánto vale $a_4$?'
+    opciones:
+      - {id: a, texto: '54'}
+      - {id: b, texto: '162', por_que: 'Usaste $3^4$: el exponente es $n - 1 = 3$.'}
+      - {id: c, texto: '11', por_que: 'Eso es sumando 3: sería aritmética.'}
+      - {id: d, texto: '24', por_que: 'Multiplicaste $2 \cdot 3 \cdot 4$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$2 \cdot 3^3 = 54$.'
+  - id: suc-04
+    pregunta: '¿Cuánto da $2 + 4 + 6 + \dots + 40$?'
+    opciones:
+      - {id: a, texto: '420'}
+      - {id: b, texto: '840', por_que: 'Falta dividir por 2.'}
+      - {id: c, texto: '800', por_que: 'Son 20 términos: $\frac{20 \cdot 42}{2}$.'}
+      - {id: d, texto: '210', por_que: 'Esa es la suma de 1 a 20; acá cada término es el doble.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$n = 20$: $\frac{20 \cdot (2 + 40)}{2} = 420$.'
+  - id: suc-05
+    pregunta: '¿Cuál es el término general de $10, 7, 4, 1, \dots$?'
+    opciones:
+      - {id: a, texto: '$a_n = 10 - 3n$', por_que: 'Con $n = 1$ daría 7, no 10.'}
+      - {id: b, texto: '$a_n = 13 - 3n$'}
+      - {id: c, texto: '$a_n = 3n + 7$', por_que: 'Esa crece; la sucesión baja.'}
+      - {id: d, texto: '$a_n = 10 \cdot (-3)^{n-1}$', por_que: 'No es geométrica: se resta 3.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$10 + (n - 1)(-3) = 13 - 3n$.'
+ejercicios:
+  - id: suc-aritmetica
+    enunciado: 'En la sucesión aritmética $[[a]], [[= a + d]], [[= a + 2*d]], \ldots$, ¿cuánto vale el término $a_{[[n]]}$?'
+    parametros:
+      a: {min: -10, max: 20}
+      d: {valores: [-4, -3, -2, 2, 3, 4, 5, 6, 7]}
+      n: {valores: [10, 12, 15, 20, 25, 30, 50, 100]}
+    respuestas:
+      - {nombre: r, etiqueta: 'Término', expr: a + (n - 1) * d, formato: entero}
+    pistas:
+      - 'La diferencia es $d = [[d]]$. ¿Cuántos saltos hay del 1.º al [[n]].º?'
+    solucion:
+      - texto: Término general.
+        formula: 'a_{[[n]]} = [[a]] + ([[n]] - 1) \cdot ([[d]]) = [[a]] [[= (n - 1) * d | signo]] = [[= a + (n - 1) * d]]'
+    paso_clave: 'Hay $n - 1$ saltos.'
+  - id: suc-geometrica
+    enunciado: 'En la sucesión geométrica $[[a]], [[= a * r]], [[= a * r**2]], \ldots$, ¿cuánto vale $a_{[[n]]}$?'
+    parametros:
+      a: {valores: [1, 2, 3, 5, 64, 81]}
+      r: {valores: [2, 3, 0.5, -2]}
+      n: {valores: [4, 5, 6, 7]}
+    condicion: abs(a * r ** (n - 1)) <= 5000
+    respuestas:
+      - {nombre: v, etiqueta: 'Término', expr: a * r ** (n - 1)}
+    pistas:
+      - 'La razón es $r = \frac{[[= a * r]]}{[[a]]} = [[r]]$.'
+    solucion:
+      - texto: Término general.
+        formula: 'a_{[[n]]} = [[a]] \cdot ([[r]])^{[[= n - 1]]} = [[a]] \cdot [[= r ** (n - 1)]] = [[= a * r ** (n - 1)]]'
+    paso_clave: 'El exponente es $n - 1$.'
+  - id: suc-lugar
+    enunciado: 'En la sucesión $[[a]], [[= a + d]], [[= a + 2*d]], [[= a + 3*d]], \ldots$, ¿qué lugar ocupa el número [[v]]?'
+    parametros:
+      a: {min: 1, max: 15}
+      d: {valores: [2, 3, 4, 5, 6]}
+      n: {min: 15, max: 80}
+    derivados:
+      v: a + (n - 1) * d
+    respuestas:
+      - {nombre: n2, etiqueta: 'Lugar', expr: n, formato: entero}
+    pistas:
+      - 'Escribí el término general y planteá que valga [[v]].'
+    solucion:
+      - texto: Término general.
+        formula: 'a_n = [[a]] + (n - 1) \cdot [[d]]'
+      - texto: Igualo y despejo.
+        formula: '[[a]] + (n - 1) \cdot [[d]] = [[v]] \Rightarrow n - 1 = \frac{[[= v - a]]}{[[d]]} = [[= n - 1]] \Rightarrow n = [[n]]'
+    paso_clave: 'Despejar $n$ del término general.'
+  - id: suc-suma
+    enunciado: 'Sumá los primeros [[n]] términos de la sucesión aritmética $[[a]], [[= a + d]], [[= a + 2*d]], \ldots$'
+    parametros:
+      a: {min: 1, max: 10}
+      d: {valores: [1, 2, 3, 4, 5]}
+      n: {valores: [10, 12, 15, 20, 25, 30]}
+    respuestas:
+      - {nombre: s, etiqueta: 'Suma', expr: n * (2 * a + (n - 1) * d) / 2, formato: entero}
+    pistas:
+      - 'Primero calculá el último término, $a_{[[n]]}$.'
+      - '$S_n = \frac{n(a_1 + a_n)}{2}$.'
+    solucion:
+      - texto: Último término.
+        formula: 'a_{[[n]]} = [[a]] + [[= n - 1]] \cdot [[d]] = [[= a + (n - 1) * d]]'
+      - texto: Suma.
+        formula: 'S_{[[n]]} = \frac{[[n]] \cdot ([[a]] + [[= a + (n - 1) * d]])}{2} = [[= n * (2 * a + (n - 1) * d) / 2]]'
+    paso_clave: 'Primero más último, por la cantidad, sobre 2.'
+  - id: suc-tipo
+    enunciado: '¿Qué tipo de sucesión es $[[t1]], [[t2]], [[t3]], [[t4]], \ldots$?'
+    parametros:
+      c: {valores: [0, 1, 2]}
+      a: {valores: [2, 3, 4, 5]}
+      k: {valores: [2, 3]}
+    derivados:
+      t1: a
+      t2: 'a + k if c == 0 else (a * k if c == 1 else a + 1)'
+      t3: 'a + 2 * k if c == 0 else (a * k * k if c == 1 else a + 4)'
+      t4: 'a + 3 * k if c == 0 else (a * k ** 3 if c == 1 else a + 9)'
+    respuestas:
+      - {nombre: r, etiqueta: Tipo, expr: "'aritmética' if c == 0 else ('geométrica' if c == 1 else 'ninguna')", formato: opcion, opciones: ['aritmética', 'geométrica', 'ninguna']}
+    pistas:
+      - 'Calculá las restas entre términos seguidos. Si no son iguales, probá con los cocientes.'
+    solucion:
+      - texto: 'Restas: $[[= t2 - t1]]; [[= t3 - t2]]; [[= t4 - t3]]$. Cocientes: $[[= round(t2 / t1, 3)]]; [[= round(t3 / t2, 3)]]; [[= round(t4 / t3, 3)]]$.'
+      - texto: '[[= "Las restas son iguales: aritmética con d = " if c == 0 else ("Los cocientes son iguales: geométrica con r = " if c == 1 else "Ni las restas ni los cocientes son constantes: no es ninguna de las dos.")]][[= k if c < 2 else ""]]'
+    paso_clave: 'Restas constantes: aritmética. Cocientes constantes: geométrica.'
+ejercicios_papel:
+  - id: suc-papel-ajedrez
+    enunciado: |
+      La leyenda dice que el inventor del ajedrez pidió como premio 1 grano de trigo en el primer casillero, 2 en el segundo, 4 en el tercero, y así, duplicando, hasta el casillero 64.
+
+      1. Armá una tabla con los granos de los casilleros 1 a 10.
+      2. Escribí el término general.
+      3. Comprobá que la suma de los primeros $n$ casilleros es $2^n - 1$ para $n = 1, 2, 3, 4, 5$.
+
+      ¿Cuántos granos hay en el casillero [[n]]?
+    parametros:
+      n: {valores: [10, 12, 15, 16, 20]}
+    respuestas:
+      - {nombre: g, etiqueta: Granos, expr: 2 ** (n - 1), formato: entero}
+    pistas:
+      - '$a_n = 1 \cdot 2^{n-1}$.'
+    solucion:
+      - texto: Término general.
+        formula: 'a_{[[n]]} = 2^{[[= n - 1]]} = [[= 2 ** (n - 1)]]'
+    paso_clave: 'Geométrica de razón 2.'

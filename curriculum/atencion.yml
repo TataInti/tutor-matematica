@@ -1,0 +1,362 @@
+id: atencion
+titulo: El mecanismo de atención
+objetivos:
+  - Entender la atención como un promedio ponderado cuyos pesos dependen de los datos.
+  - Calcular a mano puntajes, pesos (con softmax) y la salida de la atención.
+  - Interpretar consultas, claves y valores, y obtenerlos con matrices aprendidas.
+  - Escribir la autoatención en forma matricial, $\operatorname{softmax}(QK^{\top}/\sqrt{d})\,V$, y justificar la división por $\sqrt{d}$.
+  - Conocer la atención con varias cabezas y el costo cuadrático en el largo de la secuencia.
+intuicion: |
+  En la frase «me senté en el banco de la plaza», «banco» es un asiento; en «saqué plata del banco», es una entidad financiera. Un embedding le da a «banco» **un solo** vector, sin importar el contexto. Para entender una palabra hay que mirar las otras.
+
+  La **atención** hace exactamente eso. Para cada palabra, calcula qué tanto le importa cada una de las demás, y arma un nuevo vector como **promedio ponderado** de la información de todas. En la primera frase, «banco» le prestaría mucha atención a «plaza» y «senté»; en la segunda, a «plata».
+
+  Para decidir los pesos se usan tres papeles, con la metáfora de una búsqueda:
+
+  - la **consulta** ($\mathbf{q}$): lo que la palabra está buscando;
+  - la **clave** ($\mathbf{k}$): la «etiqueta» con la que cada palabra se ofrece;
+  - el **valor** ($\mathbf{v}$): la información que cada palabra entrega si la eligen.
+
+  El puntaje entre una consulta y una clave es su producto escalar (qué tan alineadas están). La softmax convierte los puntajes en pesos que suman 1. La salida es la suma de los valores, cada uno multiplicado por su peso.
+
+  Las consultas, claves y valores se calculan multiplicando los embeddings por tres matrices **aprendidas**, $W_Q$, $W_K$ y $W_V$: la red aprende qué buscar y qué ofrecer. A diferencia de una RNN, cualquier palabra puede mirar a cualquier otra en un solo paso, sin importar la distancia, y todas las posiciones se calculan a la vez.
+bloques:
+  - tipo: formula
+    titulo: Atención para una consulta
+    latex: '\cc{\alpha_j} = \operatorname{softmax}_j\!\left(\frac{\ca{\mathbf{q}} \cdot \cb{\mathbf{k}_j}}{\sqrt{d}}\right) \qquad \text{salida} = \sum_j \cc{\alpha_j}\,\mathbf{v}_j'
+    lectura: '«el peso de la posición j es la softmax de la consulta por la clave j dividido por raíz de d; la salida es la suma de los valores ponderados por esos pesos».'
+    partes:
+      - {simbolo: '\mathbf{q}', color: a, significado: 'La consulta de la palabra que está «mirando».'}
+      - {simbolo: '\mathbf{k}_j', color: b, significado: 'La clave de la palabra $j$. Si apunta para el mismo lado que la consulta, el puntaje es alto.'}
+      - {simbolo: '\sqrt{d}', significado: 'Raíz de la dimensión de las claves: evita que los puntajes sean enormes y la softmax se sature.'}
+      - {simbolo: '\alpha_j', color: c, significado: 'Los pesos de atención: positivos y suman 1. Dicen cuánto mira la consulta a cada posición.'}
+      - {simbolo: '\mathbf{v}_j', significado: 'El valor de la posición $j$: lo que aporta a la salida.'}
+    cuando: 'para cada posición de la secuencia. La salida tiene la dimensión de los valores, y es un nuevo vector para esa palabra que ya incorpora el contexto.'
+  - tipo: calor
+    titulo: Atención en una frase de cuatro palabras
+    texto: 'Cada fila es una palabra que mira a todas las columnas. Los colores son los pesos de atención (cada fila suma 1). Tocá una fila para ver la cuenta.'
+    filas: ['el', 'gato', 'come', 'pescado']
+    consultas: [[1, 0], [0, 1], ['q', 1], [0, 2]]
+    claves: [[1, 0], [0, 1], [1, 1], [0, 2]]
+    valores: [[1, 0], [0, 1], [1, 1], [2, 0]]
+    temperatura: 'T'
+    fila_inicial: 2
+    parametros:
+      - {nombre: q, etiqueta: 'q (primera componente de la consulta de «come»)', min: -2, max: 2, paso: 0.1, valor: 1}
+      - {nombre: T, etiqueta: 'T (temperatura)', min: 0.1, max: 3, paso: 0.1, valor: 1}
+    consigna: 'Mirá la fila de «come»: con $q = 1$ su consulta $(1, 1)$ se alinea igual de bien con las claves de «come» y «pescado» (puntaje 2 antes de escalar), que se reparten la mayor parte del peso. Bajá $q$ a $-2$: la consulta $(-2, 1)$ ahora apunta en contra de «el» y «come», y casi toda la atención se va a «pescado», con algo para «gato». La temperatura divide los puntajes antes de la softmax: con $T$ chica la atención se concentra en una sola palabra (casi un «buscar el máximo»); con $T$ grande se reparte pareja (casi un promedio). La fórmula de abajo muestra los puntajes, los pesos y la salida.'
+  - tipo: ejemplo_resuelto
+    titulo: Atención a mano
+    enunciado: 'Tres palabras con claves $\mathbf{k}_1 = (1, 0)$, $\mathbf{k}_2 = (0, 1)$, $\mathbf{k}_3 = (1, 1)$ y valores escalares $v_1 = 10$, $v_2 = 20$, $v_3 = 30$. La consulta es $\mathbf{q} = (2\sqrt{2},\ 0)$. Calculá los pesos y la salida.'
+    pasos:
+      - texto: 'Los productos escalares:'
+        formula: '\mathbf{q} \cdot \mathbf{k}_1 = 2\sqrt{2} \qquad \mathbf{q} \cdot \mathbf{k}_2 = 0 \qquad \mathbf{q} \cdot \mathbf{k}_3 = 2\sqrt{2}'
+      - texto: 'Divididos por $\sqrt{d} = \sqrt{2}$:'
+        formula: 's = (2,\ 0,\ 2)'
+      - texto: 'Softmax: exponenciales y normalización.'
+        formula: '(e^2,\ e^0,\ e^2) \approx (7{,}389;\ 1;\ 7{,}389) \qquad \text{suma} \approx 15{,}78 \qquad \boldsymbol{\alpha} \approx (0{,}468;\ 0{,}063;\ 0{,}468)'
+        por_que: 'Las palabras 1 y 3 empatan: sus claves tienen la misma componente en la dirección de la consulta.'
+      - texto: 'La salida es el promedio ponderado de los valores:'
+        formula: '0{,}468 \cdot 10 + 0{,}063 \cdot 20 + 0{,}468 \cdot 30 \approx 20{,}0'
+    resultado: 'La salida es $\approx 20$, casi el promedio de $v_1$ y $v_3$, con muy poco de $v_2$. La consulta «eligió» a las palabras cuyas claves apuntaban hacia ella. Si en vez de $\mathbf{q}$ usáramos $(0, 2\sqrt{2})$, ganarían las palabras 2 y 3 y la salida sería $\approx 25$.'
+  - tipo: formula
+    titulo: Autoatención en forma matricial
+    latex: 'Q = X\cb{W_Q} \quad K = X\cb{W_K} \quad V = X\cb{W_V} \qquad \operatorname{Atención}(Q, K, V) = \operatorname{softmax}\!\left(\frac{\ca{Q K^{\top}}}{\sqrt{d_k}}\right) V'
+    lectura: '«consultas, claves y valores son X por tres matrices aprendidas; la atención es la softmax de Q por K transpuesta sobre raíz de d, multiplicada por V».'
+    partes:
+      - {simbolo: 'X', significado: 'Los embeddings de las $n$ palabras, uno por fila: $n \times d_{\text{modelo}}$.'}
+      - {simbolo: 'W_Q,\ W_K,\ W_V', color: b, significado: 'Matrices aprendidas de $d_{\text{modelo}} \times d_k$. Cada palabra genera su consulta, su clave y su valor.'}
+      - {simbolo: 'QK^{\top}', color: a, significado: 'La matriz de $n \times n$ con todos los puntajes: fila $i$, columna $j$ es $\mathbf{q}_i \cdot \mathbf{k}_j$. La softmax se aplica a cada fila.'}
+    cuando: 'en cada capa de un transformer. Se llama **auto**atención porque consultas, claves y valores salen de la misma secuencia. Con **varias cabezas** se repite $h$ veces con matrices distintas (cada cabeza puede mirar relaciones distintas: sintaxis, referencias...) y se concatenan los resultados.'
+  - tipo: grafico
+    titulo: Por qué dividir por $\sqrt{d}$
+    texto: 'Si las componentes de $\mathbf{q}$ y $\mathbf{k}$ son aleatorias con varianza 1, el producto escalar tiene desvío $\sqrt{d}$: crece con la dimensión. Acá, dos claves cuyos puntajes difieren en $c\sqrt{d}$: la curva es el peso de la ganadora en función de $d$.'
+    x: [1, 512]
+    y: [0.4, 1.05]
+    parametros:
+      - {nombre: c, etiqueta: 'c (diferencia por dimensión)', min: 0.05, max: 1, paso: 0.01, valor: 0.3}
+    funciones:
+      - {expr: '1/(1 + exp(-c*sqrt(x)))', etiqueta: 'sin dividir por √d'}
+      - {expr: '1/(1 + exp(-c))', etiqueta: 'dividiendo por √d'}
+    formula: 'd = 512: \quad \text{sin escalar } [[= 1/(1 + exp(-c*sqrt(512))) | 4]] \qquad \text{escalando } [[= 1/(1 + exp(-c)) | 4]]'
+    consigna: 'Sin escalar, con $d = 512$ la softmax le da casi todo el peso a la ganadora: está saturada, y su gradiente es casi 0 (como una sigmoide en la meseta). Dividir por $\sqrt{d}$ mantiene los puntajes en una escala razonable sin importar la dimensión, y el modelo puede aprender a repartir la atención.'
+  - tipo: tabla
+    titulo: Consultas, claves y valores
+    columnas: ['Papel', 'Pregunta que responde', 'En una biblioteca', 'Forma (n palabras)']
+    filas:
+      - ['Consulta $Q$', '¿Qué estoy buscando?', 'Lo que escribís en el buscador', '$n \times d_k$']
+      - ['Clave $K$', '¿Con qué etiqueta me ofrezco?', 'El título y los temas de cada libro', '$n \times d_k$']
+      - ['Valor $V$', '¿Qué información entrego?', 'El contenido del libro', '$n \times d_v$']
+      - ['Pesos $\operatorname{softmax}(QK^{\top}/\sqrt{d_k})$', '¿Cuánto miro a cada uno?', 'Qué tan relevante es cada libro', '$n \times n$']
+      - ['Salida', 'Lo que me llevo', 'Un resumen mezclando los libros según relevancia', '$n \times d_v$']
+    nota: 'La matriz de pesos es de $n \times n$: con una frase de 1000 palabras son un millón de puntajes. Ese costo cuadrático es la principal limitación de la atención en textos muy largos.'
+  - tipo: codigo
+    titulo: Atención en Python puro
+    texto: 'Una consulta contra tres claves, con valores escalares: el ejemplo resuelto en código.'
+    codigo: |
+      import math
+
+      q = [2 * math.sqrt(2), 0]
+      claves = [[1, 0], [0, 1], [1, 1]]
+      valores = [10, 20, 30]
+      d = len(q)
+
+      puntajes = [sum(a * b for a, b in zip(q, k)) / math.sqrt(d) for k in claves]
+      exps = [math.exp(s) for s in puntajes]
+      pesos = [e / sum(exps) for e in exps]
+      salida = sum(p * v for p, v in zip(pesos, valores))
+      print("puntajes:", [round(s, 3) for s in puntajes])
+      print("pesos:", [round(p, 3) for p in pesos])
+      print("salida:", round(salida, 3))
+    consigna: 'Son tres pasos: puntajes, softmax, promedio ponderado. Cambiá `q` por `[0, 2 * math.sqrt(2)]` y fijate que la salida pasa a $\approx 25$. Probá `q = [0, 0]`: todos los puntajes son 0, los pesos son iguales ($\frac{1}{3}$) y la salida es el promedio simple, 20.'
+  - tipo: codigo
+    titulo: Autoatención con matrices y NumPy
+    texto: 'Cinco palabras con embeddings de 16 dimensiones, proyectadas a consultas, claves y valores de 8. Al final, una comprobación de la saturación sin $\sqrt{d}$.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      def softmax(S):
+          S = S - S.max(axis=-1, keepdims=True)
+          E = np.exp(S)
+          return E / E.sum(axis=-1, keepdims=True)
+
+      def atencion(Q, K, V):
+          d = Q.shape[-1]
+          pesos = softmax(Q @ K.T / np.sqrt(d))
+          return pesos @ V, pesos
+
+      rng = np.random.default_rng(0)
+      n, d_modelo, d_k = 5, 16, 8                    # 5 palabras, embeddings de 16
+      X = rng.normal(0, 1, size=(n, d_modelo))
+      W_Q = rng.normal(0, 1 / np.sqrt(d_modelo), size=(d_modelo, d_k))
+      W_K = rng.normal(0, 1 / np.sqrt(d_modelo), size=(d_modelo, d_k))
+      W_V = rng.normal(0, 1 / np.sqrt(d_modelo), size=(d_modelo, d_k))
+
+      salida, pesos = atencion(X @ W_Q, X @ W_K, X @ W_V)
+      print("forma de los pesos:", pesos.shape, " de la salida:", salida.shape)
+      print("cada fila suma 1:", pesos.sum(axis=1).round(6))
+      print("pesos de la palabra 0:", pesos[0].round(3))
+
+      # sin dividir por la raíz de d, con vectores largos el softmax se satura
+      q, K = rng.normal(0, 1, size=512), rng.normal(0, 1, size=(5, 512))
+      print("máximo peso sin escalar:", softmax(K @ q).max().round(3),
+            " escalando:", softmax(K @ q / np.sqrt(512)).max().round(3))
+    consigna: 'La función `atencion` tiene tres líneas: es la fórmula matricial tal cual. `softmax` resta el máximo de cada fila antes de exponenciar para no desbordar. Los pesos son de $5 \times 5$ (cada palabra mira a las 5) y la salida de $5 \times 8$. Con $d = 512$ y sin escalar, el peso máximo es $1{,}0$: atención «dura» y sin gradiente.'
+ejemplo_vida:
+  titulo: Prestar atención en una reunión
+  texto: 'En una reunión de trabajo hay diez personas hablando. Cuando te preguntan por el presupuesto, no le das el mismo peso a todos: escuchás más a la persona de finanzas (tu consulta, «presupuesto», coincide con su clave, «soy de finanzas») y te llevás sobre todo lo que dijo ella (su valor), con un poco de lo que dijeron los demás. Si después te preguntan por el diseño, tu atención se reparte distinto, aunque las personas y lo que dijeron sean los mismos.'
+  calculo: '\text{pesos} = \operatorname{softmax}(3;\ 0{,}5;\ 0{,}5) \approx (0{,}86;\ 0{,}07;\ 0{,}07)'
+ejemplo_empresa:
+  titulo: Leer contratos más rápido
+  texto: 'Un estudio jurídico usa un modelo con atención para encontrar cláusulas de rescisión en contratos. Al revisar los pesos de atención de las capas intermedias, vieron que algunas cabezas conectaban cada pronombre («la misma», «dicha parte») con el nombre al que se refería, aunque estuviera tres páginas antes: una RNN difícilmente hubiera recordado esa referencia. El modelo procesa contratos de hasta 4000 palabras; las matrices de atención de cada cabeza tienen 16 millones de entradas, por eso para documentos más largos usan variantes de atención que solo miran ventanas locales.'
+  calculo: 'n^2 = 4000^2 = 16\,000\,000 \text{ puntajes por cabeza y por capa}'
+errores_comunes:
+  - error: 'Aplicar la softmax a toda la matriz de puntajes en lugar de a cada fila.'
+    correccion: 'Cada consulta reparte su atención entre las claves: la softmax va por fila, y cada fila suma 1.'
+  - error: 'Olvidar dividir por $\sqrt{d_k}$.'
+    correccion: 'Con dimensiones grandes los puntajes crecen como $\sqrt{d}$, la softmax se satura y el gradiente desaparece.'
+  - error: 'Confundir claves con valores.'
+    correccion: 'Las claves solo deciden **cuánto** se mira; los valores son **lo que** se toma. Pueden tener dimensiones distintas.'
+  - error: 'Pensar que la atención sabe el orden de las palabras.'
+    correccion: 'La autoatención trata la secuencia como un conjunto: si permutás las palabras, las salidas se permutan igual. El orden se agrega con codificaciones de posición (lo vas a ver en transformers).'
+  - error: 'Creer que los pesos de atención son la «explicación» completa del modelo.'
+    correccion: 'Muestran qué se mezcla en una capa, pero el resultado depende de muchas capas y cabezas; hay que interpretarlos con cuidado.'
+resumen:
+  - 'La atención arma, para cada posición, un promedio ponderado de los valores de todas las posiciones.'
+  - 'Puntaje: $\mathbf{q} \cdot \mathbf{k}_j / \sqrt{d}$; pesos: softmax de los puntajes (suman 1); salida: $\sum_j \alpha_j \mathbf{v}_j$.'
+  - 'Consultas, claves y valores salen de multiplicar los embeddings por $W_Q$, $W_K$ y $W_V$, que se aprenden.'
+  - 'Forma matricial: $\operatorname{softmax}(QK^{\top}/\sqrt{d_k})\,V$, con la softmax por filas.'
+  - 'Dividir por $\sqrt{d_k}$ evita la saturación de la softmax.'
+  - 'Cualquier par de posiciones se conecta en un paso, pero el costo crece como $n^2$.'
+items_opcion_multiple:
+  - id: at-01
+    pregunta: 'Una consulta tiene puntajes $(0,\ 0,\ 0)$ con tres claves. ¿Cuáles son los pesos de atención?'
+    opciones:
+      - {id: a, texto: '$\left(\frac{1}{3},\ \frac{1}{3},\ \frac{1}{3}\right)$: la salida es el promedio simple de los valores.'}
+      - {id: b, texto: '$(0,\ 0,\ 0)$', por_que: 'La softmax siempre da pesos positivos que suman 1.'}
+      - {id: c, texto: '$(1,\ 0,\ 0)$', por_que: 'No hay ninguna clave preferida: empatan todas.'}
+      - {id: d, texto: 'No se puede calcular.', por_que: '$e^0 = 1$ para las tres: cada una se lleva $\frac{1}{3}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Puntajes iguales dan pesos iguales, sin importar cuánto valgan.'
+  - id: at-02
+    pregunta: 'En autoatención sobre una frase de $n$ palabras, ¿qué forma tiene la matriz de pesos?'
+    opciones:
+      - {id: a, texto: '$n \times n$'}
+      - {id: b, texto: '$n \times d_k$', por_que: 'Esa es la forma de $Q$ y de $K$.'}
+      - {id: c, texto: '$d_k \times d_k$', por_que: 'Los pesos relacionan posiciones con posiciones, no dimensiones.'}
+      - {id: d, texto: '$1 \times n$', por_que: 'Eso es para una sola consulta; hay una por palabra.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Fila $i$: cuánto mira la palabra $i$ a cada una de las $n$ palabras.'
+  - id: at-03
+    pregunta: '¿Qué pasa con los pesos de atención si se baja mucho la temperatura (se dividen los puntajes por un número chico)?'
+    opciones:
+      - {id: a, texto: 'Se concentran en la clave de mayor puntaje: casi todo el peso va a una sola posición.'}
+      - {id: b, texto: 'Se reparten parejo.', por_que: 'Eso pasa con temperatura alta.'}
+      - {id: c, texto: 'Dejan de sumar 1.', por_que: 'La softmax siempre da pesos que suman 1.'}
+      - {id: d, texto: 'No cambian.', por_que: 'Dividir los puntajes agranda las diferencias entre ellos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con $T \to 0$ la softmax se acerca a elegir el máximo; con $T \to \infty$, a un promedio uniforme.'
+  - id: at-04
+    pregunta: '¿Qué se aprende en una capa de autoatención?'
+    opciones:
+      - {id: a, texto: 'Las matrices $W_Q$, $W_K$ y $W_V$ (y la de salida, si hay varias cabezas).'}
+      - {id: b, texto: 'Los pesos de atención $\alpha_{ij}$ directamente.', por_que: 'Esos se calculan para cada frase a partir de las consultas y las claves.'}
+      - {id: c, texto: 'Nada: la atención es una operación fija.', por_que: 'Las proyecciones se aprenden.'}
+      - {id: d, texto: 'Solo la temperatura.', por_que: 'Se fija en $\sqrt{d_k}$; lo que se aprende son las proyecciones.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los pesos de atención cambian con cada entrada; las matrices de proyección son los parámetros.'
+  - id: at-05
+    pregunta: 'Un texto tiene el doble de palabras que otro. ¿Cuántas veces más puntajes de atención hay que calcular?'
+    opciones:
+      - {id: a, texto: '4 veces'}
+      - {id: b, texto: '2 veces', por_que: 'Cada palabra mira a todas: $(2n)^2 = 4n^2$.'}
+      - {id: c, texto: '8 veces', por_que: 'El crecimiento es cuadrático, no cúbico.'}
+      - {id: d, texto: 'La misma cantidad.', por_que: 'La matriz de puntajes es de $n \times n$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El costo de la atención es cuadrático en el largo de la secuencia.'
+ejercicios:
+  - id: at-puntajes
+    enunciado: 'La consulta es $\mathbf{q} = ([[q1]],\ [[q2]])$ y hay tres claves: $\mathbf{k}_1 = ([[a1]],\ [[a2]])$, $\mathbf{k}_2 = ([[b1]],\ [[b2]])$ y $\mathbf{k}_3 = ([[c1]],\ [[c2]])$. Calculá los tres productos escalares $\mathbf{q} \cdot \mathbf{k}_j$ (sin dividir por $\sqrt{d}$) y el peso de atención de la clave 1 usando softmax sobre esos productos. (Redondeá el peso a 4 decimales.)'
+    parametros:
+      q1: {min: -2, max: 2}
+      q2: {min: -2, max: 2}
+      a1: {min: -1, max: 2}
+      a2: {min: -1, max: 2}
+      b1: {min: -1, max: 2}
+      b2: {min: -1, max: 2}
+      c1: {min: -1, max: 2}
+      c2: {min: -1, max: 2}
+    condicion: q1 != 0 and q2 != 0
+    derivados:
+      s1: q1*a1 + q2*a2
+      s2: q1*b1 + q2*b2
+      s3: q1*c1 + q2*c2
+    respuestas:
+      - {nombre: s1, etiqueta: '$\mathbf{q} \cdot \mathbf{k}_1$', expr: s1}
+      - {nombre: s2, etiqueta: '$\mathbf{q} \cdot \mathbf{k}_2$', expr: s2}
+      - {nombre: s3, etiqueta: '$\mathbf{q} \cdot \mathbf{k}_3$', expr: s3}
+      - {nombre: p, etiqueta: '$\alpha_1$', expr: 'round(exp(s1)/(exp(s1) + exp(s2) + exp(s3)), 4)'}
+    pistas:
+      - '$\alpha_1 = \frac{e^{s_1}}{e^{s_1} + e^{s_2} + e^{s_3}}$.'
+    solucion:
+      - formula: 's_1 = [[s1]] \qquad s_2 = [[s2]] \qquad s_3 = [[s3]]'
+      - formula: '\alpha_1 = \frac{e^{[[s1]]}}{e^{[[s1]]} + e^{[[s2]]} + e^{[[s3]]}} \approx \frac{[[= round(exp(s1), 4)]]}{[[= round(exp(s1) + exp(s2) + exp(s3), 4)]]} \approx [[= round(exp(s1)/(exp(s1) + exp(s2) + exp(s3)), 4)]]'
+    paso_clave: 'Puntaje = producto escalar; peso = softmax de los puntajes.'
+  - id: at-salida
+    enunciado: 'Los pesos de atención de una palabra son $\boldsymbol{\alpha} = \left(\frac{[[a]]}{[[= a + b + c]]},\ \frac{[[b]]}{[[= a + b + c]]},\ \frac{[[c]]}{[[= a + b + c]]}\right)$ y los valores son $\mathbf{v}_1 = ([[v1]],\ [[w1]])$, $\mathbf{v}_2 = ([[v2]],\ [[w2]])$ y $\mathbf{v}_3 = ([[v3]],\ [[w3]])$. ¿Cuál es la salida?'
+    parametros:
+      a: {min: 1, max: 4}
+      b: {min: 1, max: 4}
+      c: {min: 1, max: 4}
+      v1: {min: -3, max: 6}
+      v2: {min: -3, max: 6}
+      v3: {min: -3, max: 6}
+      w1: {min: -3, max: 6}
+      w2: {min: -3, max: 6}
+      w3: {min: -3, max: 6}
+    respuestas:
+      - {nombre: o1, etiqueta: 'primera componente', expr: (a*v1 + b*v2 + c*v3)/(a + b + c)}
+      - {nombre: o2, etiqueta: 'segunda componente', expr: (a*w1 + b*w2 + c*w3)/(a + b + c)}
+    pistas:
+      - 'Multiplicá cada valor por su peso y sumá, componente por componente.'
+    solucion:
+      - formula: '\frac{[[a]] \cdot ([[v1]]) + [[b]] \cdot ([[v2]]) + [[c]] \cdot ([[v3]])}{[[= a + b + c]]} = \frac{[[= a*v1 + b*v2 + c*v3]]}{[[= a + b + c]]} = [[= (a*v1 + b*v2 + c*v3)/(a + b + c)]]'
+      - formula: '\frac{[[a]] \cdot ([[w1]]) + [[b]] \cdot ([[w2]]) + [[c]] \cdot ([[w3]])}{[[= a + b + c]]} = \frac{[[= a*w1 + b*w2 + c*w3]]}{[[= a + b + c]]} = [[= (a*w1 + b*w2 + c*w3)/(a + b + c)]]'
+    paso_clave: 'La salida es un promedio ponderado de los valores.'
+  - id: at-escala
+    enunciado: 'Dos claves tienen productos escalares $[[s]]$ y $0$ con una consulta, y la dimensión es $d = [[d]]$. ¿Cuál es el peso de la primera clave sin dividir por $\sqrt{d}$, y cuál dividiendo por $\sqrt{d}$? (Redondeá a 4 decimales.)'
+    parametros:
+      s: {valores: [4, 8, 16, 32]}
+      d: {valores: [16, 64, 256]}
+    respuestas:
+      - {nombre: p, etiqueta: 'sin escalar', expr: 'round(1/(1 + exp(-s)), 4)'}
+      - {nombre: r, etiqueta: 'escalando', expr: 'round(1/(1 + exp(-s/sqrt(d))), 4)'}
+    pistas:
+      - 'Con dos claves, la softmax es una sigmoide de la diferencia: $\alpha_1 = \frac{1}{1 + e^{-(s_1 - s_2)}}$.'
+    solucion:
+      - formula: '\text{sin escalar: } \frac{1}{1 + e^{-[[s]]}} \approx [[= round(1/(1 + exp(-s)), 4)]] \qquad \text{escalando: } \frac{[[s]]}{\sqrt{[[d]]}} = [[= s/sqrt(d)]] \Rightarrow \frac{1}{1 + e^{-[[= s/sqrt(d)]]}} \approx [[= round(1/(1 + exp(-s/sqrt(d))), 4)]]'
+    paso_clave: 'Dividir por $\sqrt{d}$ evita pesos extremos y saturados.'
+  - id: at-formas
+    enunciado: 'Una capa de autoatención recibe $n = [[n]]$ palabras con embeddings de $d_{\text{modelo}} = [[dm]]$ y usa $d_k = d_v = [[dk]]$. Las matrices $W_Q$, $W_K$, $W_V$ no tienen sesgo. ¿Cuántas filas y columnas tiene $QK^{\top}$? ¿Cuántos parámetros suman $W_Q$, $W_K$ y $W_V$?'
+    parametros:
+      n: {valores: [10, 128, 512, 1024]}
+      dm: {valores: [64, 256, 512, 768]}
+      dk: {valores: [16, 32, 64]}
+    respuestas:
+      - {nombre: f, etiqueta: 'filas de $QK^{\top}$', expr: n, formato: entero}
+      - {nombre: c, etiqueta: 'columnas de $QK^{\top}$', expr: n, formato: entero}
+      - {nombre: p, etiqueta: 'parámetros', expr: 3*dm*dk, formato: entero}
+    pistas:
+      - '$Q$ y $K$ son de $n \times d_k$; cada $W$ es de $d_{\text{modelo}} \times d_k$.'
+    solucion:
+      - formula: 'Q K^{\top}: ([[n]] \times [[dk]]) \cdot ([[dk]] \times [[n]]) = [[n]] \times [[n]] \qquad 3 \cdot [[dm]] \cdot [[dk]] = [[= 3*dm*dk]]'
+    paso_clave: 'Los parámetros no dependen de $n$, pero la matriz de puntajes crece como $n^2$.'
+  - id: at-logaritmos
+    enunciado: 'Una consulta obtiene los puntajes $(\ln [[a]],\ \ln [[b]],\ 0)$ con tres claves, cuyos valores son los números $[[v1]]$, $[[v2]]$ y $[[v3]]$. ¿Cuál es el peso de la primera clave y cuál es la salida?'
+    parametros:
+      a: {valores: [1, 2, 3, 4, 5]}
+      b: {valores: [1, 2, 3, 6]}
+      v1: {min: -4, max: 8}
+      v2: {min: -4, max: 8}
+      v3: {min: -4, max: 8}
+    respuestas:
+      - {nombre: p, etiqueta: '$\alpha_1$', expr: a/(a + b + 1)}
+      - {nombre: o, etiqueta: 'salida', expr: (a*v1 + b*v2 + v3)/(a + b + 1)}
+    pistas:
+      - '$e^{\ln a} = a$: las exponenciales de los puntajes son $[[a]]$, $[[b]]$ y $1$.'
+    solucion:
+      - formula: '\boldsymbol{\alpha} = \left(\frac{[[a]]}{[[= a + b + 1]]},\ \frac{[[b]]}{[[= a + b + 1]]},\ \frac{1}{[[= a + b + 1]]}\right) \qquad \text{salida} = \frac{[[a]] \cdot ([[v1]]) + [[b]] \cdot ([[v2]]) + ([[v3]])}{[[= a + b + 1]]} = [[= (a*v1 + b*v2 + v3)/(a + b + 1)]]'
+    paso_clave: 'Con puntajes logarítmicos, la softmax da pesos proporcionales a $a$, $b$ y 1.'
+  - id: at-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      s = np.array([[[a]], [[b]], [[c]]], dtype=float)
+      T = [[T]]
+      p = np.exp(s / T) / np.exp(s / T).sum()
+      print(np.argmax(p))
+      print(round(p.max(), 3))
+      ```
+    parametros:
+      a: {min: -1, max: 3}
+      b: {min: -1, max: 3}
+      c: {min: -1, max: 3}
+      T: {valores: [1, 2]}
+    condicion: a != b and b != c and a != c
+    derivados:
+      m: max(a, b, c)
+    respuestas:
+      - {nombre: i, etiqueta: 'Primera línea', expr: '0 if a == m else (1 if b == m else 2)', formato: entero}
+      - {nombre: p, etiqueta: 'Segunda línea', expr: 'round(exp(m/T)/(exp(a/T) + exp(b/T) + exp(c/T)), 3)'}
+    pistas:
+      - '`np.argmax` da la posición (desde 0) del mayor valor. La softmax no cambia cuál es el mayor.'
+    solucion:
+      - texto: 'El mayor puntaje es [[m]], en la posición [[= 0 if a == m else (1 if b == m else 2)]].'
+      - formula: 'p_{\max} = \frac{e^{[[m]]/[[T]]}}{e^{[[a]]/[[T]]} + e^{[[b]]/[[T]]} + e^{[[c]]/[[T]]}} \approx [[= round(exp(m/T)/(exp(a/T) + exp(b/T) + exp(c/T)), 3)]]'
+    paso_clave: 'La temperatura cambia cuánto se concentra la softmax, no dónde está el máximo.'
+ejercicios_papel:
+  - id: at-papel
+    enunciado: |
+      En papel. Tres palabras tienen claves $\mathbf{k}_1 = (1, 0)$, $\mathbf{k}_2 = (0, 1)$ y $\mathbf{k}_3 = (1, 1)$, y valores escalares $v_1 = [[v1]]$, $v_2 = [[v2]]$ y $v_3 = [[v3]]$. Una consulta es $\mathbf{q} = (t,\ 0)$, con $t = \sqrt{2}\,\ln [[a]]$, y se usa la atención escalada (dividiendo por $\sqrt{2}$).
+
+      1. Mostrá que los puntajes escalados son $(\ln [[a]],\ 0,\ \ln [[a]])$.
+      2. Calculá los pesos como fracciones.
+      3. Calculá la salida.
+    parametros:
+      a: {valores: [2, 3, 4]}
+      v1: {min: -3, max: 6}
+      v2: {min: -3, max: 6}
+      v3: {min: -3, max: 6}
+    respuestas:
+      - {nombre: o, etiqueta: 'salida', expr: (a*v1 + v2 + a*v3)/(2*a + 1)}
+    pistas:
+      - '$\mathbf{q} \cdot \mathbf{k}_1 = t$, $\mathbf{q} \cdot \mathbf{k}_2 = 0$, $\mathbf{q} \cdot \mathbf{k}_3 = t$. Dividí por $\sqrt{2}$.'
+    solucion:
+      - formula: '\frac{(t,\ 0,\ t)}{\sqrt{2}} = (\ln [[a]],\ 0,\ \ln [[a]]) \qquad \boldsymbol{\alpha} = \left(\frac{[[a]]}{[[= 2*a + 1]]},\ \frac{1}{[[= 2*a + 1]]},\ \frac{[[a]]}{[[= 2*a + 1]]}\right)'
+      - formula: '\text{salida} = \frac{[[a]] \cdot ([[v1]]) + ([[v2]]) + [[a]] \cdot ([[v3]])}{[[= 2*a + 1]]} = [[= (a*v1 + v2 + a*v3)/(2*a + 1)]]'
+    paso_clave: 'Las claves que coinciden en la dirección de la consulta se llevan la mayor parte del peso.'

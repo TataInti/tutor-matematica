@@ -1,0 +1,237 @@
+id: funciones_trigonometricas
+titulo: Funciones seno, coseno y tangente
+objetivos:
+  - Reconocer los gráficos de $\text{sen}\,x$, $\cos x$ y $\text{tg}\,x$ con $x$ en radianes.
+  - Leer amplitud, período, desplazamiento y línea media en $f(x) = A\,\text{sen}(B(x - C)) + D$.
+  - Encontrar el máximo, el mínimo y los ceros de una función trigonométrica.
+  - Modelar fenómenos que se repiten (mareas, horas de luz, una rueda que gira).
+intuicion: |
+  Si girás el punto $P$ de la circunferencia trigonométrica una y otra vez y vas anotando su altura ($\text{sen}\,x$) a medida que crece el ángulo $x$, sale una **onda**: sube hasta 1, baja hasta $-1$ y vuelve a empezar cada $2\pi$.
+
+  Por eso las funciones trigonométricas son las funciones de las cosas que **se repiten**: el sonido, la luz, las mareas, las estaciones, el latido del corazón, la corriente de la casa (50 vueltas por segundo).
+
+  Con cuatro números se estira, se aprieta y se corre la onda: $A$ (qué tan alta), $B$ (qué tan seguido se repite), $C$ (cuánto se corre a los costados) y $D$ (cuánto sube o baja).
+bloques:
+  - tipo: grafico
+    titulo: 'La onda $A\,\text{sen}(B(x - C)) + D$'
+    x: [-7, 7]
+    y: [-5, 5]
+    funciones:
+      - {expr: 'A*sin(B*(x - C)) + D', etiqueta: 'f(x)'}
+      - {expr: 'sin(x)', etiqueta: 'sen x', punteada: true}
+      - {expr: 'D', etiqueta: 'línea media', punteada: true, color: d}
+    parametros:
+      - {nombre: A, etiqueta: 'A (amplitud)', min: -3, max: 3, paso: 0.5, valor: 2}
+      - {nombre: B, etiqueta: 'B (frecuencia)', min: 0.5, max: 4, paso: 0.5, valor: 1}
+      - {nombre: C, etiqueta: 'C (corrimiento)', min: -3, max: 3, paso: 0.25, valor: 0}
+      - {nombre: D, etiqueta: 'D (subir o bajar)', min: -2, max: 2, paso: 0.5, valor: 0}
+    formula: '\text{amplitud} = |A| = [[= abs(A)]] \qquad \text{período} = \frac{2\pi}{B} \approx [[= round(2*pi/B, 3)]] \qquad \max = [[= D + abs(A)]],\ \min = [[= D - abs(A)]]'
+    consigna: 'Mové de a un parámetro y compará con $\text{sen}\,x$ (punteada). ¿Qué hace un $A$ negativo? ¿Qué pasa con el período si $B = 2$?'
+  - tipo: grafico
+    titulo: Seno, coseno y tangente juntas
+    x: [-7, 7]
+    y: [-3, 3]
+    funciones:
+      - {expr: 'sin(x)', etiqueta: 'sen x'}
+      - {expr: 'cos(x)', etiqueta: 'cos x'}
+      - {expr: 'tan(x)', etiqueta: 'tg x', color: c}
+    verticales:
+      - {x: '-3*pi/2'}
+      - {x: '-pi/2'}
+      - {x: 'pi/2'}
+      - {x: '3*pi/2'}
+    parametros:
+      - {nombre: c, etiqueta: 'x (radianes)', min: -6, max: 6, paso: 0.1, valor: 1}
+    puntos:
+      - {x: c, y: 'sin(c)'}
+      - {x: c, y: 'cos(c)'}
+    formula: '\text{sen}([[c]]) \approx [[= round(sin(c), 3)]] \qquad \cos([[c]]) \approx [[= round(cos(c), 3)]]'
+    consigna: 'El coseno es el mismo seno corrido $\frac{\pi}{2} \approx 1{,}57$ hacia la izquierda. La tangente ($\frac{\text{sen}}{\cos}$) se dispara donde el coseno vale 0: ahí tiene asíntotas verticales.'
+  - tipo: tabla
+    titulo: Ficha de cada función
+    columnas: ['', '$\text{sen}\,x$', '$\cos x$', '$\text{tg}\,x$']
+    filas:
+      - ['Dominio', 'todos los reales', 'todos los reales', 'todos menos $\frac{\pi}{2} + k\pi$']
+      - ['Imagen', '$[-1;\ 1]$', '$[-1;\ 1]$', 'todos los reales']
+      - ['Período', '$2\pi$', '$2\pi$', '$\pi$']
+      - ['Ceros', '$k\pi$: $0, \pm\pi, \pm 2\pi\ldots$', '$\frac{\pi}{2} + k\pi$', '$k\pi$']
+      - ['Valor en 0', '$0$', '$1$', '$0$']
+    nota: 'En $A\,\text{sen}(Bx) + D$: el máximo es $D + |A|$, el mínimo $D - |A|$ y el período $\frac{2\pi}{B}$.'
+  - tipo: ejemplo_resuelto
+    titulo: La vuelta al mundo
+    enunciado: 'Una vuelta al mundo tiene 20 m de radio, su centro está a 22 m del piso y da una vuelta cada 8 minutos. Subís en el punto más bajo. Escribí la altura en función del tiempo.'
+    pasos:
+      - texto: 'Línea media: la altura del centro, $D = 22$. Amplitud: el radio, $|A| = 20$.'
+      - texto: 'Período: 8 minutos.'
+        formula: '\frac{2\pi}{B} = 8 \Rightarrow B = \frac{2\pi}{8} = \frac{\pi}{4}'
+      - texto: 'En $t = 0$ estás abajo de todo. El coseno arranca arriba de todo; con un signo menos arranca abajo.'
+        formula: 'h(t) = 22 - 20\cos\left(\frac{\pi}{4}t\right)'
+        por_que: 'Elegir seno o coseno (y el signo) depende de dónde arranca el movimiento: así no hace falta un corrimiento $C$.'
+      - texto: Compruebo.
+        formula: 'h(0) = 22 - 20 = 2 \qquad h(4) = 22 - 20\cos\pi = 42'
+    resultado: 'A los 4 minutos (media vuelta) estás en lo más alto: 42 m.'
+ejemplo_vida:
+  titulo: Las horas de luz
+  texto: 'En Buenos Aires, la cantidad de horas de luz sube y baja a lo largo del año como una onda: unas 14,5 h en diciembre y unas 9,8 h en junio. La línea media es el promedio y la amplitud la mitad de la diferencia:'
+  calculo: 'D = \frac{14{,}5 + 9{,}8}{2} \approx 12{,}2 \qquad |A| = \frac{14{,}5 - 9{,}8}{2} \approx 2{,}35 \qquad \text{período} = 365\ \text{días}'
+ejemplo_empresa:
+  titulo: El sonido digital
+  texto: 'Un tono puro es una onda seno. La nota la (440 Hz) se repite 440 veces por segundo. Los programas de música sintetizan sonidos sumando senos, y la compresión de MP3 hace el camino inverso: descompone el sonido en senos y descarta los que el oído no percibe.'
+  calculo: 's(t) = A\,\text{sen}(2\pi \cdot 440\,t)'
+errores_comunes:
+  - error: 'Pensar que el período de $\text{sen}(3x)$ es $3 \cdot 2\pi$.'
+    correccion: 'Un $B$ grande **aprieta** la onda: el período es $\frac{2\pi}{3}$, más corto.'
+  - error: 'Calcular el máximo de $3\,\text{sen}\,x + 1$ como 3.'
+    correccion: 'La onda se sube 1: el máximo es $1 + 3 = 4$ y el mínimo $1 - 3 = -2$.'
+  - error: 'Usar grados en las funciones trigonométricas.'
+    correccion: 'En los gráficos y modelos, $x$ va en radianes: el período del seno es $2\pi \approx 6{,}28$, no 360.'
+  - error: 'Creer que la tangente tiene máximo y mínimo.'
+    correccion: 'Cerca de sus asíntotas toma valores tan grandes (o tan negativos) como quieras: su imagen son todos los reales.'
+resumen:
+  - '$\text{sen}$ y $\cos$: ondas entre $-1$ y $1$ con período $2\pi$. $\text{tg}$: período $\pi$ y asíntotas donde $\cos x = 0$.'
+  - 'En $A\,\text{sen}(B(x - C)) + D$: amplitud $|A|$, período $\frac{2\pi}{B}$, corrimiento $C$, línea media $y = D$.'
+  - 'Máximo $D + |A|$; mínimo $D - |A|$.'
+  - 'Para modelar algo periódico: buscar línea media, amplitud, período y dónde arranca.'
+items_opcion_multiple:
+  - id: ftr-01
+    pregunta: '¿Cuál es el período de $f(x) = \text{sen}(2x)$?'
+    opciones:
+      - {id: a, texto: '$\pi$'}
+      - {id: b, texto: '$4\pi$', por_que: 'El 2 aprieta la onda: el período se divide por 2, no se multiplica.'}
+      - {id: c, texto: '$2\pi$', por_que: 'Ese es el período de $\text{sen}\,x$.'}
+      - {id: d, texto: '$2$', por_que: '2 es la frecuencia $B$; el período es $\frac{2\pi}{B}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{2\pi}{2} = \pi$.'
+  - id: ftr-02
+    pregunta: '¿Cuál es la imagen de $f(x) = 3\cos x - 1$?'
+    opciones:
+      - {id: a, texto: '$[-3;\ 3]$', por_que: 'Te olvidaste de bajar la onda 1.'}
+      - {id: b, texto: '$[-4;\ 2]$'}
+      - {id: c, texto: '$[-1;\ 1]$', por_que: 'Esa es la imagen de $\cos x$ sin transformar.'}
+      - {id: d, texto: '$[-2;\ 4]$', por_que: 'La subiste en vez de bajarla.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'De $-1 - 3 = -4$ a $-1 + 3 = 2$.'
+  - id: ftr-03
+    pregunta: '¿Dónde tiene asíntotas verticales $\text{tg}\,x$?'
+    opciones:
+      - {id: a, texto: 'Donde $\text{sen}\,x = 0$', por_que: 'Ahí la tangente vale 0: son sus ceros.'}
+      - {id: b, texto: 'Donde $\cos x = 0$'}
+      - {id: c, texto: 'En $x = 0$', por_que: '$\text{tg}\,0 = 0$.'}
+      - {id: d, texto: 'No tiene', por_que: '$\text{tg} = \frac{\text{sen}}{\cos}$ no existe donde el coseno se anula.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'En $x = \frac{\pi}{2} + k\pi$ el denominador $\cos x$ es 0.'
+  - id: ftr-04
+    pregunta: '¿Qué hace el signo menos en $f(x) = -2\,\text{sen}\,x$?'
+    opciones:
+      - {id: a, texto: 'Refleja la onda respecto del eje $x$'}
+      - {id: b, texto: 'La corre hacia la izquierda', por_que: 'Los corrimientos están dentro del paréntesis: $\text{sen}(x - C)$.'}
+      - {id: c, texto: 'La baja 2 unidades', por_que: 'Eso sería $\text{sen}\,x - 2$.'}
+      - {id: d, texto: 'Hace la amplitud negativa', por_que: 'La amplitud es $|A| = 2$, siempre positiva.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Donde $\text{sen}\,x$ subía, $-2\,\text{sen}\,x$ baja: es la onda dada vuelta, con amplitud 2.'
+  - id: ftr-05
+    pregunta: 'Una marea tiene la pleamar a 5 m y la bajamar a 1 m. ¿Cuál es la amplitud?'
+    opciones:
+      - {id: a, texto: '4 m', por_que: 'Eso es la diferencia entera; la amplitud es la mitad.'}
+      - {id: b, texto: '2 m'}
+      - {id: c, texto: '3 m', por_que: '3 m es la línea media, el promedio.'}
+      - {id: d, texto: '5 m', por_que: 'Ese es el máximo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Amplitud $= \frac{5 - 1}{2} = 2$; línea media $= \frac{5 + 1}{2} = 3$.'
+ejercicios:
+  - id: ftr-parametros
+    enunciado: 'Para $f(x) = [[= A | coef]]\,\text{sen}([[= B | coef]]x) [[D | signo]]$, encontrá la amplitud, el valor máximo y el período (escrito como $k\pi$: da el valor de $k$).'
+    parametros:
+      A: {valores: [-4, -3, -2, 2, 3, 5]}
+      B: {valores: [2, 3, 4, 0.5]}
+      D: {valores: [-3, -1, 1, 2, 4]}
+    respuestas:
+      - {nombre: am, etiqueta: 'Amplitud', expr: abs(A)}
+      - {nombre: mx, etiqueta: 'Máximo', expr: D + abs(A)}
+      - {nombre: k, etiqueta: 'k (período = kπ)', expr: 2 / B}
+    pistas:
+      - 'Amplitud $|A|$; máximo $D + |A|$; período $\frac{2\pi}{B}$.'
+    solucion:
+      - formula: '\text{amplitud} = |[[A]]| = [[= abs(A)]] \qquad \max = [[D]] + [[= abs(A)]] = [[= D + abs(A)]] \qquad \text{período} = \frac{2\pi}{[[B]]} \ \ (k = [[= 2 / B | tfrac]])'
+    paso_clave: 'Cada número de la fórmula tiene un significado.'
+  - id: ftr-imagen
+    enunciado: '¿Cuáles son el mínimo y el máximo de $f(x) = [[= A | coef]]\cos x [[D | signo]]$?'
+    parametros:
+      A: {valores: [-5, -2, 1.5, 2, 3, 4]}
+      D: {valores: [-4, -2, -1, 1, 3, 6]}
+    respuestas:
+      - {nombre: mn, etiqueta: 'Mínimo', expr: D - abs(A)}
+      - {nombre: mx, etiqueta: 'Máximo', expr: D + abs(A)}
+    pistas:
+      - '$\cos x$ va de $-1$ a $1$. Multiplicá por [[A]] y sumá [[D]].'
+    solucion:
+      - texto: 'La onda oscila [[= abs(A)]] arriba y abajo de la línea media $y = [[D]]$.'
+        formula: '\min = [[D]] - [[= abs(A)]] = [[= D - abs(A)]] \qquad \max = [[D]] + [[= abs(A)]] = [[= D + abs(A)]]'
+    paso_clave: 'Línea media ± amplitud.'
+  - id: ftr-valor
+    enunciado: 'Calculá $f\left(\frac{[[= p | coef]]\pi}{[[q]]}\right)$ para $f(x) = [[= A | coef]]\,\text{sen}\,x [[D | signo]]$.'
+    parametros:
+      A: {valores: [-4, -2, 2, 3, 6]}
+      D: {valores: [-3, -1, 1, 2, 5]}
+      p: {valores: [1, 3, 5, 7, 11]}
+      q: {valores: [2, 6]}
+    condicion: p < 2 * q and gcd(p, q) == 1
+    respuestas:
+      - {nombre: v, etiqueta: 'f', expr: 'A * round(2 * sin(p * pi / q)) / 2 + D'}
+    pistas:
+      - '¿Cuántos grados son $\frac{[[= p | coef]]\pi}{[[q]]}$? Buscá su ángulo de referencia.'
+    solucion:
+      - texto: '$\frac{[[= p | coef]]\pi}{[[q]]} = [[= 180 * p / q]]°$ y $\text{sen}\,[[= 180 * p / q]]° = [[= round(2 * sin(p * pi / q)) / 2 | tfrac]]$.'
+      - formula: 'f = [[A]] \cdot \left([[= round(2 * sin(p * pi / q)) / 2 | tfrac]]\right) [[D | signo]] = [[= A * round(2 * sin(p * pi / q)) / 2 + D | tfrac]]'
+    paso_clave: 'Pasar a grados, seno exacto y reemplazar.'
+  - id: ftr-ceros
+    enunciado: '¿Cuántas veces vale 0 la función $f(x) = \text{sen}([[B]]x)$ en el intervalo $[0;\ 2\pi]$, contando los extremos?'
+    parametros:
+      B: {min: 1, max: 5}
+    respuestas:
+      - {nombre: n, etiqueta: 'Cantidad de ceros', expr: 2 * B + 1, formato: entero}
+    pistas:
+      - '$\text{sen}(u) = 0$ cuando $u = k\pi$. Acá $u = [[B]]x$, así que $x = \frac{k\pi}{[[B]]}$.'
+    solucion:
+      - texto: 'Los ceros están en $x = \frac{k\pi}{[[B]]}$. Para que $x$ esté entre 0 y $2\pi$, $k$ va de 0 a $[[= 2 * B]]$.'
+      - texto: 'Son $[[= 2 * B]] + 1 = [[= 2 * B + 1]]$ ceros.'
+    paso_clave: 'Un $B$ más grande, más oscilaciones y más ceros.'
+  - id: ftr-rueda
+    enunciado: 'Una vuelta al mundo de [[R]] m de radio tiene el centro a [[H]] m del piso y tarda [[T]] minutos en dar una vuelta. Su altura es $h(t) = [[H]] - [[R]]\cos\left(\frac{2\pi}{[[T]]}t\right)$. ¿A qué altura estás a los [[t]] minutos? (Redondeá a dos decimales.)'
+    parametros:
+      R: {valores: [10, 15, 20, 25]}
+      T: {valores: [6, 8, 10, 12]}
+      t: {min: 1, max: 9}
+    derivados:
+      H: R + 2
+    condicion: t < T
+    respuestas:
+      - {nombre: h, etiqueta: 'Altura (m)', expr: H - R * cos(2 * pi * t / T)}
+    pistas:
+      - 'Calculá primero el ángulo $\frac{2\pi}{[[T]]} \cdot [[t]]$ (en radianes) y su coseno.'
+    solucion:
+      - formula: '\frac{2\pi}{[[T]]} \cdot [[t]] \approx [[= 2 * pi * t / T | 4]] \qquad \cos([[= 2 * pi * t / T | 4]]) \approx [[= cos(2 * pi * t / T) | 4]]'
+      - formula: 'h([[t]]) \approx [[H]] - [[R]] \cdot ([[= cos(2 * pi * t / T) | 4]]) \approx [[= H - R * cos(2 * pi * t / T) | 2]]'
+    paso_clave: 'Calculadora en radianes.'
+ejercicios_papel:
+  - id: ftr-papel-luz
+    enunciado: |
+      Las horas de luz en Buenos Aires se pueden aproximar con
+      $$L(d) = 12{,}2 - 2{,}35\,\text{sen}\left(\frac{2\pi}{365}(d - 80)\right)$$
+      donde $d$ es el número de día del año (1 = 1.° de enero).
+
+      1. ¿Cuál es la línea media, la amplitud y el período? ¿Qué significan? ¿Por qué hay un signo menos? (Pensá en qué mes es invierno en Argentina.)
+      2. Calculá $L$ para el día 15 de cada mes y armá una tabla.
+      3. Graficá en papel milimetrado. ¿Qué día hay más luz? ¿Y menos?
+      4. Buscá en internet las horas de luz reales de hoy y compará.
+
+      ¿Cuántas horas de luz da el modelo para el día [[d]]? (Redondeá a dos decimales.)
+    parametros:
+      d: {valores: [15, 46, 105, 135, 196, 227, 288, 319, 349]}
+    respuestas:
+      - {nombre: l, etiqueta: 'Horas', expr: 12.2 - 2.35 * sin(2 * pi / 365 * (d - 80))}
+    pistas:
+      - 'Calculadora en radianes. Primero $\frac{2\pi}{365}([[d]] - 80)$.'
+    solucion:
+      - formula: '\frac{2\pi}{365} \cdot ([[d]] - 80) \approx [[= 2 * pi / 365 * (d - 80) | 4]] \qquad L \approx 12{,}2 - 2{,}35 \cdot ([[= sin(2 * pi / 365 * (d - 80)) | 4]]) \approx [[= 12.2 - 2.35 * sin(2 * pi / 365 * (d - 80)) | 2]]'
+    paso_clave: 'Reemplazar con la calculadora en radianes.'

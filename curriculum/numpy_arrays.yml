@@ -1,0 +1,433 @@
+id: numpy_arrays
+titulo: 'NumPy: arrays y operaciones vectorizadas'
+objetivos:
+  - Crear arrays de NumPy y entender en qué se diferencian de las listas.
+  - Operar con vectores enteros de una vez, sin escribir bucles (vectorizar).
+  - Evaluar una función en muchos puntos con `linspace`.
+  - Resumir datos con `sum`, `mean`, `max` y filtrarlos con máscaras booleanas.
+  - Leer arrays de dos dimensiones (tablas) con `shape` e índices `[fila, columna]`.
+intuicion: |
+  Una lista de Python es una fila de casilleros donde entra cualquier cosa. Un **array de NumPy** es más parecido a un **vector de matemática**: todos sus elementos son números del mismo tipo, y las operaciones se aplican **a todos a la vez**.
+
+  Si `u` y `v` son arrays, `u + v` suma componente a componente, igual que $\vec{u} + \vec{v}$; y `3 * u` multiplica cada componente por 3, igual que $3\vec{u}$. Con listas, en cambio, `+` **pega** las dos listas una detrás de la otra. Esa diferencia es la primera trampa, y la vas a ver ejecutada.
+
+  ¿Por qué importa? Porque en Machine Learning todo son arrays: un dato es un vector, un conjunto de datos es una matriz, una imagen es una tabla de píxeles. Escribir `x ** 2 - 3 * x` y que se calcule para un millón de valores sin un solo `for` (y cientos de veces más rápido) es lo que hace posible entrenar modelos. A eso se le llama **vectorizar**.
+bloques:
+  - tipo: codigo
+    titulo: Lista contra array
+    texto: 'La misma operación, `+` y `*`, hace cosas muy distintas con listas y con arrays. `import numpy as np` carga la biblioteca y le pone el apodo `np` (así la escribe todo el mundo).'
+    codigo: |
+      import numpy as np
+
+      lista = [1, 2, 3]
+      print(lista + lista)
+      print(lista * 2)
+
+      u = np.array([1, 2, 3])
+      v = np.array([10, 20, 30])
+      print(u + v)
+      print(u * 2)
+      print(u * v)
+    consigna: 'Con listas, `+` pega y `* 2` repite. Con arrays, todo es componente a componente, como con vectores. Ojo: `u * v` **no** es el producto punto, es multiplicar cada componente con su pareja (el producto punto viene en «NumPy para álgebra lineal»).'
+  - tipo: tabla
+    titulo: Formas de crear arrays
+    columnas: ['Escribís', 'Da', 'Para qué']
+    filas:
+      - ['`np.array([4, 7, 1])`', '`[4 7 1]`', 'a partir de una lista']
+      - ['`np.arange(5)`', '`[0 1 2 3 4]`', 'como `range`, pero un array']
+      - ['`np.arange(1, 10, 2)`', '`[1 3 5 7 9]`', 'con comienzo, final (sin incluir) y paso']
+      - ['`np.linspace(0, 1, 5)`', '`[0. 0.25 0.5 0.75 1.]`', '5 puntos **equiespaciados** de 0 a 1, **incluyendo** el 1']
+      - ['`np.zeros(3)`', '`[0. 0. 0.]`', 'empezar en cero, por ejemplo un acumulador']
+      - ['`np.ones(3)`', '`[1. 1. 1.]`', 'un vector de unos']
+    nota: '`linspace(a, b, n)` reparte $n$ puntos de $a$ a $b$: la separación entre puntos es $\frac{b - a}{n - 1}$ (hay $n - 1$ espacios entre $n$ puntos).'
+  - tipo: codigo
+    titulo: Una función evaluada en muchos puntos
+    texto: 'Este es el uso más común: tomar muchos valores de $x$ con `linspace` y calcular $f(x) = x^2 - 2x$ para todos a la vez. No hay ningún `for`: la cuenta se aplica a cada componente.'
+    codigo: |
+      import numpy as np
+
+      x = np.linspace(-1, 3, 5)
+      y = x ** 2 - 2 * x
+      print(x)
+      print(y)
+      print(y.min(), x[y.argmin()])
+    consigna: '`y.min()` es el valor más chico de `y` y `y.argmin()` **en qué posición** está. Con eso encontramos el mínimo de la parábola: vale $-1$ en $x = 1$. Probá en el editor con `np.linspace(-1, 3, 1000)`.'
+  - tipo: grafico
+    titulo: Lo que hace linspace, dibujado
+    texto: 'Los puntos son los que calcula `linspace`: $n$ valores equiespaciados en $[-1, 3]$, y su imagen por $f(x) = x^2 - 2x$.'
+    x: [-1.5, 3.5]
+    y: [-2, 4]
+    parametros:
+      - {nombre: n, etiqueta: 'n (cantidad de puntos)', min: 2, max: 40, paso: 1, valor: 5}
+    animar: n
+    funciones:
+      - {expr: 'x^2 - 2*x', etiqueta: 'f(x) = x^2 - 2x'}
+    muestras: {funcion: 0, desde: '-1', hasta: '3', n: 'n'}
+    formula: '\text{separación} = \frac{3 - (-1)}{[[n]] - 1} = [[separacion|3]]'
+    consigna: 'Los puntos naranjas son `x = np.linspace(-1, 3, n)` con sus valores `y`, y la línea los une con segmentos rectos: eso es exactamente lo que dibuja `plt.plot(x, y)` (lo vas a ver en «Gráficos»). Con $n = 3$ parece un triángulo; subí $n$ y la línea se confunde con la curva azul.'
+  - tipo: codigo
+    titulo: Resumir y filtrar datos
+    texto: 'Los arrays traen funciones para resumir. Y con una **comparación** se obtiene una **máscara**: un array de `True`/`False` que sirve para quedarse solo con los elementos que cumplen algo.'
+    codigo: |
+      import numpy as np
+
+      notas = np.array([7, 4, 9, 6, 3, 8])
+      print(notas.sum(), notas.mean(), notas.max())
+      aprobado = notas >= 6
+      print(aprobado)
+      print(notas[aprobado])
+      print(aprobado.sum(), aprobado.mean())
+    consigna: '`notas[aprobado]` filtra. Y como `True` cuenta como 1 y `False` como 0, `aprobado.sum()` **cuenta** los aprobados y `aprobado.mean()` da la **proporción**: 4 de 6, o sea $0{,}67$. Es la frecuencia relativa de la unidad de probabilidad.'
+  - tipo: tabla
+    titulo: Funciones para resumir un array x
+    columnas: ['Escribís', 'Matemática', 'Qué da']
+    filas:
+      - ['`x.sum()`', '$\sum_i x_i$', 'la suma']
+      - ['`x.mean()`', '$\bar{x}$', 'el promedio']
+      - ['`x.max()`, `x.min()`', '$\max_i x_i$', 'el mayor y el menor valor']
+      - ['`x.argmax()`', '$\arg\max_i x_i$', '**dónde** está el mayor (su índice)']
+      - ['`x.std()`', '$\sigma$', 'el desvío estándar']
+      - ['`len(x)`, `x.size`', '$n$', 'cuántos elementos hay']
+      - ['`np.sqrt(x)`, `np.exp(x)`, `np.abs(x)`', '$\sqrt{x_i}$, $e^{x_i}$, $\lvert x_i \rvert$', 'aplica la función a cada componente']
+  - tipo: codigo
+    titulo: Arrays de dos dimensiones
+    texto: 'Un array puede ser una **tabla**: filas y columnas, como una matriz. `shape` dice sus dimensiones y `M[i, j]` lee la fila `i`, columna `j` (desde 0). `axis=0` resume **bajando** por las columnas; `axis=1`, **cruzando** las filas.'
+    codigo: |
+      import numpy as np
+
+      M = np.array([[1, 2, 3],
+                    [4, 5, 6]])
+      print(M.shape)
+      print(M[1, 2])
+      print(M[0])
+      print(M[:, 1])
+      print(M.sum(axis=0))
+      print(M.sum(axis=1))
+    consigna: '`M[0]` es la primera fila y `M[:, 1]` la segunda columna (los `:` significan «todas las filas»). En un conjunto de datos, cada fila suele ser un ejemplo y cada columna una variable.'
+  - tipo: ejemplo_resuelto
+    titulo: De la fórmula al código, sin bucles
+    enunciado: 'Calculá $\sum_{k=1}^{100} (2k - 1)$ con NumPy, sin escribir ningún `for`.'
+    pasos:
+      - texto: 'Primero los valores de $k$: `k = np.arange(1, 101)` (el 101 no se incluye, así que llega hasta 100).'
+      - texto: 'Después la fórmula para todos a la vez: `terminos = 2 * k - 1`, que da `[1 3 5 ... 199]`.'
+        por_que: 'La operación se aplica componente a componente: es como escribir los 100 términos de la sumatoria de un saque.'
+      - texto: 'Finalmente `terminos.sum()`.'
+        formula: '\sum_{k=1}^{100} (2k - 1) = 2 \cdot \frac{100 \cdot 101}{2} - 100 = 10\,000'
+    resultado: '`(2 * np.arange(1, 101) - 1).sum()` da `10000`. La sumatoria se traduce casi palabra por palabra: los índices son un `arange`, el término general es una cuenta, y $\sum$ es `.sum()`.'
+  - tipo: codigo
+    titulo: ¿Cuánto más rápido es vectorizar?
+    texto: 'Este programa suma un millón de cuadrados de dos formas y mide el tiempo. No se puede seguir paso a paso (¡serían millones de pasos!), pero podés ejecutarlo en el editor.'
+    codigo: |
+      import time
+      import numpy as np
+
+      n = 1_000_000
+      inicio = time.time()
+      total = 0
+      for k in range(n):
+          total = total + k * k
+      con_for = time.time() - inicio
+
+      inicio = time.time()
+      k = np.arange(n)
+      total_np = (k * k).sum()
+      con_numpy = time.time() - inicio
+
+      print(total == total_np)
+      print(f"con for: {con_for:.3f} s, con NumPy: {con_numpy:.4f} s")
+      print(f"NumPy fue {con_for / con_numpy:.0f} veces más rápido")
+    paso_a_paso: false
+    consigna: 'Tocá «▶ Ejecutar». En tu navegador NumPy suele ser decenas de veces más rápido; en una computadora con Python instalado, la diferencia es todavía mayor.'
+  - tipo: codigo
+    titulo: Un error típico, tamaños que no coinciden
+    texto: 'Para sumar componente a componente, los dos arrays tienen que tener la misma cantidad de elementos.'
+    codigo: |
+      import numpy as np
+
+      u = np.array([1, 2, 3])
+      v = np.array([10, 20])
+      print(u + v)
+    muestra_error: true
+    consigna: 'El mensaje dice «operands could not be broadcast together with shapes (3,) (2,)»: no sabe con quién emparejar el tercer elemento de `u`. Igual que en matemática: no se suman vectores de distinta dimensión.'
+ejemplo_vida:
+  titulo: Convertir una lista de precios
+  texto: 'Tenés los precios de 5 productos en dólares y querés pasarlos a pesos y agregarles el 21 % de IVA. Con NumPy es una sola línea, sin importar si son 5 precios o 50 000:'
+  calculo: '\texttt{precios\_pesos = precios\_usd * cotizacion * 1.21}'
+ejemplo_empresa:
+  titulo: Una imagen es un array
+  texto: 'Una foto en blanco y negro de $1000 \times 1000$ píxeles es un array 2D con un millón de números entre 0 y 255. Aclararla un 20 % es `np.minimum(img * 1.2, 255)`: un millón de cuentas en una línea y en milisegundos. Los modelos de visión por computadora trabajan exactamente así.'
+  calculo: '\texttt{img.shape} = (1000, 1000) \qquad \texttt{img.mean()} \approx 117'
+errores_comunes:
+  - error: 'Usar `+` con listas esperando que sume componente a componente.'
+    correccion: 'Con listas `+` pega una detrás de otra. Convertilas primero: `np.array(lista)`.'
+  - error: 'Creer que `u * v` es el producto punto.'
+    correccion: '`u * v` multiplica componente a componente y devuelve un array. El producto punto es `(u * v).sum()` o `u @ v`.'
+  - error: 'Pensar que `np.linspace(0, 1, 10)` tiene separación $0{,}1$.'
+    correccion: '10 puntos dejan 9 espacios: la separación es $\frac{1}{9}$. Para separación $0{,}1$ hacen falta 11 puntos.'
+  - error: 'Confundir `argmax` con `max`.'
+    correccion: '`max` es el valor más grande; `argmax` es **en qué posición** está.'
+  - error: 'Sumar arrays de distinto tamaño.'
+    correccion: 'Da un error de «broadcast». Revisá `x.shape` de cada uno antes de operar.'
+resumen:
+  - 'Un array es un vector: `+`, `-`, `*`, `/`, `**` y las funciones como `np.sqrt` actúan componente a componente.'
+  - 'Vectorizar = escribir la fórmula una vez y aplicarla a todos los valores, sin `for`.'
+  - '`arange` es como `range`; `linspace(a, b, n)` da $n$ puntos de $a$ a $b$ incluidos.'
+  - '`sum`, `mean`, `max`, `argmax` resumen; una comparación da una máscara que filtra (`x[x > 0]`) y cuenta (`(x > 0).sum()`).'
+  - 'En 2D: `M.shape`, `M[i, j]`, `M[:, j]` (columna) y `axis=0` / `axis=1`.'
+items_opcion_multiple:
+  - id: na-01
+    pregunta: 'Si `u = np.array([1, 2])`, ¿qué da `u + u`?'
+    opciones:
+      - {id: a, texto: '`[1, 2, 1, 2]`', por_que: 'Eso pasaría con listas. Con arrays la suma es componente a componente.'}
+      - {id: b, texto: '`[2 4]`'}
+      - {id: c, texto: '`6`', por_que: 'No suma todo: devuelve otro array.'}
+      - {id: d, texto: 'Da error', por_que: 'Tienen el mismo tamaño: se pueden sumar.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$(1, 2) + (1, 2) = (2, 4)$, como con vectores.'
+  - id: na-02
+    pregunta: '¿Cuántos elementos tiene `np.linspace(0, 10, 6)` y cuál es la separación?'
+    opciones:
+      - {id: a, texto: '6 elementos, separación 2'}
+      - {id: b, texto: '6 elementos, separación 10/6', por_que: '6 puntos dejan 5 espacios: $\frac{10}{5} = 2$.'}
+      - {id: c, texto: '10 elementos, separación 6', por_que: 'El tercer número es la cantidad de puntos.'}
+      - {id: d, texto: '5 elementos, separación 2', por_que: '`linspace` incluye los dos extremos: son 6.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Da `[0 2 4 6 8 10]`.'
+  - id: na-03
+    pregunta: 'Con `x = np.array([3, 8, 5])`, ¿qué da `(x > 4).sum()`?'
+    opciones:
+      - {id: a, texto: '13', por_que: 'Esa sería la suma de los valores mayores que 4: `x[x > 4].sum()`.'}
+      - {id: b, texto: '2'}
+      - {id: c, texto: '`[False True True]`', por_que: 'Eso es `x > 4`; `.sum()` cuenta los `True`.'}
+      - {id: d, texto: '16', por_que: 'No suma todos los valores.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La máscara es `[False True True]` y cada `True` cuenta 1: hay 2 valores mayores que 4.'
+  - id: na-04
+    pregunta: 'Si `M` tiene `shape` igual a `(4, 3)`, ¿qué es `M[:, 0]`?'
+    opciones:
+      - {id: a, texto: 'La primera fila, con 3 números', por_que: 'La primera fila es `M[0]`.'}
+      - {id: b, texto: 'La primera columna, con 4 números'}
+      - {id: c, texto: 'Un solo número', por_que: 'Los `:` toman todas las filas.'}
+      - {id: d, texto: 'Da error', por_que: 'Es una forma válida de pedir una columna.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '`:` es «todas las filas» y `0` es «la columna 0»: 4 filas, un número de cada una.'
+  - id: na-05
+    pregunta: '¿Qué ventaja tiene `y = x ** 2` con un array frente a un `for` sobre una lista?'
+    opciones:
+      - {id: a, texto: 'Da un resultado distinto', por_que: 'El resultado es el mismo.'}
+      - {id: b, texto: 'Se escribe como la fórmula y es mucho más rápido'}
+      - {id: c, texto: 'Solo funciona con números enteros', por_que: 'Funciona con cualquier número.'}
+      - {id: d, texto: 'Ninguna, es solo otra forma de escribirlo', por_que: 'Por dentro NumPy hace la cuenta en un lenguaje mucho más rápido, sin pasar por el `for` de Python.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Vectorizar es más claro y, con muchos datos, decenas o cientos de veces más rápido.'
+ejercicios:
+  - id: na-combinacion
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      u = np.array([[[a]], [[b]], [[c]]])
+      v = np.array([[[d]], [[e]], [[f]]])
+      w = [[k]] * u - v
+      print(w.sum())
+      ```
+    parametros:
+      a: {min: -4, max: 6}
+      b: {min: -4, max: 6}
+      c: {min: -4, max: 6}
+      d: {min: -5, max: 9}
+      e: {min: -5, max: 9}
+      f: {min: -5, max: 9}
+      k: {min: 2, max: 4}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: k * (a + b + c) - (d + e + f), formato: entero}
+    pistas:
+      - 'Calculá `w` componente a componente: $[[k]]u_i - v_i$.'
+      - 'O directo: la suma de `w` es $[[k]] \cdot (\text{suma de } u) - (\text{suma de } v)$.'
+    solucion:
+      - texto: '$w = ([[= k*a - d]],\ [[= k*b - e]],\ [[= k*c - f]])$.'
+      - texto: 'Su suma es [[= k * (a + b + c) - (d + e + f)]].'
+    paso_clave: 'Las operaciones con arrays van componente a componente.'
+  - id: na-lista-array
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime cada línea?
+
+      ```python
+      import numpy as np
+
+      lista = list(range([[n]]))
+      print(len(lista + lista))
+      arr = np.arange([[n]])
+      print(len(arr + arr))
+      ```
+    parametros:
+      n: {min: 3, max: 12}
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera línea', expr: 2 * n, formato: entero}
+      - {nombre: r2, etiqueta: 'Segunda línea', expr: n, formato: entero}
+    pistas:
+      - 'Con listas, `+` pega una lista detrás de otra.'
+      - 'Con arrays, `+` suma componente a componente: el tamaño no cambia.'
+    solucion:
+      - texto: '`lista + lista` tiene $[[n]] + [[n]] = [[= 2*n]]$ elementos.'
+      - texto: '`arr + arr` es `[0 2 4 ...]`: sigue teniendo [[n]] elementos.'
+    paso_clave: 'Mismo símbolo, distinta operación: pegar (listas) o sumar (arrays).'
+  - id: na-linspace
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      x = np.linspace([[a]], [[b]], [[n]])
+      print(x[1] - x[0])
+      ```
+    parametros:
+      a: {min: -3, max: 3}
+      L: {valores: [1, 2, 5, 10]}
+      n: {valores: [3, 5, 6, 11]}
+    derivados:
+      b: a + L
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: L / (n - 1), formato: numero}
+    pistas:
+      - '[[n]] puntos dejan [[= n - 1]] espacios entre [[a]] y [[b]].'
+    solucion:
+      - texto: 'El intervalo mide $[[b]] - ([[a]]) = [[L]]$.'
+      - texto: 'Se reparte en [[= n - 1]] espacios iguales: $\frac{[[L]]}{[[= n - 1]]} = [[= L / (n - 1) | 4]]$.'
+    paso_clave: 'La separación de `linspace(a, b, n)` es $\frac{b - a}{n - 1}$.'
+  - id: na-mascara
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime cada línea?
+
+      ```python
+      import numpy as np
+
+      datos = np.array([[[a]], [[b]], [[c]], [[d]], [[e]], [[f]]])
+      mask = datos > [[t]]
+      print(mask.sum())
+      print(datos[mask].sum())
+      ```
+    parametros:
+      a: {min: 1, max: 20}
+      b: {min: 1, max: 20}
+      c: {min: 1, max: 20}
+      d: {min: 1, max: 20}
+      e: {min: 1, max: 20}
+      f: {min: 1, max: 20}
+      t: {min: 6, max: 14}
+    derivados:
+      ia: 'a if a > t else 0'
+      ib: 'b if b > t else 0'
+      ic: 'c if c > t else 0'
+      id_: 'd if d > t else 0'
+      ie: 'e if e > t else 0'
+      if_: 'f if f > t else 0'
+      cuenta: '(1 if a > t else 0) + (1 if b > t else 0) + (1 if c > t else 0) + (1 if d > t else 0) + (1 if e > t else 0) + (1 if f > t else 0)'
+    condicion: cuenta >= 1
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera línea (cuántos)', expr: cuenta, formato: entero}
+      - {nombre: r2, etiqueta: 'Segunda línea (cuánto suman)', expr: ia + ib + ic + id_ + ie + if_, formato: entero}
+    pistas:
+      - 'Marcá cuáles datos son mayores que [[t]] (estrictamente).'
+      - '`mask.sum()` cuenta las marcas; `datos[mask].sum()` suma los valores marcados.'
+    solucion:
+      - texto: 'Mayores que [[t]]: hay [[cuenta]].'
+      - texto: 'Su suma es [[= ia + ib + ic + id_ + ie + if_]].'
+    paso_clave: 'Una máscara cuenta con `.sum()` y filtra con `datos[mask]`.'
+  - id: na-tabla
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime cada línea?
+
+      ```python
+      import numpy as np
+
+      M = np.arange([[= r * c]]).reshape([[r]], [[c]])
+      print(M[[[i]], [[j]]])
+      print(M[:, [[j]]].sum())
+      ```
+
+      (`reshape(filas, columnas)` acomoda los números 0, 1, 2, … en una tabla, llenando **fila por fila**.)
+    parametros:
+      r: {min: 2, max: 4}
+      c: {min: 3, max: 5}
+      i: {min: 0, max: 3}
+      j: {min: 0, max: 4}
+    condicion: i < r and j < c
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera línea', expr: i * c + j, formato: entero}
+      - {nombre: r2, etiqueta: 'Segunda línea', expr: r * j + c * r * (r - 1) / 2, formato: entero}
+    pistas:
+      - 'Cada fila tiene [[c]] números. La fila 0 es 0, 1, …, [[= c - 1]]; la fila 1 empieza en [[c]].'
+      - 'La columna [[j]] tiene los números $[[j]],\ [[j]] + [[c]],\ [[j]] + 2 \cdot [[c]], \dots$'
+    solucion:
+      - texto: 'La fila [[i]] empieza en $[[i]] \cdot [[c]] = [[= i * c]]$; y avanzando [[j]] lugares, `M[[[i]], [[j]]]` vale [[= i * c + j]].'
+      - texto: 'La columna [[j]] tiene [[r]] números: $[[j]] + k \cdot [[c]]$ para $k = 0, \dots, [[= r - 1]]$. Suman $[[r]] \cdot [[j]] + [[c]] \cdot [[= r * (r - 1) / 2]] = [[= r * j + c * r * (r - 1) / 2]]$.'
+    paso_clave: 'En una tabla llenada por filas, el elemento $(i, j)$ es $i \cdot (\text{columnas}) + j$.'
+  - id: na-vectorizar
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      x = np.arange(1, [[= n + 1]])
+      y = x ** 2 - [[k]] * x
+      print(y.sum())
+      ```
+    parametros:
+      n: {min: 3, max: 8}
+      k: {min: 1, max: 6}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: n * (n + 1) * (2 * n + 1) / 6 - k * n * (n + 1) / 2, formato: entero}
+    pistas:
+      - 'Es la sumatoria $\sum_{x=1}^{[[n]]} (x^2 - [[k]]x)$.'
+      - 'Separala: $\sum x^2 - [[k]] \sum x$.'
+    solucion:
+      - texto: '$\sum_{x=1}^{[[n]]} x^2 = \frac{[[n]] \cdot [[= n + 1]] \cdot [[= 2*n + 1]]}{6} = [[= n * (n + 1) * (2 * n + 1) / 6]]$.'
+      - texto: '$\sum_{x=1}^{[[n]]} x = \frac{[[n]] \cdot [[= n + 1]]}{2} = [[= n * (n + 1) / 2]]$.'
+      - texto: 'Resultado: $[[= n * (n + 1) * (2 * n + 1) / 6]] - [[k]] \cdot [[= n * (n + 1) / 2]] = [[= n * (n + 1) * (2 * n + 1) / 6 - k * n * (n + 1) / 2]]$.'
+    paso_clave: 'Un array con una fórmula y `.sum()` es una sumatoria.'
+ejercicios_papel:
+  - id: na-papel-normalizar
+    ejecutar: true
+    enunciado: |
+      En papel, escribí cómo queda el array después de cada línea.
+
+      ```python
+      import numpy as np
+
+      x = np.array([[[a]], [[b]], [[c]], [[d]]])
+      centrado = x - x.mean()
+      print(abs(centrado).max())
+      ```
+
+      (`x - x.mean()` le resta el promedio a cada componente: se llama **centrar** los datos, y es lo primero que se hace antes de entrenar muchos modelos.)
+
+      ¿Qué imprime?
+    parametros:
+      a: {min: 0, max: 20}
+      b: {min: 0, max: 20}
+      c: {min: 0, max: 20}
+      d: {min: 0, max: 20}
+    derivados:
+      m: (a + b + c + d) / 4
+    condicion: (a + b + c + d) % 4 == 0
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: 'max(abs(a - m), abs(b - m), abs(c - m), abs(d - m))', formato: numero}
+    pistas:
+      - 'Primero el promedio: suma de los 4 dividida 4.'
+      - 'Restáselo a cada dato y buscá el que quedó más lejos de 0.'
+    solucion:
+      - texto: 'El promedio es $\frac{[[= a + b + c + d]]}{4} = [[m]]$.'
+      - texto: 'Centrado: $([[= a - m]],\ [[= b - m]],\ [[= c - m]],\ [[= d - m]])$.'
+      - texto: 'El de mayor valor absoluto es [[= max(abs(a - m), abs(b - m), abs(c - m), abs(d - m))]].'
+    paso_clave: 'Centrar = restar el promedio; después, los datos quedan alrededor de 0.'

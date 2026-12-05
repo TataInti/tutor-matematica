@@ -1,0 +1,288 @@
+id: geometria_analitica
+titulo: 'Geometría analítica: distancia, punto medio y recta'
+objetivos:
+  - Calcular la distancia entre dos puntos del plano y el punto medio de un segmento.
+  - Encontrar la pendiente y la ecuación de la recta que pasa por dos puntos.
+  - Reconocer rectas paralelas (misma pendiente) y perpendiculares (pendientes con producto $-1$).
+  - Calcular el punto donde se cortan dos rectas.
+intuicion: |
+  La geometría analítica es la idea de Descartes: **ponerle coordenadas a la geometría**. Un punto pasa a ser un par de números, una recta una ecuación, y las preguntas de geometría («¿cuánto mide?», «¿son perpendiculares?», «¿dónde se cortan?») se responden con cuentas.
+
+  Así funcionan los GPS, los videojuegos y los programas de diseño: la computadora no «ve» los dibujos, solo hace cuentas con coordenadas.
+bloques:
+  - tipo: geometria
+    titulo: Distancia, punto medio y pendiente
+    texto: 'Arrastrá $A$ y $B$. El triángulo punteado tiene catetos $\Delta x$ (cuánto se corre) y $\Delta y$ (cuánto sube).'
+    x: [-1, 11]
+    y: [-1, 8]
+    parametros:
+      - {nombre: ax, etiqueta: 'A x', min: 0, max: 10, paso: 1, valor: 1}
+      - {nombre: ay, etiqueta: 'A y', min: 0, max: 7, paso: 1, valor: 1}
+      - {nombre: bx, etiqueta: 'B x', min: 0, max: 10, paso: 1, valor: 9}
+      - {nombre: by, etiqueta: 'B y', min: 0, max: 7, paso: 1, valor: 7}
+    puntos:
+      - {id: A, x: ax, y: ay}
+      - {id: B, x: bx, y: by}
+      - {id: Q, x: bx, y: ay, oculto: true}
+    figuras:
+      - {tipo: recta, por: [A, B], color: d}
+      - {tipo: segmento, de: A, a: B, color: a}
+      - {tipo: segmento, de: A, a: Q, color: b, punteado: true}
+      - {tipo: segmento, de: Q, a: B, color: c, punteado: true}
+      - {tipo: punto_medio, id: M, de: [A, B]}
+    formula: 'd(A, B) = \sqrt{(\cb{[[= B_x - A_x]]})^2 + (\cc{[[= B_y - A_y]]})^2} \approx [[= round(d_AB, 2)]] \qquad M = \left([[M_x]];\ [[M_y]]\right) \qquad m = \frac{\cc{[[= B_y - A_y]]}}{\cb{[[= B_x - A_x]]}}'
+    explicacion: 'La distancia es Pitágoras con los catetos $\Delta x$ y $\Delta y$. El punto medio es el **promedio** de las coordenadas. La pendiente es cuánto sube por cada paso a la derecha.'
+    consigna: 'Poné $A$ y $B$ a la misma altura: ¿cuánto vale la pendiente? ¿Y si están uno arriba del otro?'
+  - tipo: tabla
+    titulo: Las fórmulas
+    columnas: ['Qué', 'Fórmula', 'Con $A = (1;\ 2)$ y $B = (7;\ 10)$']
+    filas:
+      - ['Distancia', '$d = \sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$', '$\sqrt{6^2 + 8^2} = 10$']
+      - ['Punto medio', '$M = \left(\frac{x_A + x_B}{2};\ \frac{y_A + y_B}{2}\right)$', '$(4;\ 6)$']
+      - ['Pendiente', '$m = \frac{y_B - y_A}{x_B - x_A}$', '$\frac{8}{6} = \frac{4}{3}$']
+      - ['Recta (punto y pendiente)', '$y - y_A = m(x - x_A)$', '$y - 2 = \frac{4}{3}(x - 1)$']
+      - ['Recta (explícita)', '$y = mx + b$', '$y = \frac{4}{3}x + \frac{2}{3}$']
+  - tipo: geometria
+    titulo: Paralelas y perpendiculares
+    texto: 'La recta azul pasa por $A$ y $B$. Por $P$ pasan una paralela (naranja) y una perpendicular (verde).'
+    x: [-5, 7]
+    y: [-4, 6]
+    parametros:
+      - {nombre: m, etiqueta: 'pendiente de AB', min: 0.25, max: 3, paso: 0.25, valor: 0.5}
+      - {nombre: px, etiqueta: 'P x', min: -4, max: 6, paso: 1, valor: 2}
+      - {nombre: py, etiqueta: 'P y', min: -3, max: 5, paso: 1, valor: 4}
+    puntos:
+      - {id: A, x: '-2', y: '-2'}
+      - {id: B, x: '0', y: '-2 + 2*m'}
+      - {id: P, x: px, y: py}
+    figuras:
+      - {tipo: recta, por: [A, B], color: a}
+      - {tipo: paralela, a: [A, B], por: P, color: b}
+      - {tipo: perpendicular, a: [A, B], por: P, color: c}
+    formula: '\ca{m_1 = [[m]]} \qquad \cb{m_{\parallel} = [[m]]} \qquad \cc{m_{\perp} = -\frac{1}{[[m]]} \approx [[= round(-1/m, 3)]]} \qquad m_1 \cdot m_{\perp} = -1'
+    explicacion: 'Las paralelas tienen **la misma** pendiente. Las perpendiculares tienen pendientes **inversas y opuestas**: se da vuelta la fracción y se cambia el signo.'
+    consigna: 'Con pendiente 2, la perpendicular tiene $-\frac{1}{2}$: si una sube 2 por cada paso a la derecha, la otra baja 1 por cada 2 pasos. Girá la cabeza 90° y fijate que es el mismo «escalón».'
+  - tipo: ejemplo_resuelto
+    titulo: La recta por dos puntos
+    enunciado: 'Encontrá la ecuación de la recta que pasa por $A = (-1;\ 5)$ y $B = (3;\ -3)$.'
+    pasos:
+      - texto: Pendiente.
+        formula: 'm = \frac{-3 - 5}{3 - (-1)} = \frac{-8}{4} = -2'
+      - texto: 'Uso un punto (cualquiera de los dos) para encontrar $b$.'
+        formula: '5 = -2 \cdot (-1) + b \Rightarrow 5 = 2 + b \Rightarrow b = 3'
+      - texto: 'Compruebo con $B$.'
+        formula: '-2 \cdot 3 + 3 = -3 \ \checkmark'
+        por_que: 'Si la recta está bien, los dos puntos tienen que cumplir la ecuación.'
+    resultado: '$y = -2x + 3$.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Dónde se cortan?
+    enunciado: 'Encontrá el punto de intersección de $y = 2x - 1$ e $y = -x + 5$.'
+    pasos:
+      - texto: 'En el punto de corte, las dos rectas tienen la misma $y$: igualo.'
+        formula: '2x - 1 = -x + 5 \Rightarrow 3x = 6 \Rightarrow x = 2'
+      - texto: 'Reemplazo en cualquiera.'
+        formula: 'y = 2 \cdot 2 - 1 = 3'
+        por_que: 'Es un sistema de dos ecuaciones: el punto de corte es su solución.'
+    resultado: 'Se cortan en $(2;\ 3)$.'
+ejemplo_vida:
+  titulo: La distancia en el mapa
+  texto: 'En un plano con cuadras de 100 m, tu casa está en $(2;\ 1)$ y la escuela en $(8;\ 9)$. En línea recta («a vuelo de pájaro»):'
+  calculo: 'd = \sqrt{6^2 + 8^2} = 10\ \text{cuadras} = 1\ \text{km} \qquad \text{caminando por las calles: } 6 + 8 = 14\ \text{cuadras}'
+ejemplo_empresa:
+  titulo: Repartos y GPS
+  texto: 'Las apps de reparto calculan distancias entre coordenadas miles de veces por segundo para decidir qué repartidor está más cerca de cada pedido. Para distancias cortas dentro de una ciudad, alcanza con la fórmula de la distancia.'
+  calculo: 'd = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}'
+errores_comunes:
+  - error: 'Restar mal los signos: con $A = (-2;\ 1)$ y $B = (3;\ 1)$, hacer $3 - 2 = 1$.'
+    correccion: '$3 - (-2) = 5$. Poné siempre paréntesis al reemplazar negativos.'
+  - error: 'Calcular la pendiente como $\frac{\Delta x}{\Delta y}$.'
+    correccion: 'Es «lo que sube sobre lo que avanza»: $\frac{\Delta y}{\Delta x}$.'
+  - error: 'Pensar que la perpendicular a pendiente 3 tiene pendiente $-3$.'
+    correccion: 'Hay que invertir **y** cambiar el signo: $-\frac{1}{3}$.'
+  - error: 'Calcular el punto medio restando: $\frac{x_B - x_A}{2}$.'
+    correccion: 'El punto medio es el promedio: se **suma**. La resta da la mitad del desplazamiento.'
+resumen:
+  - 'Distancia: $\sqrt{\Delta x^2 + \Delta y^2}$ (Pitágoras).'
+  - 'Punto medio: el promedio de las coordenadas.'
+  - 'Pendiente: $m = \frac{\Delta y}{\Delta x}$. Recta: $y - y_A = m(x - x_A)$.'
+  - 'Paralelas: misma pendiente. Perpendiculares: $m_1 \cdot m_2 = -1$.'
+  - 'Intersección: igualar las ecuaciones (resolver el sistema).'
+items_opcion_multiple:
+  - id: gan-01
+    pregunta: '¿Cuál es la distancia entre $(1;\ 2)$ y $(4;\ 6)$?'
+    opciones:
+      - {id: a, texto: '5'}
+      - {id: b, texto: '7', por_que: 'Sumaste $3 + 4$; la distancia en línea recta es por Pitágoras.'}
+      - {id: c, texto: '25', por_que: 'Te faltó la raíz: $\sqrt{25} = 5$.'}
+      - {id: d, texto: '$\sqrt{7}$', por_que: 'Se suman los **cuadrados**: $9 + 16$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\sqrt{3^2 + 4^2} = \sqrt{25} = 5$.'
+  - id: gan-02
+    pregunta: '¿Cuál es el punto medio entre $(-2;\ 5)$ y $(6;\ 1)$?'
+    opciones:
+      - {id: a, texto: '$(4;\ 6)$', por_que: 'Sumaste pero no dividiste por 2.'}
+      - {id: b, texto: '$(2;\ 3)$'}
+      - {id: c, texto: '$(4;\ -2)$', por_que: 'Eso es $\frac{B - A}{2}$; el punto medio es el promedio.'}
+      - {id: d, texto: '$(8;\ -4)$', por_que: 'Eso es $B - A$, el desplazamiento.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\left(\frac{-2 + 6}{2};\ \frac{5 + 1}{2}\right) = (2;\ 3)$.'
+  - id: gan-03
+    pregunta: '¿Qué pendiente tiene una recta perpendicular a $y = \frac{2}{3}x + 1$?'
+    opciones:
+      - {id: a, texto: '$\frac{2}{3}$', por_que: 'Esa es la de una paralela.'}
+      - {id: b, texto: '$-\frac{2}{3}$', por_que: 'Falta invertir la fracción.'}
+      - {id: c, texto: '$-\frac{3}{2}$'}
+      - {id: d, texto: '$\frac{3}{2}$', por_que: 'Falta cambiar el signo.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$\frac{2}{3} \cdot \left(-\frac{3}{2}\right) = -1$.'
+  - id: gan-04
+    pregunta: '¿Cuál es la pendiente de la recta por $(2;\ 7)$ y $(5;\ 1)$?'
+    opciones:
+      - {id: a, texto: '$-2$'}
+      - {id: b, texto: '$2$', por_que: 'La recta baja (de 7 a 1): la pendiente es negativa.'}
+      - {id: c, texto: '$-\frac{1}{2}$', por_que: 'Dividiste $\frac{\Delta x}{\Delta y}$.'}
+      - {id: d, texto: '$\frac{8}{7}$', por_que: 'Sumaste las coordenadas en vez de restarlas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{1 - 7}{5 - 2} = \frac{-6}{3} = -2$.'
+  - id: gan-05
+    pregunta: '¿Son paralelas $y = 3x - 2$ y $6x - 2y = 5$?'
+    opciones:
+      - {id: a, texto: 'Sí'}
+      - {id: b, texto: 'No, porque los números son distintos', por_que: 'Hay que despejar $y$ para comparar pendientes.'}
+      - {id: c, texto: 'No, son perpendiculares', por_que: 'El producto de las pendientes sería $-1$; acá es 9.'}
+      - {id: d, texto: 'Son la misma recta', por_que: 'Tienen distinta ordenada: $-2$ y $-\frac{5}{2}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Despejando, $y = 3x - \frac{5}{2}$: misma pendiente 3, distinta ordenada.'
+ejercicios:
+  - id: gan-distancia
+    enunciado: '¿Cuál es la distancia entre $A = ([[ax]];\ [[ay]])$ y $B = ([[= ax + p]];\ [[= ay + q]])$?'
+    parametros:
+      t: {valores: [0, 1, 2, 3]}
+      ax: {min: -5, max: 5}
+      ay: {min: -5, max: 5}
+      sx: {valores: [-1, 1]}
+      sy: {valores: [-1, 1]}
+    derivados:
+      p: 'sx * (3 if t == 0 else (5 if t == 1 else (6 if t == 2 else 8)))'
+      q: 'sy * (4 if t == 0 else (12 if t == 1 else (8 if t == 2 else 15)))'
+    respuestas:
+      - {nombre: d, etiqueta: 'Distancia', expr: sqrt(p * p + q * q)}
+    pistas:
+      - 'Calculá $\Delta x$ y $\Delta y$ con cuidado con los signos, y usá Pitágoras.'
+    solucion:
+      - formula: '\Delta x = [[= ax + p]] - ([[ax]]) = [[p]] \qquad \Delta y = [[= ay + q]] - ([[ay]]) = [[q]]'
+      - formula: 'd = \sqrt{([[p]])^2 + ([[q]])^2} = \sqrt{[[= p * p + q * q]]} = [[= sqrt(p * p + q * q)]]'
+    paso_clave: 'Pitágoras con las diferencias de coordenadas.'
+  - id: gan-medio
+    enunciado: '¿Cuál es el punto medio del segmento con extremos $A = ([[ax]];\ [[ay]])$ y $B = ([[bx]];\ [[by]])$?'
+    parametros:
+      ax: {min: -8, max: 8}
+      ay: {min: -8, max: 8}
+      bx: {min: -8, max: 8}
+      by: {min: -8, max: 8}
+    condicion: ax != bx and ay != by
+    respuestas:
+      - {nombre: mx, etiqueta: 'x del punto medio', expr: (ax + bx) / 2}
+      - {nombre: my, etiqueta: 'y del punto medio', expr: (ay + by) / 2}
+    pistas:
+      - 'Promediá las $x$ por un lado y las $y$ por el otro.'
+    solucion:
+      - formula: 'M = \left(\frac{[[ax]] + ([[bx]])}{2};\ \frac{[[ay]] + ([[by]])}{2}\right) = \left([[= (ax + bx) / 2]];\ [[= (ay + by) / 2]]\right)'
+    paso_clave: 'Promedio de coordenadas.'
+  - id: gan-recta
+    enunciado: 'Encontrá la recta $y = mx + b$ que pasa por $A = ([[ax]];\ [[ay]])$ y $B = ([[bx]];\ [[by]])$.'
+    parametros:
+      m: {valores: [-3, -2, -1, 2, 3, 0.5, -0.5]}
+      b: {min: -5, max: 5}
+      ax: {valores: [-4, -2, 0, 1]}
+      d: {valores: [2, 4, 6]}
+    derivados:
+      bx: ax + d
+      ay: m * ax + b
+      by: m * bx + b
+    respuestas:
+      - {nombre: m2, etiqueta: 'Pendiente m', expr: m}
+      - {nombre: b2, etiqueta: 'Ordenada b', expr: b}
+    pistas:
+      - '$m = \frac{\Delta y}{\Delta x}$. Después reemplazá un punto para encontrar $b$.'
+    solucion:
+      - formula: 'm = \frac{[[by]] - ([[ay]])}{[[bx]] - ([[ax]])} = \frac{[[= by - ay]]}{[[d]]} = [[m]]'
+      - formula: '[[ay]] = [[m]] \cdot ([[ax]]) + b \Rightarrow b = [[ay]] [[= -m * ax | signo]] = [[b]]'
+      - texto: 'La recta es $y = [[= m | coef]]x [[b | signo]]$.'
+    paso_clave: 'Pendiente con dos puntos; ordenada con uno.'
+  - id: gan-perpendicular
+    enunciado: '¿Cuál es la recta perpendicular a $y = [[= m | coef]]x [[c | signo]]$ que pasa por $P = ([[px]];\ [[py]])$? Escribila como $y = mx + b$.'
+    parametros:
+      m: {valores: [-3, -2, -1, 1, 2, 3, 4]}
+      c: {valores: [-4, -1, 2, 5]}
+      px: {valores: [-4, -3, -2, 2, 3, 4, 6]}
+      py: {min: -5, max: 5}
+    respuestas:
+      - {nombre: mp, etiqueta: 'Pendiente', expr: -1 / m}
+      - {nombre: bp, etiqueta: 'Ordenada b', expr: py + px / m}
+    pistas:
+      - 'La pendiente perpendicular es $-\frac{1}{m}$. Después reemplazá $P$.'
+    solucion:
+      - formula: 'm_{\perp} = -\frac{1}{[[m]]} = [[= -1 / m | tfrac]]'
+      - formula: '[[py]] = [[= -1 / m | tfrac]] \cdot ([[px]]) + b \Rightarrow b = [[= py + px / m | tfrac]]'
+    paso_clave: 'Invertir y cambiar el signo de la pendiente.'
+  - id: gan-corte
+    enunciado: '¿En qué punto se cortan las rectas $y = [[= m1 | coef]]x [[b1 | signo]]$ e $y = [[= m2 | coef]]x [[b2 | signo]]$?'
+    parametros:
+      m1: {valores: [-3, -2, -1, 1, 2, 3]}
+      m2: {valores: [-2, -1, 1, 2, 4]}
+      x: {min: -4, max: 4}
+      y: {min: -6, max: 6}
+    condicion: m1 != m2 and y - m1 * x != 0 and y - m2 * x != 0
+    derivados:
+      b1: y - m1 * x
+      b2: y - m2 * x
+    respuestas:
+      - {nombre: xc, etiqueta: 'x', expr: x, formato: entero}
+      - {nombre: yc, etiqueta: 'y', expr: y, formato: entero}
+    pistas:
+      - 'En el punto de corte las dos $y$ son iguales: igualá las fórmulas.'
+    solucion:
+      - formula: '[[= m1 | coef]]x [[b1 | signo]] = [[= m2 | coef]]x [[b2 | signo]] \Rightarrow [[= m1 - m2 | coef]]x = [[= b2 - b1]] \Rightarrow x = [[x]]'
+      - formula: 'y = [[m1]] \cdot ([[x]]) [[b1 | signo]] = [[y]]'
+    paso_clave: 'Igualar y despejar.'
+  - id: gan-extremo
+    enunciado: 'El punto medio de un segmento es $M = ([[mx]];\ [[my]])$ y uno de sus extremos es $A = ([[ax]];\ [[ay]])$. ¿Cuál es el otro extremo?'
+    parametros:
+      ax: {min: -6, max: 6}
+      ay: {min: -6, max: 6}
+      bx: {min: -6, max: 6}
+      by: {min: -6, max: 6}
+    condicion: (ax + bx) % 2 == 0 and (ay + by) % 2 == 0 and ax != bx and ay != by
+    derivados:
+      mx: (ax + bx) / 2
+      my: (ay + by) / 2
+    respuestas:
+      - {nombre: x, etiqueta: 'x de B', expr: bx, formato: entero}
+      - {nombre: y, etiqueta: 'y de B', expr: by, formato: entero}
+    pistas:
+      - 'Para ir de $A$ a $M$ te movés un cierto $\Delta x$ y $\Delta y$. Para llegar a $B$, repetí ese mismo movimiento desde $M$.'
+    solucion:
+      - formula: 'B = 2M - A = (2 \cdot ([[mx]]) - ([[ax]]);\ 2 \cdot ([[my]]) - ([[ay]])) = ([[bx]];\ [[by]])'
+    paso_clave: '$M$ está a mitad de camino: $B = 2M - A$.'
+ejercicios_papel:
+  - id: gan-papel-barrio
+    enunciado: |
+      Hacé un plano de tu barrio en papel cuadriculado: cada cuadradito es una cuadra (100 m). Poné tu casa en el origen y ubicá con coordenadas la escuela, una plaza y un kiosco.
+
+      1. Calculá la distancia en línea recta de tu casa a cada lugar, y compará con la que caminás por las calles.
+      2. Encontrá el punto medio entre tu casa y la escuela. ¿Qué hay ahí?
+      3. Escribí la ecuación de la recta que une la plaza con la escuela.
+
+      Para practicar con números: si la escuela está en $([[x]];\ [[y]])$, ¿a cuántas cuadras está de tu casa en línea recta? (Redondeá a dos decimales.)
+    parametros:
+      x: {valores: [3, 4, 5, 6, 7]}
+      y: {valores: [2, 5, 8, 9]}
+    respuestas:
+      - {nombre: d, etiqueta: 'Cuadras', expr: sqrt(x * x + y * y)}
+    pistas:
+      - 'La casa está en $(0;\ 0)$: $d = \sqrt{x^2 + y^2}$.'
+    solucion:
+      - formula: 'd = \sqrt{[[x]]^2 + [[y]]^2} = \sqrt{[[= x * x + y * y]]} \approx [[= sqrt(x * x + y * y) | 2]]'
+      - texto: 'Por las calles serían $[[x]] + [[y]] = [[= x + y]]$ cuadras.'
+    paso_clave: 'Distancia desde el origen.'

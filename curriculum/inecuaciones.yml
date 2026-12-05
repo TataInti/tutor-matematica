@@ -1,0 +1,203 @@
+id: inecuaciones
+titulo: Inecuaciones
+objetivos:
+  - Leer los signos <, ≤, > y ≥ y representarlos en la recta numérica.
+  - Resolver inecuaciones lineales como si fueran ecuaciones.
+  - Saber cuándo se da vuelta el signo de la desigualdad.
+  - Escribir la solución como intervalo.
+intuicion: |
+  Una ecuación pregunta «¿cuánto vale $x$ **exactamente**?». Una inecuación pregunta «¿**qué valores** de $x$ cumplen la condición?». Por eso la respuesta no es un número sino un **montón de números**: un tramo de la recta.
+
+  Por ejemplo, «tengo que gastar como mucho 500 pesos» es $x \le 500$: sirve 100, sirve 499, sirve 500, no sirve 501.
+
+  Se resuelven igual que las ecuaciones, con **una sola diferencia**: si multiplicás o dividís por un número negativo, la desigualdad se da vuelta.
+bloques:
+  - tipo: recta
+    titulo: La solución en la recta numérica
+    min: -10
+    max: 10
+    valor: 3
+    operador: '>'
+    prueba: -2
+    consigna: 'Elegí el signo, mové el límite y probá distintos valores de $x$. Fijate cuándo el círculo es lleno (incluye el borde) y cuándo vacío.'
+  - tipo: tabla
+    titulo: Los cuatro signos
+    columnas: ['Signo', 'Se lee', 'Borde', 'Intervalo']
+    filas:
+      - ['$x < 3$', 'x menor que 3', 'no incluido (círculo vacío)', '$(-\infty;\ 3)$']
+      - ['$x \le 3$', 'x menor o igual que 3', 'incluido (círculo lleno)', '$(-\infty;\ 3]$']
+      - ['$x > 3$', 'x mayor que 3', 'no incluido (círculo vacío)', '$(3;\ +\infty)$']
+      - ['$x \ge 3$', 'x mayor o igual que 3', 'incluido (círculo lleno)', '$[3;\ +\infty)$']
+    nota: 'El paréntesis indica que el borde no entra; el corchete, que sí entra. En el infinito siempre va paréntesis.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Por qué se da vuelta el signo?
+    enunciado: 'Partimos de algo verdadero: $2 < 5$. Multipliquemos por $-1$.'
+    pasos:
+      - texto: Multiplico los dos lados por $-1$.
+        formula: '2 \cdot (-1) = -2 \qquad 5 \cdot (-1) = -5'
+      - texto: 'Si dejara el mismo signo diría $-2 < -5$, que es **falso**: $-2$ está más a la derecha que $-5$.'
+        por_que: 'Multiplicar por un negativo «refleja» la recta como un espejo en el 0: lo que estaba a la izquierda pasa a la derecha.'
+      - texto: Para que siga siendo verdadero, el signo tiene que darse vuelta.
+        formula: '2 < 5 \quad\Longrightarrow\quad -2 > -5'
+    resultado: 'Al multiplicar o dividir por un número **negativo**, $<$ pasa a $>$ (y $\le$ pasa a $\ge$).'
+  - tipo: ejemplo_resuelto
+    titulo: 'Resolver $-3x + 4 \le 13$'
+    enunciado: 'Encontrá todos los $x$ que cumplen $-3x + 4 \le 13$.'
+    pasos:
+      - texto: Resto 4 en los dos lados (como en una ecuación).
+        formula: '-3x \le 9'
+      - texto: 'Divido por $-3$. Como es **negativo**, doy vuelta el signo.'
+        formula: 'x \ge \frac{9}{-3} \quad\Longrightarrow\quad x \ge -3'
+      - texto: 'Verifico con un valor que debería servir, $x = 0$: $-3 \cdot 0 + 4 = 4 \le 13$. ✓ Y con uno que no, $x = -5$: $15 + 4 = 19 \le 13$ es falso. ✓'
+        por_que: 'Probar un valor de cada lado del borde es la mejor forma de no equivocarse con el signo.'
+    resultado: '$x \ge -3$, o sea $x \in [-3;\ +\infty)$'
+ejemplo_vida:
+  titulo: Cuánto puedo gastar
+  texto: 'Tenés 10 000 pesos y querés guardar al menos 4000. Si gastás $x$: $10\,000 - x \ge 4000$.'
+  calculo: '-x \ge -6000 \quad\Rightarrow\quad x \le 6000'
+ejemplo_empresa:
+  titulo: Cuándo conviene un plan
+  texto: 'El plan A cobra 2000 fijos más 5 por unidad; el plan B cobra 10 por unidad sin fijo. El A conviene cuando $2000 + 5x < 10x$.'
+  calculo: '2000 < 5x \quad\Rightarrow\quad x > 400'
+errores_comunes:
+  - error: 'Dividir por un número negativo sin dar vuelta el signo.'
+    correccion: 'Siempre que multipliques o dividas por un negativo, $<$ pasa a $>$ y $\le$ a $\ge$. Verificá con un valor.'
+  - error: 'Dar vuelta el signo al restar o sumar un negativo.'
+    correccion: 'Sumar y restar **nunca** cambian el signo, aunque el número sea negativo. Solo multiplicar o dividir por un negativo.'
+  - error: 'Confundir $<$ con $\le$ en el borde.'
+    correccion: 'Con $\le$ o $\ge$ el borde cumple (círculo lleno, corchete). Con $<$ o $>$ no cumple (círculo vacío, paréntesis).'
+resumen:
+  - 'La solución de una inecuación es un tramo de la recta (un intervalo).'
+  - 'Se resuelve como una ecuación.'
+  - 'Al multiplicar o dividir por un negativo, el signo se da vuelta.'
+  - 'Verificá con un valor de cada lado del borde.'
+items_opcion_multiple:
+  - id: in-01
+    pregunta: '¿Cuál es la solución de $x + 5 > 2$?'
+    opciones:
+      - {id: a, texto: '$x > 7$', por_que: 'Sumaste 5 en lugar de restarlo.'}
+      - {id: b, texto: '$x > -3$'}
+      - {id: c, texto: '$x < -3$', por_que: 'Restar 5 no da vuelta el signo. Solo multiplicar o dividir por negativos.'}
+      - {id: d, texto: '$x = -3$', por_que: 'Esa es la solución de la ecuación $x + 5 = 2$. La inecuación tiene infinitas soluciones.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Resto 5 en los dos lados: $x > -3$.'
+  - id: in-02
+    pregunta: '¿Cuál es la solución de $-2x < 8$?'
+    opciones:
+      - {id: a, texto: '$x < -4$', por_que: 'Dividiste por $-2$ pero no diste vuelta el signo. Probá con $x = -5$: $-2 \cdot (-5) = 10 < 8$ es falso.'}
+      - {id: b, texto: '$x > -4$'}
+      - {id: c, texto: '$x > 4$', por_que: 'Diste vuelta el signo, pero $8 \div (-2) = -4$, no 4.'}
+      - {id: d, texto: '$x < 4$', por_que: 'Revisá el signo de la división y el de la desigualdad.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Divido por $-2$ y doy vuelta el signo: $x > -4$.'
+  - id: in-03
+    pregunta: '¿Qué intervalo corresponde a $x \le 2$?'
+    opciones:
+      - {id: a, texto: '$(-\infty;\ 2)$', por_que: 'El paréntesis deja afuera al 2, pero con $\le$ el 2 está incluido.'}
+      - {id: b, texto: '$(-\infty;\ 2]$'}
+      - {id: c, texto: '$[2;\ +\infty)$', por_que: 'Ese es $x \ge 2$: va hacia la derecha.'}
+      - {id: d, texto: '$(2;\ +\infty)$', por_que: 'Ese es $x > 2$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Todos los números hasta el 2, incluido el 2 (corchete).'
+  - id: in-04
+    pregunta: '¿Cuál de estos valores cumple $3x - 1 \ge 5$?'
+    opciones:
+      - {id: a, texto: '$x = 0$', por_que: '$3 \cdot 0 - 1 = -1$, que no es $\ge 5$.'}
+      - {id: b, texto: '$x = 1$', por_que: '$3 \cdot 1 - 1 = 2$, que no es $\ge 5$.'}
+      - {id: c, texto: '$x = 2$'}
+      - {id: d, texto: '$x = 1{,}5$', por_que: '$3 \cdot 1{,}5 - 1 = 3{,}5$, que no llega a 5.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'La solución es $x \ge 2$, y el 2 está incluido: $3 \cdot 2 - 1 = 5 \ge 5$.'
+ejercicios:
+  - id: in-resolver
+    enunciado: 'Resolvé $[[a]]x [[b|signo]] [[op]] [[c]]$. Elegí el signo y escribí el número del borde.'
+    parametros:
+      a: {valores: [-5, -4, -3, -2, 2, 3, 4, 5]}
+      b: {min: -12, max: 12, excluir: [0]}
+      x0: {min: -8, max: 8}
+      op: {valores: ['<', '≤', '>', '≥']}
+    derivados:
+      c: a * x0 + b
+    respuestas:
+      - nombre: s
+        etiqueta: Signo
+        expr: "op if a > 0 else ('>' if op == '<' else '<' if op == '>' else '≥' if op == '≤' else '≤')"
+        formato: opcion
+        opciones: ['<', '≤', '>', '≥']
+      - {nombre: x, etiqueta: 'Borde', expr: x0}
+    pistas:
+      - 'Primero resolvé como si fuera una ecuación: sacá el [[b|signo]].'
+      - 'Te queda $[[a]]x [[op]] [[= c - b]]$. Ahora tenés que dividir por [[a]]. ¿Es positivo o negativo?'
+    solucion:
+      - texto: Resto [[b]] en los dos lados. Esto no cambia el signo.
+        formula: '[[a]]x [[op]] [[= c - b]]'
+      - texto: 'Divido por [[a]]. [[= "Como es negativo, doy vuelta el signo." if a < 0 else "Como es positivo, el signo queda igual."]]'
+        formula: 'x \; [[= op if a > 0 else (">" if op == "<" else "<" if op == ">" else "≥" if op == "≤" else "≤")]] \; \frac{[[= c - b]]}{[[a]]} = [[x0]]'
+    paso_clave: 'Dividir por [[a]] [[= "da vuelta el signo porque es negativo" if a < 0 else "no cambia el signo porque es positivo"]].'
+  - id: in-menor-entero
+    enunciado: 'Una persona tiene [[m]] pesos ahorrados y ahorra [[p]] pesos por semana. ¿Cuántas semanas completas tiene que ahorrar, como mínimo, para tener más de [[o]] pesos?'
+    parametros:
+      m: {min: 1000, max: 5000, paso: 500}
+      p: {valores: [300, 400, 500, 750, 800, 1200]}
+      s: {min: 3, max: 30}
+      r: {min: 1, max: 99}
+    derivados:
+      o: m + p * s - floor(p * r / 100)
+    condicion: o > m
+    respuestas:
+      - {nombre: n, etiqueta: Semanas, expr: 'floor((o - m) / p) + 1', formato: entero}
+    pistas:
+      - 'Después de $n$ semanas tiene $[[m]] + [[p]]n$. Planteá la inecuación.'
+      - '$[[m]] + [[p]]n > [[o]]$ da $n > [[= (o - m) / p | 2]]$. ¿Cuál es el menor entero que cumple?'
+    solucion:
+      - texto: Planteo la inecuación.
+        formula: '[[m]] + [[p]]n > [[o]]'
+      - texto: Resto lo ahorrado y divido por lo que ahorra por semana.
+        formula: 'n > \frac{[[= o - m]]}{[[p]]} \approx [[= (o - m) / p | 2]]'
+      - texto: 'Las semanas son enteras, así que el menor valor que cumple es [[= floor((o - m) / p) + 1]].'
+    paso_clave: 'Resolver la inecuación y después tomar el menor entero que la cumple.'
+  - id: in-intervalo-borde
+    enunciado: '¿Cuál es el **menor número entero** que cumple $[[a]]x [[b|signo]] \ge [[c]]$?'
+    parametros:
+      a: {valores: [2, 3, 4, 5]}
+      b: {min: -10, max: 10, excluir: [0]}
+      c: {min: -10, max: 20}
+    respuestas:
+      - {nombre: n, etiqueta: Menor entero, expr: 'ceil((c - b) / a)', formato: entero}
+    pistas:
+      - 'Despejá $x$: queda $x \ge$ algún número.'
+      - '$x \ge \frac{[[= c - b]]}{[[a]]} = [[= (c - b) / a | 2]]$. ¿Cuál es el primer entero desde ahí hacia la derecha?'
+    solucion:
+      - texto: Despejo $x$.
+        formula: '[[a]]x \ge [[= c - b]] \quad\Longrightarrow\quad x \ge \frac{[[= c - b]]}{[[a]]} = [[= (c - b) / a | 2]]'
+      - texto: 'El menor entero que es mayor o igual que [[= (c - b) / a | 2]] es [[= ceil((c - b) / a)]].'
+    paso_clave: 'Despejar y redondear hacia arriba (porque es $\ge$).'
+ejercicios_papel:
+  - id: in-papel-planes
+    enunciado: |
+      Un gimnasio ofrece dos planes:
+
+      - **Plan A:** [[f]] pesos de matrícula más [[a]] pesos por clase.
+      - **Plan B:** sin matrícula, [[b]] pesos por clase.
+
+      1. Escribí el costo de cada plan para $x$ clases.
+      2. Planteá la inecuación «el plan A es más barato que el B» y resolvela.
+      3. ¿A partir de cuántas clases conviene el plan A?
+    parametros:
+      a: {valores: [200, 300, 400, 500]}
+      d: {valores: [100, 200, 250]}
+      k: {min: 6, max: 30}
+    derivados:
+      b: a + d
+      f: d * k
+    respuestas:
+      - {nombre: n, etiqueta: Clases a partir de las cuales conviene A, expr: k + 1, formato: entero}
+    pistas:
+      - 'Plan A: $[[f]] + [[a]]x$. Plan B: $[[b]]x$.'
+    solucion:
+      - texto: Planteo que A sea más barato.
+        formula: '[[f]] + [[a]]x < [[b]]x'
+      - texto: Junto las $x$.
+        formula: '[[f]] < [[= b - a]]x \quad\Longrightarrow\quad x > \frac{[[f]]}{[[= b - a]]} = [[k]]'
+      - texto: 'Con [[k]] clases cuestan lo mismo. A partir de [[= k + 1]] clases conviene el plan A.'
+    paso_clave: 'Plantear costo A < costo B y despejar.'

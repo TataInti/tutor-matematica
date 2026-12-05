@@ -1,0 +1,321 @@
+id: sgd
+titulo: Descenso por gradiente estocástico
+objetivos:
+  - Entender por qué en ML el gradiente se estima con una parte de los datos (un minilote).
+  - Ver que el gradiente de un minilote es un estimador insesgado cuyo desvío baja como $\frac{1}{\sqrt{B}}$.
+  - Calcular pasos por época y elegir el tamaño del minilote.
+  - Entender por qué conviene ir bajando la tasa de aprendizaje.
+intuicion: |
+  En machine learning la pérdida es un **promedio** sobre todos los ejemplos de entrenamiento: $L(\mathbf{w}) = \frac{1}{n}\sum_i \ell_i(\mathbf{w})$. Para dar un solo paso de descenso hay que calcular el gradiente de cada uno de los $n$ ejemplos. Con un millón de imágenes, eso es carísimo… y solo para un paso.
+
+  La idea del **descenso estocástico** (SGD, por *stochastic gradient descent*): en vez de preguntarle a todos, le preguntás a unos pocos elegidos al azar. Es como una encuesta: no le preguntás a todo el país, tomás una muestra. El gradiente que sale es ruidoso, pero **en promedio apunta bien**, y cada paso cuesta muchísimo menos.
+
+  Lo que aprendiste en esperanza y varianza explica todo: el gradiente del minilote tiene la esperanza correcta, y su varianza baja cuando el minilote crece. El ruido tiene un costo (el camino tiembla cerca del mínimo) y hasta un beneficio (ayuda a escapar de zonas planas y de mínimos malos).
+bloques:
+  - tipo: formula
+    titulo: El gradiente es un promedio
+    latex: 'L(\mathbf{w}) = \frac{1}{n}\sum_{i=1}^{n} \ca{\ell_i(\mathbf{w})} \qquad \Rightarrow \qquad \nabla L(\mathbf{w}) = \frac{1}{n}\sum_{i=1}^{n} \cb{\nabla \ell_i(\mathbf{w})}'
+    lectura: '«la pérdida total es el promedio de las pérdidas de cada ejemplo, y su gradiente es el promedio de los gradientes».'
+    partes:
+      - {simbolo: '\ell_i(\mathbf{w})', color: a, significado: 'La pérdida del ejemplo $i$, por ejemplo $(\hat{y}_i - y_i)^2$.'}
+      - {simbolo: '\nabla \ell_i(\mathbf{w})', color: b, significado: 'Hacia dónde le conviene moverse al modelo según ese único ejemplo.'}
+    cuando: 'siempre que la pérdida sea una suma o promedio sobre los datos, que es casi siempre en ML.'
+  - tipo: formula
+    titulo: El paso con un minilote
+    latex: '\ca{\hat{\mathbf{g}}} = \frac{1}{\cb{B}}\sum_{i \in \cc{\mathcal{B}_t}} \nabla \ell_i(\mathbf{w}_t) \qquad \mathbf{w}_{t+1} = \mathbf{w}_t - \eta\,\ca{\hat{\mathbf{g}}}'
+    lectura: '«estimamos el gradiente promediando solo los ejemplos del minilote, y damos el paso con esa estimación».'
+    partes:
+      - {simbolo: '\hat{\mathbf{g}}', color: a, significado: 'El gradiente estimado (el sombrerito indica «estimación»).'}
+      - {simbolo: 'B', color: b, significado: 'El tamaño del minilote: típicamente 32, 64, 128 o 256. Con $B = 1$ es SGD «puro»; con $B = n$ es el descenso común.'}
+      - {simbolo: '\mathcal{B}_t', color: c, significado: 'Los ejemplos elegidos al azar en el paso $t$.'}
+    cuando: 'para entrenar con muchos datos. En la práctica se mezclan los datos al comienzo de cada **época** y se recorren en minilotes consecutivos.'
+  - tipo: formula
+    titulo: Insesgado, con ruido que baja como 1/√B
+    latex: '\mathbb{E}[\hat{\mathbf{g}}] = \ca{\nabla L(\mathbf{w})} \qquad \operatorname{Var}(\hat{g}_j) \approx \frac{\cb{\sigma_j^2}}{B} \qquad \text{desvío} \approx \frac{\sigma_j}{\sqrt{B}}'
+    lectura: '«en promedio la estimación da el gradiente verdadero; su varianza es la de un ejemplo dividida por B».'
+    partes:
+      - {simbolo: '\nabla L(\mathbf{w})', color: a, significado: 'Si cada ejemplo tiene la misma probabilidad de salir, la esperanza del gradiente de uno es el promedio de todos: el gradiente verdadero.'}
+      - {simbolo: '\sigma_j^2', color: b, significado: 'Cuánto difieren entre sí los gradientes de los distintos ejemplos (coordenada $j$).'}
+    cuando: 'para elegir $B$: multiplicar el minilote por 4 solo reduce el ruido a la mitad, pero cuesta 4 veces más por paso. Por eso conviene usar minilotes moderados y más pasos.'
+  - tipo: grafico
+    titulo: Cuánto ruido según el tamaño del minilote
+    texto: 'El desvío del gradiente estimado, $\frac{\sigma}{\sqrt{B}}$, en función de $B$.'
+    x: [0, 130]
+    y: [0, 5]
+    parametros:
+      - {nombre: s, etiqueta: 'σ (desvío de un ejemplo)', min: 1, max: 5, paso: 0.5, valor: 4}
+      - {nombre: b, etiqueta: 'B (minilote)', min: 1, max: 128, paso: 1, valor: 16}
+    funciones:
+      - {expr: 's/sqrt(x)', etiqueta: 'σ / √B', desde: '1', hasta: '130'}
+    puntos:
+      - {x: 'b', y: 's/sqrt(b)', etiqueta: 'B'}
+    formula: '\begin{gathered} B = [[b]]\text{: desvío} = \frac{[[= round(s, 1)]]}{\sqrt{[[b]]}} = [[= round(s/sqrt(b), 3)]] \\[2pt] \text{para reducirlo a la mitad hace falta } B = [[= 4*b]] \end{gathered}'
+    consigna: 'Fijate que la curva baja muy rápido al principio y después casi nada: pasar de $B = 1$ a $B = 16$ divide el ruido por 4; pasar de 16 a 128 lo divide apenas por menos de 3, con 8 veces más cuentas.'
+  - tipo: ejemplo_resuelto
+    titulo: Gradientes de cada ejemplo y su promedio
+    enunciado: 'Modelo $\hat{y} = w\,x$ con pérdida $\ell_i(w) = (w\,x_i - y_i)^2$ y datos $(1;\ 2)$, $(2;\ 3)$, $(3;\ 7)$. En $w = 1$, compará el gradiente de cada ejemplo con el gradiente completo.'
+    pasos:
+      - texto: 'La derivada de cada pérdida.'
+        formula: '\ell_i''(w) = 2x_i\,(w\,x_i - y_i)'
+      - texto: 'En $w = 1$, ejemplo por ejemplo.'
+        formula: '\ell_1'' = 2 \cdot 1 \cdot (1 - 2) = -2 \qquad \ell_2'' = 2 \cdot 2 \cdot (2 - 3) = -4 \qquad \ell_3'' = 2 \cdot 3 \cdot (3 - 7) = -24'
+      - texto: 'El gradiente completo es el promedio.'
+        formula: 'L''(1) = \frac{-2 - 4 - 24}{3} = -10'
+        por_que: 'Los tres ejemplos dicen «subí $w$», pero con fuerzas muy distintas. Si el SGD elige el ejemplo 1, da un pasito; si elige el 3, un pasote. En promedio, el paso es el correcto.'
+      - texto: 'Con un minilote de los ejemplos 1 y 3:'
+        formula: '\hat{g} = \frac{-2 - 24}{2} = -13 \qquad w_1 = 1 - 0{,}02 \cdot (-13) = 1{,}26'
+  - tipo: campo
+    titulo: Completo contra estocástico
+    texto: 'La función $f(x, y) = x^2 + 3y^2$. El camino del gradiente completo (naranja) y uno estocástico (violeta) al que le sumamos ruido al gradiente en cada paso.'
+    expr: 'x^2 + 3*y^2'
+    x: [-3, 3]
+    y: [-2, 2]
+    niveles: 12
+    parametros:
+      - {nombre: eta, etiqueta: 'η', min: 0.01, max: 0.15, paso: 0.01, valor: 0.1}
+      - {nombre: r, etiqueta: 'ruido (desvío)', min: 0, max: 6, paso: 0.5, valor: 3}
+    descenso:
+      - {inicio: ['-2.5', '1.5'], eta: 'eta', pasos: 60, etiqueta: 'gradiente completo'}
+      - {inicio: ['-2.5', '1.5'], eta: 'eta', pasos: 60, metodo: sgd, ruido: 'r', etiqueta: 'estocástico'}
+    formula: '\begin{gathered} \text{completo: } f = [[ff|4]] \\[2pt] \text{estocástico: termina en } ([[xf2|2]];\ [[yf2|2]]),\ f = [[ff2|3]] \end{gathered}'
+    consigna: 'El camino estocástico va hacia el mínimo pero **nunca se queda quieto**: cerca del mínimo el gradiente verdadero es chico y el ruido domina. Bajá $\eta$ a $0{,}03$: tarda más en llegar pero tiembla mucho menos. Tocá «Otra muestra al azar» para ver otros caminos posibles.'
+  - tipo: formula
+    titulo: Bajar la tasa de aprendizaje con el tiempo
+    latex: '\eta_t = \frac{\eta_0}{1 + t / T} \qquad \text{o} \qquad \eta_t = \eta_0 \cdot \gamma^{\lfloor t / T \rfloor}'
+    lectura: '«la tasa empieza en eta cero y se va achicando: suavemente o en escalones».'
+    partes:
+      - {simbolo: '\eta_0', significado: 'La tasa inicial: grande para avanzar rápido al principio.'}
+      - {simbolo: 'T', significado: 'Cada cuántos pasos se nota la reducción.'}
+      - {simbolo: '\gamma', significado: 'El factor de cada escalón, por ejemplo $0{,}1$.'}
+    cuando: 'con SGD el ruido no desaparece en el mínimo, así que con $\eta$ fijo el camino tiembla para siempre. Achicar $\eta$ achica el temblor. Se llama **cronograma de la tasa de aprendizaje** (*learning rate schedule*).'
+  - tipo: tabla
+    titulo: Completo, estocástico y minilotes
+    columnas: ['', 'Costo por paso', 'Ruido', 'Uso']
+    filas:
+      - ['Descenso completo ($B = n$)', '$n$ gradientes', 'ninguno', 'datos chicos']
+      - ['SGD puro ($B = 1$)', '1 gradiente', 'mucho', 'poco usado: no aprovecha la GPU']
+      - ['Minilotes ($B$ = 32 a 512)', '$B$ gradientes', '$\propto \frac{1}{\sqrt{B}}$', 'el estándar en deep learning']
+  - tipo: codigo
+    titulo: Regresión con minilotes
+    texto: 'Cada época mezcla los datos y los recorre en minilotes de 20. Los datos están estandarizados para que el valle sea redondo.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      n = 200
+      x = rng.normal(0, 1, n)
+      y = 2 * x + 1 + rng.normal(0, 0.5, n)
+      X = np.column_stack([np.ones(n), x])
+
+      w = np.zeros(2)
+      eta, B = 0.1, 20
+      for epoca in range(3):
+          orden = rng.permutation(n)
+          for inicio in range(0, n, B):
+              lote = orden[inicio:inicio + B]
+              g = 2 / B * X[lote].T @ (X[lote] @ w - y[lote])
+              w = w - eta * g
+          print("época", epoca, "w =", w.round(3), "ECM =", round(np.mean((X @ w - y) ** 2), 4))
+
+      print("exacta:", np.linalg.lstsq(X, y, rcond=None)[0].round(3))
+    consigna: 'En 3 épocas hizo 30 pasos, cada uno con solo 20 ejemplos, y ya está muy cerca de la solución exacta. El ECM final ronda $0{,}25$, que es la varianza del ruido de los datos ($0{,}5^2$): no se puede bajar más.'
+ejemplo_vida:
+  titulo: Probar la sopa
+  texto: 'Para saber si a la olla le falta sal no te tomás toda la sopa: probás una cucharada. Una cucharada es un minilote. Si revolviste bien (mezclaste los datos), la cucharada representa a toda la olla, aunque con algo de error. Probar dos cucharadas mejora la estimación, pero no al doble.'
+  calculo: '\text{error} \propto \frac{1}{\sqrt{\text{cucharadas}}}'
+ejemplo_empresa:
+  titulo: Entrenar con millones de fotos
+  texto: 'Un sistema que clasifica fotos de productos se entrena con 2 millones de imágenes. Con minilotes de 256, una época son unos 7800 pasos. Calcular el gradiente completo en cada paso sería 7800 veces más lento por paso; con SGD el modelo ya es útil después de una sola época.'
+  calculo: '\frac{2\,000\,000}{256} \approx 7813 \text{ pasos por época}'
+errores_comunes:
+  - error: 'Creer que el gradiente del minilote está «mal» porque no coincide con el verdadero.'
+    correccion: 'Es una estimación insesgada: en promedio coincide. El ruido es el precio de que cada paso sea barato.'
+  - error: 'Pensar que duplicar el minilote reduce el ruido a la mitad.'
+    correccion: 'El desvío baja como $\frac{1}{\sqrt{B}}$: para la mitad hay que cuadruplicar $B$.'
+  - error: 'No mezclar los datos entre épocas.'
+    correccion: 'Si los datos vienen ordenados (por ejemplo, todas las fotos de gatos primero), los minilotes dejan de ser representativos.'
+  - error: 'Esperar que la pérdida baje en cada paso.'
+    correccion: 'Con SGD la pérdida baja **en tendencia**, con subidas y bajadas. Se mira el promedio de muchos pasos.'
+resumen:
+  - 'El gradiente de la pérdida es el promedio de los gradientes de cada ejemplo.'
+  - 'SGD lo estima con un minilote al azar: insesgado y mucho más barato.'
+  - 'El desvío de la estimación baja como $\frac{\sigma}{\sqrt{B}}$.'
+  - 'Una época recorre todos los datos: $\lceil n / B \rceil$ pasos.'
+  - 'Con ruido, conviene bajar $\eta$ con el tiempo para que el camino se asiente.'
+items_opcion_multiple:
+  - id: se-01
+    pregunta: '¿Por qué el gradiente de un minilote elegido al azar es útil aunque tenga error?'
+    opciones:
+      - {id: a, texto: 'Porque su esperanza es el gradiente verdadero.'}
+      - {id: b, texto: 'Porque siempre coincide con el gradiente verdadero.', por_que: 'Coincide en promedio, no en cada paso.'}
+      - {id: c, texto: 'Porque tiene varianza cero.', por_que: 'Tiene varianza $\frac{\sigma^2}{B}$, que solo es cero si todos los ejemplos dan el mismo gradiente.'}
+      - {id: d, texto: 'Porque apunta al mínimo global.', por_que: 'Ni siquiera el gradiente completo hace eso.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es un estimador insesgado: los errores se compensan a lo largo de muchos pasos.'
+  - id: se-02
+    pregunta: 'Con minilotes de 16, el gradiente estimado tiene desvío 2. ¿Qué desvío tiene con minilotes de 64?'
+    opciones:
+      - {id: a, texto: '1'}
+      - {id: b, texto: '0,5', por_que: 'Dividiste por 4, pero el desvío baja como la raíz: $\sqrt{4} = 2$.'}
+      - {id: c, texto: '2', por_que: 'Más ejemplos reducen el ruido.'}
+      - {id: d, texto: '4', por_que: 'El ruido baja, no sube.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$B$ se multiplicó por 4, así que el desvío se divide por $\sqrt{4} = 2$.'
+  - id: se-03
+    pregunta: 'Con $n = 10\,000$ ejemplos y minilotes de $B = 100$, ¿cuántos pasos tiene una época?'
+    opciones:
+      - {id: a, texto: '100'}
+      - {id: b, texto: '10 000', por_que: 'Eso sería con $B = 1$.'}
+      - {id: c, texto: '1', por_que: 'Eso sería con el descenso completo.'}
+      - {id: d, texto: '1 000 000', por_que: 'Se divide, no se multiplica.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{10\,000}{100} = 100$ pasos para ver cada ejemplo una vez.'
+  - id: se-04
+    pregunta: 'Con SGD y $\eta$ fijo, cerca del mínimo el camino'
+    opciones:
+      - {id: a, texto: 'sigue temblando alrededor del mínimo sin quedarse quieto'}
+      - {id: b, texto: 'se detiene exactamente en el mínimo', por_que: 'El ruido del minilote no desaparece aunque el gradiente verdadero sea cero.'}
+      - {id: c, texto: 'diverge siempre', por_que: 'Con $\eta$ razonable se mantiene cerca.'}
+      - {id: d, texto: 'vuelve al punto inicial', por_que: 'No hay nada que lo empuje de vuelta.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Por eso se usa un cronograma que achica $\eta$ con el tiempo.'
+  - id: se-05
+    pregunta: 'Los datos vienen ordenados: primero todos los ejemplos con etiqueta 0, después los de etiqueta 1. ¿Qué conviene hacer?'
+    opciones:
+      - {id: a, texto: 'Mezclarlos al azar antes de cada época.'}
+      - {id: b, texto: 'Usar minilotes en el orden original.', por_que: 'Los primeros pasos solo verían etiqueta 0 y el modelo se iría para un lado.'}
+      - {id: c, texto: 'Usar $B = 1$.', por_que: 'El problema es el orden, no el tamaño.'}
+      - {id: d, texto: 'Aumentar $\eta$.', por_que: 'Empeoraría el vaivén.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Mezclar hace que cada minilote sea una muestra representativa.'
+ejercicios:
+  - id: se-minilote
+    enunciado: 'Los gradientes de cuatro ejemplos en el punto actual $w = [[w]]$ son $g_1 = [[g1]]$, $g_2 = [[g2]]$, $g_3 = [[g3]]$ y $g_4 = [[g4]]$. Con el minilote $\{1, 3\}$ y $\eta = [[eta]]$, calculá el gradiente estimado y el nuevo $w$. Calculá también el gradiente completo.'
+    parametros:
+      w: {min: -2, max: 3}
+      g1: {min: -6, max: 6}
+      g2: {min: -6, max: 6}
+      g3: {min: -6, max: 6}
+      g4: {min: -6, max: 6}
+      eta: {valores: [0.1, 0.5]}
+    respuestas:
+      - {nombre: gm, etiqueta: '$\hat{g}$', expr: (g1 + g3) / 2}
+      - {nombre: w1, etiqueta: 'nuevo $w$', expr: w - eta*(g1 + g3)/2}
+      - {nombre: gc, etiqueta: 'gradiente completo', expr: (g1 + g2 + g3 + g4) / 4}
+    pistas:
+      - 'El gradiente del minilote es el promedio de $g_1$ y $g_3$; el completo, el de los cuatro.'
+    solucion:
+      - texto: 'Minilote.'
+        formula: '\hat{g} = \frac{[[g1]] [[g3|signo]]}{2} = [[= (g1 + g3)/2]] \qquad w_{\text{nuevo}} = [[w]] - [[eta]] \cdot ([[= (g1 + g3)/2]]) = [[= w - eta*(g1 + g3)/2]]'
+      - texto: 'Gradiente completo.'
+        formula: '\frac{[[g1]] [[g2|signo]] [[g3|signo]] [[g4|signo]]}{4} = [[= (g1 + g2 + g3 + g4)/4]]'
+      - texto: 'La estimación difiere del valor completo en $[[= (g1 + g3)/2 - (g1 + g2 + g3 + g4)/4]]$. Con otro minilote el error sería otro; en promedio sobre todos los minilotes posibles, es cero.'
+    paso_clave: 'El gradiente del minilote es un promedio de solo algunos ejemplos.'
+  - id: se-epocas
+    enunciado: 'Tenés $n = [[n]]$ ejemplos y entrenás $[[E]]$ épocas con minilotes de $B = [[B]]$ (el último minilote de cada época puede quedar más chico). ¿Cuántos pasos de actualización hay en total?'
+    parametros:
+      n: {valores: [1000, 1500, 2500, 6000]}
+      B: {valores: [32, 64, 100, 128]}
+      E: {min: 2, max: 10}
+    respuestas:
+      - {nombre: pasos, etiqueta: 'Pasos', expr: E*ceil(n/B), formato: entero}
+    pistas:
+      - 'Pasos por época: $\lceil n / B \rceil$ (se redondea hacia arriba por el último minilote incompleto).'
+    solucion:
+      - texto: 'Pasos por época.'
+        formula: '\left\lceil \frac{[[n]]}{[[B]]} \right\rceil = \lceil [[= round(n/B, 3)]] \rceil = [[= ceil(n/B)]]'
+      - texto: 'Total.'
+        formula: '[[E]] \cdot [[= ceil(n/B)]] = [[= E*ceil(n/B)]]'
+    paso_clave: 'Una época recorre todos los datos una vez.'
+  - id: se-ruido
+    enunciado: 'El gradiente de un solo ejemplo tiene desvío $\sigma = [[s]]$ (en una coordenada). Calculá el desvío del gradiente de un minilote de $B = [[B]]$ y qué tamaño de minilote haría falta para que el desvío sea $[[k]]$ veces más chico que el de un solo ejemplo.'
+    parametros:
+      s: {valores: [2, 3, 4, 6, 8]}
+      B: {valores: [4, 16, 25, 64, 100]}
+      k: {valores: [5, 10, 20]}
+    respuestas:
+      - {nombre: d, etiqueta: 'desvío con $B = [[B]]$', expr: s / sqrt(B)}
+      - {nombre: Bk, etiqueta: 'minilote necesario', expr: k**2, formato: entero}
+    pistas:
+      - 'Desvío $= \frac{\sigma}{\sqrt{B}}$. Para dividir el desvío por $[[k]]$, $\sqrt{B}$ tiene que valer $[[k]]$.'
+    solucion:
+      - texto: 'Desvío con el minilote.'
+        formula: '\frac{[[s]]}{\sqrt{[[B]]}} = \frac{[[s]]}{[[= sqrt(B)]]} = [[= round(s/sqrt(B), 4)]]'
+      - texto: 'Para que sea $\frac{\sigma}{[[k]]}$ hace falta $\sqrt{B} = [[k]]$, o sea $B = [[= k**2]]$.'
+    paso_clave: 'El ruido baja como la raíz del tamaño del minilote.'
+  - id: se-ejemplos
+    enunciado: 'Modelo $\hat{y} = w\,x$, pérdida $\ell_i(w) = (w\,x_i - y_i)^2$, datos $(1;\ [[y1]])$, $(2;\ [[y2]])$ y $(3;\ [[y3]])$. En $w = [[w]]$, calculá el gradiente del ejemplo 3 y el gradiente completo (el promedio de los tres).'
+    parametros:
+      y1: {min: 0, max: 4}
+      y2: {min: 1, max: 6}
+      y3: {min: 2, max: 9}
+      w: {min: 0, max: 2}
+    derivados:
+      d1: 2*(w - y1)
+      d2: 4*(2*w - y2)
+      d3: 6*(3*w - y3)
+    respuestas:
+      - {nombre: d3, etiqueta: "$\\ell_3'(w)$", expr: d3, formato: entero}
+      - {nombre: gc, etiqueta: "$L'(w)$", expr: (d1 + d2 + d3) / 3}
+    pistas:
+      - "$\\ell_i'(w) = 2x_i\\,(w\\,x_i - y_i)$."
+    solucion:
+      - texto: 'Gradiente de cada ejemplo en $w = [[w]]$.'
+        formula: '\ell_1'' = 2 \cdot ([[w]] - [[y1]]) = [[d1]] \qquad \ell_2'' = 4 \cdot ([[= 2*w]] - [[y2]]) = [[d2]] \qquad \ell_3'' = 6 \cdot ([[= 3*w]] - [[y3]]) = [[d3]]'
+      - texto: 'Promedio.'
+        formula: 'L''([[w]]) = \frac{[[d1]] [[d2|signo]] [[d3|signo]]}{3} = [[= (d1 + d2 + d3)/3]]'
+    paso_clave: 'El gradiente completo es el promedio de los gradientes de cada ejemplo.'
+  - id: se-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      n = [[n]]
+      B = [[B]]
+      pasos = 0
+      for epoca in range([[E]]):
+          for inicio in range(0, n, B):
+              pasos += 1
+      print(pasos)
+      ```
+    parametros:
+      n: {valores: [50, 70, 100, 130]}
+      B: {valores: [8, 16, 32]}
+      E: {min: 2, max: 5}
+    respuestas:
+      - {nombre: pasos, etiqueta: 'Lo que imprime', expr: E*ceil(n/B), formato: entero}
+    pistas:
+      - '`range(0, n, B)` da $0, B, 2B, \dots$ mientras sea menor que $n$.'
+    solucion:
+      - texto: '`range(0, [[n]], [[B]])` tiene $\lceil [[n]] / [[B]] \rceil = [[= ceil(n/B)]]$ valores: un minilote por cada uno.'
+      - texto: 'Con $[[E]]$ épocas: $[[E]] \cdot [[= ceil(n/B)]] = [[= E*ceil(n/B)]]$.'
+    paso_clave: 'El bucle interno recorre una época en minilotes.'
+ejercicios_papel:
+  - id: se-papel-varianza
+    enunciado: |
+      Un problema tiene 4 ejemplos cuyos gradientes (en una coordenada) son $[[g1]]$, $[[g2]]$, $[[g3]]$ y $[[g4]]$. El SGD elige **un** ejemplo al azar, todos con probabilidad $\frac{1}{4}$.
+
+      1. Calculá la esperanza del gradiente estimado y verificá que es el gradiente completo.
+      2. Calculá su varianza: $\operatorname{Var} = \mathbb{E}[g^2] - (\mathbb{E}[g])^2$.
+      3. Si en cambio se promedian $B = [[B]]$ ejemplos elegidos al azar con reposición, ¿cuál es la varianza?
+
+      Escribí la varianza del punto 3.
+    parametros:
+      g1: {valores: [-4, -2, 0]}
+      g2: {valores: [1, 2]}
+      g3: {valores: [3, 4]}
+      g4: {valores: [6, 8, 10]}
+      B: {valores: [2, 4, 8]}
+    derivados:
+      m: (g1 + g2 + g3 + g4) / 4
+      v: (g1**2 + g2**2 + g3**2 + g4**2) / 4 - m**2
+    respuestas:
+      - {nombre: vb, etiqueta: 'Varianza con $B = [[B]]$', expr: v / B}
+    pistas:
+      - 'Con reposición los $B$ ejemplos son independientes: la varianza del promedio es $\frac{\operatorname{Var}}{B}$.'
+    solucion:
+      - texto: '$\mathbb{E}[g] = \frac{[[g1]] + [[g2]] + [[g3]] + [[g4]]}{4} = [[m]]$, que es justo el gradiente completo.'
+      - texto: '$\mathbb{E}[g^2] = \frac{[[= g1**2]] + [[= g2**2]] + [[= g3**2]] + [[= g4**2]]}{4} = [[= (g1**2 + g2**2 + g3**2 + g4**2)/4]]$, así que $\operatorname{Var} = [[= (g1**2 + g2**2 + g3**2 + g4**2)/4]] - ([[m]])^2 = [[v]]$.'
+      - texto: 'Con $B = [[B]]$: $\frac{[[v]]}{[[B]]} = [[= v/B]]$.'
+    paso_clave: 'Promediar $B$ estimaciones independientes divide la varianza por $B$.'

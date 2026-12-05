@@ -1,0 +1,360 @@
+id: redes_multicapa
+titulo: Redes neuronales multicapa
+objetivos:
+  - Escribir la pasada hacia adelante de una red con capas ocultas usando matrices.
+  - Llevar la cuenta de las formas (dimensiones) de entradas, pesos y salidas en cada capa.
+  - Contar los parámetros de una red.
+  - Entender cómo las capas ocultas resuelven problemas que una sola neurona no puede, como el XOR.
+  - Elegir la capa de salida y la pérdida según la tarea.
+intuicion: |
+  Una sola neurona traza una recta. Para separar un XOR o dos círculos hace falta algo más: **apilar neuronas en capas**. La primera capa oculta mira la entrada y calcula varias «características» (cada neurona, un pliegue); la segunda capa combina esas características en otras más abstractas, y así hasta la salida.
+
+  Cada capa hace exactamente lo mismo: una multiplicación por una matriz, una suma de un sesgo y una activación, $\mathbf{h} = f(W\mathbf{x} + \mathbf{b})$. Toda la red es una **composición** de esas funciones:
+
+  $$\hat{y} = f_3\big(W_3\, f_2(W_2\, f_1(W_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2) + \mathbf{b}_3\big)$$
+
+  Parece una fórmula larga, pero se calcula de adentro hacia afuera, una capa por vez: eso se llama **pasada hacia adelante**. Lo que la red «sabe» está todo en los números de las matrices $W$ y los vectores $\mathbf{b}$, y entrenar es buscar esos números (en la unidad siguiente vas a ver cómo).
+
+  Un resultado teórico famoso, el **teorema de aproximación universal**, dice que con una sola capa oculta suficientemente ancha se puede aproximar cualquier función continua tanto como se quiera. En la práctica, varias capas más angostas suelen funcionar mejor que una sola enorme: cada capa reutiliza lo que calculó la anterior.
+bloques:
+  - tipo: formula
+    titulo: Una capa
+    latex: '\cc{\mathbf{h}} = \cd{f}\big(\ca{W}\,\cb{\mathbf{x}} + \mathbf{b}\big)'
+    lectura: '«la salida de la capa es la activación aplicada a W por x más b».'
+    partes:
+      - {simbolo: '\mathbf{x}', color: b, significado: 'Entrada de la capa: un vector de $n_{\text{ent}}$ números (los datos o la salida de la capa anterior).'}
+      - {simbolo: 'W', color: a, significado: 'Matriz de pesos de $n_{\text{sal}} \times n_{\text{ent}}$: cada **fila** es una neurona, con un peso por entrada.'}
+      - {simbolo: '\mathbf{b}', significado: 'Un sesgo por neurona: vector de $n_{\text{sal}}$ números.'}
+      - {simbolo: 'f', color: d, significado: 'La activación, aplicada a cada componente por separado (ReLU, tanh...).'}
+      - {simbolo: '\mathbf{h}', color: c, significado: 'Salida de la capa: $n_{\text{sal}}$ números, que son la entrada de la capa siguiente.'}
+    cuando: 'en cada capa de una red densa (también llamada *totalmente conectada*). En código, con un lote de ejemplos en las filas de $X$, se escribe $H = f(X W^{\top} + \mathbf{b})$, o directamente con $W$ guardada como $n_{\text{ent}} \times n_{\text{sal}}$: `H = f(X @ W + b)`.'
+  - tipo: ejemplo_resuelto
+    titulo: Una red de dos capas que resuelve el XOR
+    enunciado: 'Dos neuronas ocultas con ReLU, $h_1 = \operatorname{ReLU}(x_1 + x_2)$ y $h_2 = \operatorname{ReLU}(x_1 + x_2 - 1)$, y una salida lineal $\hat{y} = h_1 - 2h_2$. Calculá $\hat{y}$ para las cuatro entradas del XOR.'
+    pasos:
+      - texto: 'En forma de matrices, la capa oculta es:'
+        formula: '\mathbf{h} = \operatorname{ReLU}\left(\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}\begin{pmatrix} x_1 \\ x_2 \end{pmatrix} + \begin{pmatrix} 0 \\ -1 \end{pmatrix}\right) \qquad \hat{y} = \begin{pmatrix} 1 & -2 \end{pmatrix} \mathbf{h}'
+      - texto: 'Para $(0, 0)$: las dos sumas dan $0$ y $-1$; con ReLU, $h = (0, 0)$ y $\hat{y} = 0$.'
+        formula: '(0,0):\ \mathbf{h} = (0,\ 0) \Rightarrow \hat{y} = 0'
+      - texto: 'Para $(0, 1)$ y $(1, 0)$: las sumas dan $1$ y $0$.'
+        formula: '(0,1),\,(1,0):\ \mathbf{h} = (1,\ 0) \Rightarrow \hat{y} = 1'
+      - texto: 'Para $(1, 1)$: las sumas dan $2$ y $1$. Acá entra en juego la segunda neurona, que «resta» el exceso.'
+        formula: '(1,1):\ \mathbf{h} = (2,\ 1) \Rightarrow \hat{y} = 2 - 2 = 0'
+        por_que: 'La segunda neurona solo se enciende cuando las dos entradas valen 1: es un detector de «las dos a la vez».'
+    resultado: 'La salida es $0, 1, 1, 0$: exactamente el XOR. La capa oculta transformó los puntos a un espacio $(h_1, h_2)$ donde una recta sí alcanza para separarlos. Esa es la idea central de las redes: cada capa cambia la representación para que la siguiente tenga un problema más fácil.'
+  - tipo: tabla
+    titulo: Formas y parámetros de una red para dígitos escritos a mano
+    columnas: ['Capa', 'Entrada', 'Matriz $W$', 'Sesgo $\mathbf{b}$', 'Salida', 'Parámetros']
+    filas:
+      - ['Oculta 1 (ReLU)', '784', '$784 \times 128$', '128', '128', '$784 \cdot 128 + 128 = 100\,480$']
+      - ['Oculta 2 (ReLU)', '128', '$128 \times 64$', '64', '64', '$128 \cdot 64 + 64 = 8\,256$']
+      - ['Salida (softmax)', '64', '$64 \times 10$', '10', '10', '$64 \cdot 10 + 10 = 650$']
+      - ['**Total**', '', '', '', '', '$109\,386$']
+    nota: 'Cada imagen de $28 \times 28$ píxeles entra como un vector de 784 números. La regla para contar: una capa de $n_{\text{ent}}$ entradas y $n_{\text{sal}}$ neuronas tiene $(n_{\text{ent}} + 1) \cdot n_{\text{sal}}$ parámetros (el $+1$ es el sesgo). Casi todos están en la primera capa.'
+  - tipo: datos
+    titulo: Ancho y profundidad contra una espiral
+    texto: 'Dos espirales entrelazadas: un problema difícil para un modelo chico. Elegí cuántas neuronas tiene cada capa oculta y si hay una o dos capas, y entrená. La red usa tanh.'
+    datos: {forma: espiral, n: 300, ruido: 0.12, semilla: 5}
+    parametros:
+      - {nombre: h, etiqueta: 'h (neuronas por capa)', min: 1, max: 12, paso: 1, valor: 3}
+      - {nombre: L, etiqueta: 'L (capas ocultas)', min: 1, max: 2, paso: 1, valor: 1}
+    modelo: {tipo: red, ocultas: 'h', capas: 'L', activacion: tanh, tasa: '0.03', pasos: '3000', pasos_por_cuadro: '20'}
+    panel: true
+    formula: '\text{paso } [[paso]] \qquad \text{parámetros} = [[parametros]] \qquad \text{pérdida} = [[perdida|3]] \qquad \text{exactitud} = [[exactitud|3]]'
+    consigna: 'Con 3 neuronas y una capa, la frontera es demasiado simple y la exactitud queda cerca del 70 %. Subí $h$ a 8: mejora, pero le cuesta seguir las vueltas. Con 12 en una sola capa ya suele pasar el 95 %: una capa ancha alcanza (es el teorema de aproximación universal en acción). Ahora probá $L = 2$ con $h = 5$: son 51 parámetros, casi los mismos que una capa de 12 (49), y suele llegar al 99 %, en general antes. La segunda capa combina los pliegues de la primera en vez de tener que fabricarlos todos. Los resultados cambian algo de una corrida a otra: probá «Pesos iniciales nuevos» un par de veces.'
+  - tipo: grafico
+    titulo: Armar funciones con pedazos de ReLU
+    texto: 'Tres neuronas ReLU con pesos fijos forman una «joroba» de ancho $c$ y altura $h$ centrada en $m$. Sumando muchas jorobas se puede aproximar cualquier curva: esa es la idea del teorema de aproximación universal.'
+    x: [-4, 4]
+    y: [-1, 3]
+    parametros:
+      - {nombre: m, etiqueta: 'm (centro)', min: -3, max: 3, paso: 0.1, valor: 0}
+      - {nombre: c, etiqueta: 'c (ancho)', min: 0.2, max: 2, paso: 0.1, valor: 1}
+      - {nombre: h, etiqueta: 'h (altura)', min: -1, max: 2.5, paso: 0.1, valor: 1.5}
+    funciones:
+      - {expr: 'h*(max(0, x - m + c) - 2*max(0, x - m) + max(0, x - m - c))/c', etiqueta: 'joroba con 3 ReLU'}
+      - {expr: '1 + sin(x)', etiqueta: 'una curva cualquiera'}
+    formula: '\hat{y}(x) = \frac{[[h|2]]}{[[c|2]]}\Big(\operatorname{ReLU}(x - [[= m - c|2]]) - 2\operatorname{ReLU}(x - [[m|2]]) + \operatorname{ReLU}(x - [[= m + c|2]])\Big)'
+    consigna: 'Probá ubicar la joroba sobre la cresta de la curva $1 + \sin x$ (centro cerca de $1{,}6$, altura 2). Una sola joroba aproxima mal, pero imaginá diez jorobas angostas, cada una con su altura: es una red de 30 neuronas ReLU en una sola capa oculta. Cuanto más angostas y numerosas, mejor la aproximación.'
+  - tipo: formula
+    titulo: La salida según la tarea
+    latex: '\text{regresión: } \hat{y} = z \qquad \text{dos clases: } \hat{p} = \sigma(z) \qquad \text{varias clases: } \hat{p}_k = \frac{e^{z_k}}{\sum_j e^{z_j}}'
+    lectura: '«la última capa calcula puntajes z; para regresión se usan tal cual, para dos clases se pasan por la sigmoide y para varias, por la softmax».'
+    partes:
+      - {simbolo: 'z', significado: 'Los puntajes que calcula la última capa (en inglés, *logits*).'}
+      - {simbolo: '\sigma(z)', significado: 'Probabilidad de la clase positiva; la pérdida es la entropía cruzada binaria.'}
+      - {simbolo: '\hat{p}_k', significado: 'Probabilidad de la clase $k$, con la softmax; la pérdida es la entropía cruzada.'}
+    cuando: 'al diseñar la última capa. Todo lo de adentro de la red (capas ocultas, ReLU) es igual para las tres tareas; lo único que cambia es la salida y la pérdida.'
+  - tipo: codigo
+    titulo: La red del XOR, paso a paso
+    texto: 'La pasada hacia adelante de la red del ejemplo, en Python puro. Seguí los valores de `h1` y `h2` para cada entrada.'
+    codigo: |
+      def relu(z):
+          return max(0, z)
+
+      for x1, x2 in [(0, 0), (0, 1), (1, 0), (1, 1)]:
+          h1 = relu(1 * x1 + 1 * x2 + 0)
+          h2 = relu(1 * x1 + 1 * x2 - 1)
+          y = 1 * h1 - 2 * h2
+          print("entrada", (x1, x2), "-> ocultas", (h1, h2), "-> salida", y)
+    consigna: 'La segunda neurona oculta vale 0 salvo en $(1, 1)$. Probá cambiar el peso de salida $-2$ por $-1$: la red deja de calcular el XOR (para $(1, 1)$ da 1).'
+  - tipo: codigo
+    titulo: Una red densa con NumPy, para un lote de imágenes
+    texto: 'La misma cuenta, pero con matrices y un lote de 32 imágenes a la vez. Los pesos son al azar: la red todavía no aprendió nada, así que las probabilidades son parecidas entre sí.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      capas = [784, 128, 64, 10]        # entrada, dos ocultas, salida
+      W = [rng.normal(0, np.sqrt(2 / a), size=(a, b)) for a, b in zip(capas, capas[1:])]
+      b = [np.zeros(n) for n in capas[1:]]
+
+      X = rng.random((32, 784))         # un lote de 32 imágenes
+      h = X
+      for k in range(len(W)):
+          z = h @ W[k] + b[k]
+          h = np.maximum(0, z) if k < len(W) - 1 else z
+          print("capa", k + 1, "-> forma", h.shape)
+
+      p = np.exp(h - h.max(axis=1, keepdims=True))
+      p = p / p.sum(axis=1, keepdims=True)
+      print("probabilidades de la primera imagen:", p[0].round(2))
+      print("suma:", p[0].sum().round(6))
+      print("parámetros:", sum(w.size for w in W) + sum(v.size for v in b))
+    consigna: 'Mirá las formas: $(32, 784) \to (32, 128) \to (32, 64) \to (32, 10)$. La primera dimensión (el lote) nunca cambia; la segunda la decide cada matriz. Restar el máximo antes de la exponencial no cambia la softmax pero evita desbordes. La cuenta de parámetros coincide con la tabla: 109 386.'
+ejemplo_vida:
+  titulo: Reconocer una cara, por etapas
+  texto: 'Cuando ves una cara no analizás cada punto por separado: tu sistema visual detecta primero bordes y manchas, después los combina en ojos, nariz y boca, y recién al final en «la cara de alguien conocido». Las redes multicapa entrenadas con imágenes hacen algo parecido: las primeras capas aprenden a detectar bordes, las del medio partes, y las últimas objetos completos. Nadie les programa esa jerarquía: aparece sola al entrenar.'
+  calculo: '\text{píxeles} \xrightarrow{\ W_1\ } \text{bordes} \xrightarrow{\ W_2\ } \text{partes} \xrightarrow{\ W_3\ } \text{objeto}'
+ejemplo_empresa:
+  titulo: Una red para predecir la cancelación de clientes
+  texto: 'Una empresa de telefonía tiene 40 variables por cliente (consumo, reclamos, antigüedad...) y quiere predecir quién se va a dar de baja. Una regresión logística llega a un AUC de 0,78. Una red con dos capas ocultas de 32 y 16 neuronas ReLU y una salida sigmoide llega a 0,84, porque capta combinaciones (por ejemplo: muchos reclamos **y** poca antigüedad) que el modelo lineal no ve. La red tiene $41 \cdot 32 + 33 \cdot 16 + 17 \cdot 1 = 1\,857$ parámetros: con 200 000 clientes de entrenamiento, alcanzan los datos de sobra.'
+  calculo: '(40 + 1) \cdot 32 + (32 + 1) \cdot 16 + (16 + 1) \cdot 1 = 1\,312 + 528 + 17 = 1\,857'
+errores_comunes:
+  - error: 'Olvidarse del sesgo al contar parámetros.'
+    correccion: 'Cada neurona tiene un sesgo: una capa de $n_{\text{ent}}$ a $n_{\text{sal}}$ tiene $(n_{\text{ent}} + 1)\,n_{\text{sal}}$ parámetros.'
+  - error: 'Confundir las formas de la matriz: escribir $W$ de $n_{\text{ent}} \times n_{\text{sal}}$ y multiplicar $W\mathbf{x}$.'
+    correccion: 'Si $W$ es $n_{\text{sal}} \times n_{\text{ent}}$ se multiplica $W\mathbf{x}$; si se guarda al revés (como en `X @ W`), va a la derecha. Antes de multiplicar, chequeá que las dimensiones internas coincidan.'
+  - error: 'Aplicar la activación oculta (ReLU) también en la salida.'
+    correccion: 'La última capa usa la activación que pide la tarea: identidad, sigmoide o softmax.'
+  - error: 'Creer que más capas siempre es mejor.'
+    correccion: 'Más capas dan más capacidad, pero también son más difíciles de entrenar y pueden sobreajustar. El tamaño se elige con validación.'
+  - error: 'Pensar que el teorema de aproximación universal dice que la red va a aprender cualquier función.'
+    correccion: 'Dice que **existen** pesos que la aproximan, no que el entrenamiento los encuentre ni que generalicen bien con pocos datos.'
+resumen:
+  - 'Una capa densa calcula $\mathbf{h} = f(W\mathbf{x} + \mathbf{b})$; una red es una composición de capas.'
+  - 'La pasada hacia adelante va de la entrada a la salida, una capa por vez.'
+  - 'Con un lote en las filas: $H = f(XW + \mathbf{b})$, de forma $(\text{lote}, n_{\text{sal}})$.'
+  - 'Una capa de $n_{\text{ent}}$ a $n_{\text{sal}}$ tiene $(n_{\text{ent}} + 1)\,n_{\text{sal}}$ parámetros.'
+  - 'Las capas ocultas transforman los datos hasta que el problema se vuelve separable (como el XOR).'
+  - 'Salida: identidad para regresión, sigmoide para dos clases, softmax para varias.'
+items_opcion_multiple:
+  - id: mu-01
+    pregunta: 'Una capa recibe vectores de 20 números y tiene 5 neuronas. Si $W$ se escribe como $n_{\text{sal}} \times n_{\text{ent}}$, ¿qué forma tiene?'
+    opciones:
+      - {id: a, texto: '$5 \times 20$'}
+      - {id: b, texto: '$20 \times 5$', por_que: 'Esa es la forma si se guarda al revés, para multiplicar `X @ W`.'}
+      - {id: c, texto: '$5 \times 5$', por_que: 'Tiene que tener una columna por cada entrada.'}
+      - {id: d, texto: '$100 \times 1$', por_que: 'Son 100 pesos, pero ordenados en una matriz: una fila por neurona.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Una fila por neurona (5) y una columna por entrada (20): $W\mathbf{x}$ da un vector de 5.'
+  - id: mu-02
+    pregunta: '¿Cuántos parámetros tiene una capa densa de 10 entradas y 4 neuronas?'
+    opciones:
+      - {id: a, texto: '44'}
+      - {id: b, texto: '40', por_que: 'Faltan los 4 sesgos.'}
+      - {id: c, texto: '14', por_que: 'Cada neurona tiene un peso por cada entrada: se multiplica, no se suma.'}
+      - {id: d, texto: '50', por_que: 'Hay un sesgo por neurona (4), no por entrada.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(10 + 1) \cdot 4 = 44$.'
+  - id: mu-03
+    pregunta: 'Un lote de 64 ejemplos con 30 variables pasa por una capa de 16 neuronas, calculada como `X @ W + b`. ¿Qué forma tiene el resultado?'
+    opciones:
+      - {id: a, texto: '$(64, 16)$'}
+      - {id: b, texto: '$(16, 64)$', por_que: 'Los ejemplos siguen en las filas.'}
+      - {id: c, texto: '$(64, 30)$', por_que: 'Esa es la forma de la entrada; la capa cambia la segunda dimensión.'}
+      - {id: d, texto: '$(30, 16)$', por_que: 'Esa es la forma de $W$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(64, 30) \cdot (30, 16) = (64, 16)$: una fila por ejemplo, una columna por neurona.'
+  - id: mu-04
+    pregunta: '¿Por qué una red con una capa oculta puede resolver el XOR y una sola neurona no?'
+    opciones:
+      - {id: a, texto: 'Porque la capa oculta transforma las entradas en un espacio donde las clases sí se separan con una recta.'}
+      - {id: b, texto: 'Porque tiene más parámetros, y con más parámetros cualquier modelo lineal puede separar el XOR.', por_que: 'Sin activación no lineal, más parámetros siguen dando una recta.'}
+      - {id: c, texto: 'Porque usa la softmax.', por_que: 'La salida puede ser una sigmoide; lo importante es la capa oculta no lineal.'}
+      - {id: d, texto: 'Porque se entrena por más tiempo.', por_que: 'Una neurona sola no lo separa nunca, por más que se entrene.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'En el ejemplo, $(h_1, h_2)$ manda $(0,1)$ y $(1,0)$ al mismo punto $(1, 0)$, y $(1,1)$ a $(2, 1)$: ahí una recta alcanza.'
+  - id: mu-05
+    pregunta: 'Una red clasifica fotos en 5 tipos de flor (cada foto es de un solo tipo). ¿Qué va en la última capa?'
+    opciones:
+      - {id: a, texto: '5 neuronas con softmax.'}
+      - {id: b, texto: '1 neurona con sigmoide.', por_que: 'Eso sirve para dos clases.'}
+      - {id: c, texto: '5 neuronas con ReLU.', por_que: 'La salida tiene que ser una distribución de probabilidad que sume 1.'}
+      - {id: d, texto: '5 neuronas sin activación y error cuadrático.', por_que: 'Para clasificación se usa softmax con entropía cruzada.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Una neurona por clase y softmax: las 5 probabilidades suman 1. La pérdida es la entropía cruzada.'
+ejercicios:
+  - id: mu-parametros
+    enunciado: 'Una red tiene [[a]] entradas, una capa oculta de [[b]] neuronas, otra de [[c]] y una salida de [[d]] neuronas. ¿Cuántos parámetros (pesos y sesgos) tiene en total?'
+    parametros:
+      a: {valores: [4, 10, 20, 30, 50]}
+      b: {valores: [8, 16, 32]}
+      c: {valores: [4, 8, 16]}
+      d: {valores: [1, 3, 10]}
+    respuestas:
+      - {nombre: p, etiqueta: 'parámetros', expr: (a + 1)*b + (b + 1)*c + (c + 1)*d, formato: entero}
+    pistas:
+      - 'Cada capa aporta $(n_{\text{ent}} + 1) \cdot n_{\text{sal}}$.'
+    solucion:
+      - formula: '([[a]] + 1) \cdot [[b]] + ([[b]] + 1) \cdot [[c]] + ([[c]] + 1) \cdot [[d]] = [[= (a + 1)*b]] + [[= (b + 1)*c]] + [[= (c + 1)*d]] = [[= (a + 1)*b + (b + 1)*c + (c + 1)*d]]'
+    paso_clave: 'El $+1$ de cada capa es el sesgo de cada neurona.'
+  - id: mu-formas
+    enunciado: 'Un lote de [[n]] ejemplos con [[a]] variables entra como una matriz $X$ de $[[n]] \times [[a]]$. La primera capa calcula `X @ W1 + b1` con [[b]] neuronas, y la segunda `H @ W2 + b2` con [[c]] neuronas. ¿Cuántas filas y columnas tiene `W2`, y cuántas tiene la salida final?'
+    parametros:
+      n: {valores: [16, 32, 64]}
+      a: {valores: [5, 12, 20]}
+      b: {valores: [8, 24, 50]}
+      c: {valores: [2, 3, 7]}
+    respuestas:
+      - {nombre: f2, etiqueta: 'filas de `W2`', expr: b, formato: entero}
+      - {nombre: c2, etiqueta: 'columnas de `W2`', expr: c, formato: entero}
+      - {nombre: fs, etiqueta: 'filas de la salida', expr: n, formato: entero}
+      - {nombre: cs, etiqueta: 'columnas de la salida', expr: c, formato: entero}
+    pistas:
+      - 'La primera capa da $H$ de $[[n]] \times [[b]]$. Para multiplicar `H @ W2`, `W2` necesita tantas filas como columnas tiene $H$.'
+    solucion:
+      - formula: 'X: [[n]] \times [[a]] \xrightarrow{W_1:\ [[a]] \times [[b]]} H: [[n]] \times [[b]] \xrightarrow{W_2:\ [[b]] \times [[c]]} \hat{Y}: [[n]] \times [[c]]'
+    paso_clave: 'La cantidad de filas (el lote) se mantiene; cada matriz decide las columnas.'
+  - id: mu-adelante
+    enunciado: 'Una red con entrada $\mathbf{x} = ([[x1]],\ [[x2]])$, dos neuronas ocultas con ReLU y una salida lineal: $h_1 = \operatorname{ReLU}([[a]]\,x_1 [[b|signo]]\,x_2)$, $h_2 = \operatorname{ReLU}([[c]]\,x_1 [[d|signo]]\,x_2 [[s|signo]])$ y $\hat{y} = [[u]]\,h_1 [[v|signo]]\,h_2$. Calculá $h_1$, $h_2$ y $\hat{y}$.'
+    parametros:
+      x1: {min: -2, max: 3}
+      x2: {min: -2, max: 3}
+      a: {min: -2, max: 2}
+      b: {min: -2, max: 2}
+      c: {min: -2, max: 2}
+      d: {min: -2, max: 2}
+      s: {min: -3, max: 3}
+      u: {min: -3, max: 3}
+      v: {min: -3, max: 3}
+    condicion: a != 0 and b != 0 and c != 0 and d != 0 and u != 0 and v != 0 and s != 0
+    derivados:
+      p: max(0, a*x1 + b*x2)
+      q: max(0, c*x1 + d*x2 + s)
+    respuestas:
+      - {nombre: h1, etiqueta: '$h_1$', expr: p}
+      - {nombre: h2, etiqueta: '$h_2$', expr: q}
+      - {nombre: y, etiqueta: '$\hat{y}$', expr: u*p + v*q}
+    pistas:
+      - 'Primero calculá cada suma; si da negativa, la ReLU la convierte en 0.'
+    solucion:
+      - formula: 'h_1 = \operatorname{ReLU}([[= a*x1]] [[= b*x2|signo]]) = \operatorname{ReLU}([[= a*x1 + b*x2]]) = [[p]]'
+      - formula: 'h_2 = \operatorname{ReLU}([[= c*x1]] [[= d*x2|signo]] [[s|signo]]) = \operatorname{ReLU}([[= c*x1 + d*x2 + s]]) = [[q]]'
+      - formula: '\hat{y} = [[u]] \cdot [[p]] [[v|signo]] \cdot [[q]] = [[= u*p + v*q]]'
+    paso_clave: 'La pasada hacia adelante se calcula capa por capa.'
+  - id: mu-joroba
+    enunciado: 'Una capa oculta con tres neuronas ReLU y una salida lineal forman la función $\hat{y}(x) = \operatorname{ReLU}(x [[= -(m - 1)|signo]]) - 2\operatorname{ReLU}(x [[= -m|signo]]) + \operatorname{ReLU}(x [[= -(m + 1)|signo]])$. Calculá $\hat{y}$ en $x = [[= m + t/2]]$.'
+    parametros:
+      m: {valores: [-3, -2, 2, 3]}
+      t: {valores: [-3, -2, -1, 0, 1, 2, 3]}
+    derivados:
+      x: m + t/2
+    respuestas:
+      - {nombre: y, etiqueta: '$\hat{y}$', expr: 'max(0, x - m + 1) - 2*max(0, x - m) + max(0, x - m - 1)'}
+    pistas:
+      - 'Calculá las tres ReLU por separado y combinalas.'
+      - 'La función es una joroba triangular: vale 0 lejos de $[[m]]$ y 1 justo en $x = [[m]]$.'
+    solucion:
+      - formula: '\operatorname{ReLU}([[= x - m + 1]]) - 2\operatorname{ReLU}([[= x - m]]) + \operatorname{ReLU}([[= x - m - 1]]) = [[= max(0, x - m + 1)]] - [[= 2*max(0, x - m)]] + [[= max(0, x - m - 1)]] = [[= max(0, x - m + 1) - 2*max(0, x - m) + max(0, x - m - 1)]]'
+    paso_clave: 'Sumar ReLU desplazadas con pesos $1, -2, 1$ arma un triángulo.'
+  - id: mu-softmax
+    enunciado: 'La última capa de una red de 3 clases da los puntajes $z = ([[z1]],\ [[z2]],\ [[z3]])$. ¿Qué probabilidad le asigna la softmax a la clase 1, y qué clase predice la red? (Redondeá a 4 decimales.)'
+    parametros:
+      z1: {min: -2, max: 3}
+      z2: {min: -2, max: 3}
+      z3: {min: -2, max: 3}
+    condicion: z1 != z2 and z2 != z3 and z1 != z3
+    respuestas:
+      - {nombre: p, etiqueta: '$\hat{p}_1$', expr: 'round(exp(z1)/(exp(z1) + exp(z2) + exp(z3)), 4)'}
+      - {nombre: k, etiqueta: 'clase predicha', expr: '1 if z1 > z2 and z1 > z3 else (2 if z2 > z3 else 3)', formato: entero}
+    pistas:
+      - '$\hat{p}_1 = \frac{e^{z_1}}{e^{z_1} + e^{z_2} + e^{z_3}}$. La clase predicha es la de mayor puntaje.'
+    solucion:
+      - formula: '\hat{p}_1 = \frac{e^{[[z1]]}}{e^{[[z1]]} + e^{[[z2]]} + e^{[[z3]]}} \approx \frac{[[= round(exp(z1), 4)]]}{[[= round(exp(z1) + exp(z2) + exp(z3), 4)]]} \approx [[= round(exp(z1)/(exp(z1) + exp(z2) + exp(z3)), 4)]]'
+      - texto: 'El mayor puntaje es el de la clase [[= 1 if z1 > z2 and z1 > z3 else (2 if z2 > z3 else 3)]], así que esa es la predicción (la softmax no cambia el orden).'
+    paso_clave: 'La softmax convierte puntajes en probabilidades sin cambiar cuál es el mayor.'
+  - id: mu-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      e1 = [[[x1]], [[x2]]]           # primer ejemplo
+      e2 = [[[x3]], [[x4]]]           # segundo ejemplo
+      X = np.array([e1, e2])
+      de_x1 = [1, -1, 2]          # pesos que salen de la primera entrada
+      de_x2 = [0, 1, -1]          # pesos que salen de la segunda entrada
+      W1 = np.array([de_x1, de_x2])
+      b1 = np.array([0, [[s]], 1])
+      W2 = np.array([1, 1, -1])
+      H = np.maximum(0, X @ W1 + b1)
+      y = H @ W2
+      print(y[0])
+      print(y[1])
+      ```
+    parametros:
+      x1: {min: -2, max: 3}
+      x2: {min: -2, max: 3}
+      x3: {min: -2, max: 3}
+      x4: {min: -2, max: 3}
+      s: {min: -2, max: 2}
+    derivados:
+      a1: max(0, x1)
+      a2: max(0, -x1 + x2 + s)
+      a3: max(0, 2*x1 - x2 + 1)
+      c1: max(0, x3)
+      c2: max(0, -x3 + x4 + s)
+      c3: max(0, 2*x3 - x4 + 1)
+    respuestas:
+      - {nombre: y1, etiqueta: 'Primera línea', expr: a1 + a2 - a3}
+      - {nombre: y2, etiqueta: 'Segunda línea', expr: c1 + c2 - c3}
+    pistas:
+      - 'Cada fila de `X` es un ejemplo y `H` tiene forma $(2, 3)$. Para la primera fila: $(x_1, x_2) \cdot W_1 = (x_1,\ -x_1 + x_2,\ 2x_1 - x_2)$.'
+    solucion:
+      - formula: 'H = \begin{pmatrix} [[a1]] & [[a2]] & [[a3]] \\ [[c1]] & [[c2]] & [[c3]] \end{pmatrix} \quad (2 \times 3)'
+      - formula: 'H\,W_2 = ([[a1]] + [[a2]] - [[a3]],\ \ [[c1]] + [[c2]] - [[c3]]) = ([[= a1 + a2 - a3]],\ [[= c1 + c2 - c3]])'
+    paso_clave: 'Con los ejemplos en las filas, `X @ W1` calcula la capa para todos a la vez.'
+ejercicios_papel:
+  - id: mu-papel
+    enunciado: |
+      En papel. Una red tiene la capa oculta $\mathbf{h} = \operatorname{ReLU}(W_1\mathbf{x} + \mathbf{b}_1)$ con
+
+      $$W_1 = \begin{pmatrix} 1 & 2 \\ -1 & 1 \\ 2 & -1 \end{pmatrix}, \qquad \mathbf{b}_1 = \begin{pmatrix} 0 \\ [[s]] \\ -1 \end{pmatrix}$$
+
+      y la salida $\hat{y} = \sigma(\mathbf{w}_2 \cdot \mathbf{h} + b_2)$ con $\mathbf{w}_2 = (1,\ -1,\ 1)$ y $b_2 = [[t]]$.
+
+      1. ¿Cuántos parámetros tiene la red?
+      2. Calculá $\mathbf{h}$ para $\mathbf{x} = ([[x1]],\ [[x2]])$.
+      3. Calculá el puntaje $z = \mathbf{w}_2 \cdot \mathbf{h} + b_2$ (antes de la sigmoide).
+    parametros:
+      s: {min: -2, max: 2}
+      t: {min: -3, max: 3}
+      x1: {min: -1, max: 3}
+      x2: {min: -1, max: 3}
+    derivados:
+      h1: max(0, x1 + 2*x2)
+      h2: max(0, -x1 + x2 + s)
+      h3: max(0, 2*x1 - x2 - 1)
+    respuestas:
+      - {nombre: z, etiqueta: '$z$', expr: h1 - h2 + h3 + t}
+    pistas:
+      - 'Parámetros: $W_1$ tiene 6 y $\mathbf{b}_1$ tiene 3; la salida tiene 3 pesos y 1 sesgo.'
+    solucion:
+      - texto: '1. $6 + 3 + 3 + 1 = 13$ parámetros.'
+      - formula: '\mathbf{h} = \operatorname{ReLU}\begin{pmatrix} [[x1]] [[= 2*x2|signo]] \\ [[= -x1]] [[x2|signo]] [[s|signo]] \\ [[= 2*x1]] [[= -x2|signo]] - 1 \end{pmatrix} = \operatorname{ReLU}\begin{pmatrix} [[= x1 + 2*x2]] \\ [[= -x1 + x2 + s]] \\ [[= 2*x1 - x2 - 1]] \end{pmatrix} = \begin{pmatrix} [[h1]] \\ [[h2]] \\ [[h3]] \end{pmatrix}'
+      - formula: 'z = [[h1]] - [[h2]] + [[h3]] [[t|signo]] = [[= h1 - h2 + h3 + t]]'
+    paso_clave: 'Cada fila de $W_1$ es una neurona: multiplicá fila por $\mathbf{x}$, sumá el sesgo y aplicá ReLU.'

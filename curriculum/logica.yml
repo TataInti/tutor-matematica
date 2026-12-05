@@ -1,0 +1,190 @@
+id: logica
+titulo: Lógica proposicional
+objetivos:
+  - Reconocer proposiciones (afirmaciones que son verdaderas o falsas).
+  - Usar los conectores «no», «y», «o», «si… entonces» y «si y solo si».
+  - Armar e interpretar tablas de verdad.
+  - Negar correctamente afirmaciones compuestas.
+intuicion: |
+  Una **proposición** es una afirmación que es **verdadera (V)** o **falsa (F)**, sin término medio. «7 es primo» es V. «2 > 5» es F. «¿Qué hora es?» no es una proposición.
+
+  Con **conectores** armamos afirmaciones compuestas, y su valor de verdad depende solo de las partes. La **tabla de verdad** es una lista de todos los casos posibles: como una planilla que prueba cada combinación.
+
+  Es la base de los razonamientos matemáticos, de las condiciones en programación (`if`, `and`, `or`) y de cómo se combinan eventos en probabilidad: «A **y** B» es la intersección, «A **o** B» es la unión.
+bloques:
+  - tipo: tabla
+    titulo: Los conectores
+    columnas: ['Conector', 'Símbolo', 'Es verdadero cuando…', 'En programación']
+    filas:
+      - ['no p (negación)', '$\neg p$', 'p es falsa', '`not p`']
+      - ['p y q (conjunción)', '$p \wedge q$', 'las dos son verdaderas', '`p and q`']
+      - ['p o q (disyunción)', '$p \vee q$', 'al menos una es verdadera', '`p or q`']
+      - ['si p entonces q (condicional)', '$p \Rightarrow q$', 'no pasa que p sea V y q sea F', '—']
+      - ['p si y solo si q (bicondicional)', '$p \Leftrightarrow q$', 'las dos tienen el mismo valor', '`p == q`']
+  - tipo: tabla
+    titulo: La tabla de verdad completa
+    texto: 'Con dos proposiciones hay $2 \cdot 2 = 4$ combinaciones posibles. Cada fila es un caso.'
+    columnas: ['$p$', '$q$', '$p \wedge q$', '$p \vee q$', '$p \Rightarrow q$', '$p \Leftrightarrow q$']
+    filas:
+      - ['V', 'V', 'V', 'V', 'V', 'V']
+      - ['V', 'F', 'F', 'V', '**F**', 'F']
+      - ['F', 'V', 'F', 'V', 'V', 'F']
+      - ['F', 'F', 'F', 'F', 'V', 'V']
+    nota: 'El condicional solo es falso en la fila 2: cuando se cumple la condición y no se cumple la promesa.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Por qué «si p entonces q» es verdadero cuando p es falsa?
+    enunciado: 'Pensalo como una **promesa**: «Si llueve, te presto el paraguas». ¿En qué caso falté a mi palabra?'
+    pasos:
+      - texto: 'Llueve y te presto el paraguas (V, V): cumplí. **Verdadero.**'
+      - texto: 'Llueve y no te lo presto (V, F): no cumplí. **Falso.**'
+        por_que: 'Es el único caso en que la promesa se rompe.'
+      - texto: 'No llueve y te lo presto igual (F, V): no prometí nada para ese caso. **Verdadero.**'
+      - texto: 'No llueve y no te lo presto (F, F): tampoco rompí la promesa. **Verdadero.**'
+    resultado: '$p \Rightarrow q$ solo es falso cuando $p$ es V y $q$ es F.'
+  - tipo: ejemplo_resuelto
+    titulo: Negar una afirmación compuesta (leyes de De Morgan)
+    enunciado: '¿Cuál es la negación de «estudio **y** trabajo»?'
+    pasos:
+      - texto: '«Estudio y trabajo» es falso si falla **al menos una** de las dos cosas.'
+      - texto: 'Por eso su negación es «no estudio **o** no trabajo».'
+        formula: '\neg(p \wedge q) \equiv \neg p \vee \neg q'
+        por_que: 'Al negar, el «y» se convierte en «o» (y viceversa). Es la misma idea que el complemento de una intersección en conjuntos.'
+      - texto: 'Del mismo modo, la negación de «p o q» es «no p y no q».'
+        formula: '\neg(p \vee q) \equiv \neg p \wedge \neg q'
+    resultado: 'Negar cambia «y» por «o» y niega cada parte.'
+  - tipo: formula
+    titulo: ¿Cuántas filas tiene una tabla de verdad?
+    latex: '\text{filas} = 2^{\ca{n}}'
+    lectura: «dos a la n».
+    partes:
+      - {simbolo: 'n', color: a, significado: 'Cantidad de proposiciones distintas. Cada una puede ser V o F: dos opciones por cada una.'}
+      - {simbolo: '2^n', significado: 'Con 2 proposiciones, 4 filas; con 3, 8; con 4, 16.'}
+    cuando: 'antes de armar una tabla de verdad, para no olvidarte ningún caso.'
+ejemplo_vida:
+  titulo: Condiciones de una promoción
+  texto: '«Si pagás con tarjeta **y** comprás más de 10 000, tenés 10 % de descuento». Necesitás que las dos condiciones sean verdaderas.'
+  calculo: '(\text{tarjeta} \wedge \text{monto} > 10\,000) \Rightarrow \text{descuento}'
+ejemplo_empresa:
+  titulo: Filtros en una base de datos
+  texto: 'Buscar clientes «de Córdoba **o** de Rosario, **y** activos» es la condición $(C \vee R) \wedge A$. El paréntesis cambia el resultado.'
+  calculo: '(C \vee R) \wedge A \;\neq\; C \vee (R \wedge A)'
+errores_comunes:
+  - error: 'Negar «p y q» como «no p y no q».'
+    correccion: 'Por De Morgan, es «no p **o** no q». Alcanza con que falle una.'
+  - error: 'Pensar que $p \Rightarrow q$ es lo mismo que $q \Rightarrow p$.'
+    correccion: '«Si es un perro, entonces es un mamífero» es V; «si es un mamífero, entonces es un perro» es F.'
+  - error: 'Leer el «o» lógico como excluyente.'
+    correccion: '$p \vee q$ también es verdadero cuando las dos son verdaderas.'
+resumen:
+  - 'Una proposición es V o F.'
+  - '$\wedge$ (y): V si las dos son V. $\vee$ (o): V si al menos una es V.'
+  - '$p \Rightarrow q$ solo es F cuando $p$ es V y $q$ es F.'
+  - 'De Morgan: $\neg(p \wedge q) \equiv \neg p \vee \neg q$.'
+  - 'Una tabla con $n$ proposiciones tiene $2^n$ filas.'
+items_opcion_multiple:
+  - id: lg-01
+    pregunta: 'Si $p$ es V y $q$ es F, ¿cuánto vale $p \wedge q$?'
+    opciones:
+      - {id: a, texto: 'V', por_que: 'El «y» necesita que las dos sean verdaderas.'}
+      - {id: b, texto: 'F'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Con una falsa, la conjunción es falsa.'
+  - id: lg-02
+    pregunta: 'Si $p$ es F y $q$ es F, ¿cuánto vale $p \Rightarrow q$?'
+    opciones:
+      - {id: a, texto: 'V'}
+      - {id: b, texto: 'F', por_que: 'La promesa no se rompió: la condición no se cumplió.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El condicional solo es falso con $p$ V y $q$ F.'
+  - id: lg-03
+    pregunta: '¿Cuál es la negación de «hace frío o llueve»?'
+    opciones:
+      - {id: a, texto: 'no hace frío o no llueve', por_que: 'Al negar, el «o» pasa a ser «y».'}
+      - {id: b, texto: 'no hace frío y no llueve'}
+      - {id: c, texto: 'hace calor y llueve', por_que: 'Se niega cada parte: también «no llueve».'}
+      - {id: d, texto: 'hace frío y llueve', por_que: 'Eso no niega nada.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'De Morgan: $\neg(p \vee q) \equiv \neg p \wedge \neg q$.'
+  - id: lg-04
+    pregunta: '¿Cuántas filas tiene la tabla de verdad de una expresión con 3 proposiciones?'
+    opciones:
+      - {id: a, texto: '6', por_que: 'No es $2 \cdot 3$, es $2^3$.'}
+      - {id: b, texto: '8'}
+      - {id: c, texto: '9', por_que: 'Eso sería $3^2$.'}
+      - {id: d, texto: '3', por_que: 'Cada proposición tiene 2 valores posibles y se combinan.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$2^3 = 8$.'
+  - id: lg-05
+    pregunta: 'Si $p$ es V y $q$ es F, ¿cuánto vale $p \vee q$?'
+    opciones:
+      - {id: a, texto: 'V'}
+      - {id: b, texto: 'F', por_que: 'Para el «o» alcanza con que una sea verdadera.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Al menos una es verdadera.'
+ejercicios:
+  - id: lg-evaluar
+    enunciado: 'Si $p$ es [[vp]] y $q$ es [[vq]], ¿cuánto vale $[[expr]]$?'
+    parametros:
+      vp: {valores: ['V', 'F']}
+      vq: {valores: ['V', 'F']}
+      c: {min: 0, max: 4}
+    derivados:
+      expr: "r'p \\wedge q' if c == 0 else r'p \\vee q' if c == 1 else r'p \\Rightarrow q' if c == 2 else r'p \\Leftrightarrow q' if c == 3 else r'\\neg p \\vee q'"
+      P: vp == 'V'
+      Q: vq == 'V'
+    respuestas:
+      - nombre: v
+        etiqueta: Valor de verdad
+        expr: "'V' if ((P and Q) if c == 0 else (P or Q) if c == 1 else ((not P) or Q) if c == 2 else (P == Q) if c == 3 else ((not P) or Q)) else 'F'"
+        formato: opcion
+        opciones: ['V', 'F']
+    pistas:
+      - 'Buscá en la tabla de verdad la fila con $p$ = [[vp]] y $q$ = [[vq]].'
+      - '[[= "El y es V solo si las dos son V." if c == 0 else "El o es V si al menos una es V." if c == 1 else "El condicional es F solo si p es V y q es F." if c == 2 else "El bicondicional es V si las dos tienen el mismo valor." if c == 3 else "Primero negá p y después aplicá el o."]]'
+    solucion:
+      - texto: 'Reemplazo: $p$ = [[vp]], $q$ = [[vq]].'
+      - texto: '[[= "Conjunción: V solo si las dos son V." if c == 0 else "Disyunción: V si al menos una es V." if c == 1 else "Condicional: F solo en el caso V entonces F." if c == 2 else "Bicondicional: V cuando coinciden." if c == 3 else "no p vale " + ("F" if P else "V") + "; después el o es V si al menos una es V."]]'
+      - texto: 'Resultado: [[= "V" if ((P and Q) if c == 0 else (P or Q) if c == 1 else ((not P) or Q) if c == 2 else (P == Q) if c == 3 else ((not P) or Q)) else "F"]].'
+    paso_clave: 'Ubicar la fila de la tabla de verdad y aplicar la regla del conector.'
+  - id: lg-filas
+    enunciado: '¿Cuántas filas tiene la tabla de verdad de una expresión con [[n]] proposiciones distintas?'
+    parametros:
+      n: {min: 2, max: 7}
+    respuestas:
+      - {nombre: f, etiqueta: Filas, expr: 2**n, formato: entero}
+    pistas:
+      - 'Cada proposición puede ser V o F. ¿Cuántas combinaciones hay?'
+    solucion:
+      - texto: 'Hay 2 opciones por cada proposición, y se combinan multiplicando.'
+        formula: '2^{[[n]]} = [[= 2**n]]'
+    paso_clave: '$2^n$ filas.'
+  - id: lg-condicional-falso
+    enunciado: 'En la tabla de verdad de $(p \wedge q) \Rightarrow r$ (8 filas), ¿en cuántas filas la expresión es **falsa**?'
+    parametros:
+      dummy: {valores: [1]}
+    respuestas:
+      - {nombre: f, etiqueta: Filas falsas, expr: '1', formato: entero}
+    pistas:
+      - 'Un condicional solo es falso cuando el antecedente es V y el consecuente es F.'
+      - '¿En cuántas filas $p \wedge q$ es V? En esas, ¿cuándo es $r$ falsa?'
+    solucion:
+      - texto: '$p \wedge q$ es V solo cuando $p$ y $q$ son V: 2 filas (con $r$ V o F).'
+      - texto: 'De esas, el condicional es falso solo cuando $r$ es F: **1 fila**.'
+    paso_clave: 'Buscar los casos V ⇒ F.'
+ejercicios_papel:
+  - id: lg-papel-bicondicional
+    enunciado: |
+      1. Armá la tabla de verdad de $(p \Rightarrow q) \wedge (q \Rightarrow p)$ con columnas para $p$, $q$, $p \Rightarrow q$, $q \Rightarrow p$ y el resultado.
+      2. Comparala con la tabla de $p \Leftrightarrow q$. ¿Qué observás?
+      3. ¿En cuántas filas el resultado es verdadero?
+    parametros:
+      dummy: {valores: [1]}
+    respuestas:
+      - {nombre: f, etiqueta: Filas verdaderas, expr: '2', formato: entero}
+    pistas:
+      - 'Cada condicional es falso solo en un caso.'
+    solucion:
+      - texto: '$p \Rightarrow q$: V, F, V, V. $q \Rightarrow p$: V, V, F, V.'
+      - texto: 'La conjunción: V, F, F, V. Es exactamente la tabla de $p \Leftrightarrow q$: por eso se lee «si y solo si».'
+      - texto: 'Es verdadera en 2 filas (cuando $p$ y $q$ coinciden).'
+    paso_clave: 'El bicondicional es un condicional en las dos direcciones.'

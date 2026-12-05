@@ -1,0 +1,246 @@
+id: vectores
+titulo: Vectores
+objetivos:
+  - Ver un vector de dos maneras, como flecha y como lista de números.
+  - Sumar vectores y multiplicarlos por un número, con cuentas y con dibujos.
+  - Calcular el vector que va de un punto a otro.
+  - Armar combinaciones lineales y entender por qué los datos en ML son vectores.
+intuicion: |
+  Un **vector** es una lista ordenada de números. En el plano tiene dos: $u = (3;\ 1)$.
+
+  Se puede pensar de dos maneras, y las dos valen:
+
+  - **Como flecha**: «movete 3 a la derecha y 1 hacia arriba». Lo que importa es la dirección y el largo, no desde dónde arranca.
+  - **Como datos**: una casa con 3 ambientes y 1 baño es el vector $(3;\ 1)$. Un cliente con edad 35, ingreso 800 y 4 compras es $(35;\ 800;\ 4)$, un vector de 3 componentes.
+
+  En Machine Learning **todo dato es un vector**: una imagen de 28×28 píxeles es un vector de 784 números. Lo que aprendas a hacer con flechas en el plano se generaliza a cualquier cantidad de componentes.
+bloques:
+  - tipo: formula
+    titulo: Un vector y sus componentes
+    latex: 'u = \begin{pmatrix} \ca{u_1} \\ \cb{u_2} \end{pmatrix} = (\ca{u_1};\ \cb{u_2})'
+    lectura: «u es el vector de componentes u uno y u dos».
+    partes:
+      - {simbolo: 'u_1', color: a, significado: 'Cuánto se mueve en horizontal (eje x).'}
+      - {simbolo: 'u_2', color: b, significado: 'Cuánto se mueve en vertical (eje y).'}
+      - {simbolo: '\begin{pmatrix} \cdot \\ \cdot \end{pmatrix}', significado: 'Se suele escribir en columna. Es lo mismo que en fila, pero la columna va a ser cómoda con matrices.'}
+    cuando: 'cada vez que algo tiene varias cantidades que van juntas (posición, velocidad, características de un dato).'
+  - tipo: formula
+    titulo: Suma de vectores
+    latex: '\ca{u} + \cb{v} = \begin{pmatrix} \ca{u_1} + \cb{v_1} \\ \ca{u_2} + \cb{v_2} \end{pmatrix}'
+    lectura: «se suma componente a componente».
+    partes:
+      - {simbolo: 'u', color: a, significado: 'Primer movimiento.'}
+      - {simbolo: 'v', color: b, significado: 'Segundo movimiento, que arranca donde terminó el primero (punta con cola).'}
+      - {simbolo: 'u + v', significado: 'El movimiento total: va del inicio de $u$ a la punta de $v$. Es la diagonal del paralelogramo.'}
+    cuando: 'para combinar desplazamientos, fuerzas o sumar datos.'
+  - tipo: vectores
+    titulo: Sumar es encadenar flechas
+    modo: suma
+    u: [3, 1]
+    v: [1, 2]
+    texto: 'La flecha verde es $u + v$. Las líneas punteadas muestran $v$ arrancando en la punta de $u$: punta con cola.'
+    consigna: 'Mové los deslizadores. Probá $v = -u$: la suma da el vector cero. Fijate que $u + v$ es igual que $v + u$ (las dos formas de recorrer el paralelogramo).'
+  - tipo: formula
+    titulo: Multiplicar por un número (escalar)
+    latex: '\cd{k} \cdot \ca{u} = \begin{pmatrix} \cd{k}\,\ca{u_1} \\ \cd{k}\,\ca{u_2} \end{pmatrix}'
+    lectura: '«k por u»: cada componente se multiplica por k.'
+    partes:
+      - {simbolo: 'k', color: d, significado: 'Un número común (se llama **escalar**). Estira la flecha si $|k| > 1$, la achica si $|k| < 1$.'}
+      - {simbolo: 'u', color: a, significado: 'El vector original.'}
+      - {simbolo: 'k < 0', significado: 'Si $k$ es negativo, la flecha además **se da vuelta**.'}
+    cuando: 'para escalar: duplicar una receta, pasar de metros a centímetros, cambiar la intensidad de algo.'
+  - tipo: vectores
+    titulo: Estirar, achicar, dar vuelta
+    modo: escalar
+    u: [2, 1]
+    k: 2
+    consigna: 'Tocá «Animar k». Mirá que $k \cdot u$ siempre queda sobre la misma recta que $u$: solo cambia el largo y el sentido.'
+  - tipo: ejemplo_resuelto
+    titulo: Combinación lineal
+    enunciado: 'Con $u = (2;\ 1)$ y $v = (-1;\ 3)$, calculá $3u - 2v$.'
+    pasos:
+      - texto: Multiplico cada vector por su número.
+        formula: '3u = \begin{pmatrix} 6 \\ 3 \end{pmatrix} \qquad 2v = \begin{pmatrix} -2 \\ 6 \end{pmatrix}'
+      - texto: Resto componente a componente.
+        formula: '3u - 2v = \begin{pmatrix} 6 - (-2) \\ 3 - 6 \end{pmatrix} = \begin{pmatrix} 8 \\ -3 \end{pmatrix}'
+        por_que: 'Restar $2v$ es sumar $(-2)v$. Ojo con el doble signo menos.'
+    resultado: '$3u - 2v = (8;\ -3)$.'
+  - tipo: formula
+    titulo: El vector de un punto a otro
+    latex: '\overrightarrow{AB} = \cb{B} - \ca{A} = \begin{pmatrix} \cb{b_1} - \ca{a_1} \\ \cb{b_2} - \ca{a_2} \end{pmatrix}'
+    lectura: «el vector de A a B es B menos A».
+    partes:
+      - {simbolo: 'A', color: a, significado: 'Punto de partida.'}
+      - {simbolo: 'B', color: b, significado: 'Punto de llegada.'}
+      - {simbolo: 'B - A', significado: 'Llegada menos partida: el movimiento que hay que hacer. Al revés ($A - B$) da la flecha opuesta.'}
+    cuando: 'para pasar de puntos a desplazamientos, por ejemplo, la diferencia entre dos datos.'
+  - tipo: tabla
+    titulo: Vectores con más componentes
+    texto: 'Todo funciona igual con 3, 10 o 784 componentes: se opera componente a componente.'
+    columnas: ['Operación', 'Ejemplo en 3D']
+    filas:
+      - ['Suma', '$(1;\ 2;\ 3) + (4;\ 0;\ -1) = (5;\ 2;\ 2)$']
+      - ['Escalar', '$2 \cdot (1;\ -2;\ 0{,}5) = (2;\ -4;\ 1)$']
+      - ['Resta', '$(5;\ 5;\ 5) - (1;\ 2;\ 3) = (4;\ 3;\ 2)$']
+      - ['Vector cero', '$0 = (0;\ 0;\ 0)$: sumarlo no cambia nada']
+    nota: 'Solo se pueden sumar vectores con la **misma** cantidad de componentes.'
+ejemplo_vida:
+  titulo: Caminar por la ciudad
+  texto: 'Caminás 3 cuadras al este y 2 al norte, y después 1 al oeste y 4 al norte. El desplazamiento total es'
+  calculo: '\begin{pmatrix} 3 \\ 2 \end{pmatrix} + \begin{pmatrix} -1 \\ 4 \end{pmatrix} = \begin{pmatrix} 2 \\ 6 \end{pmatrix}'
+ejemplo_empresa:
+  titulo: Ventas por sucursal
+  texto: 'Las ventas semanales de 3 productos son $(120;\ 80;\ 45)$ en una sucursal y $(90;\ 60;\ 30)$ en otra. Las ventas totales son la suma, y una proyección con 10 % de aumento es multiplicar por 1,1.'
+  calculo: '(120;\ 80;\ 45) + (90;\ 60;\ 30) = (210;\ 140;\ 75) \qquad 1{,}1 \cdot (210;\ 140;\ 75) = (231;\ 154;\ 82{,}5)'
+errores_comunes:
+  - error: 'Calcular el vector de $A$ a $B$ como $A - B$.'
+    correccion: 'Siempre es **llegada menos partida**: $B - A$.'
+  - error: 'Multiplicar solo la primera componente por el escalar.'
+    correccion: '$k$ multiplica **todas** las componentes.'
+  - error: 'Sumar vectores de distinto tamaño.'
+    correccion: 'No está definido: $(1;\ 2) + (1;\ 2;\ 3)$ no tiene sentido.'
+resumen:
+  - 'Un vector es una lista de números: flecha en el plano, o datos.'
+  - 'Suma y resta: componente a componente (punta con cola).'
+  - '$k \cdot u$ estira, achica o da vuelta la flecha.'
+  - '$\overrightarrow{AB} = B - A$.'
+items_opcion_multiple:
+  - id: ve-01
+    pregunta: '¿Cuánto es $(2;\ -1) + (3;\ 4)$?'
+    opciones:
+      - {id: a, texto: '$(5;\ 3)$'}
+      - {id: b, texto: '$(6;\ -4)$', por_que: 'Multiplicaste componente a componente; la suma suma.'}
+      - {id: c, texto: '$(5;\ 5)$', por_que: 'Revisá la segunda componente: $-1 + 4 = 3$.'}
+      - {id: d, texto: '8', por_que: 'La suma de dos vectores es otro vector, no un número.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(2 + 3;\ -1 + 4) = (5;\ 3)$.'
+  - id: ve-02
+    pregunta: 'Si $u = (1;\ 2)$, ¿qué es $-3u$?'
+    opciones:
+      - {id: a, texto: '$(-3;\ 2)$', por_que: 'El escalar multiplica todas las componentes.'}
+      - {id: b, texto: '$(-3;\ -6)$'}
+      - {id: c, texto: '$(-2;\ -1)$', por_que: 'Eso es sumar $-3$, no multiplicar.'}
+      - {id: d, texto: '$(3;\ 6)$', por_que: 'Faltó el signo: un escalar negativo da vuelta la flecha.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Cada componente por $-3$: la flecha triplica su largo y apunta al revés.'
+  - id: ve-03
+    pregunta: 'El vector que va de $A = (1;\ 4)$ a $B = (5;\ 2)$ es'
+    opciones:
+      - {id: a, texto: '$(-4;\ 2)$', por_que: 'Hiciste $A - B$: es la flecha de $B$ a $A$.'}
+      - {id: b, texto: '$(6;\ 6)$', por_que: 'Se resta, no se suma.'}
+      - {id: c, texto: '$(4;\ -2)$'}
+      - {id: d, texto: '$(5;\ 2)$', por_que: 'Ese es el punto $B$; falta restarle $A$.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$B - A = (5 - 1;\ 2 - 4) = (4;\ -2)$.'
+  - id: ve-04
+    pregunta: 'Si $k \cdot u$ apunta en sentido contrario a $u$ y es más corto, entonces'
+    opciones:
+      - {id: a, texto: '$k > 1$', por_que: 'Con $k > 1$ se estira en el mismo sentido.'}
+      - {id: b, texto: '$-1 < k < 0$'}
+      - {id: c, texto: '$k < -1$', por_que: 'Con $k < -1$ se da vuelta, pero queda más largo.'}
+      - {id: d, texto: '$0 < k < 1$', por_que: 'Se achica, pero no se da vuelta.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Negativo da vuelta; $|k| < 1$ achica.'
+ejercicios:
+  - id: ve-suma
+    enunciado: 'Con $u = ([[u1]];\ [[u2]])$ y $v = ([[v1]];\ [[v2]])$, calculá $u + v$.'
+    parametros:
+      u1: {min: -6, max: 6}
+      u2: {min: -6, max: 6}
+      v1: {min: -6, max: 6}
+      v2: {min: -6, max: 6}
+    respuestas:
+      - {nombre: s1, etiqueta: 'Primera componente', expr: u1 + v1}
+      - {nombre: s2, etiqueta: 'Segunda componente', expr: u2 + v2}
+    pistas:
+      - 'Se suma componente a componente.'
+    solucion:
+      - texto: Sumo cada componente.
+        formula: 'u + v = \begin{pmatrix} [[u1]] + ([[v1]]) \\ [[u2]] + ([[v2]]) \end{pmatrix} = \begin{pmatrix} [[= u1 + v1]] \\ [[= u2 + v2]] \end{pmatrix}'
+    paso_clave: 'Primera con primera, segunda con segunda.'
+  - id: ve-combinacion
+    enunciado: 'Con $u = ([[u1]];\ [[u2]])$ y $v = ([[v1]];\ [[v2]])$, calculá $[[a]]u [[b|signo]]v$.'
+    parametros:
+      u1: {min: -4, max: 4}
+      u2: {min: -4, max: 4}
+      v1: {min: -4, max: 4}
+      v2: {min: -4, max: 4}
+      a: {valores: [-3, -2, 2, 3, 4]}
+      b: {valores: [-3, -2, 2, 3]}
+    respuestas:
+      - {nombre: c1, etiqueta: 'Primera componente', expr: a * u1 + b * v1}
+      - {nombre: c2, etiqueta: 'Segunda componente', expr: a * u2 + b * v2}
+    pistas:
+      - 'Primero multiplicá cada vector por su número.'
+      - '$[[a]]u = ([[= a*u1]];\ [[= a*u2]])$'
+    solucion:
+      - texto: Multiplico por los escalares.
+        formula: '[[a]]u = \begin{pmatrix} [[= a*u1]] \\ [[= a*u2]] \end{pmatrix} \qquad [[b]]v = \begin{pmatrix} [[= b*v1]] \\ [[= b*v2]] \end{pmatrix}'
+      - texto: Sumo.
+        formula: '[[a]]u [[b|signo]]v = \begin{pmatrix} [[= a*u1 + b*v1]] \\ [[= a*u2 + b*v2]] \end{pmatrix}'
+    paso_clave: 'Escalar primero, después sumar componente a componente.'
+  - id: ve-ab
+    enunciado: '¿Cuál es el vector $\overrightarrow{AB}$ que va de $A = ([[a1]];\ [[a2]])$ a $B = ([[b1]];\ [[b2]])$?'
+    parametros:
+      a1: {min: -6, max: 6}
+      a2: {min: -6, max: 6}
+      b1: {min: -6, max: 6}
+      b2: {min: -6, max: 6}
+    condicion: a1 != b1 or a2 != b2
+    respuestas:
+      - {nombre: d1, etiqueta: 'Primera componente', expr: b1 - a1}
+      - {nombre: d2, etiqueta: 'Segunda componente', expr: b2 - a2}
+    pistas:
+      - 'Llegada menos partida.'
+    solucion:
+      - texto: Resto $B - A$.
+        formula: '\overrightarrow{AB} = \begin{pmatrix} [[b1]] - ([[a1]]) \\ [[b2]] - ([[a2]]) \end{pmatrix} = \begin{pmatrix} [[= b1 - a1]] \\ [[= b2 - a2]] \end{pmatrix}'
+    paso_clave: '$\overrightarrow{AB} = B - A$.'
+  - id: ve-3d
+    enunciado: 'Con $u = ([[u1]];\ [[u2]];\ [[u3]])$ y $v = ([[v1]];\ [[v2]];\ [[v3]])$, calculá $[[k]]u - v$.'
+    parametros:
+      u1: {min: -5, max: 5}
+      u2: {min: -5, max: 5}
+      u3: {min: -5, max: 5}
+      v1: {min: -5, max: 5}
+      v2: {min: -5, max: 5}
+      v3: {min: -5, max: 5}
+      k: {valores: [2, 3, 4, 5]}
+    respuestas:
+      - {nombre: c1, etiqueta: 'Componente 1', expr: k * u1 - v1}
+      - {nombre: c2, etiqueta: 'Componente 2', expr: k * u2 - v2}
+      - {nombre: c3, etiqueta: 'Componente 3', expr: k * u3 - v3}
+    pistas:
+      - 'Igual que en el plano, pero con tres componentes.'
+    solucion:
+      - texto: Multiplico $u$ por [[k]].
+        formula: '[[k]]u = ([[= k*u1]];\ [[= k*u2]];\ [[= k*u3]])'
+      - texto: Resto $v$.
+        formula: '[[k]]u - v = ([[= k*u1 - v1]];\ [[= k*u2 - v2]];\ [[= k*u3 - v3]])'
+    paso_clave: 'Las operaciones son componente a componente, con cualquier cantidad de componentes.'
+ejercicios_papel:
+  - id: ve-papel-punto-medio
+    enunciado: |
+      Sean $A = ([[a1]];\ [[a2]])$ y $B = ([[b1]];\ [[b2]])$.
+
+      1. Dibujá los puntos y la flecha $\overrightarrow{AB}$.
+      2. Calculá $\overrightarrow{AB}$.
+      3. El punto medio es $M = A + \frac{1}{2}\overrightarrow{AB}$. Calculalo y marcálo en el dibujo.
+      4. Verificá que también es $\frac{A + B}{2}$.
+
+      Escribí la primera coordenada de $M$ (la foto de tu hoja permite revisar el resto).
+    parametros:
+      a1: {min: -6, max: 6}
+      a2: {min: -6, max: 6}
+      b1: {min: -6, max: 6}
+      b2: {min: -6, max: 6}
+    condicion: a1 != b1 and a2 != b2
+    respuestas:
+      - {nombre: m1, etiqueta: 'Primera coordenada de $M$', expr: (a1 + b1) / 2}
+    pistas:
+      - 'Primero $\overrightarrow{AB} = B - A$.'
+    solucion:
+      - texto: 'El vector: $\overrightarrow{AB} = ([[= b1 - a1]];\ [[= b2 - a2]])$.'
+      - texto: 'La mitad del vector: $([[= (b1 - a1)/2]];\ [[= (b2 - a2)/2]])$.'
+      - texto: 'Le sumo $A$: $M = ([[= (a1 + b1)/2]];\ [[= (a2 + b2)/2]])$, que es el promedio de $A$ y $B$.'
+    paso_clave: 'Moverse desde $A$ la mitad del camino hacia $B$.'

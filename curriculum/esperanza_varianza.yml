@@ -1,0 +1,277 @@
+id: esperanza_varianza
+titulo: Esperanza y varianza
+objetivos:
+  - Calcular la esperanza (media) de una variable discreta e interpretarla.
+  - Calcular la varianza y el desvío estándar como medida de dispersión.
+  - Usar las propiedades $E[aX + b] = aE[X] + b$ y $\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X)$.
+  - Decidir si un juego o una inversión conviene «en promedio».
+intuicion: |
+  Una distribución tiene muchos números. Muchas veces queremos resumirla en dos:
+
+  - **¿Alrededor de qué valor cae?** Eso es la **esperanza** o **media**, $\mu = E[X]$. Es el promedio que obtendrías si repitieras el experimento muchísimas veces.
+  - **¿Qué tan desparramada está?** Eso es la **varianza** $\sigma^2$, y su raíz, el **desvío estándar** $\sigma$. Mide cuánto se alejan los valores de la media, típicamente.
+
+  Imaginá las barras de la distribución como pesas sobre una regla: la media es el punto donde la regla queda en **equilibrio**.
+
+  En Machine Learning, el error cuadrático medio, la regularización y casi todo lo que «promedia» son esperanzas; y la varianza aparece en el famoso equilibrio sesgo–varianza.
+bloques:
+  - tipo: formula
+    titulo: Esperanza (media)
+    latex: '\mu = E[X] = \sum_{x} \ca{x} \cdot \cb{p(x)}'
+    lectura: «la esperanza de X es la suma de cada valor por su probabilidad».
+    partes:
+      - {simbolo: 'x', color: a, significado: 'Cada valor posible.'}
+      - {simbolo: 'p(x)', color: b, significado: 'Su probabilidad: funciona como **peso**. Los valores más probables tiran más.'}
+      - {simbolo: '\mu', significado: 'El resultado: un promedio ponderado. No tiene por qué ser un valor posible (la media de un dado es 3,5).'}
+    cuando: 'para saber qué esperar en promedio a largo plazo.'
+  - tipo: ejemplo_resuelto
+    titulo: La media de un dado
+    enunciado: 'Calculá la esperanza del resultado de un dado común.'
+    pasos:
+      - texto: Cada cara tiene probabilidad $\frac{1}{6}$.
+      - texto: Multiplico cada valor por su probabilidad y sumo.
+        formula: 'E[X] = 1 \cdot \tfrac{1}{6} + 2 \cdot \tfrac{1}{6} + \cdots + 6 \cdot \tfrac{1}{6} = \frac{21}{6} = 3{,}5'
+        por_que: 'Como todas las probabilidades son iguales, es el promedio común de 1, 2, …, 6.'
+      - texto: 'Interpretación: si tirás el dado mil veces y promediás, vas a obtener algo muy cercano a 3,5.'
+    resultado: '$E[X] = 3{,}5$, aunque el dado nunca muestra 3,5.'
+  - tipo: formula
+    titulo: Varianza y desvío estándar
+    latex: '\sigma^2 = \operatorname{Var}(X) = \sum_{x} (\ca{x - \mu})^2 \cdot \cb{p(x)} \qquad \cc{\sigma} = \sqrt{\sigma^2}'
+    lectura: «la varianza es el promedio de las distancias a la media, al cuadrado».
+    partes:
+      - {simbolo: 'x - \mu', color: a, significado: 'Cuánto se aleja cada valor de la media. Se eleva al cuadrado para que las distancias negativas no cancelen a las positivas.'}
+      - {simbolo: 'p(x)', color: b, significado: 'Otra vez, cada distancia pesa según su probabilidad.'}
+      - {simbolo: '\sigma', color: c, significado: 'El **desvío estándar**: la raíz de la varianza. Está en las mismas unidades que $X$ (pesos, goles, metros).'}
+    cuando: 'para medir el riesgo o la variabilidad: dos inversiones con la misma media pueden tener desvíos muy distintos.'
+  - tipo: distribucion
+    titulo: Mové el centro y el ancho
+    texto: 'Esta distribución tiene forma de triángulo centrado en $c$ y con ancho $d$ a cada lado. La línea vertical es la media; la barra horizontal va de $\mu - \sigma$ a $\mu + \sigma$.'
+    termino: '(d + 1 - abs(k - c)) / (d + 1)^2'
+    desde: 'c - d'
+    hasta: 'c + d'
+    parametros:
+      - {nombre: c, etiqueta: 'c (centro)', min: 3, max: 12, paso: 1, valor: 7}
+      - {nombre: d, etiqueta: 'd (ancho)', min: 0, max: 7, paso: 1, valor: 3}
+    animar: d
+    formula: '\mu = [[media|2]] \qquad \sigma^2 = [[varianza|2]] \qquad \sigma = [[desvio|2]]'
+    consigna: 'Animá $d$: la media **no se mueve**, pero la varianza crece. Ahora mové $c$: todo se corre y la varianza **no cambia**.'
+  - tipo: formula
+    titulo: Una forma más rápida de calcular la varianza
+    latex: '\operatorname{Var}(X) = \ca{E[X^2]} - \cb{\mu^2} \qquad E[X^2] = \sum_x x^2 \, p(x)'
+    lectura: «la varianza es la media de los cuadrados menos el cuadrado de la media».
+    partes:
+      - {simbolo: 'E[X^2]', color: a, significado: 'Se calcula como la media, pero elevando cada valor al cuadrado.'}
+      - {simbolo: '\mu^2', color: b, significado: 'La media al cuadrado. Ojo: no es lo mismo que $E[X^2]$.'}
+    cuando: 'cuando la media no es un número redondo: evita restar $\mu$ a cada valor.'
+  - tipo: ejemplo_resuelto
+    titulo: Varianza paso a paso
+    enunciado: '$X$ vale 0, 1 o 2 con probabilidades 0,25; 0,5 y 0,25. Calculá $\mu$, $\operatorname{Var}(X)$ y $\sigma$.'
+    pasos:
+      - texto: Media.
+        formula: '\mu = 0 \cdot 0{,}25 + 1 \cdot 0{,}5 + 2 \cdot 0{,}25 = 1'
+      - texto: 'Media de los cuadrados.'
+        formula: 'E[X^2] = 0^2 \cdot 0{,}25 + 1^2 \cdot 0{,}5 + 2^2 \cdot 0{,}25 = 1{,}5'
+      - texto: Varianza.
+        formula: '\operatorname{Var}(X) = 1{,}5 - 1^2 = 0{,}5'
+        por_que: 'Con la definición: $(0 - 1)^2 \cdot 0{,}25 + 0 + (2 - 1)^2 \cdot 0{,}25 = 0{,}5$. Da lo mismo.'
+      - texto: Desvío.
+        formula: '\sigma = \sqrt{0{,}5} \approx 0{,}71'
+    resultado: '$\mu = 1$, $\sigma^2 = 0{,}5$, $\sigma \approx 0{,}71$.'
+  - tipo: tabla
+    titulo: Propiedades (para $a$ y $b$ números fijos)
+    columnas: ['Propiedad', 'En palabras']
+    filas:
+      - ['$E[aX + b] = a\,E[X] + b$', 'Si cambiás de unidad o sumás un monto fijo, la media cambia igual.']
+      - ['$\operatorname{Var}(X + b) = \operatorname{Var}(X)$', 'Sumar una constante corre todo: la dispersión no cambia.']
+      - ['$\operatorname{Var}(aX) = a^2 \operatorname{Var}(X)$', 'Multiplicar por $a$ estira las distancias por $a$; la varianza, por $a^2$.']
+      - ['$\sigma_{aX + b} = |a| \, \sigma_X$', 'El desvío se multiplica por $|a|$.']
+      - ['$E[X + Y] = E[X] + E[Y]$', 'Las medias siempre se suman (aunque $X$ e $Y$ no sean independientes).']
+    nota: 'La varianza de una suma solo es la suma de varianzas si las variables son independientes.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Conviene jugar?
+    enunciado: 'Un juego cuesta 100 pesos. Con probabilidad 0,1 ganás 800 pesos y si no, nada. ¿Cuál es la ganancia esperada?'
+    pasos:
+      - texto: 'Defino $G$ = ganancia neta. Si ganás: $800 - 100 = 700$. Si perdés: $-100$.'
+      - texto: Esperanza.
+        formula: 'E[G] = 700 \cdot 0{,}1 + (-100) \cdot 0{,}9 = 70 - 90 = -20'
+      - texto: 'En promedio perdés 20 pesos por partida.'
+        por_que: 'Una jugada puede salir bien, pero si jugás muchas veces el promedio se acerca a $-20$.'
+    resultado: 'No conviene: la ganancia esperada es $-20$ pesos.'
+ejemplo_vida:
+  titulo: Un seguro
+  texto: 'Un seguro de celular cuesta 3000 pesos por año. La probabilidad de que lo roben es 0,02 y reponerlo cuesta 120 000 pesos. La pérdida esperada sin seguro es'
+  calculo: '120\,000 \cdot 0{,}02 = 2400 \text{ pesos} < 3000'
+ejemplo_empresa:
+  titulo: Riesgo de dos proyectos
+  texto: 'Dos proyectos tienen la misma ganancia esperada, 50 (millones). El A tiene $\sigma = 5$ y el B, $\sigma = 40$. El B es mucho más arriesgado: con frecuencia se aleja 40 de lo esperado.'
+  calculo: 'E[A] = E[B] = 50 \qquad \sigma_A = 5 \ll \sigma_B = 40'
+errores_comunes:
+  - error: 'Promediar los valores sin ponderar por su probabilidad.'
+    correccion: 'La media es $\sum x \, p(x)$. El promedio común solo sirve si todos los valores son igual de probables.'
+  - error: 'Calcular $E[X^2]$ como $(E[X])^2$.'
+    correccion: 'Son distintos: primero se eleva cada valor al cuadrado y después se promedia. La diferencia entre ambos es justamente la varianza.'
+  - error: 'Escribir $\operatorname{Var}(3X) = 3 \operatorname{Var}(X)$.'
+    correccion: 'La constante sale al cuadrado: $\operatorname{Var}(3X) = 9 \operatorname{Var}(X)$.'
+  - error: 'Pensar que la varianza tiene las mismas unidades que $X$.'
+    correccion: 'Está en unidades al cuadrado (pesos²). Para interpretar usá $\sigma$.'
+resumen:
+  - '$\mu = E[X] = \sum x \, p(x)$: el promedio a largo plazo, el punto de equilibrio.'
+  - '$\sigma^2 = \sum (x - \mu)^2 p(x) = E[X^2] - \mu^2$: la dispersión.'
+  - '$\sigma = \sqrt{\sigma^2}$, en las unidades de $X$.'
+  - '$E[aX + b] = aE[X] + b$ y $\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X)$.'
+items_opcion_multiple:
+  - id: ev-01
+    pregunta: '$X$ vale 10 con probabilidad 0,3 y 20 con probabilidad 0,7. ¿Cuánto vale $E[X]$?'
+    opciones:
+      - {id: a, texto: '15', por_que: 'Es el promedio común: no ponderaste por las probabilidades.'}
+      - {id: b, texto: '17'}
+      - {id: c, texto: '20', por_que: 'Es el valor más probable, no la media.'}
+      - {id: d, texto: '1', por_que: 'Sumaste las probabilidades.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$10 \cdot 0{,}3 + 20 \cdot 0{,}7 = 3 + 14 = 17$.'
+  - id: ev-02
+    pregunta: 'Si $\operatorname{Var}(X) = 4$, ¿cuánto vale $\operatorname{Var}(3X + 5)$?'
+    opciones:
+      - {id: a, texto: '17', por_que: 'El +5 no cambia la dispersión, y el 3 sale al cuadrado.'}
+      - {id: b, texto: '12', por_que: 'El 3 sale al cuadrado: $3^2 = 9$.'}
+      - {id: c, texto: '36'}
+      - {id: d, texto: '41', por_que: 'Sumar 5 corre la distribución, no la estira.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$3^2 \cdot 4 = 36$.'
+  - id: ev-03
+    pregunta: 'Dos variables tienen la misma media. La que tiene mayor desvío estándar…'
+    opciones:
+      - {id: a, texto: 'tiene valores más alejados de la media, típicamente'}
+      - {id: b, texto: 'tiene valores más grandes', por_que: 'La media es la misma: el desvío mide dispersión, no tamaño.'}
+      - {id: c, texto: 'es más probable', por_que: 'El desvío no dice nada de qué tan probable es una variable.'}
+      - {id: d, texto: 'tiene más valores posibles', por_que: 'Puede tener los mismos valores con otras probabilidades.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El desvío estándar mide la distancia típica a la media.'
+  - id: ev-04
+    pregunta: 'Si $E[X] = 2$ y $E[X^2] = 7$, ¿cuánto vale $\operatorname{Var}(X)$?'
+    opciones:
+      - {id: a, texto: '5', por_que: 'Restaste $E[X]$; hay que restar su cuadrado.'}
+      - {id: b, texto: '3'}
+      - {id: c, texto: '49', por_que: 'Elevaste $E[X^2]$ al cuadrado.'}
+      - {id: d, texto: '11', por_que: 'Se resta, no se suma.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$7 - 2^2 = 3$.'
+ejercicios:
+  - id: ev-media
+    enunciado: |
+      $X$ tiene esta distribución:
+
+      $$\begin{array}{c|ccc} x & [[x1]] & [[x2]] & [[x3]] \\ \hline p(x) & [[= a/10]] & [[= b/10]] & [[= c/10]] \end{array}$$
+
+      Calculá $E[X]$.
+    parametros:
+      x1: {min: -3, max: 2}
+      x2: {min: 3, max: 6}
+      x3: {min: 7, max: 12}
+      a: {min: 1, max: 5}
+      b: {min: 1, max: 5}
+    derivados:
+      c: 10 - a - b
+    condicion: c >= 1
+    respuestas:
+      - {nombre: m, etiqueta: '$E[X]$', expr: (x1 * a + x2 * b + x3 * c) / 10}
+    pistas:
+      - 'Multiplicá cada valor por su probabilidad y sumá.'
+    solucion:
+      - texto: Aplico la definición.
+        formula: 'E[X] = [[x1]] \cdot [[= a/10]] + [[x2]] \cdot [[= b/10]] + [[x3]] \cdot [[= c/10]] = [[= (x1 * a + x2 * b + x3 * c) / 10]]'
+    paso_clave: 'Promedio ponderado por las probabilidades.'
+  - id: ev-varianza
+    enunciado: |
+      $X$ tiene esta distribución:
+
+      $$\begin{array}{c|ccc} x & 0 & [[v]] & [[= 2*v]] \\ \hline p(x) & [[= a/10]] & [[= b/10]] & [[= c/10]] \end{array}$$
+
+      Calculá la media $\mu$ y la varianza $\sigma^2$.
+    parametros:
+      v: {min: 1, max: 4}
+      a: {min: 1, max: 6}
+      b: {min: 1, max: 6}
+    derivados:
+      c: 10 - a - b
+      mu: (v * b + 2 * v * c) / 10
+      m2: (v**2 * b + 4 * v**2 * c) / 10
+    condicion: c >= 1
+    respuestas:
+      - {nombre: mu, etiqueta: '$\mu$', expr: mu}
+      - {nombre: var, etiqueta: '$\sigma^2$', expr: m2 - mu**2}
+    pistas:
+      - 'Primero la media: $\sum x \, p(x)$.'
+      - 'Después $E[X^2] = \sum x^2 \, p(x)$ y restá $\mu^2$.'
+    solucion:
+      - texto: Media.
+        formula: '\mu = 0 \cdot [[= a/10]] + [[v]] \cdot [[= b/10]] + [[= 2*v]] \cdot [[= c/10]] = [[mu]]'
+      - texto: Media de los cuadrados.
+        formula: 'E[X^2] = 0 + [[= v**2]] \cdot [[= b/10]] + [[= 4*v**2]] \cdot [[= c/10]] = [[m2]]'
+      - texto: Varianza.
+        formula: '\sigma^2 = [[m2]] - [[mu]]^2 = [[= m2 - mu**2]]'
+    paso_clave: '$\operatorname{Var}(X) = E[X^2] - \mu^2$.'
+  - id: ev-lineal
+    enunciado: 'Una variable $X$ tiene $E[X] = [[m]]$ y $\operatorname{Var}(X) = [[s2]]$. Sea $Y = [[a]]X [[b|signo]]$. Calculá $E[Y]$ y $\operatorname{Var}(Y)$.'
+    parametros:
+      m: {min: -5, max: 10}
+      s2: {min: 1, max: 9}
+      a: {valores: [-3, -2, 2, 3, 4, 5]}
+      b: {min: -10, max: 10, excluir: [0]}
+    respuestas:
+      - {nombre: ey, etiqueta: '$E[Y]$', expr: a * m + b}
+      - {nombre: vy, etiqueta: '$\operatorname{Var}(Y)$', expr: a**2 * s2}
+    pistas:
+      - 'La media acompaña: $E[aX + b] = aE[X] + b$.'
+      - 'La varianza ignora el $b$ y eleva $a$ al cuadrado.'
+    solucion:
+      - texto: Media.
+        formula: 'E[Y] = [[a]] \cdot ([[m]]) [[b|signo]] = [[= a * m + b]]'
+      - texto: Varianza.
+        formula: '\operatorname{Var}(Y) = ([[a]])^2 \cdot [[s2]] = [[= a**2 * s2]]'
+        por_que: 'Sumar $b$ corre todos los valores juntos: no cambia cuánto se alejan de la media.'
+    paso_clave: 'La constante multiplicativa sale al cuadrado en la varianza; la aditiva desaparece.'
+  - id: ev-juego
+    enunciado: 'Un juego cuesta [[c]] pesos. Con probabilidad $\frac{1}{[[n]]}$ te pagan [[g]] pesos y si no, nada. ¿Cuál es tu ganancia neta esperada por partida? (Puede ser negativa.)'
+    parametros:
+      c: {valores: [50, 100, 200, 500]}
+      n: {valores: [4, 5, 8, 10, 20]}
+      g: {valores: [200, 400, 500, 1000, 2000, 4000]}
+    condicion: g > c
+    respuestas:
+      - {nombre: e, etiqueta: Ganancia esperada, expr: g / n - c}
+    pistas:
+      - 'Ganancia neta si ganás: [[g]] − [[c]]. Si perdés: −[[c]].'
+      - 'O más corto: lo que esperás cobrar menos lo que pagás seguro.'
+    solucion:
+      - texto: Lo que esperás cobrar.
+        formula: '[[g]] \cdot \frac{1}{[[n]]} = [[= g / n]]'
+      - texto: Le resto el costo, que pagás siempre.
+        formula: 'E[G] = [[= g / n]] - [[c]] = [[= g / n - c]]'
+    paso_clave: 'Ganancia esperada = premio × probabilidad − costo.'
+ejercicios_papel:
+  - id: ev-papel-inversiones
+    enunciado: |
+      Dos inversiones de 1000 pesos devuelven (en pesos de ganancia):
+
+      - **A**: [[= 2*d]] con probabilidad 0,5 y 0 con probabilidad 0,5.
+      - **B**: [[= 4*d]] con probabilidad 0,25 y 0 con probabilidad 0,75.
+
+      1. Calculá la media de cada una.
+      2. Calculá el desvío estándar de cada una.
+      3. ¿Cuál es más arriesgada?
+
+      Escribí el desvío estándar de B.
+    parametros:
+      d: {valores: [50, 100, 150, 200]}
+    respuestas:
+      - {nombre: s, etiqueta: 'σ de B', expr: sqrt(3 * d**2)}
+    pistas:
+      - 'Las dos tienen media [[d]].'
+      - '$\operatorname{Var}(B) = E[B^2] - \mu^2$.'
+    solucion:
+      - texto: 'Medias: $E[A] = [[= 2*d]] \cdot 0{,}5 = [[d]]$ y $E[B] = [[= 4*d]] \cdot 0{,}25 = [[d]]$.'
+      - texto: 'Varianza de A: $[[= 4*d**2]] \cdot 0{,}5 - [[= d**2]] = [[= d**2]]$, así que $\sigma_A = [[d]]$.'
+      - texto: 'Varianza de B: $[[= 16*d**2]] \cdot 0{,}25 - [[= d**2]] = [[= 3*d**2]]$, así que $\sigma_B = [[d]]\sqrt{3} \approx [[= sqrt(3 * d**2) | 2]]$.'
+      - texto: 'Misma media, pero B tiene más desvío: es más arriesgada.'
+    paso_clave: 'La media no alcanza para comparar: el desvío mide el riesgo.'

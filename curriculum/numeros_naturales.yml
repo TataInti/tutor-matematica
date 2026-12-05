@@ -1,0 +1,328 @@
+id: numeros_naturales
+titulo: 'Números naturales: sistema decimal, jerarquía y propiedades'
+objetivos:
+  - Leer el valor de cada cifra según el lugar que ocupa y descomponer un número.
+  - Encuadrar y redondear números naturales.
+  - Resolver cálculos combinados respetando la jerarquía de las operaciones.
+  - Usar las propiedades de las operaciones para hacer cuentas mentales.
+  - Reconocer cuadrados, cubos y raíces exactas.
+  - Pasar de horas y minutos a minutos (el sistema sexagesimal).
+intuicion: |
+  Con solo diez cifras (0, 1, 2, … 9) escribimos cualquier número, por grande que sea. El truco es **el lugar**: en 555 hay tres cincos, pero cada uno vale distinto. El de la derecha vale 5, el del medio vale 50 y el de la izquierda vale 500.
+
+  Cada lugar vale **diez veces** más que el de su derecha. Por eso decimos que nuestro sistema es **decimal** y **posicional**.
+
+  Cuando hay varias operaciones juntas, como en $3 + 4 \cdot 5$, hay un acuerdo para que todos obtengamos el mismo resultado: primero se multiplica y se divide, después se suma y se resta. Ese acuerdo se llama **jerarquía de las operaciones**.
+bloques:
+  - tipo: tabla
+    titulo: El valor de cada cifra depende del lugar
+    columnas: ['Lugar', 'Vale', 'En 4 352 la cifra es', 'Y aporta']
+    filas:
+      - ['Unidades de mil', '1000', '4', '4000']
+      - ['Centenas', '100', '3', '300']
+      - ['Decenas', '10', '5', '50']
+      - ['Unidades', '1', '2', '2']
+    nota: 'Diez unidades forman una decena, diez decenas una centena, diez centenas una unidad de mil. Siempre de a diez.'
+  - tipo: formula
+    titulo: Descomposición de un número
+    latex: '4352 = \ca{4} \cdot 1000 + \cb{3} \cdot 100 + \cc{5} \cdot 10 + \cd{2}'
+    lectura: «cuatro mil trescientos cincuenta y dos es cuatro veces mil, más tres veces cien, más cinco veces diez, más dos».
+    partes:
+      - {simbolo: '\ca{4} \cdot 1000', color: a, significado: 'Cuatro unidades de mil.'}
+      - {simbolo: '\cb{3} \cdot 100', color: b, significado: 'Tres centenas.'}
+      - {simbolo: '\cc{5} \cdot 10', color: c, significado: 'Cinco decenas.'}
+      - {simbolo: '\cd{2}', color: d, significado: 'Dos unidades.'}
+    cuando: 'para entender por qué funcionan las cuentas «paradas» y para hacer cálculos mentales: $4352 + 300$ solo cambia las centenas.'
+  - tipo: recta
+    titulo: Encuadrar y redondear
+    texto: 'Un número siempre queda **encuadrado** entre dos centenas. Redondear a la centena es quedarse con la más cercana.'
+    min: 4000
+    max: 5000
+    marcas: 100
+    parametros:
+      - {nombre: n, etiqueta: 'n (el número)', min: 4000, max: 5000, paso: 10, valor: 4360}
+    puntos:
+      - {x: n, etiqueta: '[[n]]', color: b}
+    distancia: {desde: n, hasta: 'round(n/100)*100', etiqueta: 'le faltan [[= abs(round(n/100)*100 - n)]] para la centena más cercana'}
+    formula: '[[= floor(n/100)*100]] \le [[n]] \le [[= floor(n/100)*100 + 100]] \qquad [[n]] \approx [[= round(n/100)*100]]'
+    consigna: 'Arrastrá el punto. ¿Qué pasa cuando el número termina en 50? (Por acuerdo, se redondea hacia arriba).'
+  - tipo: texto
+    titulo: La jerarquía de las operaciones
+    texto: |
+      Para resolver un cálculo combinado:
+
+      1. Primero, lo que está **entre paréntesis**.
+      2. Después, las **potencias y raíces**.
+      3. Después, las **multiplicaciones y divisiones**, de izquierda a derecha.
+      4. Al final, las **sumas y restas**, de izquierda a derecha.
+
+      Un truco que ayuda: **separá en términos**. Los signos $+$ y $-$ que no están dentro de un paréntesis cortan el cálculo en pedazos. Resolvés cada pedazo por separado y al final sumás y restás.
+  - tipo: ejemplo_resuelto
+    titulo: Un cálculo combinado, separando en términos
+    enunciado: 'Resolver $3 + 4 \cdot 5 - 12 : 3 + 2^3$.'
+    pasos:
+      - texto: Separo en términos con los signos $+$ y $-$.
+        formula: '\underbrace{3}_{\text{1.º}} + \underbrace{4 \cdot 5}_{\text{2.º}} - \underbrace{12 : 3}_{\text{3.º}} + \underbrace{2^3}_{\text{4.º}}'
+        por_que: 'Cada término se resuelve solo. Así no hay forma de sumar antes de multiplicar.'
+      - texto: Resuelvo cada término.
+        formula: '3 + 20 - 4 + 8'
+        por_que: '$4 \cdot 5 = 20$, $12 : 3 = 4$ y $2^3 = 2 \cdot 2 \cdot 2 = 8$.'
+      - texto: Ahora sumo y resto de izquierda a derecha.
+        formula: '3 + 20 - 4 + 8 = 23 - 4 + 8 = 19 + 8 = 27'
+    resultado: '27'
+  - tipo: tabla
+    titulo: Propiedades que hacen fáciles las cuentas mentales
+    columnas: ['Propiedad', 'Qué dice', 'Para qué sirve']
+    filas:
+      - ['Conmutativa', '$a + b = b + a$ y $a \cdot b = b \cdot a$', '$4 \cdot 37 \cdot 25 = 4 \cdot 25 \cdot 37 = 100 \cdot 37 = 3700$']
+      - ['Asociativa', '$(a + b) + c = a + (b + c)$', '$17 + 48 + 52 = 17 + 100 = 117$']
+      - ['Distributiva', '$a \cdot (b + c) = a \cdot b + a \cdot c$', '$7 \cdot 23 = 7 \cdot 20 + 7 \cdot 3 = 140 + 21 = 161$']
+      - ['Elemento neutro', '$a + 0 = a$ y $a \cdot 1 = a$', 'Sumar 0 o multiplicar por 1 no cambia nada.']
+    nota: 'La resta y la división **no** son conmutativas: $10 - 3$ no es lo mismo que $3 - 10$.'
+  - tipo: geometria
+    titulo: ¿Por qué «al cuadrado»?
+    texto: 'Un número al cuadrado es el área de un cuadrado con ese lado. Contá los cuadraditos.'
+    x: [-1, 11]
+    y: [-1, 10]
+    parametros:
+      - {nombre: n, etiqueta: 'n (el lado)', min: 1, max: 9, paso: 1, valor: 4}
+    puntos:
+      - {id: A, x: '0', y: '0'}
+      - {id: B, x: n, y: '0'}
+      - {id: C, x: n, y: n}
+      - {id: D, x: '0', y: n}
+    figuras:
+      - {tipo: poligono, vertices: [A, B, C, D], color: a}
+    formula: '[[n]]^2 = [[n]] \cdot [[n]] = \ca{[[= n^2]]} \qquad \sqrt{[[= n^2]]} = [[n]]'
+    explicacion: 'Hay [[= n^2]] cuadraditos. La raíz cuadrada hace el camino inverso: si el área es [[= n^2]], el lado es [[n]].'
+    consigna: 'Mové el lado y anotá los cuadrados de 1 a 9: conviene saberlos de memoria.'
+  - tipo: formula
+    titulo: Cuadrados, cubos y raíces exactas
+    latex: '\ca{5}^2 = 5 \cdot 5 = 25 \qquad \ca{2}^3 = 2 \cdot 2 \cdot 2 = 8 \qquad \sqrt{\cb{49}} = 7 \text{ porque } 7^2 = 49 \qquad \sqrt[3]{\cb{27}} = 3 \text{ porque } 3^3 = 27'
+    lectura: «cinco al cuadrado es veinticinco; dos al cubo es ocho; la raíz cuadrada de cuarenta y nueve es siete».
+    partes:
+      - {simbolo: 'a^2', color: a, significado: 'La base multiplicada por sí misma dos veces (el área de un cuadrado).'}
+      - {simbolo: 'a^3', color: a, significado: 'La base multiplicada por sí misma tres veces (el volumen de un cubo).'}
+      - {simbolo: '\sqrt{b}', color: b, significado: 'El número que, elevado al cuadrado, da $b$.'}
+    cuando: 'cuando un número se multiplica por sí mismo. Ojo: $5^2$ no es $5 \cdot 2$.'
+  - tipo: tabla
+    titulo: El sistema sexagesimal (de a 60)
+    columnas: ['Medida', 'Equivale a', 'Ejemplo']
+    filas:
+      - ['1 hora', '60 minutos', '2 h 15 min = 120 + 15 = 135 min']
+      - ['1 minuto', '60 segundos', '3 min = 180 s']
+      - ['1 grado (ángulo)', '60 minutos de arco', 'Lo vas a usar en geometría']
+    nota: 'Las horas y los ángulos no son decimales: 1,5 horas son 90 minutos (media hora es 30 minutos), **no** 150.'
+  - tipo: ejemplo_resuelto
+    titulo: De minutos a horas y minutos
+    enunciado: Una película dura 137 minutos. ¿Cuántas horas y minutos son?
+    pasos:
+      - texto: Busco cuántas veces entra 60 en 137.
+        formula: '137 : 60 = 2 \text{ y sobran } 17'
+        por_que: '$2 \cdot 60 = 120$ y $137 - 120 = 17$. Con 3 horas ya serían 180 minutos, que es más.'
+      - texto: El cociente son las horas y el resto los minutos.
+        formula: '137 \text{ min} = 2 \text{ h } 17 \text{ min}'
+    resultado: 2 horas y 17 minutos
+ejemplo_vida:
+  titulo: El vuelto en el kiosco
+  texto: Comprás 3 alfajores de 850 pesos y un agua de 1200. Pagás con 5000. El cálculo en una sola línea respeta la jerarquía.
+  calculo: '5000 - (3 \cdot 850 + 1200) = 5000 - (2550 + 1200) = 5000 - 3750 = 1250'
+ejemplo_empresa:
+  titulo: Cajas en un depósito
+  texto: 'En un depósito hay 12 estantes con 25 cajas cada uno y 8 estantes con 25 cajas cada uno. Con la distributiva, se cuenta rápido.'
+  calculo: '12 \cdot 25 + 8 \cdot 25 = (12 + 8) \cdot 25 = 20 \cdot 25 = 500'
+errores_comunes:
+  - error: 'Resolver de izquierda a derecha sin mirar la jerarquía: $3 + 4 \cdot 5 = 7 \cdot 5 = 35$.'
+    correccion: 'Primero la multiplicación: $3 + 4 \cdot 5 = 3 + 20 = 23$. Separar en términos evita el error.'
+  - error: 'Pensar que $5^2 = 10$.'
+    correccion: 'El exponente dice cuántas veces se multiplica la base por sí misma: $5^2 = 5 \cdot 5 = 25$.'
+  - error: 'Escribir 1,5 horas como 1 hora y 50 minutos.'
+    correccion: 'Las horas son sexagesimales: 0,5 horas es media hora, o sea 30 minutos.'
+  - error: 'Usar la distributiva con la multiplicación de adentro: $3 \cdot (4 \cdot 5) = 12 \cdot 15$.'
+    correccion: 'La distributiva es para una suma o una resta adentro del paréntesis. $3 \cdot (4 \cdot 5) = 3 \cdot 20 = 60$.'
+resumen:
+  - 'Cada lugar vale diez veces más que el de su derecha: $4352 = 4 \cdot 1000 + 3 \cdot 100 + 5 \cdot 10 + 2$.'
+  - 'Jerarquía: paréntesis, potencias y raíces, multiplicaciones y divisiones, sumas y restas. Separar en términos ayuda.'
+  - 'Conmutativa, asociativa y distributiva permiten reordenar y partir las cuentas.'
+  - '$a^2 = a \cdot a$, $a^3 = a \cdot a \cdot a$; la raíz deshace la potencia.'
+  - 'Horas, minutos y segundos van de a 60.'
+items_opcion_multiple:
+  - id: nn-01
+    pregunta: ¿Cuánto da $2 + 3 \cdot 4$?
+    opciones:
+      - {id: a, texto: '20', por_que: 'Sumaste primero. La multiplicación va antes: $3 \cdot 4 = 12$ y después $2 + 12$.'}
+      - {id: b, texto: '14'}
+      - {id: c, texto: '24', por_que: 'Multiplicaste los tres números. El $2$ se suma, no se multiplica.'}
+      - {id: d, texto: '9', por_que: 'Sumaste los tres números, pero el $3$ y el $4$ se multiplican.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Separo en términos: $2 + \underbrace{3 \cdot 4}_{12} = 14$.'
+  - id: nn-02
+    pregunta: En el número 5307, ¿cuánto vale el 3?
+    opciones:
+      - {id: a, texto: '3', por_que: 'Eso vale una cifra en el lugar de las unidades. El 3 está en las centenas.'}
+      - {id: b, texto: '30', por_que: 'Ese sería el valor en el lugar de las decenas, pero ahí hay un 0.'}
+      - {id: c, texto: '300'}
+      - {id: d, texto: '3000', por_que: 'En el lugar de las unidades de mil está el 5.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$5307 = 5 \cdot 1000 + 3 \cdot 100 + 0 \cdot 10 + 7$: el 3 está en las centenas y vale 300.'
+  - id: nn-03
+    pregunta: ¿Cuánto es $6^2$?
+    opciones:
+      - {id: a, texto: '12', por_que: 'Eso es $6 \cdot 2$. Elevar al cuadrado es multiplicar el 6 por sí mismo.'}
+      - {id: b, texto: '36'}
+      - {id: c, texto: '8', por_que: 'Sumaste base y exponente.'}
+      - {id: d, texto: '216', por_que: 'Eso es $6^3$, seis al cubo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$6^2 = 6 \cdot 6 = 36$, el área de un cuadrado de lado 6.'
+  - id: nn-04
+    pregunta: ¿Cuántos minutos son 2,5 horas?
+    opciones:
+      - {id: a, texto: '250', por_que: 'Las horas no van de a 100: una hora tiene 60 minutos.'}
+      - {id: b, texto: '125', por_que: 'Eso sería pensar que 0,5 horas son 5 minutos.'}
+      - {id: c, texto: '150'}
+      - {id: d, texto: '205', por_que: 'Media hora son 30 minutos, no 50 ni 85.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$2{,}5 \cdot 60 = 150$. Son 2 horas (120 minutos) y media hora (30 minutos).'
+  - id: nn-05
+    pregunta: 'Para calcular $8 \cdot 102$ mentalmente, ¿qué propiedad conviene usar?'
+    opciones:
+      - {id: a, texto: 'La distributiva: $8 \cdot 100 + 8 \cdot 2$'}
+      - {id: b, texto: 'La conmutativa: $102 \cdot 8$', por_que: 'Cambiar el orden no hace la cuenta más fácil.'}
+      - {id: c, texto: 'Sumar: $8 + 102$', por_que: 'Es una multiplicación, no una suma.'}
+      - {id: d, texto: 'Multiplicar $8 \cdot 10$ y agregar un 2', por_que: 'Eso da 802, pero $8 \cdot 102 = 816$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$8 \cdot 102 = 8 \cdot (100 + 2) = 800 + 16 = 816$.'
+ejercicios:
+  - id: nn-combinado
+    enunciado: 'Resolvé $[[a]] + [[b]] \cdot [[c]] - [[d]] : [[k]]$.'
+    parametros:
+      a: {min: 2, max: 30}
+      b: {min: 2, max: 9}
+      c: {min: 2, max: 12}
+      k: {min: 2, max: 6}
+      q: {min: 2, max: 9}
+    derivados:
+      d: k * q
+    condicion: a + b * c - q >= 0
+    respuestas:
+      - {nombre: r, etiqueta: Resultado, expr: a + b * c - q, formato: entero}
+    pistas:
+      - 'Separá en términos: $[[a]]$, $[[b]] \cdot [[c]]$ y $[[d]] : [[k]]$.'
+      - '$[[b]] \cdot [[c]] = [[= b * c]]$ y $[[d]] : [[k]] = [[q]]$.'
+    solucion:
+      - texto: Resuelvo la multiplicación y la división.
+        formula: '[[a]] + [[= b * c]] - [[q]]'
+      - texto: Sumo y resto de izquierda a derecha.
+        formula: '[[= a + b * c]] - [[q]] = [[= a + b * c - q]]'
+    paso_clave: Multiplicar y dividir antes de sumar y restar.
+  - id: nn-parentesis
+    enunciado: 'Calculá los dos y compará: $A = [[a]] + [[b]] \cdot [[c]]$ y $B = ([[a]] + [[b]]) \cdot [[c]]$.'
+    parametros:
+      a: {min: 2, max: 15}
+      b: {min: 2, max: 9}
+      c: {min: 2, max: 9}
+    respuestas:
+      - {nombre: A, etiqueta: '$A$', expr: a + b * c, formato: entero}
+      - {nombre: B, etiqueta: '$B$', expr: (a + b) * c, formato: entero}
+    pistas:
+      - 'En $A$, primero la multiplicación. En $B$, primero el paréntesis.'
+    solucion:
+      - texto: 'En $A$ multiplico primero.'
+        formula: 'A = [[a]] + [[= b * c]] = [[= a + b * c]]'
+      - texto: 'En $B$ resuelvo primero el paréntesis.'
+        formula: 'B = [[= a + b]] \cdot [[c]] = [[= (a + b) * c]]'
+    paso_clave: El paréntesis cambia el orden de las operaciones.
+  - id: nn-descomponer
+    enunciado: '¿Qué número es $[[m]] \cdot 1000 + [[c]] \cdot 100 + [[d]] \cdot 10 + [[u]]$?'
+    parametros:
+      m: {min: 1, max: 9}
+      c: {min: 0, max: 9}
+      d: {min: 0, max: 9}
+      u: {min: 0, max: 9}
+    respuestas:
+      - {nombre: r, etiqueta: El número, expr: m * 1000 + c * 100 + d * 10 + u, formato: entero}
+    pistas:
+      - Cada factor dice cuántas unidades de mil, centenas, decenas y unidades hay.
+    solucion:
+      - texto: Pongo cada cifra en su lugar.
+        formula: '[[m]] \text{ u. de mil}, \ [[c]] \text{ centenas}, \ [[d]] \text{ decenas}, \ [[u]] \text{ unidades}'
+      - texto: 'El número es [[= m * 1000 + c * 100 + d * 10 + u]].'
+    paso_clave: El lugar de cada cifra dice cuánto vale.
+  - id: nn-redondeo
+    enunciado: 'Redondeá [[n]] a la centena más cercana.'
+    parametros:
+      n: {min: 1010, max: 9990, paso: 1}
+    condicion: n - floor(n / 100) * 100 != 50 and n - floor(n / 100) * 100 != 0
+    respuestas:
+      - {nombre: r, etiqueta: Redondeo, expr: floor((n + 50) / 100) * 100, formato: entero}
+    pistas:
+      - '[[n]] está entre [[= floor(n / 100) * 100]] y [[= floor(n / 100) * 100 + 100]]. ¿A cuál está más cerca?'
+    solucion:
+      - texto: Encuadro entre dos centenas.
+        formula: '[[= floor(n / 100) * 100]] < [[n]] < [[= floor(n / 100) * 100 + 100]]'
+      - texto: 'Miro las decenas y unidades: [[= n - floor(n / 100) * 100]]. Si es menos de 50 redondeo hacia abajo; si es más, hacia arriba.'
+        formula: '[[n]] \approx [[= floor((n + 50) / 100) * 100]]'
+    paso_clave: Encuadrar entre dos centenas y elegir la más cercana.
+  - id: nn-raices
+    enunciado: 'Calculá $[[a]]^2$ y $\sqrt{[[= b * b]]}$.'
+    parametros:
+      a: {min: 2, max: 15}
+      b: {min: 2, max: 15}
+    respuestas:
+      - {nombre: c, etiqueta: '$[[a]]^2$', expr: a * a, formato: entero}
+      - {nombre: r, etiqueta: '$\sqrt{[[= b * b]]}$', expr: b, formato: entero}
+    pistas:
+      - '$[[a]]^2 = [[a]] \cdot [[a]]$.'
+      - '¿Qué número multiplicado por sí mismo da [[= b * b]]?'
+    solucion:
+      - texto: Multiplico la base por sí misma.
+        formula: '[[a]]^2 = [[a]] \cdot [[a]] = [[= a * a]]'
+      - texto: Busco el número que al cuadrado da [[= b * b]].
+        formula: '\sqrt{[[= b * b]]} = [[b]] \text{ porque } [[b]]^2 = [[= b * b]]'
+    paso_clave: La raíz cuadrada deshace el cuadrado.
+  - id: nn-horas
+    enunciado: Un viaje dura [[t]] minutos. ¿Cuántas horas y minutos son?
+    parametros:
+      h: {min: 1, max: 9}
+      m: {min: 1, max: 59}
+    derivados:
+      t: h * 60 + m
+    respuestas:
+      - {nombre: h, etiqueta: Horas, expr: h, formato: entero}
+      - {nombre: m, etiqueta: Minutos, expr: m, formato: entero}
+    pistas:
+      - ¿Cuántas veces entra 60 en [[t]]?
+      - '$[[h]] \cdot 60 = [[= h * 60]]$. ¿Cuántos minutos sobran?'
+    solucion:
+      - texto: Divido por 60.
+        formula: '[[t]] : 60 = [[h]] \text{ y sobran } [[m]]'
+      - texto: 'Son [[h]] horas y [[m]] minutos.'
+    paso_clave: Una hora tiene 60 minutos, no 100.
+ejercicios_papel:
+  - id: nn-papel-compra
+    enunciado: |
+      Compraste [[a]] cuadernos de [[p]] pesos cada uno y [[b]] lapiceras de [[q]] pesos cada una. Pagaste con un billete de [[B]] pesos.
+
+      1. Escribí **un solo cálculo** (con paréntesis) que dé el vuelto.
+      2. Resolvelo separando en términos.
+
+      Escribí el vuelto como resultado.
+    parametros:
+      a: {min: 2, max: 5}
+      p: {valores: [800, 900, 1200, 1500, 1800]}
+      b: {min: 2, max: 6}
+      q: {valores: [300, 350, 450, 500, 700]}
+      B: {valores: [10000, 20000]}
+    condicion: a * p + b * q < B
+    respuestas:
+      - {nombre: r, etiqueta: Vuelto, expr: B - (a * p + b * q), formato: entero}
+    pistas:
+      - Primero lo que gastaste en total, después restalo del billete.
+    solucion:
+      - texto: Escribo el cálculo.
+        formula: '[[B]] - ([[a]] \cdot [[p]] + [[b]] \cdot [[q]])'
+      - texto: Resuelvo el paréntesis, separando en términos.
+        formula: '[[a]] \cdot [[p]] + [[b]] \cdot [[q]] = [[= a * p]] + [[= b * q]] = [[= a * p + b * q]]'
+      - texto: Resto del billete.
+        formula: '[[B]] - [[= a * p + b * q]] = [[= B - (a * p + b * q)]]'
+    paso_clave: El paréntesis agrupa todo lo que se gasta antes de restar.

@@ -1,0 +1,340 @@
+id: intervalos_tests
+titulo: Intervalos de confianza y tests de hipótesis
+objetivos:
+  - Construir intervalos de confianza para una media y para una proporción.
+  - Interpretar correctamente qué significa «95 % de confianza».
+  - Plantear un test de hipótesis, calcular el estadístico $z$ y el valor $p$.
+  - Distinguir errores de tipo I y II, y analizar un test A/B.
+intuicion: |
+  Una encuesta dice «el 42 % aprueba la medida». Pero se preguntó a 1000 personas, no a todo el país: si se repitiera con otras 1000, daría algo distinto. La pregunta honesta es **¿entre qué valores está, razonablemente, el verdadero porcentaje?** Eso es un **intervalo de confianza**: «entre 39 % y 45 %».
+
+  Gracias al teorema central del límite sabés que el promedio de la muestra cae, el 95 % de las veces, a menos de $1{,}96$ errores estándar del valor verdadero. Dando vuelta ese razonamiento se obtiene el intervalo.
+
+  Los **tests de hipótesis** hacen la pregunta al revés: «si la moneda fuera justa, ¿qué tan raro sería ver 62 caras en 100 tiradas?». Si es muy raro (el **valor $p$** es chico), dudás de que sea justa. Así se decide si una versión nueva de una página realmente vende más (test A/B), si un medicamento funciona o si un modelo de ML es de verdad mejor que otro, o si la diferencia es casualidad.
+bloques:
+  - tipo: formula
+    titulo: Intervalo de confianza para una media
+    latex: '\bar{x} \pm \ca{z^*}\,\cb{\frac{\sigma}{\sqrt{n}}}'
+    lectura: '«el promedio, más o menos z estrella errores estándar».'
+    partes:
+      - {simbolo: '\bar{x}', significado: 'El promedio de la muestra: el centro del intervalo.'}
+      - {simbolo: 'z^*', color: a, significado: 'El valor crítico: $1{,}645$ para 90 %, $1{,}96$ para 95 %, $2{,}576$ para 99 %.'}
+      - {simbolo: '\frac{\sigma}{\sqrt{n}}', color: b, significado: 'El error estándar. Si no conocés $\sigma$, usás el desvío de la muestra $s$ (y, con $n$ chico, la distribución $t$ en lugar de la normal).'}
+      - {simbolo: 'z^*\frac{\sigma}{\sqrt{n}}', significado: 'El **margen de error**: la mitad del ancho del intervalo.'}
+    cuando: 'para informar una estimación con su incertidumbre. Para una proporción: $\hat{p} \pm z^*\sqrt{\hat{p}(1 - \hat{p})/n}$.'
+  - tipo: formula
+    titulo: Qué significa «95 % de confianza»
+    latex: 'P\!\left(\ca{\bar{X} - 1{,}96\,\tfrac{\sigma}{\sqrt{n}}} \leq \mu \leq \ca{\bar{X} + 1{,}96\,\tfrac{\sigma}{\sqrt{n}}}\right) = 0{,}95'
+    lectura: '«el procedimiento atrapa al verdadero valor el 95 % de las veces».'
+    partes:
+      - {simbolo: '\bar{X} \pm \dots', color: a, significado: 'Lo aleatorio es el **intervalo** (depende de la muestra), no $\mu$, que es un número fijo.'}
+    cuando: 'para interpretar bien: si repetís el estudio 100 veces, unos 95 de los intervalos contienen a $\mu$. Una vez calculado un intervalo concreto, $\mu$ está o no está adentro; el 95 % habla del método.'
+  - tipo: grafico
+    titulo: El ancho del intervalo
+    texto: 'Margen de error $z^*\sigma/\sqrt{n}$ en función de $n$, para el nivel de confianza elegido.'
+    x: [0, 500]
+    y: [0, 10]
+    parametros:
+      - {nombre: s, etiqueta: 'σ', min: 5, max: 40, paso: 1, valor: 20}
+      - {nombre: z, etiqueta: 'z* (1,645 = 90 %, 1,96 = 95 %, 2,576 = 99 %)', min: 1, max: 3, paso: 0.005, valor: 1.96}
+      - {nombre: n, etiqueta: 'n', min: 10, max: 500, paso: 10, valor: 100}
+    funciones:
+      - {expr: 'z * s / sqrt(x)', etiqueta: 'margen de error', desde: 10, hasta: 500}
+    puntos:
+      - {x: 'n', y: 'z * s / sqrt(n)'}
+    formula: '\text{confianza} = 2\Phi([[z]]) - 1 = [[= 2*phi(z) - 1 | 3]] \qquad \text{margen} = [[z]] \cdot \frac{[[s]]}{\sqrt{[[n]]}} = [[= z*s/sqrt(n) | 2]]'
+    consigna: 'Más confianza exige un intervalo más ancho (subí $z^*$). Más datos lo angostan, pero lento: para la mitad de margen, cuatro veces más datos.'
+  - tipo: ejemplo_resuelto
+    titulo: Una encuesta
+    enunciado: 'De 1000 personas encuestadas, 420 aprueban una medida. Calculá un intervalo de 95 % para la proporción de la población.'
+    pasos:
+      - texto: Proporción y error estándar.
+        formula: '\hat{p} = 0{,}42 \qquad \operatorname{EE} = \sqrt{\frac{0{,}42 \cdot 0{,}58}{1000}} \approx 0{,}0156'
+      - texto: Margen de error.
+        formula: '1{,}96 \cdot 0{,}0156 \approx 0{,}031'
+      - texto: Intervalo.
+        formula: '0{,}42 \pm 0{,}031 = [0{,}389;\ 0{,}451]'
+    resultado: 'Entre 38,9 % y 45,1 %, con 95 % de confianza. El «±3 %» que aparece en las noticias es este margen.'
+  - tipo: formula
+    titulo: Test de hipótesis
+    latex: 'H_0: \mu = \mu_0 \qquad z = \frac{\bar{x} - \ca{\mu_0}}{\sigma / \sqrt{n}} \qquad \cb{\text{valor } p} = P(|Z| \geq |z| \mid H_0) = 2\big(1 - \Phi(|z|)\big)'
+    lectura: '«suponiendo la hipótesis nula, ¿qué tan raro es un resultado tan extremo como el observado?».'
+    partes:
+      - {simbolo: 'H_0', significado: 'La **hipótesis nula**: «no hay efecto», «no hay diferencia». Se supone verdadera hasta que los datos la contradigan.'}
+      - {simbolo: '\mu_0', color: a, significado: 'El valor que afirma $H_0$.'}
+      - {simbolo: 'z', significado: 'Cuántos errores estándar se aleja lo observado de lo que diría $H_0$.'}
+      - {simbolo: '\text{valor } p', color: b, significado: 'La probabilidad, **si $H_0$ fuera cierta**, de ver algo al menos tan extremo. Si es menor que $\alpha$ (típicamente 0,05), se rechaza $H_0$.'}
+    cuando: 'para decidir si una diferencia es real o puede ser casualidad. El valor $p$ **no** es la probabilidad de que $H_0$ sea cierta.'
+  - tipo: grafico
+    titulo: El valor p es un área
+    texto: 'Bajo $H_0$, el estadístico $z$ es normal estándar. El área sombreada es una de las dos colas; el valor $p$ bilateral es el doble.'
+    x: [-4, 4]
+    y: [-0.03, 0.45]
+    parametros:
+      - {nombre: zo, etiqueta: 'z (observado)', min: 0, max: 3.8, paso: 0.02, valor: 1.5}
+    animar: zo
+    funciones:
+      - {expr: 'exp(-x^2/2) / sqrt(2*pi)', etiqueta: 'N(0, 1) bajo H₀'}
+    area: {funcion: 0, desde: 'zo', hasta: '4'}
+    puntos:
+      - {x: 'zo', y: '0'}
+      - {x: '-zo', y: '0'}
+    formula: '\text{valor } p = 2\big(1 - \Phi([[zo]])\big) = [[= 2*(1 - phi(zo)) | 4]]'
+    consigna: 'El valor $p$ baja de 0,05 justo cuando $z$ pasa 1,96: es el mismo umbral que el del intervalo de 95 %. Un test y un intervalo son dos caras de la misma cuenta.'
+  - tipo: tabla
+    titulo: Los dos errores posibles
+    columnas: ['', '$H_0$ es cierta', '$H_0$ es falsa']
+    filas:
+      - ['Rechazo $H_0$', '**error de tipo I** (falso positivo), probabilidad $\alpha$', 'acierto (la **potencia** del test)']
+      - ['No rechazo $H_0$', 'acierto', '**error de tipo II** (falso negativo), probabilidad $\beta$']
+  - tipo: codigo
+    titulo: Cobertura de los intervalos y un test A/B
+    texto: 'Simulamos 1000 estudios, cada uno con su intervalo de 95 %, y contamos cuántos atrapan a la media verdadera. Después, un test A/B de dos proporciones.'
+    codigo: |
+      import numpy as np
+      from statistics import NormalDist
+
+      rng = np.random.default_rng(7)
+      mu, sigma, n = 50, 10, 25
+      muestras = rng.normal(mu, sigma, size=(1000, n))
+      medias = muestras.mean(axis=1)
+      margen = 1.96 * sigma / np.sqrt(n)
+      atrapan = (medias - margen <= mu) & (mu <= medias + margen)
+      print("intervalos que contienen a μ:", atrapan.mean())
+
+      # Test A/B: ¿la versión B convierte más?
+      ka, na = 120, 2400        # A: 5,0 %
+      kb, nb = 156, 2400        # B: 6,5 %
+      pa, pb = ka / na, kb / nb
+      p = (ka + kb) / (na + nb)                     # proporción combinada (bajo H0)
+      ee = np.sqrt(p * (1 - p) * (1 / na + 1 / nb))
+      z = (pb - pa) / ee
+      valor_p = 2 * (1 - NormalDist().cdf(abs(z)))
+      print("z =", round(z, 3), " valor p =", round(valor_p, 4))
+    consigna: 'La primera línea da cerca de 0,95: eso es exactamente lo que promete el 95 %. En el test A/B, ¿la diferencia de 1,5 puntos es significativa con $\alpha = 0{,}05$?'
+ejemplo_vida:
+  titulo: ¿El dado está cargado?
+  texto: 'Tirás un dado 120 veces y el 6 sale 30 veces (esperabas 20). Bajo $H_0$ (dado justo), la cantidad de seis tiene media 20 y desvío $\sqrt{120 \cdot \frac{1}{6} \cdot \frac{5}{6}} \approx 4{,}08$.'
+  calculo: 'z = \frac{30 - 20}{4{,}08} \approx 2{,}45 \qquad \text{valor } p \approx 2(1 - 0{,}9929) = 0{,}014 < 0{,}05 \Rightarrow \text{hay evidencia de que está cargado}'
+ejemplo_empresa:
+  titulo: Comparar dos modelos
+  texto: 'Un modelo nuevo acierta 912 de 1000 casos de prueba y el viejo, 895. Antes de reemplazarlo, conviene ver si la diferencia puede ser casualidad. Con un test de dos proporciones, el valor $p$ es grande: con estos datos, la mejora no está demostrada.'
+  calculo: 'z = \frac{0{,}912 - 0{,}895}{\sqrt{0{,}9035 \cdot 0{,}0965 \cdot \frac{2}{1000}}} \approx 1{,}29 \qquad \text{valor } p \approx 0{,}20'
+errores_comunes:
+  - error: 'Decir «hay un 95 % de probabilidad de que $\mu$ esté en $[48;\ 52]$».'
+    correccion: 'En el enfoque clásico $\mu$ es fija: el 95 % es la frecuencia con que el **método** acierta. (Un intervalo bayesiano sí se interpreta así, pero se calcula con una posterior.)'
+  - error: 'Interpretar el valor $p$ como la probabilidad de que $H_0$ sea cierta.'
+    correccion: 'Es la probabilidad de datos tan extremos **suponiendo** $H_0$. Son cosas distintas, como $P(A \mid B)$ y $P(B \mid A)$.'
+  - error: 'Concluir que «no hay efecto» porque no se rechazó $H_0$.'
+    correccion: 'No rechazar puede deberse a pocos datos (poca potencia). «No encontré evidencia» no es «encontré que no hay».'
+  - error: 'Probar muchas hipótesis y reportar solo las que dieron $p < 0{,}05$.'
+    correccion: 'Con 20 tests sin ningún efecto real, en promedio uno da significativo por azar. Hay que corregir por comparaciones múltiples.'
+resumen:
+  - 'Intervalo: $\bar{x} \pm z^*\sigma/\sqrt{n}$; proporción: $\hat{p} \pm z^*\sqrt{\hat{p}(1 - \hat{p})/n}$.'
+  - '$z^* = 1{,}96$ para 95 %. El 95 % describe al método, no a un intervalo concreto.'
+  - 'Test: $z = (\bar{x} - \mu_0)/(\sigma/\sqrt{n})$; valor $p = 2(1 - \Phi(|z|))$.'
+  - 'Si valor $p < \alpha$, se rechaza $H_0$.'
+  - 'Error tipo I: rechazar una $H_0$ cierta ($\alpha$). Tipo II: no rechazar una falsa ($\beta$).'
+items_opcion_multiple:
+  - id: it-01
+    pregunta: 'Si con los mismos datos pasás de un intervalo de 95 % a uno de 99 %, el intervalo'
+    opciones:
+      - {id: a, texto: 'se ensancha'}
+      - {id: b, texto: 'se angosta', por_que: 'Para estar más seguro de atrapar a $\mu$ hace falta una red más grande.'}
+      - {id: c, texto: 'no cambia', por_que: 'Cambia $z^*$: de 1,96 a 2,576.'}
+      - {id: d, texto: 'se corre a la derecha', por_que: 'El centro sigue siendo $\bar{x}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Más confianza exige más margen.'
+  - id: it-02
+    pregunta: 'Un valor $p$ de 0,03 significa que'
+    opciones:
+      - {id: a, texto: 'si $H_0$ fuera cierta, un resultado tan extremo saldría el 3 % de las veces'}
+      - {id: b, texto: 'hay un 3 % de probabilidad de que $H_0$ sea cierta', por_que: 'Es la confusión más común: el valor $p$ supone $H_0$.'}
+      - {id: c, texto: 'hay un 97 % de probabilidad de que el efecto sea real', por_que: 'El valor $p$ no da probabilidades sobre las hipótesis.'}
+      - {id: d, texto: 'el efecto es del 3 %', por_que: 'El valor $p$ no mide el tamaño del efecto.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es una probabilidad sobre los datos, calculada suponiendo $H_0$.'
+  - id: it-03
+    pregunta: 'Para reducir a la mitad el margen de error de una encuesta hay que'
+    opciones:
+      - {id: a, texto: 'multiplicar por 4 el tamaño de la muestra'}
+      - {id: b, texto: 'duplicar la muestra', por_que: 'El margen va como $1/\sqrt{n}$.'}
+      - {id: c, texto: 'bajar la confianza a la mitad', por_que: 'Eso cambia el significado del intervalo, y no lo reduce a la mitad.'}
+      - {id: d, texto: 'es imposible', por_que: 'Con más datos se logra.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\sqrt{4n} = 2\sqrt{n}$.'
+  - id: it-04
+    pregunta: 'Un test rechaza $H_0$ cuando en realidad era cierta. Es un'
+    opciones:
+      - {id: a, texto: 'error de tipo I'}
+      - {id: b, texto: 'error de tipo II', por_que: 'Ese es no rechazar una $H_0$ falsa.'}
+      - {id: c, texto: 'acierto', por_que: 'Rechazar una hipótesis verdadera es un error.'}
+      - {id: d, texto: 'valor $p$', por_que: 'El valor $p$ es un número, no un tipo de error.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Un falso positivo. Su probabilidad es el nivel $\alpha$ que elegiste.'
+  - id: it-05
+    pregunta: 'El intervalo de 95 % para una diferencia de medias es $[-0{,}4;\ 2{,}1]$. Con $\alpha = 0{,}05$, el test de «diferencia = 0»'
+    opciones:
+      - {id: a, texto: 'no rechaza $H_0$'}
+      - {id: b, texto: 'rechaza $H_0$', por_que: 'El 0 está dentro del intervalo: es un valor compatible con los datos.'}
+      - {id: c, texto: 'no se puede saber', por_que: 'El intervalo de 95 % y el test con $\alpha = 0{,}05$ son equivalentes.'}
+      - {id: d, texto: 'da valor $p$ = 0', por_que: 'Un valor $p$ de 0 haría falta un resultado infinitamente extremo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Se rechaza exactamente cuando el valor de $H_0$ queda fuera del intervalo.'
+ejercicios:
+  - id: it-ic-media
+    enunciado: 'Una muestra de $n = [[n]]$ baterías dura en promedio $\bar{x} = [[xb]]$ horas. Si el desvío es $\sigma = [[s]]$ horas, calculá el intervalo de confianza del 95 % para la duración media.'
+    parametros:
+      n: {valores: [16, 25, 36, 49, 64, 100]}
+      xb: {valores: [40, 48, 52, 60]}
+      s: {valores: [4, 5, 6, 8, 10]}
+    derivados:
+      ee: s / sqrt(n)
+      m: 1.96*ee
+    respuestas:
+      - {nombre: inf, etiqueta: 'Extremo inferior', expr: xb - m}
+      - {nombre: sup, etiqueta: 'Extremo superior', expr: xb + m}
+    pistas:
+      - 'Error estándar $\frac{[[s]]}{\sqrt{[[n]]}} = [[= round(ee, 4)]]$ y margen $1{,}96 \cdot \operatorname{EE}$.'
+    solucion:
+      - texto: Error estándar.
+        formula: '\operatorname{EE} = \frac{[[s]]}{\sqrt{[[n]]}} = [[= round(ee, 4)]]'
+      - texto: Margen de error.
+        formula: '1{,}96 \cdot [[= round(ee, 4)]] \approx [[= round(m, 3)]]'
+      - texto: Intervalo.
+        formula: '[[xb]] \pm [[= round(m, 3)]] = [[[= round(xb - m, 3)]];\ [[= round(xb + m, 3)]]]'
+    paso_clave: '$\bar{x} \pm 1{,}96\,\sigma/\sqrt{n}$.'
+  - id: it-ic-proporcion
+    enunciado: 'En una muestra de $[[n]]$ usuarios, $[[k]]$ usan la app todos los días. Calculá el intervalo de 95 % para la proporción.'
+    parametros:
+      n: {valores: [100, 400, 625, 900]}
+      f: {valores: [0.2, 0.3, 0.4, 0.5, 0.6, 0.7]}
+    derivados:
+      k: n*f
+      ee: sqrt(f*(1 - f)/n)
+    respuestas:
+      - {nombre: inf, etiqueta: 'Extremo inferior', expr: f - 1.96*ee}
+      - {nombre: sup, etiqueta: 'Extremo superior', expr: f + 1.96*ee}
+    pistas:
+      - '$\hat{p} = [[f]]$ y $\operatorname{EE} = \sqrt{\hat{p}(1 - \hat{p})/n}$.'
+    solucion:
+      - texto: Proporción y error estándar.
+        formula: '\hat{p} = \frac{[[k]]}{[[n]]} = [[f]] \qquad \operatorname{EE} = \sqrt{\frac{[[f]] \cdot [[= 1 - f]]}{[[n]]}} \approx [[= round(ee, 4)]]'
+      - texto: Intervalo.
+        formula: '[[f]] \pm 1{,}96 \cdot [[= round(ee, 4)]] = [[[= round(f - 1.96*ee, 4)]];\ [[= round(f + 1.96*ee, 4)]]]'
+    paso_clave: 'Proporción: $\hat{p} \pm 1{,}96\sqrt{\hat{p}(1 - \hat{p})/n}$.'
+  - id: it-z-test
+    enunciado: 'Una máquina debería llenar botellas con $\mu_0 = [[m0]]$ ml (desvío $\sigma = [[s]]$ ml). En una muestra de $[[n]]$ botellas el promedio fue $[[xb]]$ ml. Calculá $z$ y el valor $p$ bilateral. Con $\alpha = 0{,}05$, ¿se rechaza $H_0: \mu = [[m0]]$?'
+    parametros:
+      m0: {valores: [500, 750, 1000]}
+      s: {valores: [4, 6, 10]}
+      n: {valores: [16, 25, 36, 100]}
+      z: {valores: [-2.5, -2, -1.5, -1, 1, 1.5, 2, 2.5, 3]}
+    derivados:
+      ee: s / sqrt(n)
+      xb: m0 + z*ee
+      pv: 2*(1 - phi(abs(z)))
+      dec: "'se rechaza' if pv < 0.05 else 'no se rechaza'"
+    condicion: den(xb*10) == 1
+    respuestas:
+      - {nombre: z, etiqueta: '$z$', expr: z}
+      - {nombre: pv, etiqueta: 'Valor $p$', expr: pv}
+      - {nombre: dec, etiqueta: 'Decisión', expr: dec, formato: opcion, opciones: ['se rechaza', 'no se rechaza']}
+    pistas:
+      - 'Error estándar: $\frac{[[s]]}{\sqrt{[[n]]}} = [[ee]]$.'
+    solucion:
+      - texto: Estadístico.
+        formula: 'z = \frac{[[xb]] - [[m0]]}{[[ee]]} = [[z]]'
+      - texto: Valor $p$ bilateral.
+        formula: '2\big(1 - \Phi([[= abs(z)]])\big) \approx [[= round(pv, 4)]]'
+      - texto: 'Como el valor $p$ es [[= "menor" if pv < 0.05 else "mayor"]] que 0,05, **[[dec]]** $H_0$.'
+    paso_clave: '$z$ = distancia a $\mu_0$ en errores estándar; valor $p$ = las dos colas.'
+  - id: it-ab
+    enunciado: 'En un test A/B, la versión A tuvo $[[ka]]$ compras en $[[n]]$ visitas y la B, $[[kb]]$ en $[[n]]$. Calculá la proporción combinada y el estadístico $z$ para $H_0$: «las dos convierten igual».'
+    parametros:
+      n: {valores: [1000, 2000, 5000]}
+      fa: {valores: [0.04, 0.05, 0.1]}
+      d: {valores: [0.005, 0.01, 0.015, 0.02]}
+    derivados:
+      ka: n*fa
+      kb: n*(fa + d)
+      p: (ka + kb) / (2*n)
+      ee: sqrt(p*(1 - p)*2/n)
+      zz: (kb/n - ka/n) / ee
+    condicion: den(ka) == 1 and den(kb) == 1
+    respuestas:
+      - {nombre: p, etiqueta: 'Proporción combinada', expr: p}
+      - {nombre: z, etiqueta: '$z$', expr: zz}
+    pistas:
+      - 'Proporción combinada: todas las compras sobre todas las visitas. $\operatorname{EE} = \sqrt{\hat{p}(1 - \hat{p})\left(\frac{1}{n_A} + \frac{1}{n_B}\right)}$.'
+    solucion:
+      - texto: Proporciones.
+        formula: '\hat{p}_A = [[= ka/n]] \qquad \hat{p}_B = [[= kb/n]] \qquad \hat{p} = \frac{[[ka]] + [[kb]]}{[[= 2*n]]} = [[p]]'
+      - texto: Error estándar de la diferencia.
+        formula: '\operatorname{EE} = \sqrt{[[p]] \cdot [[= 1 - p]] \cdot \frac{2}{[[n]]}} \approx [[= round(ee, 5)]]'
+      - texto: Estadístico.
+        formula: 'z = \frac{[[= kb/n]] - [[= ka/n]]}{[[= round(ee, 5)]]} \approx [[= round(zz, 3)]]'
+      - texto: 'Valor $p \approx [[= round(2*(1 - phi(zz)), 4)]]$: [[= "la diferencia es significativa con α = 0,05" if 2*(1 - phi(zz)) < 0.05 else "con α = 0,05 la diferencia podría ser casualidad"]].'
+    paso_clave: 'Bajo $H_0$ se usa la proporción combinada para el error estándar.'
+  - id: it-tamano
+    enunciado: 'Querés estimar una media con un margen de error de a lo sumo $[[e]]$ al 95 %. Si $\sigma = [[s]]$, ¿cuántos datos necesitás como mínimo?'
+    parametros:
+      s: {valores: [5, 10, 15, 20]}
+      e: {valores: [1, 2, 2.5]}
+    respuestas:
+      - {nombre: n, etiqueta: 'Tamaño mínimo', expr: ceil((1.96*s/e)**2), formato: entero}
+    pistas:
+      - 'Despejá $n$ de $1{,}96\,\frac{[[s]]}{\sqrt{n}} \leq [[e]]$.'
+    solucion:
+      - texto: Despejo.
+        formula: '\sqrt{n} \geq \frac{1{,}96 \cdot [[s]]}{[[e]]} = [[= round(1.96*s/e, 3)]] \;\Rightarrow\; n \geq [[= round((1.96*s/e)**2, 2)]]'
+      - texto: 'Redondeo para arriba: $n = [[= ceil((1.96*s/e)**2)]]$.'
+    paso_clave: '$n \geq (z^*\sigma / E)^2$, redondeado para arriba.'
+  - id: it-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      xb, sigma, n = [[xb]], [[s]], [[n]]
+      margen = 1.96 * sigma / np.sqrt(n)
+      print(round(xb - margen, 2))
+      print(round(xb + margen, 2))
+      ```
+    parametros:
+      xb: {valores: [20, 50, 75]}
+      s: {valores: [5, 10]}
+      n: {valores: [25, 100, 400]}
+    respuestas:
+      - {nombre: inf, etiqueta: 'Primera línea', expr: 'round(xb - 1.96*s/sqrt(n), 2)'}
+      - {nombre: sup, etiqueta: 'Segunda línea', expr: 'round(xb + 1.96*s/sqrt(n), 2)'}
+    pistas:
+      - '$\frac{[[s]]}{\sqrt{[[n]]}} = [[= s/sqrt(n)]]$.'
+    solucion:
+      - texto: 'Margen: $1{,}96 \cdot [[= s/sqrt(n)]] = [[= 1.96*s/sqrt(n)]]$.'
+      - texto: 'Intervalo: $[[[= xb - 1.96*s/sqrt(n)]];\ [[= xb + 1.96*s/sqrt(n)]]]$.'
+    paso_clave: 'Es la fórmula del intervalo, escrita en Python.'
+ejercicios_papel:
+  - id: it-papel-encuesta
+    enunciado: |
+      Una consultora quiere publicar «el porcentaje de votos de un candidato, con un margen de error de ±$[[e]]$ puntos al 95 %».
+
+      1. Explicá por qué el peor caso es $\hat{p} = 0{,}5$ (dibujá $p(1 - p)$).
+      2. Con $\hat{p} = 0{,}5$, planteá $1{,}96\sqrt{\frac{0{,}25}{n}} \leq [[= e/100]]$.
+      3. Despejá $n$ y redondeá para arriba.
+      4. Escribí en una oración qué significa el «95 %» para un lector no especialista.
+
+      ¿Cuántas personas hay que encuestar como mínimo?
+    parametros:
+      e: {valores: [2, 3, 4, 5]}
+    respuestas:
+      - {nombre: n, etiqueta: 'Tamaño mínimo', expr: ceil((1.96*0.5/(e/100))**2), formato: entero}
+    pistas:
+      - '$\sqrt{n} \geq \frac{1{,}96 \cdot 0{,}5}{[[= e/100]]}$.'
+    solucion:
+      - texto: '$p(1 - p)$ es una parábola con máximo $0{,}25$ en $p = 0{,}5$: ese es el caso de mayor margen.'
+      - texto: '$\sqrt{n} \geq \frac{0{,}98}{[[= e/100]]} = [[= round(0.98/(e/100), 2)]]$, así que $n \geq [[= round((0.98/(e/100))**2, 1)]]$ y $n = [[= ceil((1.96*0.5/(e/100))**2)]]$.'
+      - texto: '«Si hiciéramos muchas encuestas así, en 95 de cada 100 el resultado quedaría a menos de $[[e]]$ puntos del valor real».'
+    paso_clave: 'Peor caso $p = 0{,}5$; $n \geq (z^* \cdot 0{,}5 / E)^2$.'

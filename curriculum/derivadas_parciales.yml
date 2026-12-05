@@ -1,0 +1,339 @@
+id: derivadas_parciales
+titulo: Derivadas parciales
+objetivos:
+  - Entender una derivada parcial como la pendiente de un corte de la superficie.
+  - Calcular $\frac{\partial f}{\partial x}$ y $\frac{\partial f}{\partial y}$ tratando la otra variable como constante.
+  - Evaluar derivadas parciales en un punto.
+  - Derivar el error de un modelo respecto de cada parámetro.
+intuicion: |
+  En una montaña, «¿cuánto sube el terreno?» depende de **hacia dónde** caminás. Las derivadas parciales responden la pregunta en las dos direcciones más simples:
+
+  - $\frac{\partial f}{\partial x}$: caminás **solo hacia el este** (cambia $x$, $y$ queda quieta). ¿Cuánto sube $f$ por cada paso?
+  - $\frac{\partial f}{\partial y}$: caminás **solo hacia el norte** (cambia $y$, $x$ queda quieta).
+
+  Si $y$ queda quieta, $f(x, y)$ se vuelve una función de **una** variable: el corte de la superficie a lo largo de esa dirección. Su derivada común es la derivada parcial. Por eso no hay reglas nuevas: se deriva como siempre, **tratando la otra variable como un número fijo**.
+
+  En ML, cada derivada parcial del error dice cómo cambia el error si movés **un solo** parámetro. Con eso se sabe en qué dirección ajustar cada uno.
+bloques:
+  - tipo: formula
+    titulo: La derivada parcial respecto de x
+    latex: '\frac{\partial f}{\partial \ca{x}}(x, y) = \lim_{h \to 0} \frac{f(\ca{x + h}, \cb{y}) - f(x, \cb{y})}{h}'
+    lectura: '«derivada parcial de f respecto de x»: el símbolo ∂ se lee «de» o «parcial».'
+    partes:
+      - {simbolo: '\partial', significado: 'Una «d» redondeada. Avisa que la función tiene varias variables y se deriva respecto de una sola.'}
+      - {simbolo: 'x + h', color: a, significado: 'Solo se mueve $x$.'}
+      - {simbolo: 'y', color: b, significado: '$y$ no cambia: en esta cuenta es una constante.'}
+    cuando: 'para medir cómo cambia $f$ si solo cambia $x$. También se escribe $f_x$. Para $y$ es lo mismo cambiando los papeles: $\frac{\partial f}{\partial y}$ o $f_y$.'
+  - tipo: campo
+    titulo: El corte en la dirección de x
+    texto: 'La superficie es $f(x, y) = 4 - \frac{x^2}{2} - y^2 + \frac{xy}{2}$, una colina. La línea naranja es el corte con $y$ fija: ahí $f$ depende solo de $x$. La recta punteada es la tangente de ese corte.'
+    expr: '4 - x^2/2 - y^2 + x*y/2'
+    x: [-2.5, 2.5]
+    y: [-2.5, 2.5]
+    vista3d: true
+    niveles: 14
+    parametros:
+      - {nombre: a, etiqueta: 'x', min: -2.5, max: 2.5, paso: 0.1, valor: -1.2}
+      - {nombre: b, etiqueta: 'y', min: -2.5, max: 2.5, paso: 0.1, valor: 1}
+    animar: a
+    punto: {x: a, y: b}
+    corte: x
+    formula: '\frac{\partial f}{\partial x}([[px]],\ [[py]]) = -x + \frac{y}{2} = [[fx|2]]'
+    consigna: 'Animá $x$: la tangente sube, se aplana y baja. Donde $\frac{\partial f}{\partial x} = 0$ el corte tiene su cima. Ahora mové $y$: el corte naranja se corre y la cima del corte también.'
+  - tipo: campo
+    titulo: El corte en la dirección de y
+    texto: 'La misma colina, pero ahora queda fija $x$ y se mueve $y$.'
+    expr: '4 - x^2/2 - y^2 + x*y/2'
+    x: [-2.5, 2.5]
+    y: [-2.5, 2.5]
+    vista3d: true
+    giro: 50
+    niveles: 14
+    parametros:
+      - {nombre: a, etiqueta: 'x', min: -2.5, max: 2.5, paso: 0.1, valor: 1}
+      - {nombre: b, etiqueta: 'y', min: -2.5, max: 2.5, paso: 0.1, valor: -1.5}
+    animar: b
+    punto: {x: a, y: b}
+    corte: y
+    formula: '\frac{\partial f}{\partial y}([[px]],\ [[py]]) = -2y + \frac{x}{2} = [[fy|2]]'
+    consigna: 'En la misma colina las dos derivadas parciales suelen ser distintas: subir hacia el este no cuesta lo mismo que hacia el norte.'
+  - tipo: grafico
+    titulo: El corte es una función de una variable
+    texto: 'Si fijás $y = c$, queda $g(x) = f(x, c) = 4 - \frac{x^2}{2} - c^2 + \frac{c}{2}x$: una parábola común. Su derivada común en $x = a$ es la derivada parcial.'
+    x: [-3, 3]
+    y: [-5, 5]
+    parametros:
+      - {nombre: c, etiqueta: 'c (el valor fijo de y)', min: -2, max: 2, paso: 0.1, valor: 1}
+      - {nombre: a, etiqueta: 'a (dónde derivo)', min: -2.5, max: 2.5, paso: 0.1, valor: -1.2}
+    animar: c
+    funciones:
+      - {expr: '4 - x^2/2 - c^2 + c*x/2', etiqueta: 'g(x) = f(x, c)'}
+    tangente: {funcion: 0, en: 'a'}
+    formula: 'g''([[a]]) = -[[a]] + \frac{[[c]]}{2} = [[pendiente|2]] = \frac{\partial f}{\partial x}([[a]],\ [[c]])'
+    consigna: 'Animá $c$: cada valor de $y$ da una parábola distinta, y la pendiente en el mismo $x$ cambia. Por eso $\frac{\partial f}{\partial x}$ depende de $x$ **y** de $y$.'
+  - tipo: ejemplo_resuelto
+    titulo: Calcular las dos derivadas parciales
+    enunciado: 'Para $f(x, y) = x^2 y + 3y^2$, calculá $f_x$ y $f_y$, y evaluálas en $(1;\ 2)$.'
+    pasos:
+      - texto: 'Respecto de $x$: $y$ es una constante. $x^2 y$ es «una constante por $x^2$» y $3y^2$ es una constante sola.'
+        formula: '\frac{\partial f}{\partial x} = \ca{2x}\,y + \ca{0} = 2xy'
+        por_que: 'La derivada de una constante es 0, aunque esté escrita con letras.'
+      - texto: 'Respecto de $y$: ahora $x$ es la constante. $x^2 y$ es «una constante por $y$».'
+        formula: '\frac{\partial f}{\partial y} = x^2 \cdot \cb{1} + \cb{6y} = x^2 + 6y'
+      - texto: 'Evalúo en $x = 1$, $y = 2$.'
+        formula: 'f_x(1, 2) = 2 \cdot 1 \cdot 2 = 4 \qquad f_y(1, 2) = 1 + 12 = 13'
+    resultado: 'En $(1;\ 2)$, $f$ sube 4 por unidad hacia el este y 13 por unidad hacia el norte.'
+  - tipo: tabla
+    titulo: Derivar respecto de x, con y como constante
+    columnas: ['Función', '$\partial / \partial x$', '$\partial / \partial y$', 'Idea']
+    filas:
+      - ['$5y$', '$0$', '$5$', 'sin $x$: para $x$ es una constante']
+      - ['$x y^3$', '$y^3$', '$3xy^2$', 'constante por la variable']
+      - ['$x^2 + y^2$', '$2x$', '$2y$', 'cada término por su lado']
+      - ['$e^{xy}$', '$y\,e^{xy}$', '$x\,e^{xy}$', 'regla de la cadena: derivada de $xy$ respecto de $x$ es $y$']
+      - ['$\ln(x^2 + y^2)$', '$\frac{2x}{x^2 + y^2}$', '$\frac{2y}{x^2 + y^2}$', 'regla de la cadena con $\ln$']
+      - ['$(wx + b - y)^2$ (en $w$)', '—', '—', '$\partial / \partial w = 2(wx + b - y)\,x$']
+    nota: 'Todas las reglas de derivación siguen valiendo; lo único nuevo es decidir qué letras son constantes.'
+  - tipo: ejemplo_resuelto
+    titulo: El error de un modelo, derivado por cada parámetro
+    enunciado: 'Con un dato $(x;\ y) = (2;\ 5)$ y el modelo $\hat{y} = wx + b$, el error es $L(w, b) = (2w + b - 5)^2$. Calculá $\frac{\partial L}{\partial w}$ y $\frac{\partial L}{\partial b}$ en $w = 1$, $b = 0$.'
+    pasos:
+      - texto: 'Regla de la cadena: afuera hay un cuadrado; adentro, $2w + b - 5$.'
+        formula: '\frac{\partial L}{\partial w} = 2(2w + b - 5) \cdot \ca{2} \qquad \frac{\partial L}{\partial b} = 2(2w + b - 5) \cdot \cb{1}'
+        por_que: 'La derivada de lo de adentro respecto de $w$ es 2 (el dato $x$); respecto de $b$ es 1.'
+      - texto: 'En $w = 1$, $b = 0$ el error del modelo es $2 + 0 - 5 = -3$.'
+        formula: '\frac{\partial L}{\partial w} = 2 \cdot (-3) \cdot 2 = -12 \qquad \frac{\partial L}{\partial b} = 2 \cdot (-3) = -6'
+      - texto: 'Las dos son negativas: si aumento $w$ o $b$, el error baja.'
+        por_que: 'El modelo predice 2 y el dato es 5: hay que subir la predicción.'
+    resultado: '$\frac{\partial L}{\partial w} = -12$ y $\frac{\partial L}{\partial b} = -6$. Mover $w$ ayuda el doble que mover $b$ (porque $x = 2$).'
+  - tipo: texto
+    titulo: Derivadas segundas
+    texto: |
+      Cada derivada parcial es otra función de $x$ e $y$, y se puede volver a derivar. Hay cuatro derivadas segundas: $f_{xx}$, $f_{yy}$ y las **cruzadas** $f_{xy}$ (primero $x$, después $y$) y $f_{yx}$.
+
+      Para $f = x^2 y + 3y^2$: $f_x = 2xy$, así que $f_{xx} = 2y$ y $f_{xy} = 2x$. Y $f_y = x^2 + 6y$, así que $f_{yx} = 2x$ y $f_{yy} = 6$.
+
+      Las dos cruzadas dieron lo mismo. No es casualidad: para las funciones que vamos a usar, **el orden no importa** (teorema de Schwarz). Estas cuatro derivadas forman el **hessiano**, que mide la curvatura (más adelante, en su propia unidad).
+  - tipo: codigo
+    titulo: Derivadas parciales numéricas
+    texto: 'La computadora puede aproximar una derivada parcial moviendo **una** variable un poquito, igual que en la definición.'
+    codigo: |
+      def f(x, y):
+          return x**2 * y + 3 * y**2
+
+      h = 0.0001
+      x, y = 1, 2
+      dfdx = (f(x + h, y) - f(x, y)) / h   # solo se mueve x
+      dfdy = (f(x, y + h) - f(x, y)) / h   # solo se mueve y
+      print(round(dfdx, 3), round(dfdy, 3))
+    consigna: 'Seguí el paso a paso: en `dfdx` cambia solo el primer argumento. Da casi 4 y casi 13, como en el ejemplo. Probá achicar `h`.'
+ejemplo_vida:
+  titulo: Pintar una pared
+  texto: 'El costo de pintar una pared de largo $\ell$ y alto $a$ es $C = 1500\,\ell a$ pesos (1500 pesos por metro cuadrado). Si la pared mide 4 m por 2,5 m, $\frac{\partial C}{\partial \ell} = 1500\,a$ dice cuánto aumenta el costo por cada metro más de largo, con el alto fijo.'
+  calculo: '\frac{\partial C}{\partial \ell} = 1500 \cdot 2{,}5 = 3750 \text{ pesos por metro} \qquad \frac{\partial C}{\partial a} = 1500 \cdot 4 = 6000 \text{ pesos por metro}'
+ejemplo_empresa:
+  titulo: Demanda con un competidor
+  texto: 'Las ventas semanales dependen del precio propio $p$ y del precio del competidor $q$: $V(p, q) = 2000 - 30p + 12q$. Las derivadas parciales separan los dos efectos: subir el precio propio en 1 hace perder 30 ventas; que el competidor suba el suyo en 1 hace ganar 12.'
+  calculo: '\frac{\partial V}{\partial p} = -30 \qquad \frac{\partial V}{\partial q} = 12'
+errores_comunes:
+  - error: 'Derivar también la variable que tenía que quedar fija.'
+    correccion: 'En $\frac{\partial}{\partial x}(x^2 y)$, $y$ es un número: el resultado es $2xy$, no $2xy + x^2$.'
+  - error: 'Pensar que un término sin $x$ «desaparece» siempre.'
+    correccion: 'Desaparece solo al derivar respecto de $x$. En $\frac{\partial}{\partial y}$ el término $3y^2$ da $6y$.'
+  - error: 'Olvidar la regla de la cadena dentro de un cuadrado o una exponencial.'
+    correccion: '$\frac{\partial}{\partial w}(wx + b - y)^2 = 2(wx + b - y) \cdot x$: falta multiplicar por la derivada de lo de adentro.'
+  - error: 'Creer que $f_x$ es un número fijo.'
+    correccion: 'En general $f_x$ es una función de $x$ **y** de $y$: cambia de punto a punto. Hay que evaluarla.'
+resumen:
+  - '$\frac{\partial f}{\partial x}$: cuánto cambia $f$ si solo se mueve $x$.'
+  - 'Es la pendiente del corte de la superficie con $y$ fija.'
+  - 'Se calcula con las reglas de siempre, tratando la otra variable como constante.'
+  - 'Las derivadas cruzadas $f_{xy}$ y $f_{yx}$ coinciden.'
+  - 'En ML: $\frac{\partial L}{\partial w}$ dice cómo cambia el error al mover el parámetro $w$.'
+items_opcion_multiple:
+  - id: dp-01
+    pregunta: '¿Cuánto vale $\frac{\partial}{\partial x}\left(x^3 y^2\right)$?'
+    opciones:
+      - {id: a, texto: '$3x^2 y^2$'}
+      - {id: b, texto: '$3x^2 \cdot 2y$', por_que: 'Derivaste también $y^2$, pero respecto de $x$ es una constante.'}
+      - {id: c, texto: '$2x^3 y$', por_que: 'Eso es la derivada respecto de $y$.'}
+      - {id: d, texto: '$3x^2$', por_que: 'La constante $y^2$ multiplica: no desaparece.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$y^2$ es una constante que multiplica a $x^3$.'
+  - id: dp-02
+    pregunta: 'Si $f(x, y) = 5x + 7$, ¿cuánto vale $\frac{\partial f}{\partial y}$?'
+    opciones:
+      - {id: a, texto: '5', por_que: 'Eso es $\frac{\partial f}{\partial x}$.'}
+      - {id: b, texto: '7', por_que: 'La derivada de una constante es 0.'}
+      - {id: c, texto: '0'}
+      - {id: d, texto: 'no existe', por_que: 'Existe: $f$ no depende de $y$, así que no cambia al mover $y$.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Moviendo solo $y$, $f$ no cambia.'
+  - id: dp-03
+    pregunta: 'Geométricamente, $\frac{\partial f}{\partial x}(a, b)$ es'
+    opciones:
+      - {id: a, texto: 'la altura de la superficie en $(a, b)$', por_que: 'Eso es $f(a, b)$.'}
+      - {id: b, texto: 'la pendiente del corte de la superficie con $y = b$, en $x = a$'}
+      - {id: c, texto: 'la pendiente máxima en $(a, b)$', por_que: 'Esa es la norma del gradiente (próxima unidad).'}
+      - {id: d, texto: 'el área bajo la superficie', por_que: 'Eso sería una integral.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Se fija $y$ y se mira la curva que queda.'
+  - id: dp-04
+    pregunta: 'Para $L(w, b) = (3w + b - 1)^2$, ¿cuánto vale $\frac{\partial L}{\partial w}$?'
+    opciones:
+      - {id: a, texto: '$2(3w + b - 1)$', por_que: 'Falta multiplicar por la derivada de lo de adentro respecto de $w$, que es 3.'}
+      - {id: b, texto: '$6(3w + b - 1)$'}
+      - {id: c, texto: '$2(3w + b - 1) \cdot 3w$', por_que: 'La derivada de $3w$ es 3, no $3w$.'}
+      - {id: d, texto: '$3$', por_que: 'Esa es solo la derivada de lo de adentro.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$2(3w + b - 1) \cdot 3 = 6(3w + b - 1)$.'
+  - id: dp-05
+    pregunta: 'Si $f_x(2, 1) = -3$, al aumentar un poco $x$ desde $(2, 1)$ con $y$ fija, $f$'
+    opciones:
+      - {id: a, texto: 'aumenta', por_que: 'La derivada es negativa.'}
+      - {id: b, texto: 'disminuye, unas 3 veces lo que aumentó $x$'}
+      - {id: c, texto: 'vale $-3$', por_que: '$-3$ es la pendiente, no el valor de $f$.'}
+      - {id: d, texto: 'no cambia', por_que: 'Solo no cambiaría si la derivada fuera 0.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Cerca del punto, $\Delta f \approx f_x \, \Delta x = -3\,\Delta x$.'
+ejercicios:
+  - id: dp-cuadratica
+    enunciado: 'Para $f(x, y) = [[a|coef]]x^2 [[b|scoef]]xy [[c|scoef]]y^2$, calculá $\frac{\partial f}{\partial x}$ y $\frac{\partial f}{\partial y}$ en el punto $([[p]];\ [[q]])$.'
+    parametros:
+      a: {valores: [-3, -2, -1, 1, 2, 3]}
+      b: {min: -4, max: 4, excluir: [0]}
+      c: {valores: [-3, -2, -1, 1, 2, 3]}
+      p: {min: -3, max: 3}
+      q: {min: -3, max: 3}
+    derivados:
+      fx: 2*a*p + b*q
+      fy: b*p + 2*c*q
+    respuestas:
+      - {nombre: fx, etiqueta: '$f_x([[p]], [[q]])$', expr: fx, formato: entero}
+      - {nombre: fy, etiqueta: '$f_y([[p]], [[q]])$', expr: fy, formato: entero}
+    pistas:
+      - 'Para $f_x$, $y$ es una constante: $[[b|coef]]xy$ es «$[[b]]y$ por $x$».'
+      - '$f_x = [[= 2*a|coef]]x [[b|scoef]]y$ y $f_y = [[b|coef]]x [[= 2*c|scoef]]y$.'
+    solucion:
+      - texto: Derivo respecto de cada variable.
+        formula: 'f_x = [[= 2*a|coef]]x [[b|scoef]]y \qquad f_y = [[b|coef]]x [[= 2*c|scoef]]y'
+      - texto: 'Evalúo en $x = [[p]]$, $y = [[q]]$.'
+        formula: 'f_x = [[= 2*a]] \cdot ([[p]]) + ([[b]]) \cdot ([[q]]) = [[fx]] \qquad f_y = [[b]] \cdot ([[p]]) + ([[= 2*c]]) \cdot ([[q]]) = [[fy]]'
+    paso_clave: 'Cada término se deriva por separado, con la otra variable como número fijo.'
+  - id: dp-monomio
+    enunciado: 'Para $f(x, y) = [[k|coef]]x^{[[m]]} y^{[[n]]}$, calculá $f_x$ y $f_y$ en $(1;\ [[q]])$.'
+    parametros:
+      k: {valores: [-3, -2, 1, 2, 3, 4]}
+      m: {min: 2, max: 4}
+      n: {min: 2, max: 3}
+      q: {valores: [-2, -1, 2]}
+    derivados:
+      fx: k*m*q**n
+      fy: k*n*q**(n - 1)
+    respuestas:
+      - {nombre: fx, etiqueta: '$f_x(1, [[q]])$', expr: fx, formato: entero}
+      - {nombre: fy, etiqueta: '$f_y(1, [[q]])$', expr: fy, formato: entero}
+    pistas:
+      - 'Respecto de $x$, $[[k|coef]]y^{[[n]]}$ es una constante que multiplica a $x^{[[m]]}$.'
+    solucion:
+      - texto: Derivo.
+        formula: 'f_x = [[= k*m]]\,x^{[[= m - 1]]} y^{[[n]]} \qquad f_y = [[= k*n]]\,x^{[[m]]} y^{[[= n - 1]]}'
+      - texto: 'En $x = 1$ las potencias de $x$ valen 1.'
+        formula: 'f_x(1, [[q]]) = [[= k*m]] \cdot ([[q]])^{[[n]]} = [[fx]] \qquad f_y(1, [[q]]) = [[= k*n]] \cdot ([[q]])^{[[= n - 1]]} = [[fy]]'
+    paso_clave: 'Regla de la potencia en una variable; la otra potencia viaja como constante.'
+  - id: dp-error
+    enunciado: 'Con el dato $(x;\ y) = ([[x]];\ [[y]])$ y el modelo $\hat{y} = wx + b$, el error es $L(w, b) = (wx + b - y)^2$. Calculá $\frac{\partial L}{\partial w}$ y $\frac{\partial L}{\partial b}$ en $w = [[w]]$, $b = [[b]]$.'
+    parametros:
+      x: {min: -3, max: 4, excluir: [0]}
+      y: {min: -5, max: 8}
+      w: {min: -2, max: 3}
+      b: {min: -3, max: 3}
+    derivados:
+      e: w*x + b - y
+    condicion: e != 0
+    respuestas:
+      - {nombre: dw, etiqueta: '$\partial L / \partial w$', expr: 2*e*x, formato: entero}
+      - {nombre: db, etiqueta: '$\partial L / \partial b$', expr: 2*e, formato: entero}
+    pistas:
+      - 'Primero calculá el error del modelo: $e = wx + b - y$.'
+      - '$\frac{\partial L}{\partial w} = 2e \cdot x$ y $\frac{\partial L}{\partial b} = 2e \cdot 1$.'
+    solucion:
+      - texto: Error del modelo en ese dato.
+        formula: 'e = [[w]] \cdot ([[x]]) + ([[b]]) - ([[y]]) = [[e]]'
+      - texto: Regla de la cadena.
+        formula: '\frac{\partial L}{\partial w} = 2 \cdot ([[e]]) \cdot ([[x]]) = [[= 2*e*x]] \qquad \frac{\partial L}{\partial b} = 2 \cdot ([[e]]) = [[= 2*e]]'
+    paso_clave: 'La derivada de lo de adentro respecto de $w$ es el dato $x$; respecto de $b$ es 1.'
+  - id: dp-cadena
+    enunciado: 'Para $f(x, y) = ([[a|coef]]x [[b|scoef]]y)^2$, calculá $f_x$ y $f_y$ en $([[p]];\ [[q]])$.'
+    parametros:
+      a: {valores: [-3, -2, -1, 1, 2, 3]}
+      b: {valores: [-3, -2, -1, 1, 2, 3]}
+      p: {min: -2, max: 3}
+      q: {min: -2, max: 3}
+    derivados:
+      u: a*p + b*q
+    condicion: u != 0
+    respuestas:
+      - {nombre: fx, etiqueta: '$f_x$', expr: 2*u*a, formato: entero}
+      - {nombre: fy, etiqueta: '$f_y$', expr: 2*u*b, formato: entero}
+    pistas:
+      - 'Regla de la cadena: $2(\ldots) \cdot$ (derivada de lo de adentro).'
+    solucion:
+      - texto: 'Lo de adentro en el punto vale $[[a]] \cdot ([[p]]) + ([[b]]) \cdot ([[q]]) = [[u]]$.'
+      - texto: Regla de la cadena.
+        formula: 'f_x = 2 \cdot [[u]] \cdot ([[a]]) = [[= 2*u*a]] \qquad f_y = 2 \cdot [[u]] \cdot ([[b]]) = [[= 2*u*b]]'
+    paso_clave: 'Lo de adentro derivado respecto de $x$ da el coeficiente de $x$; respecto de $y$, el de $y$.'
+  - id: dp-numerico
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (La derivada numérica coincide con la exacta hasta el redondeo.)
+
+      ```python
+      def f(x, y):
+          return [[a]] * x**2 + [[b]] * x * y
+
+      h = 0.00001
+      x, y = [[p]], [[q]]
+      dfdx = (f(x + h, y) - f(x - h, y)) / (2 * h)
+      print(round(dfdx))
+      ```
+    parametros:
+      a: {min: 1, max: 4}
+      b: {min: -3, max: 3, excluir: [0]}
+      p: {min: -3, max: 3}
+      q: {min: -3, max: 3}
+    respuestas:
+      - {nombre: d, etiqueta: 'Lo que imprime', expr: 2*a*p + b*q, formato: entero}
+    pistas:
+      - 'El programa aproxima $\frac{\partial f}{\partial x}$: mueve solo $x$ hacia los dos lados.'
+      - '$f_x = [[= 2*a]]x [[b|scoef]]y$.'
+    solucion:
+      - texto: Derivada exacta.
+        formula: 'f_x = [[= 2*a]]x [[b|scoef]]y'
+      - texto: Evalúo.
+        formula: 'f_x([[p]], [[q]]) = [[= 2*a]] \cdot ([[p]]) + ([[b]]) \cdot ([[q]]) = [[= 2*a*p + b*q]]'
+    paso_clave: 'Mover solo $x$ y medir el cambio de $f$ es, literalmente, la definición de derivada parcial.'
+ejercicios_papel:
+  - id: dp-papel-costo
+    enunciado: |
+      Una caja sin tapa tiene base cuadrada de lado $x$ y altura $y$ (en metros). El material de la base cuesta [[pb]] pesos por m² y el de los costados [[pc]] pesos por m².
+
+      1. Escribí el costo $C(x, y)$ (la base tiene área $x^2$ y los cuatro costados, $4xy$).
+      2. Calculá $\frac{\partial C}{\partial x}$ y $\frac{\partial C}{\partial y}$.
+      3. Evaluá las dos en $x = 2$, $y = 1$ e interpretalas con una oración cada una.
+      4. Si pudieras agrandar un poquito el lado o la altura, ¿qué encarece más la caja en ese punto?
+
+      Escribí $\frac{\partial C}{\partial x}(2, 1)$.
+    parametros:
+      pb: {valores: [10, 20, 30, 40]}
+      pc: {valores: [5, 10, 15]}
+    respuestas:
+      - {nombre: d, etiqueta: '$\partial C / \partial x \,(2, 1)$', expr: 4*pb + 4*pc}
+    pistas:
+      - '$C(x, y) = [[pb]]x^2 + [[pc]] \cdot 4xy$.'
+    solucion:
+      - texto: '$C(x, y) = [[pb]]x^2 + [[= 4*pc]]xy$.'
+      - texto: '$C_x = [[= 2*pb]]x + [[= 4*pc]]y$ y $C_y = [[= 4*pc]]x$.'
+      - texto: '$C_x(2, 1) = [[= 4*pb + 4*pc]]$ pesos por metro de lado; $C_y(2, 1) = [[= 8*pc]]$ pesos por metro de altura.'
+      - texto: 'Encarece más el que tenga la derivada parcial mayor.'
+    paso_clave: 'Cada derivada parcial mide el efecto de cambiar una sola medida.'

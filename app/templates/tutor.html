@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Preguntar · {{ unidad.titulo }}{% endblock %}
+{% block contenido %}
+  {% include "_cabecera.html" %}
+
+  <section class="bloque">
+    <h2>Preguntale al tutor</h2>
+    {% if not ia %}
+      <p class="aviso">El tutor IA no está configurado. Completá <code>OPENROUTER_API_KEY</code> y <code>OPENROUTER_TUTOR_MODEL</code> en el archivo <code>.env</code> y reiniciá la aplicación.</p>
+    {% else %}
+      <p>Preguntá lo que no te cierre, aunque te parezca básico. Algunas ideas:</p>
+      <ul class="sugerencias">
+        {% for s in ["No entiendo para qué sirve esto. ¿Me das un ejemplo cotidiano?",
+                     "¿Me explicás de nuevo la fórmula, más despacio?",
+                     "¿Cuál es el error más común en este tema y cómo lo evito?",
+                     "Inventame un ejercicio fácil para practicar y no me digas la respuesta."] %}
+          <li><a href="/unidad/{{ unidad_mapa.id }}/tutor?pregunta={{ s | urlencode }}#pregunta">{{ s }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if error %}<p class="aviso">{{ error }}</p>{% endif %}
+    <form method="post" action="/unidad/{{ unidad_mapa.id }}/tutor" class="form-pregunta">
+      <label for="pregunta">Tu pregunta</label>
+      <textarea id="pregunta" name="pregunta" rows="4" maxlength="1500" {% if not ia %}disabled{% endif %}>{{ pregunta }}</textarea>
+      <button type="submit" class="boton" {% if not ia %}disabled{% endif %}>Preguntar</button>
+    </form>
+  </section>
+
+  {% if consultas %}
+    <section class="bloque">
+      <h2>Lo que ya preguntaste</h2>
+      {% for c in consultas %}
+        <article class="consulta">
+          <p class="consulta-pregunta"><span class="etiqueta">Vos</span> {{ c.pregunta }}</p>
+          <div class="consulta-respuesta"><span class="etiqueta">Tutor</span> {{ c.respuesta | md }}</div>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+{% endblock %}

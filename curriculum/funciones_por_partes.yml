@@ -1,0 +1,260 @@
+id: funciones_por_partes
+titulo: Funciones por partes, valor absoluto y parte entera
+objetivos:
+  - Leer y evaluar una función definida por partes, eligiendo bien el tramo.
+  - Graficar cada tramo con sus bordes (punto lleno o vacío) y reconocer saltos.
+  - Escribir el valor absoluto como función por partes.
+  - Usar la parte entera para modelar tarifas «por hora o fracción».
+intuicion: |
+  Muchas reglas de la vida cambian según el caso: «hasta 2 km el taxi cobra la bajada de bandera; después, tanto por km», «el impuesto es 0 hasta cierto sueldo y crece después», «el estacionamiento cobra por hora **o fracción**».
+
+  Una función **por partes** tiene una fórmula distinta en cada tramo del eje $x$:
+
+  $$f(x) = \begin{cases} 2x + 1 & \text{si } x < 1 \\ 5 - x & \text{si } x \ge 1 \end{cases}$$
+
+  Para calcular $f(3)$, primero se pregunta **en qué tramo está el 3** ($3 \ge 1$, el segundo) y recién ahí se usa esa fórmula: $f(3) = 5 - 3 = 2$.
+bloques:
+  - tipo: grafico
+    titulo: Dos tramos que se pegan o no
+    x: [-4, 6]
+    y: [-6, 10]
+    funciones:
+      - {expr: '2*x + 1', etiqueta: 'primer tramo: 2x + 1', hasta: c}
+      - {expr: 'b - x', etiqueta: 'segundo tramo: b − x', desde: c}
+    verticales:
+      - {x: c, etiqueta: 'x = c'}
+    parametros:
+      - {nombre: c, etiqueta: 'c (dónde cambia)', min: -2, max: 4, paso: 0.5, valor: 1}
+      - {nombre: b, etiqueta: 'b', min: -2, max: 10, paso: 0.5, valor: 6}
+    puntos:
+      - {x: c, y: '2*c + 1', hueco: true}
+      - {x: c, y: 'b - c', etiqueta: '(c; f(c))'}
+    formula: 'f(x) = \begin{cases} 2x + 1 & x < [[c]] \\ [[b]] - x & x \ge [[c]] \end{cases} \qquad \text{salto} = [[= b - c]] - [[= 2*c + 1]] = [[= b - 3*c - 1]]'
+    consigna: 'El punto lleno pertenece al tramo con $\ge$; el vacío marca hasta dónde llega el otro tramo sin incluir el borde. Mové $b$ hasta que el salto sea 0: ahí los tramos se pegan y la función es **continua**.'
+  - tipo: grafico
+    titulo: 'El valor absoluto, por partes'
+    x: [-6, 6]
+    y: [-4, 8]
+    funciones:
+      - {expr: 'abs(x - h) + k', etiqueta: 'f(x) = |x − h| + k'}
+    parametros:
+      - {nombre: h, etiqueta: 'h', min: -3, max: 3, paso: 0.5, valor: 1}
+      - {nombre: k, etiqueta: 'k', min: -3, max: 3, paso: 0.5, valor: 1}
+    puntos:
+      - {x: h, y: k, etiqueta: 'vértice'}
+    formula: '|x [[= -h | signo]]| [[k | signo]] = \begin{cases} -(x [[= -h | signo]]) [[k | signo]] & x < [[h]] \\ \phantom{-}(x [[= -h | signo]]) [[k | signo]] & x \ge [[h]] \end{cases}'
+    consigna: 'A la izquierda del vértice, lo de adentro es negativo y el valor absoluto le cambia el signo: por eso la recta baja. A la derecha queda igual y la recta sube. Son dos rectas de pendientes $-1$ y $1$.'
+  - tipo: grafico
+    titulo: 'La parte entera: escalones'
+    x: [-3, 4]
+    y: [-4, 4]
+    funciones:
+      - {expr: 'floor(x)', etiqueta: '⌊x⌋', discontinua: true}
+    parametros:
+      - {nombre: c, etiqueta: 'x', min: -2.75, max: 3.75, paso: 0.25, valor: 1.5}
+    puntos:
+      - {x: '-3', y: '-3'}
+      - {x: '-2', y: '-3', hueco: true}
+      - {x: '-2', y: '-2'}
+      - {x: '-1', y: '-2', hueco: true}
+      - {x: '-1', y: '-1'}
+      - {x: '0', y: '-1', hueco: true}
+      - {x: '0', y: '0'}
+      - {x: '1', y: '0', hueco: true}
+      - {x: '1', y: '1'}
+      - {x: '2', y: '1', hueco: true}
+      - {x: '2', y: '2'}
+      - {x: '3', y: '2', hueco: true}
+      - {x: '3', y: '3'}
+      - {x: c, y: 'floor(c)', etiqueta: 'P'}
+    formula: '\lfloor [[c]] \rfloor = [[= floor(c)]]'
+    consigna: '$\lfloor x \rfloor$ es el entero más grande que no se pasa de $x$: «redondear para abajo». Ojo con los negativos: $\lfloor -1{,}5 \rfloor = -2$, porque $-1$ se pasa.'
+  - tipo: ejemplo_resuelto
+    titulo: Estacionamiento por hora o fracción
+    enunciado: 'Un estacionamiento cobra 1500 pesos la primera hora (o fracción) y 900 cada hora o fracción siguiente. ¿Cuánto se paga por 3 horas y 10 minutos?'
+    pasos:
+      - texto: 'Pasado la primera hora quedan 2 h 10 min. «Hora o fracción» significa redondear **para arriba**: se cobran 3 horas extra.'
+        formula: '\lceil 2{,}17 \rceil = 3'
+        por_que: 'El techo $\lceil x \rceil$ es el entero más chico que no queda por debajo de $x$. Es el «redondear para arriba» de las tarifas.'
+      - texto: Sumo la primera hora y las extra.
+        formula: '1500 + 3 \cdot 900 = 4200'
+    resultado: 'Se pagan 4200 pesos. El gráfico de esta tarifa es una escalera: se mantiene plano y salta cada hora.'
+ejemplo_vida:
+  titulo: El plan del celular
+  texto: 'Un plan cobra 8000 pesos por mes e incluye 5 GB; cada GB extra cuesta 1200. El costo es una función por partes del consumo $g$:'
+  calculo: 'C(g) = \begin{cases} 8000 & 0 \le g \le 5 \\ 8000 + 1200(g - 5) & g > 5 \end{cases}'
+ejemplo_empresa:
+  titulo: Impuestos por tramos
+  texto: 'Muchos impuestos son por tramos: hasta un monto no se paga nada, y sobre lo que excede se paga un porcentaje que crece por escalones. Cada tramo se cobra solo sobre su parte. Con 0 % hasta 500 000 y 10 % sobre el excedente, un ingreso de 800 000 paga:'
+  calculo: '0{,}10 \cdot (800\,000 - 500\,000) = 30\,000'
+errores_comunes:
+  - error: 'Usar la fórmula equivocada porque el número «se parece» a un tramo.'
+    correccion: 'Antes de calcular, compará $x$ con los bordes: ¿es menor, mayor o igual? El borde va en el tramo que tiene el $\le$ o $\ge$.'
+  - error: 'Dibujar cada tramo como una recta entera.'
+    correccion: 'Cada fórmula vale solo en su tramo: el resto de esa recta no forma parte del gráfico.'
+  - error: 'Calcular $\lfloor -2{,}3 \rfloor = -2$.'
+    correccion: '$-2$ es **mayor** que $-2{,}3$: se pasa. El entero de abajo es $-3$.'
+  - error: 'Cobrar 2 horas por 2 h 10 min en una tarifa «por hora o fracción».'
+    correccion: 'La fracción se cobra como hora entera: son 3.'
+resumen:
+  - 'Una función por partes usa una fórmula distinta en cada tramo de $x$.'
+  - 'Para evaluar: primero el tramo, después la fórmula.'
+  - 'En los bordes: punto lleno donde está el $\le$ o $\ge$; vacío donde no. Si los tramos no se pegan, hay un salto.'
+  - '$|x - h|$ es $-(x - h)$ a la izquierda de $h$ y $(x - h)$ a la derecha.'
+  - '$\lfloor x \rfloor$ redondea para abajo y $\lceil x \rceil$ para arriba; sus gráficos son escaleras.'
+items_opcion_multiple:
+  - id: fpp-01
+    pregunta: 'Si $f(x) = \begin{cases} x^2 & x < 2 \\ 3x - 1 & x \ge 2 \end{cases}$, ¿cuánto vale $f(2)$?'
+    opciones:
+      - {id: a, texto: '4', por_que: 'Usaste $x^2$, pero el 2 cae en el tramo $x \ge 2$.'}
+      - {id: b, texto: '5'}
+      - {id: c, texto: '9', por_que: 'Sumaste las dos fórmulas.'}
+      - {id: d, texto: 'No existe', por_que: 'Sí existe: el borde pertenece al segundo tramo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$2 \ge 2$: segundo tramo, $3 \cdot 2 - 1 = 5$.'
+  - id: fpp-02
+    pregunta: '¿Cuánto es $\lfloor -3{,}2 \rfloor$?'
+    opciones:
+      - {id: a, texto: '$-3$', por_que: '$-3$ es mayor que $-3{,}2$: se pasa.'}
+      - {id: b, texto: '$-4$'}
+      - {id: c, texto: '$-3{,}2$', por_que: 'La parte entera siempre da un entero.'}
+      - {id: d, texto: '$3$', por_que: 'La parte entera no cambia el signo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'El entero más grande que no se pasa de $-3{,}2$ es $-4$.'
+  - id: fpp-03
+    pregunta: '¿Cómo se escribe $|x - 4|$ para $x < 4$?'
+    opciones:
+      - {id: a, texto: '$x - 4$', por_que: 'Para $x < 4$ eso es negativo, y un valor absoluto nunca lo es.'}
+      - {id: b, texto: '$4 - x$'}
+      - {id: c, texto: '$x + 4$', por_que: 'Probá con $x = 0$: $|0 - 4| = 4$ y $0 + 4 = 4$… pero con $x = 1$ da 5 en vez de 3.'}
+      - {id: d, texto: '$-x - 4$', por_que: 'Le cambiaste el signo solo a la $x$; hay que cambiárselo a todo: $-(x - 4)$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Si $x < 4$, $x - 4 < 0$ y $|x - 4| = -(x - 4) = 4 - x$.'
+  - id: fpp-04
+    pregunta: 'Con la tarifa «1500 la primera hora y 900 cada hora o fracción siguiente», ¿cuánto se paga por 1 hora y 5 minutos?'
+    opciones:
+      - {id: a, texto: '1500', por_que: 'Los 5 minutos extra son una fracción de hora y se cobran.'}
+      - {id: b, texto: '2400'}
+      - {id: c, texto: '1575', por_que: 'No se cobra proporcional: la fracción vale una hora entera.'}
+      - {id: d, texto: '3000', por_que: 'La segunda hora tiene otro precio: 900.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$1500 + 1 \cdot 900 = 2400$.'
+  - id: fpp-05
+    pregunta: '¿Para qué valor de $b$ es continua $f(x) = \begin{cases} x + 3 & x < 1 \\ b - x & x \ge 1 \end{cases}$?'
+    opciones:
+      - {id: a, texto: '$b = 4$', por_que: 'Con $b = 4$, $f(1) = 3$, pero el primer tramo llega a 4.'}
+      - {id: b, texto: '$b = 5$'}
+      - {id: c, texto: '$b = 3$', por_que: 'Igualaste las ordenadas al origen; hay que igualar en el borde $x = 1$.'}
+      - {id: d, texto: 'Ninguno', por_que: 'Sí hay uno: el que hace que los dos tramos lleguen al mismo valor en 1.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'En $x = 1$: $1 + 3 = 4$ y $b - 1 = 4 \Rightarrow b = 5$.'
+ejercicios:
+  - id: fpp-evaluar
+    enunciado: 'Si $f(x) = \begin{cases} [[= a | coef]]x [[b | signo]] & \text{si } x < [[c]] \\ [[= d | coef]]x [[e | signo]] & \text{si } x \ge [[c]] \end{cases}$, ¿cuánto vale $f([[k]])$?'
+    parametros:
+      a: {valores: [-3, -2, -1, 2, 3]}
+      b: {valores: [-4, -1, 2, 5]}
+      d: {valores: [-2, 1, 2, 4]}
+      e: {valores: [-6, -3, 1, 3]}
+      c: {min: -2, max: 3}
+      j: {valores: [-3, -2, -1, 0, 0, 1, 2, 3]}
+    derivados:
+      k: c + j
+    respuestas:
+      - {nombre: v, etiqueta: 'f(k)', expr: 'a * k + b if k < c else d * k + e', formato: entero}
+    pistas:
+      - '¿El [[k]] es menor que [[c]], o mayor o igual?'
+    solucion:
+      - texto: 'Como $[[k]] [[= "<" if k < c else "\\ge"]] [[c]]$, uso el [[= "primer" if k < c else "segundo"]] tramo.'
+      - formula: 'f([[k]]) = [[= (a if k < c else d)]] \cdot ([[k]]) [[= (b if k < c else e) | signo]] = [[= a * k + b if k < c else d * k + e]]'
+    paso_clave: 'Primero el tramo, después la fórmula.'
+  - id: fpp-continua
+    enunciado: '¿Qué valor tiene que tener $b$ para que $f(x) = \begin{cases} [[= m | coef]]x [[n | signo]] & \text{si } x < [[c]] \\ x^2 + b & \text{si } x \ge [[c]] \end{cases}$ no tenga salto?'
+    parametros:
+      m: {valores: [-3, -2, 2, 3, 4]}
+      n: {valores: [-5, -2, 1, 3, 6]}
+      c: {valores: [-2, -1, 1, 2, 3]}
+    respuestas:
+      - {nombre: b, etiqueta: 'b', expr: m * c + n - c * c, formato: entero}
+    pistas:
+      - 'Los dos tramos tienen que llegar al mismo valor en $x = [[c]]$.'
+    solucion:
+      - texto: 'Primer tramo en el borde:'
+        formula: '[[m]] \cdot ([[c]]) [[n | signo]] = [[= m * c + n]]'
+      - texto: 'Segundo tramo en el borde:'
+        formula: '([[c]])^2 + b = [[= c * c]] + b'
+      - texto: Igualo.
+        formula: '[[= c * c]] + b = [[= m * c + n]] \Rightarrow b = [[= m * c + n - c * c]]'
+    paso_clave: 'Sin salto: los tramos coinciden en el borde.'
+  - id: fpp-piso
+    enunciado: '¿Cuánto vale $\lfloor [[x]] \rfloor$?'
+    parametros:
+      x: {valores: [-4.7, -3.2, -2.5, -1.9, -0.4, 0.6, 1.5, 2.99, 3.01, 5.8]}
+    respuestas:
+      - {nombre: v, etiqueta: 'Parte entera', expr: floor(x), formato: entero}
+    pistas:
+      - 'Ubicá [[x]] en la recta: ¿entre qué dos enteros está? La parte entera es el de la izquierda.'
+    solucion:
+      - texto: '$[[x]]$ está entre $[[= floor(x)]]$ y $[[= floor(x) + 1]]$; el de la izquierda es $[[= floor(x)]]$.'
+    paso_clave: 'Siempre el entero de la izquierda, también con negativos.'
+  - id: fpp-estacionamiento
+    enunciado: 'Un estacionamiento cobra [[p]] pesos la primera hora (o fracción) y [[q]] por cada hora o fracción siguiente. ¿Cuánto se paga por [[h]] h [[m]] min?'
+    parametros:
+      p: {valores: [1200, 1500, 2000]}
+      q: {valores: [600, 800, 900, 1000]}
+      h: {min: 1, max: 5}
+      m: {valores: [5, 15, 20, 30, 45, 50]}
+    respuestas:
+      - {nombre: c, etiqueta: 'Pesos', expr: p + q * ceil((60 * h + m - 60) / 60), formato: entero}
+    pistas:
+      - 'Después de la primera hora quedan [[= h - 1]] h [[m]] min. ¿Cuántas horas o fracciones son?'
+    solucion:
+      - texto: 'Horas extra a cobrar (redondeando para arriba):'
+        formula: '\left\lceil [[= h - 1]] + \frac{[[m]]}{60} \right\rceil = [[= ceil((60 * h + m - 60) / 60)]]'
+      - formula: '[[p]] + [[= ceil((60 * h + m - 60) / 60)]] \cdot [[q]] = [[= p + q * ceil((60 * h + m - 60) / 60)]]'
+    paso_clave: '«O fracción» es redondear para arriba.'
+  - id: fpp-impuesto
+    enunciado: 'Un impuesto no cobra nada hasta [[A]] pesos, cobra el [[t1]] % de lo que está entre [[A]] y [[B]], y el [[t2]] % de lo que supera [[B]]. ¿Cuánto paga alguien que gana [[I]] pesos?'
+    parametros:
+      A: {valores: [300000, 400000, 500000]}
+      d: {valores: [200000, 300000]}
+      t1: {valores: [10, 15]}
+      t2: {valores: [20, 25, 30]}
+      I: {valores: [350000, 450000, 650000, 800000, 900000, 1000000]}
+    derivados:
+      B: A + d
+    respuestas:
+      - {nombre: c, etiqueta: 'Impuesto', expr: 't1 / 100 * max(0, min(I, B) - A) + t2 / 100 * max(0, I - B)', formato: entero}
+    pistas:
+      - 'Partí el ingreso en tramos: hasta [[A]], de [[A]] a [[B]], y lo que pasa de [[B]]. Cada tramo paga su porcentaje.'
+    solucion:
+      - texto: 'Tramo del [[t1]] %:'
+        formula: '[[= t1 / 100]] \cdot [[= max(0, min(I, B) - A)]] = [[= t1 / 100 * max(0, min(I, B) - A)]]'
+      - texto: 'Tramo del [[t2]] %:'
+        formula: '[[= t2 / 100]] \cdot [[= max(0, I - B)]] = [[= t2 / 100 * max(0, I - B)]]'
+      - texto: 'Total: [[= t1 / 100 * max(0, min(I, B) - A) + t2 / 100 * max(0, I - B)]] pesos.'
+    paso_clave: 'Cada porcentaje se aplica solo a su tramo.'
+ejercicios_papel:
+  - id: fpp-papel-celular
+    enunciado: |
+      Un plan de celular cuesta [[F]] pesos por mes e incluye [[G]] GB. Cada GB extra (o fracción) cuesta [[x]] pesos.
+
+      1. Escribí el costo $C(g)$ como función por partes del consumo $g$ (en GB).
+      2. Armá una tabla para $g = 0, 2, [[G]], [[= G + 1]], [[= G + 2]], [[= G + 5]]$.
+      3. Graficá en papel cuadriculado: un tramo plano y después una escalera. Marcá con cuidado los puntos llenos y vacíos.
+      4. Otro plan cuesta [[= F + 3 * x]] fijos con [[= G + 5]] GB incluidos. ¿Desde cuántos GB conviene?
+
+      ¿Cuánto cuesta el primer plan si se usan [[g]] GB?
+    parametros:
+      F: {valores: [6000, 8000, 10000]}
+      G: {valores: [3, 4, 5]}
+      x: {valores: [900, 1200, 1500]}
+      g: {valores: [2.5, 4.5, 6.2, 7.5, 8.3]}
+    respuestas:
+      - {nombre: c, etiqueta: 'Costo', expr: 'F + x * max(0, ceil(g - G))', formato: entero}
+    pistas:
+      - 'Si $g \le [[G]]$, se paga solo el abono. Si no, se cobran $\lceil g - [[G]] \rceil$ GB extra.'
+    solucion:
+      - texto: 'GB extra a cobrar: $\max(0;\ \lceil [[g]] - [[G]] \rceil) = [[= max(0, ceil(g - G))]]$.'
+      - formula: 'C([[g]]) = [[F]] + [[= max(0, ceil(g - G))]] \cdot [[x]] = [[= F + x * max(0, ceil(g - G))]]'
+    paso_clave: 'Abono fijo más el tramo extra, redondeado para arriba.'

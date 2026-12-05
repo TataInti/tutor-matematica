@@ -1,0 +1,323 @@
+id: jacobiano
+titulo: Matriz jacobiana
+objetivos:
+  - Reconocer funciones con varias entradas y varias salidas, como una capa de una red neuronal.
+  - Armar la matriz jacobiana con las derivadas parciales de cada salida.
+  - Usar el jacobiano para aproximar una función cerca de un punto.
+  - Interpretar el determinante del jacobiano como cuánto se estiran las áreas.
+intuicion: |
+  El gradiente sirve cuando la función devuelve **un** número. Pero muchas funciones devuelven **varios**: una capa de una red neuronal recibe un vector y devuelve otro vector; pasar de coordenadas polares a cartesianas toma $(r, \theta)$ y devuelve $(x, y)$.
+
+  Para una función así, cada salida tiene su propio gradiente. Si los apilás como **filas** de una matriz, obtenés la **matriz jacobiana** $J$.
+
+  ¿Para qué sirve? Si mirás una función suave con una lupa muy potente, cerca de un punto se ve como una **transformación lineal**: una matriz. Esa matriz es el jacobiano. Por eso todo lo que sabés de matrices (qué hacen con los vectores, el determinante) se aplica a funciones curvas, al menos de cerca. Y es la pieza central de la regla de la cadena con la que se entrenan las redes neuronales.
+bloques:
+  - tipo: formula
+    titulo: La matriz jacobiana
+    latex: 'J_F = \begin{pmatrix} \ca{\dfrac{\partial F_1}{\partial x}} & \ca{\dfrac{\partial F_1}{\partial y}} \\[8pt] \cb{\dfrac{\partial F_2}{\partial x}} & \cb{\dfrac{\partial F_2}{\partial y}} \end{pmatrix}'
+    lectura: '«el jacobiano de F»: una fila por cada salida, una columna por cada entrada.'
+    partes:
+      - {simbolo: 'F = (F_1, F_2)', significado: 'Una función con dos salidas. Cada $F_i$ es una función común de $x$ e $y$.'}
+      - {simbolo: 'fila 1', color: a, significado: 'El gradiente de la primera salida, $\nabla F_1$, acostado.'}
+      - {simbolo: 'fila 2', color: b, significado: 'El gradiente de la segunda salida, $\nabla F_2$.'}
+    cuando: 'para una función $F: \mathbb{R}^n \to \mathbb{R}^m$ ($n$ entradas, $m$ salidas). El jacobiano es de $m \times n$: tantas filas como salidas y tantas columnas como entradas.'
+  - tipo: ejemplo_resuelto
+    titulo: Calcular un jacobiano
+    enunciado: 'Calculá el jacobiano de $F(x, y) = (x^2 - y,\ xy)$ en el punto $(1;\ 1)$.'
+    pasos:
+      - texto: 'Primera salida: $F_1 = x^2 - y$.'
+        formula: '\frac{\partial F_1}{\partial x} = 2x \qquad \frac{\partial F_1}{\partial y} = -1'
+      - texto: 'Segunda salida: $F_2 = xy$.'
+        formula: '\frac{\partial F_2}{\partial x} = y \qquad \frac{\partial F_2}{\partial y} = x'
+      - texto: Armo la matriz y evalúo en $(1;\ 1)$.
+        formula: 'J_F(x, y) = \begin{pmatrix} 2x & -1 \\ y & x \end{pmatrix} \qquad J_F(1, 1) = \begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix}'
+    resultado: 'Cerca de $(1;\ 1)$, $F$ se comporta como la matriz $\begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix}$.'
+  - tipo: vectores
+    titulo: De cerca, la función es esta matriz
+    texto: 'Esta es la transformación lineal del jacobiano anterior, $J_F(1, 1)$. Un cuadradito muy chico alrededor de $(1;\ 1)$ se transforma, por $F$, en (casi) este paralelogramo, solo que más chiquito.'
+    modo: transformacion
+    matriz: [[2, -1], [1, 1]]
+    rango: 4
+    numpy: true
+    consigna: 'Apretá «Ver la transformación». El área del cuadradito se multiplica por $\det J = 2 \cdot 1 - (-1) \cdot 1 = 3$: cerca de $(1;\ 1)$, $F$ agranda las áreas 3 veces.'
+  - tipo: codigo
+    titulo: La función curva y su aproximación lineal
+    texto: 'El programa dibuja cómo $F(x, y) = (x^2 - y,\ xy)$ deforma una grilla (líneas curvas) y, en rojo, la imagen de un cuadradito alrededor de $(1;\ 1)$ junto con lo que predice el jacobiano (punteado).'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+      import matplotlib.pyplot as plt
+
+      def F(x, y):
+          return x**2 - y, x * y
+
+      t = np.linspace(0, 2, 100)
+      for c in np.arange(0, 2.01, 0.25):
+          plt.plot(*F(t, c + 0 * t), color="lightgray")   # línea y = c, transformada
+          plt.plot(*F(c + 0 * t, t), color="lightgray")   # línea x = c, transformada
+
+      # Un cuadradito de lado 0,2 alrededor de (1, 1) y su imagen exacta
+      s = np.linspace(0, 1, 50)
+      borde_x = np.concatenate([0.9 + 0.2 * s, 1.1 + 0 * s, 1.1 - 0.2 * s, 0.9 + 0 * s])
+      borde_y = np.concatenate([0.9 + 0 * s, 0.9 + 0.2 * s, 1.1 + 0 * s, 1.1 - 0.2 * s])
+      plt.plot(*F(borde_x, borde_y), color="red", label="F exacta")
+
+      # Lo que predice el jacobiano: F(p) + J @ (punto - p)
+      J = np.array([[2, -1], [1, 1]])
+      d = np.vstack([borde_x - 1, borde_y - 1])
+      aprox = np.array(F(1, 1)).reshape(2, 1) + J @ d
+      plt.plot(aprox[0], aprox[1], "k--", label="aproximación con J")
+      plt.legend()
+      plt.gca().set_aspect("equal")
+      plt.show()
+    consigna: 'El borde rojo y el punteado casi coinciden. Cambiá 0.2 por 1 (un cuadrado grande): la aproximación empeora. El jacobiano describe la función **de cerca**.'
+  - tipo: formula
+    titulo: La aproximación lineal
+    latex: 'F(\ca{p} + \cc{h}) \approx F(\ca{p}) + \cb{J_F(p)}\,\cc{h}'
+    lectura: '«F en un punto cercano es aproximadamente F en p más el jacobiano por el desplazamiento».'
+    partes:
+      - {simbolo: 'p', color: a, significado: 'El punto donde conocés todo: $F(p)$ y $J_F(p)$.'}
+      - {simbolo: 'h', color: c, significado: 'Un desplazamiento chico (un vector).'}
+      - {simbolo: 'J_F(p)\,h', color: b, significado: 'Matriz por vector: cuánto cambia cada salida. Es la versión con varias variables de $f''(a)\,h$.'}
+    cuando: 'para estimar la salida sin recalcular, o para entender cómo se propagan los cambios. Es exactamente lo que hace la retropropagación en una red, capa por capa.'
+  - tipo: ejemplo_resuelto
+    titulo: Aproximar con el jacobiano
+    enunciado: 'Con $F(x, y) = (x^2 - y,\ xy)$, estimá $F(1{,}1;\ 0{,}9)$ usando el jacobiano en $(1;\ 1)$.'
+    pasos:
+      - texto: 'Valor en el punto conocido.'
+        formula: 'F(1, 1) = (1 - 1,\ 1 \cdot 1) = (0;\ 1)'
+      - texto: 'Desplazamiento.'
+        formula: 'h = \begin{pmatrix} 0{,}1 \\ -0{,}1 \end{pmatrix}'
+      - texto: 'Jacobiano por desplazamiento.'
+        formula: '\begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix} \begin{pmatrix} 0{,}1 \\ -0{,}1 \end{pmatrix} = \begin{pmatrix} 0{,}3 \\ 0 \end{pmatrix}'
+      - texto: Sumo.
+        formula: 'F(1{,}1;\ 0{,}9) \approx (0{,}3;\ 1)'
+        por_que: 'El valor exacto es $(1{,}21 - 0{,}9;\ 0{,}99) = (0{,}31;\ 0{,}99)$. Muy cerca.'
+    resultado: '$F(1{,}1;\ 0{,}9) \approx (0{,}3;\ 1)$.'
+  - tipo: tabla
+    titulo: Jacobianos que conviene reconocer
+    columnas: ['Función', 'Jacobiano', 'Comentario']
+    filas:
+      - ['$f: \mathbb{R}^n \to \mathbb{R}$ (una salida)', 'una fila: $\nabla f$ acostado', 'el gradiente es un caso particular']
+      - ['$F(\mathbf{x}) = A\mathbf{x} + \mathbf{b}$', '$A$', 'una función lineal es su propio jacobiano, en todos los puntos']
+      - ['$F(x_1, x_2) = (x_1^2,\ x_2^2)$', '$\begin{pmatrix} 2x_1 & 0 \\ 0 & 2x_2 \end{pmatrix}$', 'función aplicada a cada componente por separado: diagonal']
+      - ['Capa de una red: $\mathbf{z} = W\mathbf{x} + \mathbf{b}$', '$W$ (respecto de $\mathbf{x}$)', 'de tamaño (salidas) × (entradas)']
+      - ['Polares: $(r\cos\theta,\ r\sin\theta)$', '$\begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta \end{pmatrix}$', 'determinante $r$: aparece al integrar en círculos']
+  - tipo: texto
+    titulo: El determinante del jacobiano
+    texto: |
+      Como en cualquier matriz, $|\det J_F(p)|$ dice cuánto se agrandan (o achican) las áreas cerca de $p$. Si vale 0, $F$ aplasta los alrededores de $p$ sobre una recta: ahí no se puede «deshacer» $F$.
+
+      En las polares $\det J = r$: un rectangulito de lados $\Delta r$ y $\Delta\theta$ se convierte en un pedacito de corona de área $r\,\Delta r\,\Delta\theta$. Lejos del centro, el mismo $\Delta\theta$ barre más área. Ese factor $r$ vuelve en las integrales múltiples.
+  - tipo: codigo
+    titulo: El jacobiano numérico
+    texto: 'Cada columna del jacobiano dice cómo cambian **todas** las salidas al mover **una** entrada.'
+    codigo: |
+      import numpy as np
+
+      def F(p):
+          x, y = p
+          return np.array([x**2 - y, x * y])
+
+      def jacobiano(F, p, h=1e-6):
+          columnas = []
+          for i in range(len(p)):
+              e = np.zeros(len(p))
+              e[i] = h
+              columnas.append((F(p + e) - F(p - e)) / (2 * h))
+          return np.column_stack(columnas)
+
+      J = jacobiano(F, np.array([1.0, 1.0]))
+      print(np.round(J, 4))
+      print(round(np.linalg.det(J), 4))
+    consigna: 'Seguí el paso a paso: la primera vuelta del `for` arma la columna de $x$ y la segunda, la de $y$. Da la matriz del ejemplo y determinante 3.'
+ejemplo_vida:
+  titulo: Un mapa del mundo
+  texto: 'Un mapa plano es una función que lleva (latitud, longitud) a (x, y) en el papel. Su jacobiano dice cómo se deforma cada zona: en la proyección de Mercator, cerca de los polos el determinante es enorme. Por eso Groenlandia parece tan grande como África, aunque es catorce veces más chica.'
+  calculo: '|\det J| \text{ grande} \Rightarrow \text{las áreas se ven agrandadas}'
+ejemplo_empresa:
+  titulo: Sensibilidad de varios indicadores
+  texto: 'Un tablero calcula ingreso y costo a partir del precio $p$ y del volumen $v$: $F(p, v) = (pv,\ 2000 + 3v)$. El jacobiano reúne en una tabla cómo responde cada indicador a cada palanca. Con $p = 50$ y $v = 400$:'
+  calculo: 'J = \begin{pmatrix} v & p \\ 0 & 3 \end{pmatrix} = \begin{pmatrix} 400 & 50 \\ 0 & 3 \end{pmatrix}'
+errores_comunes:
+  - error: 'Poner los gradientes como columnas en lugar de filas.'
+    correccion: 'Fila $i$ = derivadas de la salida $i$. Columna $j$ = derivadas respecto de la entrada $j$. Para $\mathbb{R}^3 \to \mathbb{R}^2$ el jacobiano es de $2 \times 3$.'
+  - error: 'Calcular el jacobiano y olvidarse de evaluarlo en el punto.'
+    correccion: 'Las entradas son funciones; la matriz que aproxima a $F$ cerca de $p$ es $J_F(p)$, con números.'
+  - error: 'Usar la aproximación lineal lejos del punto.'
+    correccion: 'Solo vale para desplazamientos chicos. Lejos, la curvatura de $F$ la arruina.'
+resumen:
+  - 'Para $F: \mathbb{R}^n \to \mathbb{R}^m$, el jacobiano es de $m \times n$.'
+  - 'Fila $i$: el gradiente de la salida $i$.'
+  - 'De cerca, $F(p + h) \approx F(p) + J_F(p)\,h$.'
+  - 'Una función lineal $A\mathbf{x} + \mathbf{b}$ tiene jacobiano $A$.'
+  - '$|\det J|$: cuánto se agrandan las áreas cerca del punto.'
+items_opcion_multiple:
+  - id: jc-01
+    pregunta: 'Una función $F: \mathbb{R}^3 \to \mathbb{R}^2$ tiene un jacobiano de tamaño'
+    opciones:
+      - {id: a, texto: '$3 \times 2$', por_que: 'Las filas son las salidas (2) y las columnas, las entradas (3).'}
+      - {id: b, texto: '$2 \times 3$'}
+      - {id: c, texto: '$2 \times 2$', por_que: 'Solo es cuadrado si hay tantas entradas como salidas.'}
+      - {id: d, texto: '$1 \times 6$', por_que: 'Es una matriz con una fila por salida.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '(salidas) × (entradas) = $2 \times 3$.'
+  - id: jc-02
+    pregunta: '¿Cuál es el jacobiano de $F(\mathbf{x}) = A\mathbf{x} + \mathbf{b}$?'
+    opciones:
+      - {id: a, texto: '$A$'}
+      - {id: b, texto: '$A^T$', por_que: 'La fila $i$ de $A$ ya son las derivadas de la salida $i$: no hay que trasponer.'}
+      - {id: c, texto: '$\mathbf{b}$', por_que: 'Un término constante tiene derivada 0.'}
+      - {id: d, texto: 'depende del punto', por_que: 'Para una función lineal es el mismo en todos lados.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La salida $i$ es $\sum_j a_{ij} x_j + b_i$: su derivada respecto de $x_j$ es $a_{ij}$.'
+  - id: jc-03
+    pregunta: 'Si $\det J_F(p) = 0$, cerca de $p$ la función $F$'
+    opciones:
+      - {id: a, texto: 'no cambia nada', por_que: 'Puede cambiar, pero aplasta las áreas.'}
+      - {id: b, texto: 'aplasta las áreas (las manda a casi cero): no se puede deshacer ahí'}
+      - {id: c, texto: 'duplica las áreas', por_que: 'Eso sería $|\det J| = 2$.'}
+      - {id: d, texto: 'no está definida', por_que: 'Está definida; lo que falla es que tenga inversa local.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Igual que una matriz con determinante 0.'
+  - id: jc-04
+    pregunta: 'Si $F(p) = (2;\ 5)$ y $J_F(p) = \begin{pmatrix} 1 & 3 \\ 0 & 2 \end{pmatrix}$, ¿cuánto vale aproximadamente $F(p + h)$ con $h = (0{,}1;\ 0)$?'
+    opciones:
+      - {id: a, texto: '$(2{,}1;\ 5)$'}
+      - {id: b, texto: '$(2{,}3;\ 5{,}2)$', por_que: 'Usaste la segunda columna, pero $h$ se mueve en la primera entrada.'}
+      - {id: c, texto: '$(0{,}1;\ 0)$', por_que: 'Eso es solo $J h$; falta sumar $F(p)$.'}
+      - {id: d, texto: '$(2{,}4;\ 5{,}2)$', por_que: 'Sumaste todas las entradas de $J$ multiplicadas por 0,1.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$J h = (0{,}1;\ 0)$, y $F(p) + Jh = (2{,}1;\ 5)$.'
+  - id: jc-05
+    pregunta: 'La segunda fila del jacobiano de $F = (F_1, F_2, F_3)$ es'
+    opciones:
+      - {id: a, texto: 'las derivadas de todas las salidas respecto de la segunda entrada', por_que: 'Esa es la segunda **columna**.'}
+      - {id: b, texto: 'el gradiente de $F_2$'}
+      - {id: c, texto: '$F_2$ evaluada en el punto', por_que: 'Las entradas del jacobiano son derivadas, no valores.'}
+      - {id: d, texto: 'siempre ceros', por_que: 'Solo si $F_2$ fuera constante.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Cada fila corresponde a una salida.'
+ejercicios:
+  - id: jc-calcular
+    enunciado: 'Calculá el jacobiano de $F(x, y) = \left([[a|coef]]x^2 [[b|scoef]]y,\ [[c|coef]]xy\right)$ en $([[p]];\ [[q]])$.'
+    parametros:
+      a: {valores: [-2, -1, 1, 2, 3]}
+      b: {min: -4, max: 4, excluir: [0]}
+      c: {valores: [-2, -1, 1, 2, 3]}
+      p: {min: -3, max: 3, excluir: [0]}
+      q: {min: -3, max: 3, excluir: [0]}
+    respuestas:
+      - {nombre: j11, etiqueta: 'Fila 1, columna 1', expr: 2*a*p, formato: entero}
+      - {nombre: j12, etiqueta: 'Fila 1, columna 2', expr: b, formato: entero}
+      - {nombre: j21, etiqueta: 'Fila 2, columna 1', expr: c*q, formato: entero}
+      - {nombre: j22, etiqueta: 'Fila 2, columna 2', expr: c*p, formato: entero}
+    pistas:
+      - 'Fila 1: derivadas de $F_1 = [[a|coef]]x^2 [[b|scoef]]y$. Fila 2: derivadas de $F_2 = [[c|coef]]xy$.'
+    solucion:
+      - texto: Derivadas.
+        formula: 'J_F(x, y) = \begin{pmatrix} [[= 2*a|coef]]x & [[b]] \\ [[c|coef]]y & [[c|coef]]x \end{pmatrix}'
+      - texto: Evalúo.
+        formula: 'J_F([[p]], [[q]]) = \begin{pmatrix} [[= 2*a*p]] & [[b]] \\ [[= c*q]] & [[= c*p]] \end{pmatrix}'
+    paso_clave: 'Fila = salida, columna = entrada.'
+  - id: jc-tamano
+    enunciado: 'Una capa de una red neuronal recibe un vector de [[n]] números y devuelve un vector de [[m]] números. ¿Cuántas filas y cuántas columnas tiene su jacobiano (respecto de la entrada)?'
+    parametros:
+      n: {valores: [3, 4, 8, 10, 64, 784]}
+      m: {valores: [2, 5, 16, 32, 128]}
+    condicion: n != m
+    respuestas:
+      - {nombre: f, etiqueta: Filas, expr: m, formato: entero}
+      - {nombre: c, etiqueta: Columnas, expr: n, formato: entero}
+    pistas:
+      - 'Una fila por salida, una columna por entrada.'
+    solucion:
+      - texto: 'Hay [[m]] salidas y [[n]] entradas: el jacobiano es de $[[m]] \times [[n]]$.'
+    paso_clave: 'El jacobiano de $\mathbb{R}^n \to \mathbb{R}^m$ es de $m \times n$, igual que la matriz $W$ de la capa.'
+  - id: jc-aprox
+    enunciado: 'Se sabe que $F(p) = ([[f1]];\ [[f2]])$ y $J_F(p) = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$. Usá la aproximación lineal para estimar $F(p + h)$ con $h = ([[h1]];\ [[h2]])$.'
+    parametros:
+      f1: {min: -5, max: 5}
+      f2: {min: -5, max: 5}
+      a: {min: -3, max: 3}
+      b: {min: -3, max: 3}
+      c: {min: -3, max: 3}
+      d: {min: -3, max: 3}
+      h1: {valores: [-0.2, -0.1, 0.1, 0.2]}
+      h2: {valores: [-0.2, -0.1, 0.1, 0.2]}
+    condicion: (a != 0 or b != 0) and (c != 0 or d != 0)
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera componente', expr: f1 + a*h1 + b*h2}
+      - {nombre: r2, etiqueta: 'Segunda componente', expr: f2 + c*h1 + d*h2}
+    pistas:
+      - '$F(p + h) \approx F(p) + J_F(p)\,h$.'
+    solucion:
+      - texto: Jacobiano por desplazamiento.
+        formula: 'J h = \begin{pmatrix} [[a]] \cdot ([[h1]]) + ([[b]]) \cdot ([[h2]]) \\ [[c]] \cdot ([[h1]]) + ([[d]]) \cdot ([[h2]]) \end{pmatrix} = \begin{pmatrix} [[= a*h1 + b*h2]] \\ [[= c*h1 + d*h2]] \end{pmatrix}'
+      - texto: Sumo $F(p)$.
+        formula: 'F(p + h) \approx \begin{pmatrix} [[= f1 + a*h1 + b*h2]] \\ [[= f2 + c*h1 + d*h2]] \end{pmatrix}'
+    paso_clave: 'Igual que $f(a + h) \approx f(a) + f''(a) h$, pero con matriz por vector.'
+  - id: jc-det
+    enunciado: 'Para $F(x, y) = (x^2 - y^2,\ 2xy)$, calculá $\det J_F$ en $([[p]];\ [[q]])$. ¿Por cuánto multiplica $F$ las áreas cerca de ese punto?'
+    parametros:
+      p: {min: -3, max: 3}
+      q: {min: -3, max: 3}
+    condicion: p != 0 or q != 0
+    respuestas:
+      - {nombre: d, etiqueta: '$\det J_F$', expr: 4*(p**2 + q**2), formato: entero}
+    pistas:
+      - '$J_F = \begin{pmatrix} 2x & -2y \\ 2y & 2x \end{pmatrix}$.'
+    solucion:
+      - texto: Jacobiano.
+        formula: 'J_F = \begin{pmatrix} 2x & -2y \\ 2y & 2x \end{pmatrix}'
+      - texto: Determinante.
+        formula: '\det J_F = 4x^2 + 4y^2 = 4 \cdot ([[= p**2]] + [[= q**2]]) = [[= 4*(p**2 + q**2)]]'
+    paso_clave: 'El determinante del jacobiano es el factor de área local.'
+  - id: jc-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Cada línea calcula una entrada del jacobiano de $F(x, y) = (x \cdot y,\ x [[k|scoef]]y)$ en $(x, y) = ([[p]], [[q]])$.
+
+      ```python
+      x, y = [[p]], [[q]]
+      J = [ [y, x],
+            [1, [[k]]] ]
+      det = J[0][0] * J[1][1] - J[0][1] * J[1][0]
+      print(det)
+      ```
+    parametros:
+      k: {min: -3, max: 3, excluir: [0]}
+      p: {min: -4, max: 4}
+      q: {min: -4, max: 4}
+    respuestas:
+      - {nombre: d, etiqueta: 'Lo que imprime', expr: q*k - p, formato: entero}
+    pistas:
+      - 'Primera fila: derivadas de $xy$ ($y$ y $x$). Segunda fila: derivadas de $x [[k|scoef]]y$ (1 y $[[k]]$).'
+    solucion:
+      - texto: 'Con $x = [[p]]$, $y = [[q]]$: $J = \begin{pmatrix} [[q]] & [[p]] \\ 1 & [[k]] \end{pmatrix}$.'
+      - texto: Determinante.
+        formula: '[[q]] \cdot ([[k]]) - ([[p]]) \cdot 1 = [[= q*k - p]]'
+    paso_clave: 'El determinante de $2 \times 2$: diagonal menos antidiagonal.'
+ejercicios_papel:
+  - id: jc-papel-polares
+    enunciado: |
+      Las coordenadas polares son $F(r, \theta) = (r\cos\theta,\ r\sin\theta)$.
+
+      1. Calculá las cuatro derivadas parciales y armá $J_F$.
+      2. Mostrá que $\det J_F = r$ (usá $\cos^2\theta + \sin^2\theta = 1$).
+      3. Dibujá el «rectangulito» $r \in [[[r0]];\ [[= r0 + 0.5]]]$, $\theta \in [0;\ 0{,}2]$ transformado: es un pedazo de corona. Estimá su área con $r \, \Delta r \, \Delta\theta$.
+      4. ¿Por qué el mismo $\Delta\theta$ barre más área lejos del origen?
+
+      Escribí el área aproximada del punto 3 usando $r = [[r0]]$.
+    parametros:
+      r0: {valores: [1, 2, 3, 4]}
+    respuestas:
+      - {nombre: a, etiqueta: Área aproximada, expr: r0 * 0.5 * 0.2}
+    pistas:
+      - '$\frac{\partial}{\partial r}(r\cos\theta) = \cos\theta$ y $\frac{\partial}{\partial \theta}(r\cos\theta) = -r\sin\theta$.'
+    solucion:
+      - texto: '$J_F = \begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta \end{pmatrix}$.'
+      - texto: '$\det J_F = r\cos^2\theta + r\sin^2\theta = r$.'
+      - texto: 'Área $\approx r\,\Delta r\,\Delta\theta = [[r0]] \cdot 0{,}5 \cdot 0{,}2 = [[= r0*0.1]]$.'
+      - texto: 'Un arco de ángulo $\Delta\theta$ mide $r\,\Delta\theta$: crece con el radio.'
+    paso_clave: 'El determinante del jacobiano de las polares es $r$.'

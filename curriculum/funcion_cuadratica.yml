@@ -1,0 +1,218 @@
+id: funcion_cuadratica
+titulo: Función cuadrática y parábola
+objetivos:
+  - Reconocer la parábola $y = ax^2 + bx + c$ y el efecto de cada coeficiente.
+  - Encontrar el vértice (el punto más alto o más bajo).
+  - Usar la forma $a(x - h)^2 + k$ para leer el vértice de un vistazo.
+  - Resolver problemas de máximos y mínimos.
+intuicion: |
+  La función cuadrática tiene forma de **U** (si $a > 0$) o de **U invertida** (si $a < 0$). Esa curva se llama **parábola**.
+
+  Lo más importante de una parábola es su **vértice**: el punto donde da la vuelta. Si abre hacia arriba, el vértice es el **mínimo**; si abre hacia abajo, es el **máximo**.
+
+  ¿Por qué importa para ML? Porque **entrenar un modelo es buscar el mínimo de una función de error**. La parábola es el ejemplo más simple: tiene un solo punto más bajo y es fácil encontrarlo.
+bloques:
+  - tipo: grafico
+    titulo: 'La forma $y = a(x - h)^2 + k$'
+    texto: 'Escrita así, la parábola te dice dónde está su vértice: en $(h;\ k)$.'
+    x: [-8, 8]
+    y: [-8, 10]
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -2, max: 2, paso: 0.25, valor: 1}
+      - {nombre: h, etiqueta: 'h', min: -5, max: 5, paso: 0.5, valor: 1}
+      - {nombre: k, etiqueta: 'k', min: -6, max: 6, paso: 0.5, valor: -3}
+    animar: a
+    recorrer: true
+    funciones:
+      - {expr: 'a*(x - h)^2 + k', etiqueta: 'y = a(x - h)^2 + k'}
+    puntos:
+      - {x: 'h', y: 'k', etiqueta: 'vértice ([[h]]; [[k]])'}
+    formula: 'y = [[a|coef]](x [[= -h | signo]])^2 [[k|signo]]'
+    consigna: 'Animá $a$: cuando pasa por 0 la parábola se aplana y se da vuelta. Mové $h$ (izquierda y derecha) y $k$ (arriba y abajo) y mirá el vértice.'
+  - tipo: tabla
+    titulo: Qué hace cada número
+    columnas: ['Número', 'Efecto en la parábola']
+    filas:
+      - ['$a > 0$', 'abre hacia arriba (U): tiene mínimo']
+      - ['$a < 0$', 'abre hacia abajo (∩): tiene máximo']
+      - ['$|a|$ grande', 'más angosta (crece más rápido)']
+      - ['$|a|$ chico', 'más ancha']
+      - ['$h$', 'mueve la parábola a la derecha ($h > 0$) o a la izquierda']
+      - ['$k$', 'mueve la parábola hacia arriba o hacia abajo']
+      - ['$c$ (en $ax^2 + bx + c$)', 'es donde corta el eje y']
+  - tipo: formula
+    titulo: El vértice desde la forma general
+    latex: 'x_v = \frac{\ca{-b}}{\cc{2a}} \qquad y_v = f(x_v)'
+    lectura: «la x del vértice es menos b sobre dos a; la y del vértice es la función evaluada ahí».
+    partes:
+      - {simbolo: 'x_v', color: a, significado: 'La coordenada x del vértice. Es el eje de simetría: la parábola es igual a los dos lados.'}
+      - {simbolo: 'f(x_v)', color: c, significado: 'Para la altura del vértice, reemplazo $x_v$ en la función.'}
+    cuando: 'cuando la función está escrita como $ax^2 + bx + c$ y necesitás el máximo o el mínimo.'
+    texto: |
+      Es la misma parte $\frac{-b}{2a}$ que aparece en la resolvente: el vértice está justo en el medio de las dos raíces.
+  - tipo: ejemplo_resuelto
+    titulo: 'Vértice de $f(x) = 2x^2 - 8x + 5$'
+    enunciado: 'Encontrá el vértice de $f(x) = 2x^2 - 8x + 5$ y decí si es máximo o mínimo.'
+    pasos:
+      - texto: Identifico $a = 2$ y $b = -8$.
+      - texto: Calculo la x del vértice.
+        formula: 'x_v = \frac{-(-8)}{2 \cdot 2} = \frac{8}{4} = 2'
+      - texto: Evalúo la función en $x = 2$.
+        formula: 'f(2) = 2 \cdot 4 - 16 + 5 = -3'
+      - texto: 'Como $a = 2 > 0$, la parábola abre hacia arriba: el vértice es un **mínimo**.'
+        por_que: 'Si abre hacia arriba, todos los demás puntos están más altos que el vértice.'
+    resultado: 'Vértice $(2;\ -3)$, mínimo.'
+  - tipo: ejemplo_resuelto
+    titulo: Un problema de máximo
+    enunciado: 'Con 40 metros de alambre querés cercar un corral rectangular. ¿Qué medidas dan el área más grande?'
+    pasos:
+      - texto: 'Si un lado mide $x$, el otro mide $20 - x$ (porque dos lados suman la mitad del perímetro, 20).'
+      - texto: Escribo el área como función de $x$.
+        formula: 'A(x) = x(20 - x) = -x^2 + 20x'
+      - texto: 'Es una parábola con $a = -1 < 0$: tiene un máximo en el vértice.'
+        formula: 'x_v = \frac{-20}{2 \cdot (-1)} = 10'
+      - texto: 'El otro lado es $20 - 10 = 10$. El área máxima es $A(10) = 100$.'
+        por_que: 'El mejor rectángulo resultó ser un cuadrado. Es un resultado clásico: para un perímetro fijo, el cuadrado encierra más área.'
+    resultado: 'Un cuadrado de 10 m por 10 m, con 100 m².'
+ejemplo_vida:
+  titulo: Una pelota que se lanza
+  texto: 'La altura de una pelota en metros, $t$ segundos después de lanzarla, es $h(t) = -5t^2 + 20t$. La altura máxima está en el vértice.'
+  calculo: 't_v = \frac{-20}{-10} = 2 \qquad h(2) = -20 + 40 = 20 \text{ m}'
+ejemplo_empresa:
+  titulo: Precio que maximiza la ganancia
+  texto: 'Si la ganancia (en miles) según el precio $p$ es $G(p) = -p^2 + 60p - 500$, el mejor precio está en el vértice.'
+  calculo: 'p_v = \frac{-60}{-2} = 30 \qquad G(30) = -900 + 1800 - 500 = 400'
+errores_comunes:
+  - error: 'Calcular $x_v = \frac{b}{2a}$, olvidando el signo menos.'
+    correccion: 'Es $\frac{-b}{2a}$. Con $b = -8$ y $a = 2$: $\frac{8}{4} = 2$.'
+  - error: 'En $y = (x - 3)^2$, pensar que el vértice está en $x = -3$.'
+    correccion: 'El vértice está donde el paréntesis vale 0: $x - 3 = 0$, o sea $x = 3$. El signo se lee al revés.'
+  - error: 'Dar solo la $x$ del vértice cuando piden el valor máximo.'
+    correccion: 'El máximo es la **altura** del vértice: hay que evaluar $f(x_v)$.'
+resumen:
+  - 'La parábola abre hacia arriba si $a > 0$ (mínimo) y hacia abajo si $a < 0$ (máximo).'
+  - 'Vértice: $x_v = \frac{-b}{2a}$, $y_v = f(x_v)$.'
+  - 'En $a(x - h)^2 + k$ el vértice es $(h;\ k)$.'
+  - 'Muchos problemas de «lo mejor posible» se resuelven buscando un vértice.'
+items_opcion_multiple:
+  - id: fc-01
+    pregunta: '¿Cuál es el vértice de $y = (x - 4)^2 + 1$?'
+    opciones:
+      - {id: a, texto: '$(-4;\ 1)$', por_que: 'El signo se lee al revés: el paréntesis vale 0 en $x = 4$.'}
+      - {id: b, texto: '$(4;\ 1)$'}
+      - {id: c, texto: '$(4;\ -1)$', por_que: 'El $+1$ de afuera sube la parábola 1: $k = 1$.'}
+      - {id: d, texto: '$(1;\ 4)$', por_que: 'Cambiaste las coordenadas.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'En $a(x - h)^2 + k$ el vértice es $(h;\ k) = (4;\ 1)$.'
+  - id: fc-02
+    pregunta: 'La parábola $y = -2x^2 + 3x + 1$'
+    opciones:
+      - {id: a, texto: 'abre hacia arriba y tiene mínimo', por_que: 'El coeficiente de $x^2$ es negativo.'}
+      - {id: b, texto: 'abre hacia abajo y tiene máximo'}
+      - {id: c, texto: 'abre hacia abajo y tiene mínimo', por_que: 'Si abre hacia abajo, el vértice es el punto más alto.'}
+      - {id: d, texto: 'no tiene vértice', por_que: 'Toda parábola tiene vértice.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Con $a = -2 < 0$ abre hacia abajo, y su vértice es el máximo.'
+  - id: fc-03
+    pregunta: '¿Cuál es la x del vértice de $y = x^2 + 6x + 2$?'
+    opciones:
+      - {id: a, texto: '3', por_que: 'Te olvidaste del signo menos: $\frac{-b}{2a}$.'}
+      - {id: b, texto: '-3'}
+      - {id: c, texto: '-6', por_que: 'Falta dividir por $2a = 2$.'}
+      - {id: d, texto: '2', por_que: '2 es $c$, el corte con el eje y.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$x_v = \frac{-6}{2 \cdot 1} = -3$.'
+  - id: fc-04
+    pregunta: '¿Qué le pasa a $y = x^2$ si la cambiamos por $y = x^2 + 5$?'
+    opciones:
+      - {id: a, texto: 'se mueve 5 a la derecha', por_que: 'Para mover a la derecha se cambia $x$ por $x - 5$.'}
+      - {id: b, texto: 'sube 5'}
+      - {id: c, texto: 'se hace más angosta', por_que: 'Eso lo cambia el coeficiente $a$.'}
+      - {id: d, texto: 'se da vuelta', por_que: 'Se daría vuelta con $a$ negativo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Sumar 5 a toda la función suma 5 a cada altura: la parábola sube.'
+ejercicios:
+  - id: fc-vertice
+    enunciado: 'Encontrá el vértice de $f(x) = [[a|coef]]x^2 [[b|scoef]]x [[c|signo]]$.'
+    parametros:
+      a: {valores: [1, 2, 3, -1, -2]}
+      h: {min: -5, max: 5, excluir: [0]}
+      k: {min: -9, max: 9}
+    derivados:
+      b: -2 * a * h
+      c: a * h**2 + k
+    condicion: c != 0
+    respuestas:
+      - {nombre: xv, etiqueta: '$x_v$', expr: h}
+      - {nombre: yv, etiqueta: '$y_v$', expr: k}
+    pistas:
+      - 'Usá $x_v = \frac{-b}{2a}$ con $a = [[a]]$ y $b = [[b]]$.'
+      - '$x_v = [[h]]$. Para $y_v$ reemplazá $x = [[h]]$ en la función.'
+    solucion:
+      - texto: Calculo la x del vértice.
+        formula: 'x_v = \frac{-([[b]])}{2 \cdot ([[a]])} = \frac{[[= -b]]}{[[= 2*a]]} = [[h]]'
+      - texto: Evalúo la función.
+        formula: 'f([[h]]) = [[a]] \cdot ([[h]])^2 [[b|signo]] \cdot ([[h]]) [[c|signo]] = [[= a*h**2]] [[= b*h | signo]] [[c|signo]] = [[k]]'
+      - texto: '[[= "Como a es positivo, es un mínimo." if a > 0 else "Como a es negativo, es un máximo."]]'
+    paso_clave: '$x_v = \frac{-b}{2a}$ y después evaluar.'
+  - id: fc-forma-canonica
+    enunciado: '¿Cuál es el vértice de $y = [[a|coef]](x [[= -h | signo]])^2 [[k|signo]]$?'
+    parametros:
+      a: {valores: [1, 2, 3, -1, -2, 0.5]}
+      h: {min: -6, max: 6, excluir: [0]}
+      k: {min: -9, max: 9, excluir: [0]}
+    respuestas:
+      - {nombre: xv, etiqueta: '$x_v$', expr: h}
+      - {nombre: yv, etiqueta: '$y_v$', expr: k}
+    pistas:
+      - 'El vértice está donde el paréntesis vale 0.'
+      - '$x [[= -h | signo]] = 0$ da $x = [[h]]$. ¿Cuánto vale $y$ ahí?'
+    solucion:
+      - texto: El paréntesis vale 0 cuando
+        formula: 'x [[= -h | signo]] = 0 \quad\Longrightarrow\quad x = [[h]]'
+      - texto: 'Ahí el primer término se anula y queda $y = [[k]]$.'
+    paso_clave: 'En $a(x - h)^2 + k$ el vértice es $(h;\ k)$: ojo con el signo de $h$.'
+  - id: fc-maximo
+    enunciado: 'Se lanza una pelota y su altura en metros después de $t$ segundos es $h(t) = -5t^2 + [[v]]t$. ¿Cuál es la altura máxima?'
+    parametros:
+      v: {valores: [10, 20, 30, 40]}
+    respuestas:
+      - {nombre: hm, etiqueta: Altura máxima en metros, expr: v**2 / 20}
+    pistas:
+      - 'La altura máxima está en el vértice. Calculá $t_v = \frac{-b}{2a}$.'
+      - '$t_v = \frac{-[[v]]}{-10} = [[= v / 10]]$. Evaluá $h$ ahí.'
+    solucion:
+      - texto: Tiempo del vértice.
+        formula: 't_v = \frac{-[[v]]}{2 \cdot (-5)} = [[= v / 10]]'
+      - texto: Altura en ese momento.
+        formula: 'h([[= v / 10]]) = -5 \cdot [[= (v / 10)**2]] + [[v]] \cdot [[= v / 10]] = [[= v**2 / 20]]'
+    paso_clave: 'El máximo de una parábola que abre hacia abajo está en su vértice.'
+ejercicios_papel:
+  - id: fc-papel-ganancia
+    enunciado: |
+      Una empresa estima que si vende un producto a $p$ miles de pesos, su ganancia (en miles) es
+
+      $G(p) = -p^2 + [[s]]p - [[q]]$
+
+      1. ¿Para qué precio la ganancia es máxima? Justificá con el vértice.
+      2. ¿Cuál es esa ganancia máxima?
+      3. ¿Entre qué precios la ganancia es positiva? (Resolvé $G(p) = 0$.)
+
+      Escribí la ganancia máxima.
+    parametros:
+      p1: {min: 5, max: 20}
+      p2: {min: 30, max: 60}
+    derivados:
+      s: p1 + p2
+      q: p1 * p2
+    respuestas:
+      - {nombre: g, etiqueta: Ganancia máxima en miles, expr: '-(s/2)**2 + s*(s/2) - q'}
+    pistas:
+      - '$p_v = \frac{-[[s]]}{-2}$.'
+    solucion:
+      - texto: Vértice.
+        formula: 'p_v = \frac{-[[s]]}{2 \cdot (-1)} = [[= s / 2]]'
+      - texto: Ganancia máxima.
+        formula: 'G([[= s / 2]]) = -[[= (s / 2)**2]] + [[s]] \cdot [[= s / 2]] - [[q]] = [[= -(s/2)**2 + s*(s/2) - q]]'
+      - texto: 'Las raíces son $p = [[p1]]$ y $p = [[p2]]$: la ganancia es positiva para precios entre [[p1]] y [[p2]].'
+    paso_clave: 'El vértice da el precio óptimo; las raíces, los precios donde no se gana ni se pierde.'

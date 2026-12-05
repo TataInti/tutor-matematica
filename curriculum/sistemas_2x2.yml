@@ -1,0 +1,212 @@
+id: sistemas_2x2
+titulo: Sistemas de dos ecuaciones con dos incógnitas
+objetivos:
+  - Entender qué significa resolver un sistema (cumplir las dos ecuaciones a la vez).
+  - Ver la solución como el punto donde se cruzan dos rectas.
+  - Resolver por sustitución y por reducción (sumar o restar ecuaciones).
+  - Plantear un sistema a partir de un problema.
+intuicion: |
+  Con **una** ecuación y **dos** incógnitas hay infinitas soluciones: $x + y = 10$ se cumple con 3 y 7, con 4 y 6, con 2,5 y 7,5…
+
+  Si además sabemos **otra cosa** sobre los mismos números (por ejemplo, $x - y = 2$), ya hay un solo par que cumple las dos: $x = 6$, $y = 4$.
+
+  Cada ecuación es una **recta**. La solución del sistema es el **punto donde se cruzan**.
+bloques:
+  - tipo: grafico
+    titulo: Dos rectas, un punto en común
+    texto: 'Cada recta muestra todos los pares $(x, y)$ que cumplen **una** ecuación. El punto de cruce cumple las dos.'
+    x: [-8, 8]
+    y: [-8, 8]
+    parametros:
+      - {nombre: m, etiqueta: 'm_2', min: -3, max: 3, paso: 0.5, valor: -1}
+      - {nombre: k, etiqueta: 'b_2', min: -6, max: 6, paso: 1, valor: 4}
+    animar: m
+    funciones:
+      - {expr: '0.5*x + 1', etiqueta: 'y = 0{,}5x + 1'}
+      - {expr: 'm*x + k', etiqueta: 'y = m_2 x + b_2'}
+    puntos:
+      - {x: '(k - 1)/(0.5 - m)', y: '0.5*(k - 1)/(0.5 - m) + 1', etiqueta: '([[= (k - 1)/(0.5 - m)]]; [[= 0.5*(k - 1)/(0.5 - m) + 1]])'}
+    formula: '\begin{cases} y = 0{,}5x + 1 \\ y = [[m|coef]]x [[k|signo]] \end{cases}'
+    consigna: 'Animá la pendiente de la segunda recta. ¿Qué pasa cuando vale 0,5? Las rectas quedan paralelas y el sistema **no tiene solución**.'
+  - tipo: ejemplo_resuelto
+    titulo: Método de sustitución
+    enunciado: 'Resolvé $\begin{cases} x + y = 10 \\ x - y = 2 \end{cases}$'
+    pasos:
+      - texto: 'Despejo una incógnita de una ecuación. De la primera: $x = 10 - y$.'
+        por_que: 'Conviene despejar la que tiene coeficiente 1: no aparecen fracciones.'
+      - texto: 'Reemplazo (sustituyo) esa $x$ en la **otra** ecuación.'
+        formula: '(10 - y) - y = 2'
+      - texto: Ahora es una ecuación con una sola incógnita. La resuelvo.
+        formula: '10 - 2y = 2 \quad\Longrightarrow\quad -2y = -8 \quad\Longrightarrow\quad y = 4'
+      - texto: Vuelvo al despeje para encontrar $x$.
+        formula: 'x = 10 - 4 = 6'
+      - texto: 'Verifico en las dos: $6 + 4 = 10$ ✓ y $6 - 4 = 2$ ✓.'
+    resultado: '$x = 6$, $y = 4$'
+  - tipo: ejemplo_resuelto
+    titulo: Método de reducción (sumar ecuaciones)
+    enunciado: 'Resolvé $\begin{cases} 2x + 3y = 12 \\ 4x - 3y = 6 \end{cases}$'
+    pasos:
+      - texto: 'Miro las $y$: una tiene $+3y$ y la otra $-3y$. Si sumo las dos ecuaciones, las $y$ se cancelan.'
+        por_que: 'Sumar dos igualdades da otra igualdad: si $A = B$ y $C = D$, entonces $A + C = B + D$.'
+      - texto: Sumo miembro a miembro.
+        formula: '(2x + 3y) + (4x - 3y) = 12 + 6 \quad\Longrightarrow\quad 6x = 18 \quad\Longrightarrow\quad x = 3'
+      - texto: Reemplazo $x = 3$ en cualquiera de las dos.
+        formula: '2 \cdot 3 + 3y = 12 \quad\Longrightarrow\quad 3y = 6 \quad\Longrightarrow\quad y = 2'
+      - texto: 'Verifico en la segunda: $4 \cdot 3 - 3 \cdot 2 = 6$ ✓.'
+    resultado: '$x = 3$, $y = 2$'
+  - tipo: formula
+    titulo: Reducción en general
+    latex: '\cc{c} \cdot (\ca{a}x + \cb{b}y) - \ca{a} \cdot (\cc{c}x + \cd{d}y) = (\cb{b}\cc{c} - \ca{a}\cd{d})\,y'
+    lectura: «multiplico cada ecuación por el coeficiente de x de la otra y resto».
+    partes:
+      - {simbolo: 'a, c', color: a, significado: 'Los coeficientes de $x$. Al cruzarlos, las $x$ quedan con el mismo número y se cancelan al restar.'}
+      - {simbolo: 'b, d', color: b, significado: 'Los coeficientes de $y$, que sobreviven.'}
+      - {simbolo: 'bc - ad', color: c, significado: 'Si da 0, las rectas son paralelas (o la misma) y no hay una solución única.'}
+    cuando: 'cuando no hay ningún coeficiente 1 para despejar cómodo.'
+  - tipo: tabla
+    titulo: ¿Cuántas soluciones puede tener?
+    columnas: ['Las rectas…', 'Soluciones', 'Ejemplo']
+    filas:
+      - ['se cortan en un punto', 'una', '$x + y = 2$ y $x - y = 0$']
+      - ['son paralelas', 'ninguna', '$x + y = 2$ y $x + y = 5$']
+      - ['son la misma', 'infinitas', '$x + y = 2$ y $2x + 2y = 4$']
+ejemplo_vida:
+  titulo: Entradas al cine
+  texto: 'Fueron 5 personas al cine y pagaron 9000 pesos. La entrada de adulto cuesta 2400 y la de menor 1200. ¿Cuántos adultos fueron? $\begin{cases} a + m = 5 \\ 2400a + 1200m = 9000 \end{cases}$'
+  calculo: 'a = 5 - m \;\Rightarrow\; 2400(5 - m) + 1200m = 9000 \;\Rightarrow\; m = 2,\ a = 3'
+ejemplo_empresa:
+  titulo: Mezcla de productos
+  texto: 'Un local vendió 120 unidades entre dos productos, de 300 y de 500 pesos, y facturó 44 000. ¿Cuántas de cada uno? $\begin{cases} x + y = 120 \\ 300x + 500y = 44\,000 \end{cases}$'
+  calculo: 'x = 80, \quad y = 40'
+errores_comunes:
+  - error: 'Sustituir el despeje en la **misma** ecuación de donde lo saqué.'
+    correccion: 'Se llega a algo como $10 = 10$, que no sirve. El despeje se reemplaza en la **otra** ecuación.'
+  - error: 'Encontrar $x$ y olvidarse de calcular $y$.'
+    correccion: 'La solución de un sistema es un **par** de valores. Siempre volvé a una ecuación para encontrar la segunda incógnita.'
+  - error: 'Al restar ecuaciones, restar solo el primer término.'
+    correccion: 'Se resta **todo**: $(4x - 3y) - (2x + 3y) = 2x - 6y$. Usá paréntesis.'
+resumen:
+  - 'Resolver un sistema es encontrar los valores que cumplen todas las ecuaciones a la vez.'
+  - 'Gráficamente, es el punto donde se cruzan las rectas.'
+  - 'Sustitución: despejar en una y reemplazar en la otra.'
+  - 'Reducción: sumar o restar ecuaciones para que se cancele una incógnita.'
+  - 'Siempre verificá en las dos ecuaciones.'
+items_opcion_multiple:
+  - id: si-01
+    pregunta: '¿Cuál es la solución de $\begin{cases} x + y = 7 \\ x - y = 1 \end{cases}$?'
+    opciones:
+      - {id: a, texto: '$x = 4$, $y = 3$'}
+      - {id: b, texto: '$x = 3$, $y = 4$', por_que: 'Verificá la segunda: $3 - 4 = -1$, no 1.'}
+      - {id: c, texto: '$x = 5$, $y = 2$', por_que: 'Cumple la primera, pero $5 - 2 = 3$.'}
+      - {id: d, texto: '$x = 8$, $y = 6$', por_que: 'Sumaste las ecuaciones para obtener $2x = 8$ pero no dividiste por 2.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Sumando: $2x = 8$, $x = 4$. Entonces $y = 7 - 4 = 3$.'
+  - id: si-02
+    pregunta: 'Si dos rectas son paralelas (no se cruzan), el sistema'
+    opciones:
+      - {id: a, texto: tiene una solución, por_que: 'Para eso las rectas se tienen que cruzar en un punto.'}
+      - {id: b, texto: no tiene solución}
+      - {id: c, texto: tiene infinitas soluciones, por_que: 'Eso pasa cuando las dos rectas son la misma.'}
+      - {id: d, texto: tiene dos soluciones, por_que: 'Dos rectas distintas se cruzan a lo sumo en un punto.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Ningún punto está en las dos rectas a la vez.'
+  - id: si-03
+    pregunta: 'En $\begin{cases} 3x + 2y = 16 \\ 5x - 2y = 0 \end{cases}$, ¿qué conviene hacer?'
+    opciones:
+      - {id: a, texto: Restar las ecuaciones, por_que: 'Restando, las $y$ quedan $2y - (-2y) = 4y$: no se cancelan.'}
+      - {id: b, texto: Sumar las ecuaciones}
+      - {id: c, texto: Multiplicar las ecuaciones entre sí, por_que: 'Eso no está permitido: aparecerían productos como $xy$.'}
+      - {id: d, texto: Despejar $x$ de la primera, por_que: 'Se puede, pero aparecen fracciones. Sumar es mucho más rápido.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Sumando, $+2y$ y $-2y$ se cancelan: $8x = 16$, $x = 2$, $y = 5$.'
+  - id: si-04
+    pregunta: 'Para comprobar si $(2, 3)$ es solución de un sistema hay que'
+    opciones:
+      - {id: a, texto: 'reemplazar en la primera ecuación', por_que: 'Si cumple solo una, está en una recta pero no en el cruce.'}
+      - {id: b, texto: 'reemplazar en las dos ecuaciones'}
+      - {id: c, texto: 'sumar 2 y 3', por_que: 'Eso no dice nada sobre las ecuaciones.'}
+      - {id: d, texto: 'graficar solo una recta', por_que: 'Hace falta ver las dos.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La solución tiene que cumplir **todas** las ecuaciones.'
+ejercicios:
+  - id: si-resolver
+    enunciado: 'Resolvé el sistema $\begin{cases} [[a|coef]]x [[b|scoef]]y = [[e]] \\ [[c|coef]]x [[d|scoef]]y = [[f]] \end{cases}$'
+    parametros:
+      a: {min: 1, max: 5}
+      b: {min: -5, max: 5, excluir: [0]}
+      c: {min: 1, max: 5}
+      d: {min: -5, max: 5, excluir: [0]}
+      x0: {min: -6, max: 6}
+      y0: {min: -6, max: 6}
+    condicion: a * d - b * c != 0
+    derivados:
+      e: a * x0 + b * y0
+      f: c * x0 + d * y0
+    respuestas:
+      - {nombre: x, etiqueta: '$x$', expr: x0}
+      - {nombre: y, etiqueta: '$y$', expr: y0}
+    pistas:
+      - 'Elegí un método. Por reducción: multiplicá la primera por [[c]] y la segunda por [[a]] para igualar los coeficientes de $x$.'
+      - 'Restando las ecuaciones queda $[[= b * c - a * d]]y = [[= c * e - a * f]]$.'
+      - 'Con $y = [[y0]]$, reemplazá en la primera ecuación para encontrar $x$.'
+    solucion:
+      - texto: Multiplico la primera ecuación por [[c]] y la segunda por [[a]].
+        formula: '\begin{cases} [[= a * c]]x [[= b * c | scoef]]y = [[= c * e]] \\ [[= a * c]]x [[= a * d | scoef]]y = [[= a * f]] \end{cases}'
+      - texto: Resto la segunda a la primera. Las $x$ se cancelan.
+        formula: '[[= b * c - a * d]]y = [[= c * e - a * f]] \quad\Longrightarrow\quad y = [[y0]]'
+      - texto: Reemplazo $y$ en la primera ecuación.
+        formula: '[[a|coef]]x [[b|signo]] \cdot ([[y0]]) = [[e]] \quad\Longrightarrow\quad [[a|coef]]x = [[= e - b * y0]] \quad\Longrightarrow\quad x = [[x0]]'
+      - texto: 'Verifico en la segunda: $[[c]] \cdot ([[x0]]) [[d|signo]] \cdot ([[y0]]) = [[f]]$ ✓.'
+    paso_clave: 'Igualar los coeficientes de una incógnita para que se cancele al restar.'
+  - id: si-entradas
+    enunciado: 'Se vendieron [[n]] entradas para un recital, unas de [[pa]] pesos (generales) y otras de [[pb]] pesos (preferenciales). Se recaudaron [[r]] pesos. ¿Cuántas entradas de cada tipo se vendieron?'
+    parametros:
+      pa: {valores: [2000, 2500, 3000, 4000]}
+      dp: {valores: [1000, 1500, 2000, 3000]}
+      g: {min: 20, max: 300}
+      p: {min: 10, max: 200}
+    derivados:
+      pb: pa + dp
+      n: g + p
+      r: pa * g + pb * p
+    respuestas:
+      - {nombre: g, etiqueta: Generales, expr: g, formato: entero}
+      - {nombre: p, etiqueta: Preferenciales, expr: p, formato: entero}
+    pistas:
+      - 'Llamá $g$ a las generales y $p$ a las preferenciales. Una ecuación cuenta entradas y la otra cuenta pesos.'
+      - '$\begin{cases} g + p = [[n]] \\ [[pa]]g + [[pb]]p = [[r]] \end{cases}$. Despejá $g = [[n]] - p$ y reemplazá.'
+    solucion:
+      - texto: Planteo el sistema.
+        formula: '\begin{cases} g + p = [[n]] \\ [[pa]]g + [[pb]]p = [[r]] \end{cases}'
+      - texto: Despejo $g$ de la primera y reemplazo en la segunda.
+        formula: '[[pa]]([[n]] - p) + [[pb]]p = [[r]] \quad\Longrightarrow\quad [[= pa * n]] + [[dp]]p = [[r]]'
+      - texto: Resuelvo.
+        formula: '[[dp]]p = [[= r - pa * n]] \quad\Longrightarrow\quad p = [[p]]'
+      - texto: 'Vuelvo al despeje: $g = [[n]] - [[p]] = [[g]]$.'
+    paso_clave: 'Una ecuación para la cantidad y otra para el dinero.'
+ejercicios_papel:
+  - id: si-papel-edades
+    enunciado: |
+      La suma de las edades de Ana y su hija es [[s]] años. Dentro de [[k]] años, Ana va a tener el doble de la edad que tenga su hija.
+
+      1. Planteá un sistema con $a$ (edad de Ana) y $h$ (edad de la hija).
+      2. Resolvelo y verificá.
+
+      Escribí la edad actual de la hija.
+    parametros:
+      h: {min: 4, max: 20}
+      k: {min: 2, max: 12}
+    derivados:
+      a: 2 * (h + k) - k
+      s: a + h
+    respuestas:
+      - {nombre: h, etiqueta: Edad de la hija, expr: h, formato: entero}
+    pistas:
+      - 'Dentro de [[k]] años, Ana tiene $a + [[k]]$ y la hija $h + [[k]]$.'
+    solucion:
+      - texto: Planteo.
+        formula: '\begin{cases} a + h = [[s]] \\ a + [[k]] = 2(h + [[k]]) \end{cases}'
+      - texto: 'De la segunda: $a = 2h + [[k]]$. Reemplazo en la primera.'
+        formula: '2h + [[k]] + h = [[s]] \quad\Longrightarrow\quad 3h = [[= s - k]] \quad\Longrightarrow\quad h = [[h]]'
+      - texto: 'Ana tiene $[[s]] - [[h]] = [[a]]$ años. Verifico: dentro de [[k]] años, [[= a + k]] es el doble de [[= h + k]] ✓.'
+    paso_clave: 'Traducir «dentro de k años» sumando k a las dos edades.'

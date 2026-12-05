@@ -1,0 +1,371 @@
+id: aprendizaje_supervisado
+titulo: 'Aprender de datos: modelo, pérdida y riesgo'
+objetivos:
+  - Distinguir aprendizaje supervisado y no supervisado, y regresión de clasificación.
+  - Escribir un modelo como una función con parámetros, $\hat{y} = f_{\theta}(\mathbf{x})$.
+  - Calcular las pérdidas más usadas (cuadrática, absoluta, 0-1 y entropía cruzada) y el riesgo empírico.
+  - Entender por qué la pérdida cuadrática lleva al promedio y la absoluta a la mediana.
+  - Entender por qué un modelo se evalúa con datos que no vio.
+intuicion: |
+  Pensá en cómo aprendiste a calcular cuánto tardás en llegar a algún lado. Nadie te dio una fórmula: fuiste juntando **ejemplos** («el martes a las 8, con lluvia, tardé 50 minutos») y ajustando tu idea cada vez que te equivocabas. Machine learning hace lo mismo, pero con números.
+
+  Las piezas son siempre cuatro:
+
+  1. **Datos**: pares $(\mathbf{x}_i, y_i)$. $\mathbf{x}_i$ es lo que sabés de antemano (hora, día, lluvia) y $y_i$ lo que querés predecir (los minutos).
+  2. **Modelo**: una función con perillas, $\hat{y} = f_{\theta}(\mathbf{x})$. Las perillas $\theta$ son los **parámetros**.
+  3. **Pérdida**: un número que mide cuánto se equivocó el modelo en un ejemplo.
+  4. **Optimización**: girar las perillas para que la pérdida **promedio** sea lo más chica posible. Ya sabés hacerlo: es descenso por gradiente.
+
+  Todo el nivel 3 son variaciones de estas cuatro piezas: cambian el modelo y la pérdida, pero la receta es la misma.
+bloques:
+  - tipo: tabla
+    titulo: Tipos de problemas
+    columnas: ['', 'Qué hay en los datos', 'Qué se predice', 'Ejemplo']
+    filas:
+      - ['**Regresión** (supervisado)', 'pares $(\mathbf{x}, y)$', 'un número', 'el precio de un departamento']
+      - ['**Clasificación** (supervisado)', 'pares $(\mathbf{x}, y)$', 'una categoría', '¿es fraude o no?']
+      - ['**Agrupamiento** (no supervisado)', 'solo $\mathbf{x}$', 'grupos parecidos', 'tipos de clientes']
+      - ['**Reducción de dimensión** (no supervisado)', 'solo $\mathbf{x}$', 'pocas variables que resumen muchas', 'resumir 50 medidas en 2']
+    nota: '**Supervisado** quiere decir que cada ejemplo trae la respuesta correcta $y$ (la «etiqueta»): alguien supervisa. En el no supervisado solo hay $\mathbf{x}$ y se buscan estructuras.'
+  - tipo: formula
+    titulo: El modelo es una función con parámetros
+    latex: '\ca{\hat{y}} = f_{\cb{\theta}}(\cc{\mathbf{x}}) \qquad \text{por ejemplo} \qquad \ca{\hat{y}} = \cb{w_1}\,\cc{x_1} + \cb{w_2}\,\cc{x_2} + \cb{b}'
+    lectura: '«y sombrero es lo que predice el modelo f, con parámetros theta, para la entrada x».'
+    partes:
+      - {simbolo: '\hat{y}', color: a, significado: 'La predicción. El sombrero indica que es una estimación; $y$ sin sombrero es el valor real.'}
+      - {simbolo: '\theta', color: b, significado: 'Los parámetros: los números que el modelo aprende. En el ejemplo, $\theta = (w_1, w_2, b)$.'}
+      - {simbolo: '\mathbf{x}', color: c, significado: 'Las **características** (*features*) de un ejemplo: metros cuadrados, ambientes, barrio…'}
+    cuando: 'siempre. Elegir el modelo es elegir qué tipo de funciones se pueden aprender: rectas, polinomios, árboles, redes neuronales…'
+  - tipo: tabla
+    titulo: Las pérdidas más usadas
+    columnas: ['Pérdida', 'Fórmula', 'Para', 'Qué castiga']
+    filas:
+      - ['Cuadrática', '$(\hat{y} - y)^2$', 'regresión', 'mucho los errores grandes']
+      - ['Absoluta', '$\lvert \hat{y} - y \rvert$', 'regresión', 'todos los errores en proporción']
+      - ['0-1', '$1$ si $\hat{y} \ne y$, $0$ si acierta', 'clasificación (para medir)', 'cada error igual']
+      - ['Entropía cruzada', '$-\ln \hat{p}$ (la probabilidad que el modelo le dio a la clase correcta)', 'clasificación (para entrenar)', 'estar seguro y equivocarse']
+    nota: 'La pérdida 0-1 es la más natural para clasificar, pero no tiene derivada útil (es escalonada); por eso se entrena con la entropía cruzada y se **mide** con la 0-1 (la exactitud).'
+  - tipo: formula
+    titulo: El riesgo empírico es la pérdida promedio
+    latex: '\ca{\hat{R}(\theta)} = \frac{1}{\cb{n}}\sum_{i=1}^{\cb{n}} \cc{\ell}\big(f_{\theta}(\mathbf{x}_i),\ y_i\big) \qquad \hat{\theta} = \operatorname*{arg\,min}_{\theta}\ \ca{\hat{R}(\theta)}'
+    lectura: '«el riesgo empírico es el promedio de las pérdidas en los n ejemplos; entrenar es buscar los parámetros que lo minimizan».'
+    partes:
+      - {simbolo: '\hat{R}(\theta)', color: a, significado: 'El **riesgo empírico**: qué tan mal anda el modelo, en promedio, en los datos que tenemos. Con la pérdida cuadrática se llama **error cuadrático medio** (ECM).'}
+      - {simbolo: 'n', color: b, significado: 'La cantidad de ejemplos de entrenamiento.'}
+      - {simbolo: '\ell', color: c, significado: 'La pérdida de un ejemplo, comparando la predicción $f_{\theta}(\mathbf{x}_i)$ con el valor real $y_i$.'}
+    cuando: '«arg min» quiere decir «el valor de $\theta$ donde se alcanza el mínimo» (no el valor mínimo en sí). Entrenar un modelo es resolver este problema de optimización.'
+  - tipo: grafico
+    titulo: El mejor valor constante
+    texto: 'El modelo más simple predice siempre el mismo número $c$. Con los datos $1, 2, 3, 4$ y un quinto dato $a$, mirá dónde es mínimo el error según la pérdida. Graficamos la **raíz** del ECM para que las dos curvas tengan la misma escala (la raíz no cambia dónde está el mínimo).'
+    x: [0, 12]
+    y: [0, 10]
+    parametros:
+      - {nombre: a, etiqueta: 'a (quinto dato)', min: 4, max: 20, paso: 0.5, valor: 10}
+    funciones:
+      - {expr: 'sqrt(((x-1)^2 + (x-2)^2 + (x-3)^2 + (x-4)^2 + (x-a)^2)/5)', etiqueta: 'raíz del ECM'}
+      - {expr: '(abs(x-1) + abs(x-2) + abs(x-3) + abs(x-4) + abs(x-a))/5', etiqueta: 'error absoluto medio'}
+    puntos:
+      - {x: '(10 + a)/5', y: 'sqrt(((((10 + a)/5)-1)^2 + (((10 + a)/5)-2)^2 + (((10 + a)/5)-3)^2 + (((10 + a)/5)-4)^2 + (((10 + a)/5)-a)^2)/5)', etiqueta: 'promedio'}
+      - {x: '3', y: '(a + 1)/5', etiqueta: 'mediana'}
+    formula: '\text{mínimo del ECM: } c = \bar{y} = [[= (10 + a)/5 | 2]] \qquad \text{mínimo del absoluto: } c = \text{mediana} = 3'
+    consigna: 'Llevá $a$ a 20: el dato raro arrastra el mínimo de la pérdida cuadrática (el promedio) hacia la derecha, mientras que el de la absoluta queda en 3 (la mediana). La pérdida cuadrática es **sensible a los valores atípicos**.'
+  - tipo: grafico
+    titulo: Una recta y sus errores
+    texto: 'Datos $(1;\ 2)$, $(2;\ 3)$, $(3;\ 5)$ y $(4;\ 4)$, y el modelo $\hat{y} = m\,x + b$. Cada segmento punteado es un error $\hat{y}_i - y_i$; el ECM es el promedio de sus cuadrados.'
+    x: [0, 5]
+    y: [0, 7]
+    parametros:
+      - {nombre: m, min: -1, max: 2.5, paso: 0.05, valor: 0.3}
+      - {nombre: b, min: -1, max: 5, paso: 0.05, valor: 2.5}
+    funciones:
+      - {expr: 'm*x + b', etiqueta: 'modelo'}
+    puntos:
+      - {x: '1', y: '2'}
+      - {x: '2', y: '3'}
+      - {x: '3', y: '5'}
+      - {x: '4', y: '4'}
+    residuos: true
+    formula: '\text{ECM} = \frac{([[= m + b - 2 | 2]])^2 + ([[= 2*m + b - 3 | 2]])^2 + ([[= 3*m + b - 5 | 2]])^2 + ([[= 4*m + b - 4 | 2]])^2}{4} = [[= ((m + b - 2)^2 + (2*m + b - 3)^2 + (3*m + b - 5)^2 + (4*m + b - 4)^2)/4 | 3]]'
+    consigna: 'Buscá a mano la recta con menor ECM. La mejor posible es $m = 0{,}8$, $b = 1{,}5$, con ECM $= 0{,}45$: ninguna recta pasa por los cuatro puntos, así que el error nunca llega a cero. En la próxima unidad vas a calcularla con una fórmula.'
+  - tipo: ejemplo_resuelto
+    titulo: Comparar dos modelos con el riesgo empírico
+    enunciado: 'Con los datos $(1;\ 2)$, $(2;\ 3)$, $(3;\ 5)$ y $(4;\ 4)$, ¿qué modelo tiene menor ECM: $\hat{y} = x + 1$ o $\hat{y} = 3{,}5$ (constante)?'
+    pasos:
+      - texto: 'Predicciones y errores de $\hat{y} = x + 1$.'
+        formula: '\hat{y} = 2,\ 3,\ 4,\ 5 \qquad \hat{y} - y = 0,\ 0,\ -1,\ 1'
+      - texto: 'Su ECM.'
+        formula: '\frac{0^2 + 0^2 + (-1)^2 + 1^2}{4} = \frac{2}{4} = 0{,}5'
+      - texto: 'Errores del modelo constante $3{,}5$ (que es el promedio de las $y$).'
+        formula: '\hat{y} - y = 1{,}5,\ 0{,}5,\ -1{,}5,\ -0{,}5 \qquad \text{ECM} = \frac{2{,}25 + 0{,}25 + 2{,}25 + 0{,}25}{4} = 1{,}25'
+        por_que: 'El ECM del modelo constante igual al promedio es justamente la varianza de las $y$ (con $n$ en el denominador). Es la línea de base: un modelo que usa $x$ tiene que mejorarla.'
+      - texto: 'Comparamos.'
+        formula: '0{,}5 < 1{,}25'
+    resultado: 'Gana $\hat{y} = x + 1$: usar la $x$ explica el 60 % de la varianza ($1 - \frac{0{,}5}{1{,}25} = 0{,}6$). Ese número se llama $R^2$.'
+  - tipo: formula
+    titulo: El riesgo verdadero y los datos nuevos
+    latex: '\ca{R(\theta)} = \mathbb{E}_{(\mathbf{x}, y)}\big[\ell(f_{\theta}(\mathbf{x}), y)\big] \qquad \cb{\hat{R}(\theta)} \xrightarrow[n \to \infty]{} \ca{R(\theta)}'
+    lectura: '«el riesgo verdadero es la pérdida esperada sobre todos los datos posibles; el empírico se le acerca cuando hay muchos datos».'
+    partes:
+      - {simbolo: 'R(\theta)', color: a, significado: 'Lo que de verdad importa: qué tan bien anda el modelo con datos **nuevos**, que salen de la misma distribución. No se puede calcular, porque no conocemos esa distribución.'}
+      - {simbolo: '\hat{R}(\theta)', color: b, significado: 'Lo que sí podemos calcular: el promedio en nuestros datos. Por la ley de los grandes números, se acerca a $R$… para un $\theta$ **fijo**.'}
+    cuando: 'para entender la trampa: al entrenar elegimos $\theta$ mirando los mismos datos, así que $\hat{R}(\hat{\theta})$ es optimista. Por eso se reservan **datos de prueba** que el modelo no ve al entrenar. Lo vas a ver a fondo en «Sobreajuste y validación».'
+  - tipo: codigo
+    titulo: Pérdidas con NumPy
+    texto: 'Dos modelos para los mismos datos. Las pérdidas se calculan con operaciones vectorizadas, sin bucles.'
+    codigo: |
+      import numpy as np
+
+      x = np.array([1, 2, 3, 4])
+      y = np.array([2, 3, 5, 4])
+
+      def ecm(y_hat, y):
+          return np.mean((y_hat - y) ** 2)
+
+      def eam(y_hat, y):
+          return np.mean(np.abs(y_hat - y))
+
+      recta = x + 1
+      constante = np.full(4, y.mean())
+      print("recta:     ECM =", ecm(recta, y), " EAM =", eam(recta, y))
+      print("constante: ECM =", ecm(constante, y), " EAM =", eam(constante, y))
+
+      # Entropía cruzada: probabilidades que un clasificador le da a la clase 1
+      p = np.array([0.9, 0.6, 0.2, 0.99])
+      etiqueta = np.array([1, 1, 0, 0])
+      perdidas = -(etiqueta * np.log(p) + (1 - etiqueta) * np.log(1 - p))
+      print("pérdida de cada ejemplo:", perdidas.round(3))
+      print("entropía cruzada media:", perdidas.mean().round(3))
+    consigna: 'Mirá la pérdida del último ejemplo: el modelo le dio 0,99 de probabilidad a la clase 1, pero era de la clase 0. Esa sola equivocación «segura» pesa más que todas las otras juntas.'
+ejemplo_vida:
+  titulo: Cuánto tardo en llegar
+  texto: 'Anotaste 5 viajes al trabajo: 30, 32, 35, 31 y 70 minutos (ese día hubo un corte). Si querés un solo número para planificar, el promedio (39,6) minimiza el error cuadrático, pero está inflado por el día raro; la mediana (32) minimiza el error absoluto y describe mejor un día normal. Elegir la pérdida es decidir qué errores te importan más.'
+  calculo: '\bar{y} = \frac{30 + 32 + 35 + 31 + 70}{5} = 39{,}6 \qquad \text{mediana} = 32'
+ejemplo_empresa:
+  titulo: Tasar departamentos
+  texto: 'Una inmobiliaria quiere tasar departamentos a partir de los metros cuadrados, los ambientes y el barrio. Cada venta pasada es un ejemplo $(\mathbf{x}_i, y_i)$ con $y_i$ el precio. El modelo aprende de 5000 ventas y se evalúa con 1000 que no usó para entrenar: el error en esas 1000 es la estimación honesta de cuánto se va a equivocar con departamentos nuevos.'
+  calculo: '\text{entrenamiento: } 5000 \qquad \text{prueba: } 1000 \qquad \text{error esperado} \approx \hat{R}_{\text{prueba}}'
+errores_comunes:
+  - error: 'Confundir $\min$ con $\arg\min$.'
+    correccion: '$\min_{\theta} \hat{R}(\theta)$ es el valor más chico del riesgo; $\arg\min_{\theta} \hat{R}(\theta)$ es **dónde** se alcanza, o sea los parámetros. Entrenar busca el $\arg\min$.'
+  - error: 'Evaluar el modelo con los mismos datos con los que se entrenó.'
+    correccion: 'Ese error es optimista: el modelo eligió sus parámetros justamente para que esos datos le den bien. La estimación honesta sale de datos de prueba que no vio.'
+  - error: 'Pensar que la pérdida cuadrática y la absoluta dan el mismo modelo.'
+    correccion: 'La cuadrática lleva al promedio y es muy sensible a valores atípicos; la absoluta lleva a la mediana.'
+  - error: 'Entrenar un clasificador minimizando directamente la cantidad de errores.'
+    correccion: 'La pérdida 0-1 es escalonada: su gradiente es cero en casi todos lados. Se entrena con la entropía cruzada, que es suave, y se reporta la exactitud.'
+resumen:
+  - 'Supervisado: datos $(\mathbf{x}, y)$ con la respuesta. No supervisado: solo $\mathbf{x}$.'
+  - 'Regresión predice números; clasificación, categorías.'
+  - 'Modelo $\hat{y} = f_{\theta}(\mathbf{x})$; entrenar es minimizar el riesgo empírico $\frac{1}{n}\sum \ell(f_{\theta}(\mathbf{x}_i), y_i)$.'
+  - 'Pérdida cuadrática → promedio (sensible a atípicos); absoluta → mediana.'
+  - 'Entropía cruzada: $-\ln$ de la probabilidad que el modelo dio a la clase correcta.'
+  - 'Lo que importa es el error con datos nuevos: se estima con datos de prueba.'
+items_opcion_multiple:
+  - id: as-01
+    pregunta: '¿Cuál de estos es un problema de **clasificación**?'
+    opciones:
+      - {id: a, texto: 'Decidir si un correo es spam a partir de su texto.'}
+      - {id: b, texto: 'Predecir la temperatura de mañana.', por_que: 'La temperatura es un número: es regresión.'}
+      - {id: c, texto: 'Agrupar clientes parecidos sin etiquetas.', por_que: 'Sin etiquetas es no supervisado (agrupamiento).'}
+      - {id: d, texto: 'Estimar el precio de un auto usado.', por_que: 'Un precio es un número: es regresión.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La salida es una categoría (spam / no spam), y los ejemplos traen la etiqueta correcta.'
+  - id: as-02
+    pregunta: 'El riesgo empírico $\hat{R}(\theta)$ es'
+    opciones:
+      - {id: a, texto: 'el promedio de la pérdida sobre los ejemplos de entrenamiento'}
+      - {id: b, texto: 'la pérdida esperada sobre todos los datos posibles', por_que: 'Ese es el riesgo verdadero $R(\theta)$, que no se puede calcular.'}
+      - {id: c, texto: 'la pérdida del peor ejemplo', por_que: 'Es un promedio, no un máximo.'}
+      - {id: d, texto: 'la cantidad de parámetros del modelo', por_que: 'No mide la complejidad sino el error.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\hat{R}(\theta) = \frac{1}{n}\sum_i \ell(f_{\theta}(\mathbf{x}_i), y_i)$.'
+  - id: as-03
+    pregunta: 'A tus datos se agrega un valor atípico enorme. ¿Qué modelo constante se mueve más?'
+    opciones:
+      - {id: a, texto: 'El que minimiza la pérdida cuadrática (el promedio).'}
+      - {id: b, texto: 'El que minimiza la pérdida absoluta (la mediana).', por_que: 'La mediana casi no se entera: solo se corre una posición.'}
+      - {id: c, texto: 'Los dos se mueven igual.', por_que: 'El promedio suma el valor atípico entero; la mediana solo mira el orden.'}
+      - {id: d, texto: 'Ninguno se mueve.', por_que: 'El promedio sí cambia.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Al elevar al cuadrado, un error grande pesa muchísimo, y el mínimo se corre hacia el atípico.'
+  - id: as-04
+    pregunta: 'Un clasificador le da probabilidad 0,99 a «spam» a un correo que no es spam. Con entropía cruzada, la pérdida de ese ejemplo es'
+    opciones:
+      - {id: a, texto: '$-\ln 0{,}01 \approx 4{,}6$'}
+      - {id: b, texto: '$-\ln 0{,}99 \approx 0{,}01$', por_que: 'Esa sería la pérdida si fuera spam. Se usa la probabilidad de la clase **correcta**: $1 - 0{,}99$.'}
+      - {id: c, texto: '1', por_que: 'Esa es la pérdida 0-1.'}
+      - {id: d, texto: '0,99', por_que: 'La entropía cruzada usa el logaritmo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Le dio 0,01 a la clase correcta: $-\ln 0{,}01 \approx 4{,}6$. Estar muy seguro y equivocarse cuesta caro.'
+  - id: as-05
+    pregunta: '¿Por qué se evalúa el modelo con datos que no se usaron para entrenar?'
+    opciones:
+      - {id: a, texto: 'Porque el error en los datos de entrenamiento es optimista: los parámetros se eligieron para que esos datos den bien.'}
+      - {id: b, texto: 'Porque así el entrenamiento es más rápido.', por_que: 'La velocidad no tiene que ver; es una cuestión de medir bien.'}
+      - {id: c, texto: 'Porque los datos de entrenamiento tienen errores.', por_que: 'Aunque no tuvieran errores, la medición seguiría siendo optimista.'}
+      - {id: d, texto: 'Porque la pérdida cuadrática no se puede calcular en entrenamiento.', por_que: 'Se puede calcular; el problema es que no representa datos nuevos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los datos de prueba hacen de «datos nuevos» y dan una estimación honesta del riesgo verdadero.'
+ejercicios:
+  - id: as-ecm
+    enunciado: 'Un modelo predijo $\hat{y} = ([[p1]];\ [[p2]];\ [[p3]];\ [[p4]])$ y los valores reales son $y = ([[y1]];\ [[y2]];\ [[y3]];\ [[y4]])$. Calculá el error cuadrático medio (ECM) y el error absoluto medio (EAM).'
+    parametros:
+      y1: {min: 2, max: 9}
+      y2: {min: 2, max: 9}
+      y3: {min: 2, max: 9}
+      y4: {min: 2, max: 9}
+      e1: {min: -3, max: 3}
+      e2: {min: -3, max: 3}
+      e3: {min: -3, max: 3}
+      e4: {min: -3, max: 3}
+    derivados:
+      p1: y1 + e1
+      p2: y2 + e2
+      p3: y3 + e3
+      p4: y4 + e4
+    condicion: abs(e1) + abs(e2) + abs(e3) + abs(e4) >= 3
+    respuestas:
+      - {nombre: ecm, etiqueta: 'ECM', expr: (e1**2 + e2**2 + e3**2 + e4**2) / 4}
+      - {nombre: eam, etiqueta: 'EAM', expr: (abs(e1) + abs(e2) + abs(e3) + abs(e4)) / 4}
+    pistas:
+      - 'Primero los errores $\hat{y}_i - y_i$. El ECM promedia sus cuadrados; el EAM, sus valores absolutos.'
+    solucion:
+      - texto: 'Errores.'
+        formula: '\hat{y} - y = ([[e1]];\ [[e2]];\ [[e3]];\ [[e4]])'
+      - texto: 'ECM.'
+        formula: '\frac{[[= e1**2]] + [[= e2**2]] + [[= e3**2]] + [[= e4**2]]}{4} = [[= (e1**2 + e2**2 + e3**2 + e4**2)/4]]'
+      - texto: 'EAM.'
+        formula: '\frac{[[= abs(e1)]] + [[= abs(e2)]] + [[= abs(e3)]] + [[= abs(e4)]]}{4} = [[= (abs(e1) + abs(e2) + abs(e3) + abs(e4))/4]]'
+    paso_clave: 'El riesgo empírico es el promedio de las pérdidas de cada ejemplo.'
+  - id: as-constante
+    enunciado: 'Los datos son $y = [[v1]],\ [[v2]],\ [[v3]],\ [[v4]],\ [[v5]]$. Un modelo constante predice siempre $c$. ¿Qué $c$ minimiza el error cuadrático medio? ¿Y el error absoluto medio?'
+    parametros:
+      v1: {min: 0, max: 4}
+      d1: {min: 1, max: 3}
+      d2: {min: 1, max: 3}
+      d3: {min: 1, max: 3}
+      d4: {min: 4, max: 12}
+    derivados:
+      v2: v1 + d1
+      v3: v2 + d2
+      v4: v3 + d3
+      v5: v4 + d4
+    respuestas:
+      - {nombre: media, etiqueta: '$c$ para el ECM', expr: (v1 + v2 + v3 + v4 + v5) / 5}
+      - {nombre: mediana, etiqueta: '$c$ para el EAM', expr: v3}
+    pistas:
+      - 'La pérdida cuadrática lleva al promedio; la absoluta, a la mediana (el valor del medio, con los datos ordenados).'
+    solucion:
+      - texto: 'Promedio (minimiza el ECM).'
+        formula: '\bar{y} = \frac{[[v1]] + [[v2]] + [[v3]] + [[v4]] + [[v5]]}{5} = [[= (v1 + v2 + v3 + v4 + v5)/5]]'
+      - texto: 'Mediana (minimiza el EAM): ya están ordenados, el del medio es $[[v3]]$.'
+      - texto: 'El último dato está lejos de los demás: arrastra el promedio hacia arriba, pero no la mediana.'
+    paso_clave: 'Cuadrática → promedio; absoluta → mediana.'
+  - id: as-entropia
+    enunciado: 'Un clasificador da la probabilidad de la clase 1. En el ejemplo A (clase real 1) dio $\hat{p} = [[= pa/100 | 2]]$, y en el ejemplo B (clase real 0) dio $\hat{p} = [[= pb/100 | 2]]$. Calculá la entropía cruzada de cada uno y su promedio (con logaritmo natural).'
+    parametros:
+      pa: {valores: [50, 60, 70, 80, 90, 95]}
+      pb: {valores: [10, 20, 30, 40, 70, 90]}
+    respuestas:
+      - {nombre: la, etiqueta: 'pérdida de A', expr: -ln(pa/100)}
+      - {nombre: lb, etiqueta: 'pérdida de B', expr: -ln(1 - pb/100)}
+      - {nombre: lm, etiqueta: 'promedio', expr: (-ln(pa/100) - ln(1 - pb/100)) / 2}
+    pistas:
+      - 'La pérdida es $-\ln$ de la probabilidad que el modelo le dio a la clase **correcta**. Para B, la clase correcta es la 0, con probabilidad $1 - \hat{p}$.'
+    solucion:
+      - texto: 'A es de clase 1: usamos $\hat{p}$.'
+        formula: '-\ln [[= pa/100 | 2]] = [[= round(-ln(pa/100), 4)]]'
+      - texto: 'B es de clase 0: usamos $1 - \hat{p} = [[= 1 - pb/100 | 2]]$.'
+        formula: '-\ln [[= 1 - pb/100 | 2]] = [[= round(-ln(1 - pb/100), 4)]]'
+      - texto: 'Promedio.'
+        formula: '\frac{[[= round(-ln(pa/100), 4)]] + [[= round(-ln(1 - pb/100), 4)]]}{2} = [[= round((-ln(pa/100) - ln(1 - pb/100))/2, 4)]]'
+    paso_clave: 'La entropía cruzada castiga darle poca probabilidad a la clase correcta.'
+  - id: as-riesgo
+    enunciado: 'Con los datos $(1;\ [[y1]])$, $(2;\ [[y2]])$ y $(3;\ [[y3]])$ y el modelo $\hat{y} = [[m|coef]]x [[b|signo]]$, calculá el riesgo empírico con pérdida cuadrática.'
+    parametros:
+      m: {min: 1, max: 3}
+      b: {min: -2, max: 2}
+      e1: {min: -2, max: 2}
+      e2: {min: -2, max: 2}
+      e3: {min: -2, max: 2}
+    derivados:
+      y1: m + b - e1
+      y2: 2*m + b - e2
+      y3: 3*m + b - e3
+    condicion: e1 != 0 or e2 != 0 or e3 != 0
+    respuestas:
+      - {nombre: r, etiqueta: '$\hat{R}$', expr: (e1**2 + e2**2 + e3**2) / 3}
+    pistas:
+      - 'Calculá $\hat{y}$ en $x = 1, 2, 3$, restale cada $y$, elevá al cuadrado y promediá.'
+    solucion:
+      - texto: 'Predicciones.'
+        formula: '\hat{y}(1) = [[= m + b]] \qquad \hat{y}(2) = [[= 2*m + b]] \qquad \hat{y}(3) = [[= 3*m + b]]'
+      - texto: 'Errores $\hat{y}_i - y_i$.'
+        formula: '[[e1]],\ [[e2]],\ [[e3]]'
+      - texto: 'Riesgo empírico.'
+        formula: '\hat{R} = \frac{[[= e1**2]] + [[= e2**2]] + [[= e3**2]]}{3} = [[= (e1**2 + e2**2 + e3**2)/3]]'
+    paso_clave: 'Primero predecir, después comparar con el valor real.'
+  - id: as-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      y = np.array([[[y1]], [[y2]], [[y3]], [[y4]]])
+      y_hat = np.array([[[p1]], [[p2]], [[p3]], [[p4]]])
+      errores = y_hat - y
+      print(np.mean(errores ** 2))
+      print(np.mean(np.abs(errores)))
+      ```
+    parametros:
+      y1: {min: 1, max: 9}
+      y2: {min: 1, max: 9}
+      y3: {min: 1, max: 9}
+      y4: {min: 1, max: 9}
+      e1: {min: -3, max: 3}
+      e2: {min: -3, max: 3}
+      e3: {min: -3, max: 3}
+      e4: {min: -3, max: 3}
+    derivados:
+      p1: y1 + e1
+      p2: y2 + e2
+      p3: y3 + e3
+      p4: y4 + e4
+    respuestas:
+      - {nombre: ecm, etiqueta: 'Primera línea', expr: (e1**2 + e2**2 + e3**2 + e4**2) / 4}
+      - {nombre: eam, etiqueta: 'Segunda línea', expr: (abs(e1) + abs(e2) + abs(e3) + abs(e4)) / 4}
+    pistas:
+      - '`errores` tiene los cuatro $\hat{y}_i - y_i$. `np.mean` promedia.'
+    solucion:
+      - texto: '`errores` vale $([[e1]];\ [[e2]];\ [[e3]];\ [[e4]])$.'
+      - texto: 'ECM: $\frac{[[= e1**2]] + [[= e2**2]] + [[= e3**2]] + [[= e4**2]]}{4} = [[= (e1**2 + e2**2 + e3**2 + e4**2)/4]]$.'
+      - texto: 'EAM: $\frac{[[= abs(e1)]] + [[= abs(e2)]] + [[= abs(e3)]] + [[= abs(e4)]]}{4} = [[= (abs(e1) + abs(e2) + abs(e3) + abs(e4))/4]]$.'
+    paso_clave: 'Las operaciones con arrays se hacen elemento por elemento.'
+ejercicios_papel:
+  - id: as-papel-promedio
+    enunciado: |
+      Un modelo constante predice siempre $c$, y su riesgo empírico con pérdida cuadrática es $\hat{R}(c) = \frac{1}{n}\sum_{i=1}^{n} (c - y_i)^2$.
+
+      1. Derivá $\hat{R}(c)$ respecto de $c$ e igualá a cero. Mostrá que el mínimo está en $c = \bar{y}$, el promedio.
+      2. Verificá con la derivada segunda que es un mínimo.
+      3. Con los datos $[[v1]],\ [[v2]],\ [[v3]],\ [[v4]]$, calculá $\bar{y}$ y el riesgo mínimo $\hat{R}(\bar{y})$.
+
+      Escribí el riesgo mínimo.
+    parametros:
+      v1: {min: 0, max: 4}
+      v2: {min: 2, max: 6}
+      v3: {min: 4, max: 8}
+      v4: {min: 6, max: 10}
+    derivados:
+      m: (v1 + v2 + v3 + v4) / 4
+    respuestas:
+      - {nombre: r, etiqueta: 'riesgo mínimo', expr: ((v1 - m)**2 + (v2 - m)**2 + (v3 - m)**2 + (v4 - m)**2) / 4}
+    pistas:
+      - '$\frac{d}{dc}(c - y_i)^2 = 2(c - y_i)$. La suma $\sum (c - y_i)$ vale $n\,c - \sum y_i$.'
+    solucion:
+      - texto: '$\hat{R}''(c) = \frac{2}{n}\sum (c - y_i) = 2\left(c - \bar{y}\right) = 0 \Rightarrow c = \bar{y}$.'
+      - texto: '$\hat{R}''''(c) = 2 > 0$: es un mínimo (la función es una parábola que abre hacia arriba).'
+      - texto: '$\bar{y} = \frac{[[v1]] + [[v2]] + [[v3]] + [[v4]]}{4} = [[m]]$ y $\hat{R}(\bar{y}) = \frac{([[= v1 - m]])^2 + ([[= v2 - m]])^2 + ([[= v3 - m]])^2 + ([[= v4 - m]])^2}{4} = [[= ((v1 - m)**2 + (v2 - m)**2 + (v3 - m)**2 + (v4 - m)**2)/4]]$, que es la varianza de los datos.'
+    paso_clave: 'El riesgo mínimo de un modelo constante es la varianza: es la línea de base que cualquier modelo tiene que mejorar.'

@@ -1,0 +1,313 @@
+id: divisibilidad
+titulo: Múltiplos, divisores, primos, MCD y mcm
+objetivos:
+  - Distinguir múltiplos de divisores y reconocerlos con los criterios de divisibilidad.
+  - Reconocer números primos y compuestos.
+  - Descomponer un número en factores primos.
+  - Calcular el máximo común divisor (MCD) y el mínimo común múltiplo (mcm).
+  - Decidir cuándo un problema pide MCD y cuándo mcm.
+intuicion: |
+  Los **múltiplos** de 4 son los números que aparecen en la tabla del 4: 4, 8, 12, 16, … Son infinitos.
+
+  Los **divisores** de 12 son los números que lo dividen sin que sobre nada: 1, 2, 3, 4, 6 y 12. Son pocos y nunca más grandes que 12.
+
+  Las dos ideas son la misma vista desde lados distintos: **12 es múltiplo de 4** quiere decir lo mismo que **4 es divisor de 12**.
+
+  Algunos números solo se pueden dividir por 1 y por sí mismos, como 2, 3, 5, 7, 11. Se llaman **primos** y son los «ladrillos» con los que se arman todos los demás por multiplicación.
+bloques:
+  - tipo: recta
+    titulo: 'Saltos de a dos ritmos: ¿dónde coinciden?'
+    texto: 'Una rana salta de a $a$ y otra de a $b$, las dos desde el 0. Los puntos azules son los múltiplos de $a$; los naranjas, los de $b$. El primer lugar donde coinciden es el **mínimo común múltiplo**.'
+    min: 0
+    max: 60
+    marcas: 5
+    parametros:
+      - {nombre: a, etiqueta: 'a (salto de la rana azul)', min: 2, max: 10, paso: 1, valor: 4}
+      - {nombre: b, etiqueta: 'b (salto de la rana naranja)', min: 2, max: 10, paso: 1, valor: 6}
+    puntos:
+      - {x: a, etiqueta: '', color: a}
+      - {x: 2*a, etiqueta: '', color: a}
+      - {x: 3*a, etiqueta: '', color: a}
+      - {x: 4*a, etiqueta: '', color: a}
+      - {x: 5*a, etiqueta: '', color: a}
+      - {x: 6*a, etiqueta: '', color: a}
+      - {x: 7*a, etiqueta: '', color: a}
+      - {x: 8*a, etiqueta: '', color: a}
+      - {x: 9*a, etiqueta: '', color: a}
+      - {x: 10*a, etiqueta: '', color: a}
+      - {x: b, etiqueta: '', color: b}
+      - {x: 2*b, etiqueta: '', color: b}
+      - {x: 3*b, etiqueta: '', color: b}
+      - {x: 4*b, etiqueta: '', color: b}
+      - {x: 5*b, etiqueta: '', color: b}
+      - {x: 6*b, etiqueta: '', color: b}
+      - {x: 7*b, etiqueta: '', color: b}
+      - {x: 8*b, etiqueta: '', color: b}
+      - {x: 9*b, etiqueta: '', color: b}
+      - {x: 10*b, etiqueta: '', color: b}
+      - {x: 'lcm(a, b)', etiqueta: 'mcm = [[= lcm(a, b)]]', color: c}
+    formula: '\operatorname{mcm}([[a]],\ [[b]]) = \cc{[[= lcm(a, b)]]} \qquad \operatorname{MCD}([[a]],\ [[b]]) = [[= gcd(a, b)]]'
+    explicacion: 'Las dos ranas vuelven a coincidir cada [[= lcm(a, b)]] lugares. Si el mcm pasa de 60, no entra en la recta.'
+    consigna: 'Probá con 4 y 6, con 3 y 5, y con 4 y 8. ¿Cuándo el mcm es simplemente $a \cdot b$? ¿Cuándo es el número más grande?'
+  - tipo: tabla
+    titulo: Criterios de divisibilidad
+    columnas: ['Un número es divisible por', 'si…', 'Ejemplo']
+    filas:
+      - ['2', 'termina en cifra par (0, 2, 4, 6, 8)', '358 sí; 357 no']
+      - ['3', 'la suma de sus cifras es múltiplo de 3', '$471$: $4 + 7 + 1 = 12$, sí']
+      - ['4', 'sus dos últimas cifras forman un múltiplo de 4 (o son 00)', '$1316$: 16 es múltiplo de 4, sí']
+      - ['5', 'termina en 0 o en 5', '985 sí; 958 no']
+      - ['6', 'es divisible por 2 **y** por 3', '$474$: par y $4 + 7 + 4 = 15$, sí']
+      - ['9', 'la suma de sus cifras es múltiplo de 9', '$5823$: $5 + 8 + 2 + 3 = 18$, sí']
+      - ['10', 'termina en 0', '470 sí']
+    nota: 'Los criterios ahorran hacer la división entera: miran solo las cifras.'
+  - tipo: texto
+    titulo: Primos y compuestos
+    texto: |
+      - Un número es **primo** si tiene exactamente dos divisores: el 1 y él mismo. Los primeros son 2, 3, 5, 7, 11, 13, 17, 19, 23, 29.
+      - Si tiene más de dos divisores, es **compuesto**: $12 = 2 \cdot 6 = 3 \cdot 4$.
+      - El **1 no es primo ni compuesto**: tiene un solo divisor.
+      - El **2 es el único primo par**: todos los demás pares son divisibles por 2.
+
+      Todo número compuesto se puede escribir como producto de primos, y de una sola manera (salvo el orden). Eso se llama **factorizar**.
+  - tipo: ejemplo_resuelto
+    titulo: Factorizar 360
+    enunciado: 'Escribir 360 como producto de números primos.'
+    pasos:
+      - texto: Divido por el primo más chico que se pueda, y repito con el cociente.
+        formula: '\begin{array}{r|l} 360 & 2 \\ 180 & 2 \\ 90 & 2 \\ 45 & 3 \\ 15 & 3 \\ 5 & 5 \\ 1 & \end{array}'
+        por_que: 'Es la «escalera»: a la derecha quedan los primos que van apareciendo; termino cuando llego a 1.'
+      - texto: Junto los primos repetidos con potencias.
+        formula: '360 = 2 \cdot 2 \cdot 2 \cdot 3 \cdot 3 \cdot 5 = 2^3 \cdot 3^2 \cdot 5'
+      - texto: Compruebo multiplicando.
+        formula: '8 \cdot 9 \cdot 5 = 72 \cdot 5 = 360'
+    resultado: '$360 = 2^3 \cdot 3^2 \cdot 5$'
+  - tipo: formula
+    titulo: MCD y mcm con la factorización
+    latex: '\begin{aligned} 360 &= \ca{2^3} \cdot \cb{3^2} \cdot 5 \\ 84 &= \ca{2^2} \cdot \cb{3} \cdot 7 \end{aligned} \qquad \operatorname{MCD} = \ca{2^2} \cdot \cb{3} = 12 \qquad \operatorname{mcm} = \ca{2^3} \cdot \cb{3^2} \cdot 5 \cdot 7 = 2520'
+    lectura: «el MCD usa los primos comunes con el menor exponente; el mcm, todos los primos con el mayor exponente».
+    partes:
+      - {simbolo: '\operatorname{MCD}', color: a, significado: 'Máximo común divisor: el divisor más grande que comparten. Primos **comunes**, con el exponente **menor**.'}
+      - {simbolo: '\operatorname{mcm}', color: b, significado: 'Mínimo común múltiplo: el múltiplo más chico que comparten (sin contar el 0). Primos **comunes y no comunes**, con el exponente **mayor**.'}
+    cuando: 'el MCD sirve para **partir** en partes iguales lo más grandes posibles; el mcm, para saber **cuándo vuelven a coincidir** dos cosas que se repiten.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿MCD o mcm? Dos problemas parecidos
+    enunciado: 'a) Hay que cortar dos cintas de 24 cm y 36 cm en pedazos iguales, lo más largos posible, sin que sobre nada. b) Dos alarmas suenan cada 24 y cada 36 minutos; sonaron juntas a las 8:00. ¿Cuándo vuelven a sonar juntas?'
+    pasos:
+      - texto: 'En a) el largo del pedazo tiene que **dividir** a 24 y a 36, y ser el más grande: es el MCD.'
+        formula: '24 = 2^3 \cdot 3, \quad 36 = 2^2 \cdot 3^2 \quad\Rightarrow\quad \operatorname{MCD} = 2^2 \cdot 3 = 12'
+        por_que: 'Pedazos de 12 cm: 2 de la cinta corta y 3 de la larga, sin que sobre nada.'
+      - texto: 'En b) busco un momento que sea **múltiplo** de 24 y de 36 a la vez, el primero: es el mcm.'
+        formula: '\operatorname{mcm} = 2^3 \cdot 3^2 = 72'
+        por_que: '72 minutos después de las 8:00 son las 9:12.'
+    resultado: 'a) Pedazos de 12 cm. b) A las 9:12.'
+ejemplo_vida:
+  titulo: Repartir golosinas en bolsitas iguales
+  texto: 'Tenés 18 alfajores y 30 caramelos y querés armar la mayor cantidad posible de bolsitas iguales, sin que sobre nada. La cantidad de bolsitas tiene que dividir a 18 y a 30: es el MCD.'
+  calculo: '\operatorname{MCD}(18, 30) = 6 \text{ bolsitas, con } 3 \text{ alfajores y } 5 \text{ caramelos cada una}'
+ejemplo_empresa:
+  titulo: Mantenimiento de máquinas
+  texto: 'En una fábrica, una máquina se revisa cada 15 días y otra cada 20. Hoy se revisaron las dos. ¿En cuántos días coinciden otra vez?'
+  calculo: '\operatorname{mcm}(15, 20) = 60 \text{ días}'
+errores_comunes:
+  - error: Confundir múltiplo con divisor y decir «4 es múltiplo de 12».
+    correccion: 'Los múltiplos son más grandes (o iguales): 12 es múltiplo de 4, y 4 es divisor de 12.'
+  - error: Decir que el 1 es primo.
+    correccion: 'Un primo tiene **exactamente dos** divisores. El 1 tiene uno solo, así que no es primo.'
+  - error: 'Usar el mcm cuando el problema pide repartir o cortar en partes iguales.'
+    correccion: 'Si hay que **partir** algo en pedazos iguales, el tamaño tiene que ser divisor de los dos: MCD. Si hay que esperar a que algo **coincida**, es un múltiplo de los dos: mcm.'
+  - error: 'Pensar que el mcm de dos números siempre es su producto.'
+    correccion: 'Solo si no comparten factores primos. $\operatorname{mcm}(4, 6) = 12$, no 24.'
+resumen:
+  - '$a$ es múltiplo de $b$ ⇔ $b$ es divisor de $a$ ⇔ $a : b$ da exacto.'
+  - 'Criterios: 2 (termina en par), 3 y 9 (suma de cifras), 5 (termina en 0 o 5), 10 (termina en 0).'
+  - Primo = exactamente dos divisores. El 1 no es primo; el 2 es el único primo par.
+  - 'MCD: primos comunes con menor exponente (para partir). mcm: todos los primos con mayor exponente (para coincidir).'
+items_opcion_multiple:
+  - id: dv-01
+    pregunta: ¿Cuál de estos números es primo?
+    opciones:
+      - {id: a, texto: '1', por_que: 'El 1 tiene un solo divisor; un primo tiene exactamente dos.'}
+      - {id: b, texto: '9', por_que: '$9 = 3 \cdot 3$: es compuesto.'}
+      - {id: c, texto: '13'}
+      - {id: d, texto: '21', por_que: '$21 = 3 \cdot 7$: es compuesto.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Los únicos divisores de 13 son 1 y 13.'
+  - id: dv-02
+    pregunta: ¿Cuál de estos números es divisible por 3?
+    opciones:
+      - {id: a, texto: '481', por_que: '$4 + 8 + 1 = 13$, que no es múltiplo de 3.'}
+      - {id: b, texto: '573'}
+      - {id: c, texto: '700', por_que: '$7 + 0 + 0 = 7$, que no es múltiplo de 3.'}
+      - {id: d, texto: '1003', por_que: '$1 + 0 + 0 + 3 = 4$, que no es múltiplo de 3.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$5 + 7 + 3 = 15$, que es múltiplo de 3. De hecho, $573 = 3 \cdot 191$.'
+  - id: dv-03
+    pregunta: ¿Cuánto es el mcm de 6 y 9?
+    opciones:
+      - {id: a, texto: '3', por_que: 'Ese es el MCD, el divisor común más grande.'}
+      - {id: b, texto: '54', por_que: '54 es múltiplo común, pero no el más chico: comparten el factor 3.'}
+      - {id: c, texto: '18'}
+      - {id: d, texto: '15', por_que: '15 no es múltiplo de 6.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Múltiplos de 9: 9, 18, … El 18 ya es múltiplo de 6. Con primos: $6 = 2 \cdot 3$, $9 = 3^2$, mcm $= 2 \cdot 3^2 = 18$.'
+  - id: dv-04
+    pregunta: 'Se quiere cortar una tabla de 45 cm y otra de 60 cm en trozos iguales, lo más largos posible. ¿Qué se calcula?'
+    opciones:
+      - {id: a, texto: 'El MCD de 45 y 60'}
+      - {id: b, texto: 'El mcm de 45 y 60', por_que: 'El mcm es para cuando algo vuelve a coincidir. Acá hay que partir: el trozo tiene que dividir a los dos largos.'}
+      - {id: c, texto: '$45 \cdot 60$', por_que: 'Ese número es mucho más largo que las tablas.'}
+      - {id: d, texto: '$60 - 45$', por_que: 'Un trozo de 15 cm funciona en este caso, pero no por restar: 15 es el MCD.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\operatorname{MCD}(45, 60) = 15$: trozos de 15 cm, 3 de una tabla y 4 de la otra.'
+  - id: dv-05
+    pregunta: Si $a$ es múltiplo de 6, ¿qué podés asegurar?
+    opciones:
+      - {id: a, texto: '$a$ es múltiplo de 12', por_que: '6 es múltiplo de 6 y no de 12.'}
+      - {id: b, texto: '$a$ es múltiplo de 2 y de 3'}
+      - {id: c, texto: '$a$ es primo', por_que: 'Un múltiplo de 6 tiene, por lo menos, los divisores 1, 2, 3 y 6.'}
+      - {id: d, texto: '$a$ es divisor de 6', por_que: 'Es al revés: 6 es divisor de $a$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Si $a = 6k$, entonces $a = 2 \cdot (3k)$ y $a = 3 \cdot (2k)$. Si $a$ es múltiplo de 6 y 6 es múltiplo de 2, $a$ es múltiplo de 2.'
+ejercicios:
+  - id: dv-mcd
+    enunciado: 'Calculá $\operatorname{MCD}([[a]],\ [[b]])$.'
+    parametros:
+      g: {valores: [2, 3, 4, 5, 6, 8, 9, 10, 12, 15]}
+      p: {min: 1, max: 9}
+      q: {min: 2, max: 9}
+    derivados:
+      a: g * p
+      b: g * q
+    condicion: gcd(p, q) == 1 and p != q
+    respuestas:
+      - {nombre: r, etiqueta: MCD, expr: g, formato: entero}
+    pistas:
+      - 'Factorizá los dos números y quedate con los primos comunes, con el menor exponente.'
+      - 'Los dos son múltiplos de [[g]]. ¿Hay algún divisor común más grande?'
+    solucion:
+      - texto: Escribo cada número como producto.
+        formula: '[[a]] = [[g]] \cdot [[p]], \qquad [[b]] = [[g]] \cdot [[q]]'
+      - texto: '[[p]] y [[q]] no comparten ningún divisor (salvo el 1), así que no se puede sacar nada más en común.'
+        formula: '\operatorname{MCD}([[a]],\ [[b]]) = [[g]]'
+    paso_clave: El MCD es lo que tienen en común como factor.
+  - id: dv-mcm
+    enunciado: 'Calculá $\operatorname{mcm}([[a]],\ [[b]])$.'
+    parametros:
+      g: {valores: [1, 2, 3, 4, 5, 6]}
+      p: {min: 2, max: 7}
+      q: {min: 2, max: 7}
+    derivados:
+      a: g * p
+      b: g * q
+    condicion: gcd(p, q) == 1 and p != q
+    respuestas:
+      - {nombre: r, etiqueta: mcm, expr: g * p * q, formato: entero}
+    pistas:
+      - 'Escribí los múltiplos del más grande hasta encontrar uno que también sea múltiplo del otro.'
+      - 'Otra forma: $\operatorname{mcm} = \frac{a \cdot b}{\operatorname{MCD}}$, y el MCD es [[g]].'
+    solucion:
+      - texto: Busco el MCD.
+        formula: '\operatorname{MCD}([[a]],\ [[b]]) = [[g]]'
+      - texto: Divido el producto por el MCD.
+        formula: '\operatorname{mcm} = \frac{[[a]] \cdot [[b]]}{[[g]]} = \frac{[[= a * b]]}{[[g]]} = [[= g * p * q]]'
+    paso_clave: 'Si comparten factores, el mcm es menor que el producto.'
+  - id: dv-criterio
+    enunciado: '¿El número [[n]] es divisible por [[d]]?'
+    parametros:
+      d: {valores: [2, 3, 4, 5, 6, 9, 10]}
+      m: {min: 101, max: 2400}
+      s: {valores: [0, 1]}
+    derivados:
+      n: d * m + s
+    respuestas:
+      - {nombre: r, etiqueta: Respuesta, expr: "'sí' if s == 0 else 'no'", formato: opcion, opciones: ['sí', 'no']}
+    pistas:
+      - 'Usá el criterio del [[d]] de la tabla.'
+    solucion:
+      - texto: 'Aplico el criterio del [[d]] (o hago la división: [[n]] : [[d]]).'
+        formula: '[[n]] : [[d]] = [[m]] \text{ y sobra } [[s]]'
+      - texto: '[[= "Da exacto: es divisible." if s == 0 else "Sobra 1: no es divisible."]]'
+    paso_clave: Un criterio de divisibilidad evita hacer la cuenta completa.
+  - id: dv-factorizar
+    enunciado: 'Factorizá [[n]] como $2^i \cdot 3^j \cdot 5^k$. ¿Cuánto valen $i$, $j$ y $k$?'
+    parametros:
+      i: {min: 0, max: 5}
+      j: {min: 0, max: 3}
+      k: {min: 0, max: 2}
+    derivados:
+      n: 2**i * 3**j * 5**k
+    condicion: n >= 20
+    respuestas:
+      - {nombre: i, etiqueta: '$i$', expr: i, formato: entero}
+      - {nombre: j, etiqueta: '$j$', expr: j, formato: entero}
+      - {nombre: k, etiqueta: '$k$', expr: k, formato: entero}
+    pistas:
+      - 'Dividí por 2 todas las veces que puedas, después por 3 y después por 5.'
+      - Si un primo no aparece, su exponente es 0.
+    solucion:
+      - texto: 'Divido todas las veces que puedo hasta llegar a 1. El 2 sale [[i]] veces, el 3 sale [[j]] y el 5 sale [[k]].'
+        formula: '[[n]] = 2^{[[i]]} \cdot 3^{[[j]]} \cdot 5^{[[k]]}'
+      - texto: Compruebo.
+        formula: '[[= 2**i]] \cdot [[= 3**j]] \cdot [[= 5**k]] = [[n]]'
+    paso_clave: 'Dividir por el primo más chico posible hasta llegar a 1.'
+  - id: dv-colectivos
+    enunciado: 'Un colectivo pasa cada [[a]] minutos y otro cada [[b]] minutos. Acaban de pasar juntos. ¿Dentro de cuántos minutos vuelven a pasar juntos?'
+    parametros:
+      a: {valores: [6, 8, 9, 10, 12, 15, 18, 20]}
+      b: {valores: [4, 6, 8, 10, 12, 14, 15, 16, 25, 30]}
+    condicion: a != b and lcm(a, b) <= 180 and lcm(a, b) != a * b
+    respuestas:
+      - {nombre: r, etiqueta: Minutos, expr: 'lcm(a, b)', formato: entero}
+    pistas:
+      - '¿Hay que partir algo o esperar a que algo coincida?'
+      - 'Buscás un múltiplo común, el más chico: el mcm.'
+    solucion:
+      - texto: 'El momento tiene que ser múltiplo de [[a]] y de [[b]]: busco el mcm.'
+        formula: '\operatorname{MCD}([[a]],\ [[b]]) = [[= gcd(a, b)]] \qquad \operatorname{mcm} = \frac{[[a]] \cdot [[b]]}{[[= gcd(a, b)]]} = [[= lcm(a, b)]]'
+      - texto: 'Vuelven a pasar juntos dentro de [[= lcm(a, b)]] minutos.'
+    paso_clave: Esperar a que coincidan es buscar el mcm.
+  - id: dv-baldosas
+    enunciado: 'Un piso rectangular mide [[a]] cm por [[b]] cm. Se quiere cubrir con baldosas cuadradas iguales, lo más grandes posible, sin cortar ninguna. ¿Cuánto mide el lado de cada baldosa y cuántas se necesitan?'
+    parametros:
+      g: {valores: [10, 15, 20, 25, 30, 40, 50]}
+      p: {min: 2, max: 8}
+      q: {min: 3, max: 9}
+    derivados:
+      a: g * p
+      b: g * q
+    condicion: gcd(p, q) == 1 and p < q
+    respuestas:
+      - {nombre: l, etiqueta: Lado (cm), expr: g, formato: entero}
+      - {nombre: n, etiqueta: Baldosas, expr: p * q, formato: entero}
+    pistas:
+      - 'El lado tiene que dividir a [[a]] y a [[b]], y ser el más grande: MCD.'
+      - 'Con lado [[g]] entran [[p]] baldosas a lo ancho y [[q]] a lo largo.'
+    solucion:
+      - texto: El lado es el MCD de las dos medidas.
+        formula: '\operatorname{MCD}([[a]],\ [[b]]) = [[g]]'
+      - texto: Cuento cuántas entran en cada dirección y multiplico.
+        formula: '\frac{[[a]]}{[[g]]} \cdot \frac{[[b]]}{[[g]]} = [[p]] \cdot [[q]] = [[= p * q]]'
+    paso_clave: Partir en cuadrados iguales lo más grandes posible es buscar el MCD.
+ejercicios_papel:
+  - id: dv-papel-suma
+    enunciado: |
+      Elegí dos múltiplos de [[k]]: por ejemplo $[[k]] \cdot [[a]]$ y $[[k]] \cdot [[b]]$.
+
+      1. Sumalos y escribí el resultado como $[[k]] \cdot (\ldots)$ usando la distributiva.
+      2. Explicá con tus palabras por qué la suma de dos múltiplos de [[k]] siempre es múltiplo de [[k]].
+
+      Escribí el número que va dentro del paréntesis.
+    parametros:
+      k: {min: 3, max: 9}
+      a: {min: 2, max: 12}
+      b: {min: 2, max: 12}
+    respuestas:
+      - {nombre: r, etiqueta: Número dentro del paréntesis, expr: a + b, formato: entero}
+    pistas:
+      - 'Sacá factor común [[k]]: $[[k]] \cdot [[a]] + [[k]] \cdot [[b]] = [[k]] \cdot (\ldots)$.'
+    solucion:
+      - texto: Saco factor común.
+        formula: '[[k]] \cdot [[a]] + [[k]] \cdot [[b]] = [[k]] \cdot ([[a]] + [[b]]) = [[k]] \cdot [[= a + b]]'
+      - texto: 'En general, $k \cdot a + k \cdot b = k \cdot (a + b)$: el resultado es [[k]] por un número natural, o sea un múltiplo de [[k]].'
+    paso_clave: La distributiva muestra que la suma «hereda» el factor común.

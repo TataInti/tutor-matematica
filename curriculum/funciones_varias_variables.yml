@@ -1,0 +1,340 @@
+id: funciones_varias_variables
+titulo: Funciones de varias variables
+objetivos:
+  - Evaluar una función de dos (o más) variables.
+  - Leer una función de dos variables como una superficie y como un mapa de curvas de nivel.
+  - Encontrar curvas de nivel sencillas (rectas, circunferencias, elipses).
+  - Reconocer que el error de un modelo de ML es una función de muchas variables (sus parámetros).
+intuicion: |
+  Hasta ahora las funciones tenían **una** entrada: $f(x)$. Pero casi nada depende de una sola cosa. El precio de un departamento depende de los metros **y** de la antigüedad. La temperatura en un mapa depende de dónde estás: de la longitud **y** de la latitud.
+
+  Una función de dos variables recibe **dos números** y devuelve **uno**: $z = f(x, y)$. Hay dos maneras de verla:
+
+  - **Como una montaña**: para cada punto $(x, y)$ del piso, la altura $z = f(x, y)$. Todas las alturas juntas forman una **superficie**.
+  - **Como un mapa visto desde arriba**: se dibujan las **curvas de nivel**, que unen los puntos con la misma altura, igual que en un mapa de montaña. Donde las curvas están apretadas, el terreno es empinado.
+
+  ¿Por qué importa para ML? Porque el **error** de un modelo depende de todos sus parámetros. Con dos parámetros $(w, b)$ el error es una superficie, y **entrenar** es buscar el punto más bajo de esa superficie. Una red neuronal tiene millones de parámetros, pero la idea es la misma.
+bloques:
+  - tipo: formula
+    titulo: Una función de dos variables
+    latex: '\cc{z} = f(\ca{x}, \cb{y})'
+    lectura: '«z es f de x e y»: entran dos números y sale uno.'
+    partes:
+      - {simbolo: 'x', color: a, significado: 'La primera entrada (por ejemplo, los metros cuadrados).'}
+      - {simbolo: 'y', color: b, significado: 'La segunda entrada (por ejemplo, la antigüedad). El **orden importa**: $f(2, 5)$ y $f(5, 2)$ suelen dar distinto.'}
+      - {simbolo: 'z', color: c, significado: 'La salida: un solo número. En el dibujo 3D es la **altura** sobre el punto $(x, y)$.'}
+    cuando: 'cada vez que un resultado depende de dos cantidades a la vez. Se escribe $f: \mathbb{R}^2 \to \mathbb{R}$ («de pares de números a números»).'
+  - tipo: ejemplo_resuelto
+    titulo: Evaluar en un punto
+    enunciado: 'Calculá $f(2, -1)$ para $f(x, y) = x^2 + 3xy - y$.'
+    pasos:
+      - texto: 'Reemplazo $x$ por 2 **e** $y$ por $-1$, en todos lados a la vez.'
+        formula: 'f(2, -1) = 2^2 + 3 \cdot 2 \cdot (-1) - (-1)'
+        por_que: 'Los paréntesis alrededor de $-1$ evitan errores de signo.'
+      - texto: Hago las cuentas.
+        formula: '= 4 - 6 + 1 = -1'
+    resultado: '$f(2, -1) = -1$: sobre el punto $(2;\ -1)$ la superficie está a altura $-1$.'
+  - tipo: campo
+    titulo: Un cuenco visto de dos maneras
+    texto: 'La función es $f(x, y) = x^2 + y^2$: el cuadrado de la distancia al origen. A la izquierda, el mapa desde arriba; a la derecha, la superficie. Tocá o arrastrá el punto sobre el mapa (o usá los deslizadores).'
+    expr: 'x^2 + y^2'
+    x: [-3, 3]
+    y: [-3, 3]
+    vista3d: true
+    niveles: [1, 2, 4, 6, 9, 12, 16]
+    parametros:
+      - {nombre: a, etiqueta: 'x', min: -3, max: 3, paso: 0.1, valor: 1.5}
+      - {nombre: b, etiqueta: 'y', min: -3, max: 3, paso: 0.1, valor: 1}
+    punto: {x: a, y: b}
+    formula: 'f([[px]],\ [[py]]) = ([[px]])^2 + ([[py]])^2 = [[f|2]]'
+    consigna: 'Mové el punto sobre una de las circunferencias blancas: el valor de $f$ no cambia. Eso es una **curva de nivel**. Fijate también que el valor más chico está en el centro: el fondo del cuenco.'
+  - tipo: formula
+    titulo: Curvas de nivel
+    latex: '\{(x, y) : f(x, y) = \cc{c}\}'
+    lectura: «todos los puntos (x, y) donde f vale c».
+    partes:
+      - {simbolo: 'c', color: c, significado: 'Una altura fija. Para cada $c$ hay una curva (o ninguna, si $f$ nunca vale $c$).'}
+      - {simbolo: 'f(x, y) = c', significado: 'Es una ecuación con dos incógnitas: sus soluciones forman una **curva** en el plano.'}
+    cuando: 'para dibujar una superficie en el papel, como en los mapas de montaña. Curvas apretadas: subida empinada. Curvas separadas: terreno casi plano.'
+  - tipo: ejemplo_resuelto
+    titulo: Encontrar curvas de nivel
+    enunciado: '¿Cómo son las curvas de nivel de $f(x, y) = x^2 + y^2$ y de $g(x, y) = x + 2y$?'
+    pasos:
+      - texto: 'Para $f$ planteo $x^2 + y^2 = c$.'
+        formula: 'x^2 + y^2 = c \quad \Rightarrow \quad \text{circunferencia de radio } \sqrt{c}'
+        por_que: 'Es la ecuación de una circunferencia con centro en el origen (Pitágoras). Si $c < 0$ no hay puntos: $f$ nunca es negativa.'
+      - texto: 'Por ejemplo, $f = 4$ es la circunferencia de radio 2 y $f = 9$ la de radio 3.'
+        por_que: 'Las curvas se van juntando hacia afuera: el cuenco se empina.'
+      - texto: 'Para $g$ planteo $x + 2y = c$ y despejo $y$.'
+        formula: 'y = \frac{c}{2} - \frac{1}{2} x'
+      - texto: 'Son rectas paralelas, todas con pendiente $-\frac{1}{2}$; cambiar $c$ las corre.'
+        por_que: 'Una función lineal es un plano inclinado: sus curvas de nivel son rectas paralelas, igual de separadas.'
+    resultado: 'Las curvas de nivel de $x^2 + y^2$ son circunferencias concéntricas; las de $x + 2y$, rectas paralelas.'
+  - tipo: campo
+    titulo: Cuencos, sillas y canaletas
+    texto: 'La función es $f(x, y) = a x^2 + b y^2$. Con los deslizadores cambiás la forma de la superficie.'
+    expr: 'a*x^2 + b*y^2'
+    x: [-2, 2]
+    y: [-2, 2]
+    z: [-12, 12]
+    vista3d: true
+    niveles: 16
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -2, max: 2, paso: 0.25, valor: 1}
+      - {nombre: b, etiqueta: 'b', min: -2, max: 2, paso: 0.25, valor: -1}
+    animar: b
+    formula: 'f(x, y) = [[a]]\,x^2 + ([[b]])\,y^2'
+    consigna: 'Con $a$ y $b$ positivos, un **cuenco** (tiene un mínimo). Con los dos negativos, un cuenco dado vuelta (un máximo). Con signos distintos, una **silla de montar**: sube en una dirección y baja en la otra. Con $b = 0$, una **canaleta**. Estas cuatro formas vuelven en la unidad del hessiano.'
+  - tipo: tabla
+    titulo: Funciones de muchas variables en ML
+    columnas: ['Función', 'Variables', 'Qué devuelve']
+    filas:
+      - ['Modelo lineal $\hat{y} = w_1 x_1 + w_2 x_2 + b$', 'las características $x_1, x_2$', 'una predicción']
+      - ['Error cuadrático medio $\text{ECM}(w, b)$', 'los parámetros $w$ y $b$', 'cuánto se equivoca el modelo']
+      - ['Distancia $\sqrt{(x_1 - y_1)^2 + (x_2 - y_2)^2}$', 'dos puntos', 'qué tan parecidos son']
+      - ['Probabilidad conjunta $p(x, y)$', 'dos valores', 'qué tan probable es ese par']
+    nota: 'Con $n$ variables se agrupan en un vector y se escribe $f(\mathbf{x})$, con $\mathbf{x} = (x_1, \ldots, x_n)$. No se puede dibujar, pero todo lo de esta unidad (evaluar, curvas de nivel, buscar el punto más bajo) sigue valiendo.'
+  - tipo: formula
+    titulo: El error de un modelo es una función de sus parámetros
+    latex: '\text{ECM}(\ca{w}, \cb{b}) = \frac{1}{n} \sum_{i=1}^{n} \big(\ca{w} x_i + \cb{b} - y_i\big)^2'
+    lectura: «el error cuadrático medio, como función de w y b».
+    partes:
+      - {simbolo: 'w', color: a, significado: 'La pendiente del modelo $\hat{y} = wx + b$. Es una **variable** de esta función.'}
+      - {simbolo: 'b', color: b, significado: 'La ordenada al origen. También es variable.'}
+      - {simbolo: 'x_i, y_i', significado: 'Los datos. Acá están **fijos**: son números conocidos.'}
+    cuando: 'para pasar de «ajustar una recta» a «buscar el punto más bajo de una superficie». Ojo con el cambio de papeles: al entrenar, los datos son constantes y los parámetros son las variables.'
+  - tipo: campo
+    titulo: La superficie del error
+    texto: 'Tres datos: $(1;\ 2)$, $(2;\ 3)$ y $(3;\ 5)$. Cada punto del mapa es una recta $\hat{y} = wx + b$: el eje horizontal es $w$ y el vertical es $b$. El color dice el ECM de esa recta. Mové el punto y buscá el error más chico.'
+    expr: '((x*1 + y - 2)^2 + (x*2 + y - 3)^2 + (x*3 + y - 5)^2)/3'
+    ejes: [w, b]
+    nombre: ECM
+    x: [0, 3]
+    y: [-2, 3]
+    z: [0, 30]
+    vista3d: true
+    niveles: [0.1, 0.25, 0.5, 1, 2, 4, 7, 11, 16, 22, 28]
+    parametros:
+      - {nombre: w, etiqueta: 'w (pendiente)', min: 0, max: 3, paso: 0.05, valor: 0.5}
+      - {nombre: bb, etiqueta: 'b (ordenada)', min: -2, max: 3, paso: 0.05, valor: 2}
+    punto: {x: w, y: bb}
+    formula: '\text{ECM}([[px]],\ [[py]]) = [[f|3]]'
+    consigna: 'El fondo del valle está cerca de $w = 1{,}5$ y $b = 0{,}33$, con un ECM de aproximadamente $0{,}056$. Fijate que el valle es alargado: si aumentás $w$ y bajás $b$ a la vez, el error cambia poco.'
+  - tipo: codigo
+    titulo: Una función de dos variables en NumPy
+    texto: '`np.meshgrid` arma todas las combinaciones de $x$ e $y$ de una grilla, y la fórmula se evalúa en todas a la vez. `plt.contour` dibuja las curvas de nivel.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+      import matplotlib.pyplot as plt
+
+      x = np.linspace(-3, 3, 200)
+      y = np.linspace(-3, 3, 200)
+      X, Y = np.meshgrid(x, y)        # X e Y: tablas de 200 x 200
+      Z = X**2 + Y**2                 # f en cada punto de la grilla
+
+      curvas = plt.contour(X, Y, Z, levels=[1, 4, 9])
+      plt.clabel(curvas)              # escribe el valor sobre cada curva
+      plt.gca().set_aspect("equal")
+      plt.title("Curvas de nivel de x² + y²")
+      plt.show()
+    consigna: 'Cambiá `Z` por `X + 2*Y` (rectas paralelas) o por `X**2 - Y**2` (una silla: hipérbolas).'
+ejemplo_vida:
+  titulo: La sensación térmica
+  texto: 'La sensación térmica depende de la temperatura $T$ y de la velocidad del viento $v$: es una función $S(T, v)$. Con la misma temperatura, más viento da menos sensación térmica. En un mapa con $T$ en un eje y $v$ en el otro, cada curva de nivel une las combinaciones que se sienten igual.'
+  calculo: 'S(5\,°\text{C},\ 0\ \text{km/h}) \approx 5\,°\text{C} \qquad S(5\,°\text{C},\ 30\ \text{km/h}) \approx 0\,°\text{C}'
+ejemplo_empresa:
+  titulo: Ganancia según precio y publicidad
+  texto: 'Una empresa estima que la ganancia mensual (en miles) depende del precio $p$ y de la inversión en publicidad $a$: $G(p, a) = -2p^2 + 40p + 6a - a^2/10 - 100$. Evaluar $G$ en distintos pares dice qué combinación conviene, y las curvas de nivel muestran qué combinaciones dan la misma ganancia.'
+  calculo: 'G(10,\ 30) = -200 + 400 + 180 - 90 - 100 = 190'
+errores_comunes:
+  - error: 'Reemplazar solo una de las variables, o intercambiarlas.'
+    correccion: '$f(a, b)$ significa $x = a$ **e** $y = b$, en ese orden y en todos los lugares donde aparecen.'
+  - error: 'Confundir una curva de nivel con el gráfico de la función.'
+    correccion: 'El gráfico es una superficie en 3D. Una curva de nivel es una curva **en el plano** $(x, y)$: el corte de la superficie a una altura fija.'
+  - error: 'Creer que donde las curvas de nivel están apretadas la función vale más.'
+    correccion: 'Curvas apretadas significan que la función **cambia rápido** (terreno empinado), no que el valor sea alto. El valor lo dice el número de cada curva.'
+  - error: 'Pensar que en el ECM las variables son los datos.'
+    correccion: 'Al entrenar, los datos $(x_i, y_i)$ están fijos y las variables son los parámetros $w$ y $b$.'
+resumen:
+  - '$z = f(x, y)$: dos entradas, una salida.'
+  - 'Se ve como superficie (altura) o como mapa de curvas de nivel $f(x, y) = c$.'
+  - '$x^2 + y^2$: circunferencias; $ax + by$: rectas paralelas.'
+  - 'Curvas apretadas: la función cambia rápido.'
+  - 'El error de un modelo es una función de sus parámetros; entrenar es buscar su punto más bajo.'
+items_opcion_multiple:
+  - id: fv-01
+    pregunta: 'Si $f(x, y) = 2x - y^2$, ¿cuánto vale $f(3, 2)$?'
+    opciones:
+      - {id: a, texto: '2'}
+      - {id: b, texto: '-1', por_que: 'Intercambiaste las variables: eso es $f(2, 3) = 4 - 9$.'}
+      - {id: c, texto: '10', por_que: 'Sumaste $y^2$ en lugar de restarlo.'}
+      - {id: d, texto: '4', por_que: 'Restaste $y$ y no $y^2$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$2 \cdot 3 - 2^2 = 6 - 4 = 2$.'
+  - id: fv-02
+    pregunta: 'Las curvas de nivel de $f(x, y) = x^2 + y^2$ son'
+    opciones:
+      - {id: a, texto: 'rectas paralelas', por_que: 'Eso pasa con funciones lineales como $x + 2y$.'}
+      - {id: b, texto: 'circunferencias con centro en el origen'}
+      - {id: c, texto: 'parábolas', por_que: 'El gráfico cortado por un plano vertical es una parábola, pero las curvas de nivel son cortes horizontales.'}
+      - {id: d, texto: 'puntos sueltos', por_que: 'Solo $f = 0$ es un punto (el origen); las demás son curvas.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$x^2 + y^2 = c$ es la circunferencia de radio $\sqrt{c}$.'
+  - id: fv-03
+    pregunta: 'En un mapa de curvas de nivel, en una zona las curvas están muy juntas. Eso indica que'
+    opciones:
+      - {id: a, texto: 'la función vale mucho ahí', por_que: 'El valor lo dice el número de cada curva, no la distancia entre ellas.'}
+      - {id: b, texto: 'la función cambia rápido ahí: el terreno es empinado'}
+      - {id: c, texto: 'hay un mínimo', por_que: 'Cerca de un mínimo el terreno es plano: las curvas se separan.'}
+      - {id: d, texto: 'la función no está definida', por_que: 'Está definida; solo cambia rápido.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Un pequeño paso cruza muchas alturas distintas.'
+  - id: fv-04
+    pregunta: 'Al entrenar el modelo $\hat{y} = wx + b$ minimizando el ECM, ¿cuáles son las variables de la función de error?'
+    opciones:
+      - {id: a, texto: 'los datos $x_i$ e $y_i$', por_que: 'Los datos están fijos durante el entrenamiento.'}
+      - {id: b, texto: '$w$ y $b$'}
+      - {id: c, texto: 'solo $w$', por_que: '$b$ también se ajusta: el error depende de los dos.'}
+      - {id: d, texto: 'la predicción $\hat{y}$', por_que: '$\hat{y}$ se calcula a partir de $w$ y $b$; no se elige directamente.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Se busca el par $(w, b)$ que da el error más chico.'
+  - id: fv-05
+    pregunta: '¿Qué forma tiene la superficie $z = x^2 - y^2$ cerca del origen?'
+    opciones:
+      - {id: a, texto: 'un cuenco', por_que: 'Sería así si los dos signos fueran positivos.'}
+      - {id: b, texto: 'una silla de montar'}
+      - {id: c, texto: 'un plano', por_que: 'Tiene cuadrados: se curva.'}
+      - {id: d, texto: 'una canaleta', por_que: 'Sería así si faltara uno de los términos.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Sube a lo largo del eje $x$ y baja a lo largo del eje $y$.'
+ejercicios:
+  - id: fv-evaluar
+    enunciado: 'Calculá $f([[p]], [[q]])$ para $f(x, y) = [[a|coef]]x^2 [[b|scoef]]xy [[c|scoef]]y$.'
+    parametros:
+      a: {valores: [-3, -2, -1, 1, 2, 3]}
+      b: {min: -4, max: 4, excluir: [0]}
+      c: {min: -5, max: 5, excluir: [0]}
+      p: {min: -3, max: 3, excluir: [0]}
+      q: {min: -3, max: 3, excluir: [0]}
+    respuestas:
+      - {nombre: v, etiqueta: '$f([[p]], [[q]])$', expr: 'a*p**2 + b*p*q + c*q', formato: entero}
+    pistas:
+      - 'Reemplazá $x$ por $[[p]]$ e $y$ por $[[q]]$ en los tres términos, con paréntesis.'
+    solucion:
+      - texto: Reemplazo.
+        formula: '[[a|coef]]([[p]])^2 [[b|scoef]]([[p]])([[q]]) [[c|scoef]]([[q]])'
+      - texto: Calculo cada término.
+        formula: '[[= a*p**2]] + ([[= b*p*q]]) + ([[= c*q]]) = [[= a*p**2 + b*p*q + c*q]]'
+    paso_clave: 'Cada variable se reemplaza por su valor en todos los lugares, respetando el orden $(x, y)$.'
+  - id: fv-circulo
+    enunciado: 'La curva de nivel $f(x, y) = [[c]]$ de $f(x, y) = x^2 + y^2$ es una circunferencia. ¿Cuál es su radio?'
+    parametros:
+      r: {valores: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    derivados:
+      c: r**2
+    respuestas:
+      - {nombre: r, etiqueta: Radio, expr: r}
+    pistas:
+      - 'La circunferencia de radio $r$ con centro en el origen es $x^2 + y^2 = r^2$.'
+    solucion:
+      - texto: Comparo con la ecuación de la circunferencia.
+        formula: 'x^2 + y^2 = [[c]] = r^2 \Rightarrow r = \sqrt{[[c]]} = [[r]]'
+    paso_clave: 'La curva de nivel $c$ de $x^2 + y^2$ tiene radio $\sqrt{c}$.'
+  - id: fv-recta
+    enunciado: 'Las curvas de nivel de $f(x, y) = [[m|coef]]x [[n|scoef]]y$ son rectas. ¿En qué valor de $y$ corta el eje $y$ la curva de nivel $f(x, y) = [[c]]$? ¿Y cuál es su pendiente?'
+    parametros:
+      m: {min: -4, max: 4, excluir: [0]}
+      n: {valores: [-2, -1, 1, 2]}
+      c: {min: -8, max: 8, excluir: [0]}
+    condicion: m % n == 0 and c % n == 0
+    respuestas:
+      - {nombre: y0, etiqueta: 'Corte con el eje $y$', expr: c / n}
+      - {nombre: pend, etiqueta: Pendiente, expr: -m / n}
+    pistas:
+      - 'Planteá $[[m|coef]]x [[n|scoef]]y = [[c]]$ y despejá $y$.'
+    solucion:
+      - texto: Despejo $y$.
+        formula: '[[n|coef]]y = [[c]] [[= -m|scoef]]x \Rightarrow y = [[= c/n | tfrac]] [[= -m/n | scoef]]x'
+      - texto: 'Corta el eje $y$ en $[[= c/n]]$ y tiene pendiente $[[= -m/n]]$.'
+    paso_clave: 'Una curva de nivel es la ecuación $f(x, y) = c$; si $f$ es lineal, es una recta.'
+  - id: fv-ecm
+    enunciado: 'Con los datos $(1;\ [[y1]])$ y $(2;\ [[y2]])$ y el modelo $\hat{y} = wx + b$, calculá el error cuadrático medio $\text{ECM}(w, b)$ para $w = [[w]]$ y $b = [[b]]$.'
+    parametros:
+      y1: {min: -3, max: 6}
+      y2: {min: -3, max: 8}
+      w: {min: -2, max: 3}
+      b: {min: -3, max: 3}
+    derivados:
+      e1: w + b - y1
+      e2: 2*w + b - y2
+    condicion: e1 != 0 or e2 != 0
+    respuestas:
+      - {nombre: ecm, etiqueta: ECM, expr: (e1**2 + e2**2) / 2}
+    pistas:
+      - 'Calculá la predicción $\hat{y} = [[w]]x [[b|signo]]$ en $x = 1$ y en $x = 2$, y los errores $\hat{y} - y$.'
+      - 'El ECM es el promedio de los errores al cuadrado.'
+    solucion:
+      - texto: Errores.
+        formula: '\hat{y}(1) - [[y1]] = [[= w + b]] - [[y1]] = [[e1]] \qquad \hat{y}(2) - [[y2]] = [[= 2*w + b]] - [[y2]] = [[e2]]'
+      - texto: Promedio de los cuadrados.
+        formula: '\text{ECM}([[w]], [[b]]) = \frac{([[e1]])^2 + ([[e2]])^2}{2} = [[= (e1**2 + e2**2)/2]]'
+    paso_clave: 'El ECM es una función de $(w, b)$: cada par de parámetros da un error.'
+  - id: fv-numpy
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      x = np.array([[[x1]], [[x2]], [[x3]]])
+      y = np.array([[[y1]], [[y2]], [[y3]]])
+      z = x**2 + y**2
+      print(z.max())
+      ```
+    parametros:
+      x1: {min: -4, max: 4}
+      x2: {min: -4, max: 4}
+      x3: {min: -4, max: 4}
+      y1: {min: -4, max: 4}
+      y2: {min: -4, max: 4}
+      y3: {min: -4, max: 4}
+    derivados:
+      z1: x1**2 + y1**2
+      z2: x2**2 + y2**2
+      z3: x3**2 + y3**2
+    respuestas:
+      - {nombre: m, etiqueta: 'Lo que imprime', expr: 'max(z1, z2, z3)', formato: entero}
+    pistas:
+      - 'NumPy calcula $f(x, y) = x^2 + y^2$ en cada par: $(x_1, y_1)$, $(x_2, y_2)$ y $(x_3, y_3)$.'
+    solucion:
+      - texto: Evalúo en cada par.
+        formula: 'z = ([[z1]],\ [[z2]],\ [[z3]])'
+      - texto: 'El mayor es [[= max(z1, z2, z3)]].'
+    paso_clave: 'Con arrays, una fórmula de dos variables se evalúa en muchos puntos a la vez, posición por posición.'
+ejercicios_papel:
+  - id: fv-papel-elipses
+    enunciado: |
+      Para $f(x, y) = x^2 + 4y^2$:
+
+      1. Calculá $f(2, 0)$, $f(0, 1)$ y $f(1, 1)$.
+      2. Encontrá dónde la curva de nivel $f = [[c]]$ corta el eje $x$ y el eje $y$.
+      3. Dibujá las curvas de nivel $f = 4$, $f = 16$ y $f = [[c]]$ en el mismo plano. ¿Qué forma tienen?
+      4. ¿En qué dirección sube más rápido $f$ desde el origen: a lo largo del eje $x$ o del eje $y$? Explicalo mirando tu dibujo.
+
+      Escribí dónde corta la curva $f = [[c]]$ al eje $y$ (el valor positivo).
+    parametros:
+      k: {valores: [2, 3, 4, 5, 6]}
+    derivados:
+      c: 4 * k**2
+    respuestas:
+      - {nombre: y, etiqueta: 'Corte con el eje $y$', expr: k}
+    pistas:
+      - 'En el eje $y$ vale $x = 0$: $4y^2 = [[c]]$.'
+    solucion:
+      - texto: '$f(2, 0) = 4$, $f(0, 1) = 4$ y $f(1, 1) = 5$.'
+      - texto: 'Eje $x$: $x^2 = [[c]]$, $x = \pm [[= 2*k]]$. Eje $y$: $4y^2 = [[c]]$, $y = \pm [[k]]$.'
+      - texto: 'Son elipses, el doble de anchas que de altas.'
+      - texto: 'Sube más rápido a lo largo del eje $y$: ahí las curvas están más juntas.'
+    paso_clave: 'Cortar con los ejes es la forma más rápida de dibujar una curva de nivel.'

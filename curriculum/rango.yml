@@ -1,0 +1,318 @@
+id: rango
+titulo: Rango y espacio nulo
+objetivos:
+  - Calcular el rango de una matriz (cuántas columnas independientes tiene).
+  - 'Encontrar el espacio nulo: los vectores que la matriz manda al cero.'
+  - Usar el teorema rango–nulidad.
+  - Saber cuántas soluciones tiene un sistema mirando el rango.
+intuicion: |
+  Una matriz transforma vectores. Dos preguntas la describen casi por completo:
+
+  - **¿Qué tan grande es lo que sale?** Si una matriz de $2 \times 2$ tiene determinante distinto de 0, la salida cubre todo el plano. Si tiene determinante 0, aplasta el plano sobre una recta (o un punto). La dimensión de lo que sale es el **rango**: cuántas direcciones independientes sobreviven.
+  - **¿Qué se pierde?** Cuando la matriz aplasta, hay vectores que van a parar al $\mathbf{0}$. Ese conjunto es el **espacio nulo**. Lo que está ahí es información que la matriz borra y no se puede recuperar.
+
+  Las dos cosas están atadas: cada dirección que se pierde es una dimensión menos en la salida. **Rango + dimensión del espacio nulo = cantidad de columnas.**
+
+  En ML: si la matriz de datos $X$ no tiene rango completo (hay columnas redundantes), el modelo lineal tiene infinitas soluciones igual de buenas. Y muchas matrices grandes (usuarios × películas) tienen rango **bajo**: se pueden describir con pocas direcciones, que es lo que aprovechan los sistemas de recomendación.
+bloques:
+  - tipo: formula
+    titulo: El rango
+    latex: '\operatorname{rango}(A) = \ca{\text{cantidad de columnas independientes}} \qquad = \cb{\text{cantidad de pivotes}}'
+    lectura: '«el rango de A».'
+    partes:
+      - {simbolo: 'columnas independientes', color: a, significado: 'La dimensión del espacio columna: lo que $A$ puede producir.'}
+      - {simbolo: 'pivotes', color: b, significado: 'Al escalonar con Gauss, la cantidad de filas que no quedan en cero. Es la forma práctica de calcularlo.'}
+    cuando: 'para medir cuánta información conserva una matriz. Siempre vale $\operatorname{rango}(A) \le \min(m, n)$ para $A$ de $m \times n$, y el rango por filas es igual al rango por columnas.'
+  - tipo: vectores
+    titulo: Una matriz que aplasta
+    texto: 'La matriz $A = \begin{pmatrix} 1 & -2 \\ -1 & 2 \end{pmatrix}$ tiene la segunda columna igual a $-2$ veces la primera: rango 1. El vector violeta $\mathbf{x}$ es $(2;\ 1)$.'
+    modo: transformacion
+    matriz: [[1, -2], [-1, 2]]
+    x: [2, 1]
+    numpy: true
+    consigna: 'Apretá «Ver la transformación»: todo el plano cae sobre una recta y $\mathbf{x}$ cae justo en el origen ($A\mathbf{x} = \mathbf{0}$). Movés $\mathbf{x}$ a lo largo de la recta de $(2;\ 1)$ y siempre va al origen: esa recta es el **espacio nulo**. Después cambiá un deslizador para que el determinante no sea 0: el rango sube a 2 y solo el $\mathbf{0}$ va al $\mathbf{0}$.'
+  - tipo: ejemplo_resuelto
+    titulo: Rango con Gauss
+    enunciado: 'Calculá el rango de $A = \begin{pmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 1 & 1 & 1 \end{pmatrix}$.'
+    pasos:
+      - texto: 'Escalono: $F_2 - 2F_1$ y $F_3 - F_1$.'
+        formula: '\begin{pmatrix} 1 & 2 & 3 \\ 0 & 0 & 0 \\ 0 & -1 & -2 \end{pmatrix}'
+        por_que: 'La segunda fila era el doble de la primera: desaparece.'
+      - texto: Reordeno las filas.
+        formula: '\begin{pmatrix} \ca{1} & 2 & 3 \\ 0 & \ca{-1} & -2 \\ 0 & 0 & 0 \end{pmatrix}'
+      - texto: 'Quedan dos pivotes.'
+    resultado: '$\operatorname{rango}(A) = 2$: la matriz de $3 \times 3$ aplasta el espacio sobre un plano.'
+  - tipo: formula
+    titulo: El espacio nulo
+    latex: 'N(A) = \{\, \mathbf{x} \;:\; A\mathbf{x} = \cc{\mathbf{0}} \,\}'
+    lectura: '«el espacio nulo (o núcleo) de A: los x que A manda al cero».'
+    partes:
+      - {simbolo: '\mathbf{0}', color: c, significado: 'El vector nulo. $\mathbf{x} = \mathbf{0}$ siempre está en $N(A)$.'}
+      - {simbolo: 'N(A)', significado: 'Es un espacio: sumas y múltiplos de vectores del espacio nulo siguen ahí. Su dimensión se llama **nulidad**.'}
+    cuando: 'para saber qué información borra $A$. Si $N(A) = \{\mathbf{0}\}$, no se pierde nada: $A\mathbf{x}$ determina $\mathbf{x}$.'
+  - tipo: ejemplo_resuelto
+    titulo: Encontrar el espacio nulo
+    enunciado: 'Encontrá $N(A)$ para la matriz del ejemplo anterior.'
+    pasos:
+      - texto: 'Uso la forma escalonada: $A\mathbf{x} = \mathbf{0}$ equivale a'
+        formula: '\begin{cases} x_1 + 2x_2 + 3x_3 = 0 \\ -x_2 - 2x_3 = 0 \end{cases}'
+      - texto: '$x_3$ no tiene pivote: es **libre**. Lo llamo $t$ y despejo hacia arriba.'
+        formula: 'x_3 = t \qquad x_2 = -2t \qquad x_1 = -2(-2t) - 3t = t'
+      - texto: Todas las soluciones.
+        formula: '\mathbf{x} = t \begin{pmatrix} 1 \\ -2 \\ 1 \end{pmatrix}'
+        por_que: 'Verificación: $A(1;\ -2;\ 1) = (1 - 4 + 3;\ 2 - 8 + 6;\ 1 - 2 + 1) = (0;\ 0;\ 0)$.'
+    resultado: '$N(A)$ es la recta generada por $(1;\ -2;\ 1)$: nulidad 1.'
+  - tipo: formula
+    titulo: Teorema rango–nulidad
+    latex: '\ca{\operatorname{rango}(A)} + \cb{\dim N(A)} = \cc{n}'
+    lectura: '«el rango más la nulidad es la cantidad de columnas».'
+    partes:
+      - {simbolo: '\operatorname{rango}(A)', color: a, significado: 'Las dimensiones que sobreviven.'}
+      - {simbolo: '\dim N(A)', color: b, significado: 'Las dimensiones que se pierden (variables libres).'}
+      - {simbolo: 'n', color: c, significado: 'La cantidad de columnas: la dimensión de lo que entra.'}
+    cuando: 'para calcular uno conociendo el otro. En el ejemplo: $2 + 1 = 3$.'
+  - tipo: tabla
+    titulo: El rango y las soluciones de A·x = b
+    texto: 'Para $A$ de $m \times n$:'
+    columnas: ['Situación', 'Soluciones']
+    filas:
+      - ['$\mathbf{b}$ no está en el espacio columna', 'ninguna']
+      - ['$\mathbf{b}$ está en el espacio columna y $\operatorname{rango} = n$', 'una sola']
+      - ['$\mathbf{b}$ está en el espacio columna y $\operatorname{rango} < n$', 'infinitas: una particular más todo $N(A)$']
+      - ['$A$ cuadrada con $\operatorname{rango} = n$ (determinante $\ne 0$)', 'una sola, para cualquier $\mathbf{b}$']
+    nota: 'Si $\mathbf{x}_p$ es una solución y $\mathbf{z}$ está en $N(A)$, entonces $A(\mathbf{x}_p + \mathbf{z}) = \mathbf{b} + \mathbf{0} = \mathbf{b}$. Por eso el espacio nulo dice cuántas soluciones hay.'
+  - tipo: codigo
+    titulo: Rango y espacio nulo con NumPy
+    texto: '`matrix_rank` da el rango. Para el espacio nulo se usa la SVD (que vas a ver más adelante): las últimas filas de `Vt` forman una base de $N(A)$.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      A = np.array([[1, 2, 3],
+                    [2, 4, 6],
+                    [1, 1, 1]])
+      r = np.linalg.matrix_rank(A)
+      print("rango:", r, "  nulidad:", A.shape[1] - r)
+
+      _, _, Vt = np.linalg.svd(A)
+      z = Vt[r:][0]                      # una base del espacio nulo
+      print("dirección del espacio nulo:", np.round(z / z[0], 4))
+      print("A @ z:", np.round(A @ z, 10))
+    consigna: 'Da la dirección $(1;\ -2;\ 1)$ del ejemplo. Cambiá el 6 por un 7: el rango sube a 3 y el espacio nulo queda solo con el $\mathbf{0}$.'
+ejemplo_vida:
+  titulo: La sombra en la pared
+  texto: 'Proyectar un objeto 3D sobre una pared es una transformación de rango 2: la profundidad se pierde. Todos los puntos alineados con el rayo de luz caen en el mismo lugar de la sombra; esa dirección es el espacio nulo. Por eso, mirando solo la sombra, no se puede saber a qué distancia estaba cada punto.'
+  calculo: 'P = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix}, \quad \operatorname{rango} = 2, \quad N(P) = \operatorname{gen}\{(0;\ 0;\ 1)\}'
+ejemplo_empresa:
+  titulo: Recomendaciones con pocas direcciones
+  texto: 'Una plataforma tiene una matriz de 1 millón de usuarios por 10 000 películas. Si los gustos se explican por unas 50 «direcciones» (cuánto le gusta a cada uno la acción, el drama, el humor…), la matriz tiene rango aproximado 50. Guardarla así ocupa muchísimo menos y permite predecir los casilleros vacíos.'
+  calculo: '10^6 \times 10^4 = 10^{10} \text{ datos} \quad \text{vs.} \quad 50 \times (10^6 + 10^4) \approx 5 \times 10^7'
+errores_comunes:
+  - error: 'Contar filas no nulas antes de escalonar.'
+    correccion: 'Una fila puede ser combinación de otras sin ser cero. El rango se lee recién en la forma escalonada.'
+  - error: 'Creer que el espacio nulo está vacío cuando solo tiene al $\mathbf{0}$.'
+    correccion: 'Siempre contiene al $\mathbf{0}$. Decir «solo el cero» significa nulidad 0, no vacío.'
+  - error: 'Confundir la dimensión de entrada y de salida en rango–nulidad.'
+    correccion: 'El teorema usa $n$, la cantidad de **columnas** (la dimensión de los $\mathbf{x}$ que entran).'
+  - error: 'Pensar que una matriz de $3 \times 5$ puede tener rango 5.'
+    correccion: 'El rango no supera $\min(m, n) = 3$. Por eso una matriz ancha siempre tiene espacio nulo no trivial.'
+resumen:
+  - 'Rango = columnas independientes = pivotes = dimensión de la salida.'
+  - '$N(A)$: los $\mathbf{x}$ con $A\mathbf{x} = \mathbf{0}$; siempre contiene al $\mathbf{0}$.'
+  - 'Rango + nulidad = cantidad de columnas.'
+  - 'Con nulidad mayor que 0, un sistema compatible tiene infinitas soluciones.'
+  - 'Matriz cuadrada: rango completo ⇔ determinante distinto de 0 ⇔ invertible.'
+items_opcion_multiple:
+  - id: rg-01
+    pregunta: '¿Cuál es el rango de $\begin{pmatrix} 2 & 4 \\ 3 & 6 \end{pmatrix}$?'
+    opciones:
+      - {id: a, texto: '0', por_que: 'Solo la matriz nula tiene rango 0.'}
+      - {id: b, texto: '1'}
+      - {id: c, texto: '2', por_que: 'La segunda columna es el doble de la primera: solo hay una dirección.'}
+      - {id: d, texto: '4', por_que: 'El rango no puede superar la cantidad de filas ni de columnas.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Columnas proporcionales: determinante 0, una sola dirección.'
+  - id: rg-02
+    pregunta: 'Una matriz de $4 \times 6$ tiene rango 4. ¿Cuál es la dimensión de su espacio nulo?'
+    opciones:
+      - {id: a, texto: '0', por_que: 'Con 6 columnas y rango 4, se pierden dimensiones.'}
+      - {id: b, texto: '2'}
+      - {id: c, texto: '4', por_que: 'Rango + nulidad = columnas: $4 + ? = 6$.'}
+      - {id: d, texto: '6', por_que: 'Eso es la cantidad de columnas.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$6 - 4 = 2$.'
+  - id: rg-03
+    pregunta: 'Si $N(A) = \{\mathbf{0}\}$ y $A\mathbf{x} = \mathbf{b}$ tiene solución, la solución es'
+    opciones:
+      - {id: a, texto: 'única'}
+      - {id: b, texto: 'infinitas', por_que: 'Habría infinitas si hubiera vectores no nulos en $N(A)$ para sumar.'}
+      - {id: c, texto: 'siempre $\mathbf{x} = \mathbf{0}$', por_que: 'Solo si $\mathbf{b} = \mathbf{0}$.'}
+      - {id: d, texto: 'imposible de saber', por_que: 'El espacio nulo trivial asegura unicidad.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Dos soluciones distintas darían una diferencia no nula en $N(A)$.'
+  - id: rg-04
+    pregunta: 'Una matriz cuadrada de $3 \times 3$ con determinante 0 tiene'
+    opciones:
+      - {id: a, texto: 'rango 3', por_que: 'Rango completo es equivalente a determinante distinto de 0.'}
+      - {id: b, texto: 'rango menor que 3 y espacio nulo con vectores no nulos'}
+      - {id: c, texto: 'espacio nulo vacío', por_que: 'El espacio nulo nunca está vacío: contiene al $\mathbf{0}$.'}
+      - {id: d, texto: 'inversa', por_que: 'Determinante 0 significa que no es invertible.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Aplasta el espacio: algo no nulo va al cero.'
+  - id: rg-05
+    pregunta: 'En un modelo lineal, si la matriz de datos $X$ tiene una columna que es suma de otras dos, entonces'
+    opciones:
+      - {id: a, texto: '$X$ tiene rango completo', por_que: 'Esa columna no agrega una dirección.'}
+      - {id: b, texto: '$X$ tiene espacio nulo no trivial y los coeficientes $\mathbf{w}$ no son únicos'}
+      - {id: c, texto: 'el modelo predice mejor', por_que: 'Esa columna no aporta información nueva.'}
+      - {id: d, texto: 'no se puede calcular $X\mathbf{w}$', por_que: 'Se puede; el problema es que muchos $\mathbf{w}$ dan lo mismo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Se le puede sumar a $\mathbf{w}$ cualquier vector del espacio nulo sin cambiar las predicciones.'
+ejercicios:
+  - id: rg-dos
+    enunciado: '¿Cuál es el rango de $\begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$?'
+    parametros:
+      tipo: {valores: [0, 1, 1, 2, 2]}
+      p: {min: -3, max: 3, excluir: [0]}
+      q: {min: -3, max: 3}
+      k: {valores: [-2, -1, 2, 3]}
+      r: {min: -3, max: 3}
+      s: {min: -3, max: 3}
+    derivados:
+      a: 0 if tipo == 0 else p
+      b: 0 if tipo == 0 else q
+      c: 0 if tipo == 0 else (k*p if tipo == 1 else r)
+      d: 0 if tipo == 0 else (k*q if tipo == 1 else s)
+      det: a*d - b*c
+      rango: 0 if tipo == 0 else (1 if det == 0 else 2)
+    condicion: tipo != 2 or det != 0
+    respuestas:
+      - {nombre: r, etiqueta: Rango, expr: rango, formato: entero}
+    pistas:
+      - 'Si el determinante no es 0, el rango es 2. Si es 0 pero la matriz no es nula, es 1.'
+    solucion:
+      - texto: Determinante.
+        formula: '[[a]] \cdot ([[d]]) - ([[b]]) \cdot ([[c]]) = [[det]]'
+      - texto: 'El rango es [[rango]].'
+    paso_clave: 'En $2 \times 2$: $\det \ne 0$ → rango 2; $\det = 0$ y no nula → rango 1.'
+  - id: rg-nulidad
+    enunciado: 'Una matriz de $[[m]] \times [[n]]$ tiene rango [[r]]. ¿Cuál es la dimensión de su espacio nulo?'
+    parametros:
+      m: {min: 2, max: 8}
+      n: {min: 2, max: 10}
+      r: {min: 1, max: 8}
+    condicion: r <= min(m, n)
+    respuestas:
+      - {nombre: d, etiqueta: 'Nulidad', expr: n - r, formato: entero}
+    pistas:
+      - 'Rango + nulidad = cantidad de columnas.'
+    solucion:
+      - texto: 'Tiene [[n]] columnas.'
+        formula: '\dim N(A) = [[n]] - [[r]] = [[= n - r]]'
+    paso_clave: 'El teorema usa las columnas, no las filas.'
+  - id: rg-nulo
+    enunciado: 'La matriz $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$ tiene rango 1. Encontrá el vector del espacio nulo de la forma $(x;\ 1)$.'
+    parametros:
+      a: {min: -3, max: 3, excluir: [0]}
+      t: {min: -3, max: 3, excluir: [0]}
+      k: {valores: [-2, -1, 2, 3]}
+    derivados:
+      b: -a*t
+      c: k*a
+      d: k*b
+    respuestas:
+      - {nombre: x, etiqueta: '$x$', expr: t, formato: entero}
+    pistas:
+      - 'La segunda fila es múltiplo de la primera: alcanza con resolver $[[a]]x + ([[b]]) \cdot 1 = 0$.'
+    solucion:
+      - texto: Primera fila igual a cero.
+        formula: '[[a]]x + ([[b]]) = 0 \Rightarrow x = \frac{[[= -b]]}{[[a]]} = [[t]]'
+      - texto: 'Verifico con la segunda fila: $[[c]] \cdot ([[t]]) + ([[d]]) = [[= c*t + d]]$.'
+    paso_clave: 'Con rango 1, las dos ecuaciones de $A\mathbf{x} = \mathbf{0}$ dicen lo mismo.'
+  - id: rg-tres
+    enunciado: 'Calculá el rango de $\begin{pmatrix} 1 & [[p]] & [[q]] \\ 0 & 1 & [[s]] \\ [[a]] & [[b]] & [[c]] \end{pmatrix}$.'
+    parametros:
+      p: {min: -3, max: 3}
+      q: {min: -3, max: 3}
+      s: {min: -3, max: 3}
+      a: {min: -2, max: 2}
+      k: {min: -2, max: 2}
+      e: {valores: [0, 0, 1, -1, 2]}
+    derivados:
+      b: a*p + k
+      c: a*q + k*s + e
+      rango: 2 if e == 0 else 3
+    respuestas:
+      - {nombre: r, etiqueta: Rango, expr: rango, formato: entero}
+    pistas:
+      - 'Escalonando, a la tercera fila le restás $[[a]]F_1$ y $[[k]]F_2$. ¿Qué queda?'
+    solucion:
+      - texto: 'Después de $F_3 - ([[a]])F_1 - ([[k]])F_2$ la tercera fila queda $(0, 0, [[e]])$.'
+      - texto: 'Hay [[rango]] pivotes: el rango es [[rango]].'
+    paso_clave: 'Si una fila es combinación de las otras, desaparece al escalonar.'
+  - id: rg-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (`np.outer(u, v)` es la matriz $u\,v^T$: la fila $i$ es $u_i$ veces $v$.)
+
+      ```python
+      import numpy as np
+
+      u = np.array([[[u1]], [[u2]], [[u3]]])
+      v = np.array([[[v1]], [[v2]], [[v3]], [[v4]]])
+      w = np.array([[[w1]], [[w2]], [[w3]]])
+      z = np.array([[[z1]], [[z2]], [[z3]], [[z4]]])
+      A = np.outer(u, v) + [[s]] * np.outer(w, z)
+      print(np.linalg.matrix_rank(A))
+      ```
+    parametros:
+      u1: {min: 1, max: 3}
+      u2: {min: -2, max: 2}
+      u3: {min: -2, max: 2}
+      v1: {min: 1, max: 3}
+      v2: {min: -2, max: 2}
+      v3: {min: -2, max: 2}
+      v4: {min: -2, max: 2}
+      w1: {min: -2, max: 2}
+      w2: {min: 1, max: 3}
+      w3: {min: -2, max: 2}
+      z1: {min: -2, max: 2}
+      z2: {min: 1, max: 3}
+      z3: {min: -2, max: 2}
+      z4: {min: -2, max: 2}
+      s: {valores: [0, 1]}
+    derivados:
+      cu: (u2*w3 - u3*w2)**2 + (u3*w1 - u1*w3)**2 + (u1*w2 - u2*w1)**2
+      cv: (v1*z2 - v2*z1)**2 + (v1*z3 - v3*z1)**2 + (v1*z4 - v4*z1)**2 + (v2*z3 - v3*z2)**2 + (v2*z4 - v4*z2)**2 + (v3*z4 - v4*z3)**2
+      rango: 1 if s == 0 else 2
+    condicion: cu != 0 and cv != 0
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: rango, formato: entero}
+    pistas:
+      - 'Todas las filas de `np.outer(u, v)` son múltiplos de `v`: tiene rango 1.'
+      - 'Si se suma otra matriz de rango 1 con direcciones independientes, el rango sube a 2.'
+    solucion:
+      - texto: '`np.outer(u, v)` tiene rango 1. Con `s = [[s]]`, el rango total es [[rango]].'
+    paso_clave: 'Una matriz $u v^T$ tiene rango 1; sumar dos de ellas (con direcciones independientes) da rango 2.'
+ejercicios_papel:
+  - id: rg-papel-nulo
+    enunciado: |
+      Sea $A = \begin{pmatrix} 1 & [[a]] & 1 & 0 \\ 2 & [[= 2*a]] & 0 & 2 \\ 3 & [[= 3*a]] & 1 & 2 \end{pmatrix}$.
+
+      1. Escalonala con Gauss y calculá el rango.
+      2. ¿Cuántas variables libres hay? Verificá el teorema rango–nulidad.
+      3. Encontrá una base del espacio nulo (un vector por cada variable libre).
+      4. Verificá multiplicando $A$ por cada vector de tu base.
+
+      Escribí la dimensión del espacio nulo.
+    parametros:
+      a: {valores: [1, 2, 3, -1, -2]}
+    respuestas:
+      - {nombre: n, etiqueta: 'Nulidad', expr: '2', formato: entero}
+    pistas:
+      - 'Fijate que $F_3 = F_1 + F_2$.'
+    solucion:
+      - texto: 'Escalonando: $F_2 - 2F_1 = (0, 0, -2, 2)$ y $F_3 - F_1 - F_2 = \mathbf{0}$. Rango 2.'
+      - texto: 'Columnas sin pivote: la 2 y la 4. Nulidad $4 - 2 = 2$.'
+      - texto: 'De $-2x_3 + 2x_4 = 0$: $x_3 = x_4$. De $x_1 + [[a]]x_2 + x_3 = 0$: $x_1 = -[[a]]x_2 - x_4$. Base: $(-[[a]];\ 1;\ 0;\ 0)$ y $(-1;\ 0;\ 1;\ 1)$.'
+    paso_clave: 'Cada variable libre da un vector de la base del espacio nulo.'

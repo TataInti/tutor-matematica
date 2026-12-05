@@ -1,0 +1,335 @@
+id: gradiente
+titulo: Gradiente y derivada direccional
+objetivos:
+  - Armar el gradiente $\nabla f$ con las derivadas parciales.
+  - Saber que el gradiente apunta hacia donde $f$ sube más rápido, y su largo dice qué tan rápido.
+  - Calcular la derivada en cualquier dirección con un producto punto.
+  - Entender por qué $-\nabla f$ es la dirección que usa el descenso por gradiente.
+intuicion: |
+  Estás parado en la ladera de una montaña, con niebla. Solo sentís la inclinación del suelo bajo tus pies. ¿Hacia dónde está la subida **más empinada**?
+
+  Las derivadas parciales te dan dos datos: cuánto sube hacia el este ($f_x$) y cuánto hacia el norte ($f_y$). Juntalos en una flecha: $\nabla f = (f_x, f_y)$. Esa flecha, el **gradiente**, apunta exactamente hacia la subida más empinada, y su largo dice cuánto se sube por cada paso en esa dirección.
+
+  Si querés **bajar** lo más rápido posible, caminás al revés: hacia $-\nabla f$. Eso es todo el descenso por gradiente: mirar la flecha, dar un paso en contra, repetir. Así se entrenan los modelos de ML: el gradiente del error dice cómo cambiar **todos** los parámetros a la vez para que el error baje.
+bloques:
+  - tipo: formula
+    titulo: El gradiente
+    latex: '\nabla f(x, y) = \begin{pmatrix} \ca{\dfrac{\partial f}{\partial x}} \\[6pt] \cb{\dfrac{\partial f}{\partial y}} \end{pmatrix}'
+    lectura: '«nabla f» o «gradiente de f»: el vector de las derivadas parciales.'
+    partes:
+      - {simbolo: '\nabla', significado: '«Nabla», un triángulo invertido. Se lee «gradiente de».'}
+      - {simbolo: '\partial f / \partial x', color: a, significado: 'Cuánto sube $f$ hacia el este.'}
+      - {simbolo: '\partial f / \partial y', color: b, significado: 'Cuánto sube hacia el norte.'}
+    cuando: 'siempre que haya que saber hacia dónde crece o decrece una función de varias variables. Con $n$ variables, el gradiente tiene $n$ componentes.'
+  - tipo: campo
+    titulo: La flecha que apunta cuesta arriba
+    texto: 'La función es $f(x, y) = x^2 + 2y^2$, un cuenco alargado. En cada punto se dibuja $\nabla f$ (a escala $\frac{1}{4}$ para que entre). Tocá o arrastrá el punto por el mapa.'
+    expr: 'x^2 + 2*y^2'
+    x: [-3, 3]
+    y: [-3, 3]
+    niveles: [0.5, 1, 2, 3, 4.5, 6, 8, 10.5, 13, 16]
+    parametros:
+      - {nombre: a, etiqueta: 'x', min: -3, max: 3, paso: 0.1, valor: 2}
+      - {nombre: b, etiqueta: 'y', min: -3, max: 3, paso: 0.1, valor: 1}
+    punto: {x: a, y: b}
+    gradiente: {escala: 0.25}
+    formula: '\nabla f([[px]],\ [[py]]) = \begin{pmatrix} 2x \\ 4y \end{pmatrix} = \begin{pmatrix} [[fx|2]] \\ [[fy|2]] \end{pmatrix} \qquad \|\nabla f\| = [[norma|2]]'
+    consigna: 'Fijate tres cosas: la flecha siempre corta las curvas de nivel en **ángulo recto**; es más larga donde las curvas están apretadas; y en el fondo del cuenco $(0;\ 0)$ desaparece: $\nabla f = 0$.'
+  - tipo: tabla
+    titulo: Lo que dice el gradiente
+    columnas: ['Hecho', 'Por qué importa']
+    filas:
+      - ['$\nabla f$ apunta hacia donde $f$ **sube más rápido**', 'es la dirección de máximo crecimiento']
+      - ['$\|\nabla f\|$ es esa tasa máxima de subida', 'gradiente largo: terreno empinado']
+      - ['$-\nabla f$ apunta hacia donde $f$ **baja más rápido**', 'es la dirección del descenso por gradiente']
+      - ['$\nabla f$ es perpendicular a la curva de nivel que pasa por el punto', 'moverse sobre la curva no cambia $f$']
+      - ['$\nabla f = \mathbf{0}$ en máximos, mínimos y sillas', 'son los puntos críticos, como $f''(x) = 0$ en una variable']
+    nota: 'Los dos primeros hechos salen de la derivada direccional, que viene ahora.'
+  - tipo: formula
+    titulo: La derivada en cualquier dirección
+    latex: 'D_{\cd{u}} f = \nabla f \cdot \cd{u} = \|\nabla f\| \, \cos \cc{\theta}'
+    lectura: '«la derivada de f en la dirección u es el gradiente punto u».'
+    partes:
+      - {simbolo: 'u', color: d, significado: 'Un vector **de largo 1** que dice hacia dónde caminás. Si el vector no mide 1, primero hay que dividirlo por su norma.'}
+      - {simbolo: '\nabla f \cdot u', significado: 'Producto punto: $f_x u_1 + f_y u_2$. Con $u = (1, 0)$ da $f_x$; con $u = (0, 1)$, $f_y$.'}
+      - {simbolo: '\theta', color: c, significado: 'El ángulo entre $u$ y el gradiente. El coseno es máximo (1) con $\theta = 0$: caminar en la dirección del gradiente. Con $\theta = 90°$ da 0: caminar sobre la curva de nivel.'}
+    cuando: 'para saber cuánto cambia $f$ si caminás en una dirección cualquiera, no solo este o norte.'
+  - tipo: campo
+    titulo: Elegí hacia dónde caminar
+    texto: 'Misma función. La flecha violeta $u$ es la dirección en la que caminás (ángulo $\theta_u$ medido desde el eje $x$). Girala y mirá cómo cambia la derivada direccional.'
+    expr: 'x^2 + 2*y^2'
+    x: [-3, 3]
+    y: [-3, 3]
+    niveles: [0.5, 1, 2, 3, 4.5, 6, 8, 10.5, 13, 16]
+    parametros:
+      - {nombre: a, etiqueta: 'x', min: -3, max: 3, paso: 0.1, valor: 1.5}
+      - {nombre: b, etiqueta: 'y', min: -3, max: 3, paso: 0.1, valor: 0.5}
+      - {nombre: th, etiqueta: '\theta_u (grados)', min: 0, max: 360, paso: 5, valor: 30}
+    animar: th
+    punto: {x: a, y: b}
+    gradiente: {escala: 0.25}
+    direccion: th
+    formula: 'D_u f = \nabla f \cdot u = [[fx|2]] \cdot [[ux|2]] + [[fy|2]] \cdot [[uy|2]] = [[dir|2]] \qquad \|\nabla f\| = [[norma|2]]'
+    consigna: 'Animá $\theta_u$. La derivada direccional es máxima cuando $u$ apunta como el gradiente (y vale $\|\nabla f\|$), es negativa cuando apunta en contra, y vale 0 cuando $u$ es tangente a la curva de nivel.'
+  - tipo: ejemplo_resuelto
+    titulo: Gradiente y derivada direccional
+    enunciado: 'Para $f(x, y) = x^2 y + y^3$ en el punto $(1;\ 2)$: calculá $\nabla f$, la tasa máxima de crecimiento y la derivada en la dirección de $v = (3, 4)$.'
+    pasos:
+      - texto: Derivadas parciales.
+        formula: 'f_x = 2xy \qquad f_y = x^2 + 3y^2'
+      - texto: 'Evalúo en $(1;\ 2)$.'
+        formula: '\nabla f(1, 2) = \begin{pmatrix} 4 \\ 13 \end{pmatrix}'
+      - texto: 'La tasa máxima es el largo del gradiente.'
+        formula: '\|\nabla f\| = \sqrt{4^2 + 13^2} = \sqrt{185} \approx 13{,}6'
+      - texto: '$v$ mide $\sqrt{9 + 16} = 5$: lo divido para que mida 1.'
+        formula: 'u = \frac{v}{\|v\|} = \begin{pmatrix} 0{,}6 \\ 0{,}8 \end{pmatrix}'
+        por_que: 'Si no se normaliza, el resultado sale multiplicado por 5.'
+      - texto: Producto punto.
+        formula: 'D_u f = 4 \cdot 0{,}6 + 13 \cdot 0{,}8 = 2{,}4 + 10{,}4 = 12{,}8'
+    resultado: 'En la dirección $(3, 4)$, $f$ sube 12,8 por unidad, un poco menos que el máximo posible (13,6).'
+  - tipo: campo
+    titulo: Bajar por el error
+    texto: 'La superficie del error (ECM) del ajuste de una recta $\hat{y} = wx + b$ a los datos $(1;\ 2)$, $(2;\ 3)$, $(3;\ 5)$. La flecha es $-\nabla \text{ECM}$ (a escala $\frac{1}{10}$): hacia dónde conviene mover los parámetros.'
+    expr: '((x*1 + y - 2)^2 + (x*2 + y - 3)^2 + (x*3 + y - 5)^2)/3'
+    ejes: [w, b]
+    nombre: ECM
+    x: [0, 3]
+    y: [-2, 3]
+    z: [0, 30]
+    niveles: [0.1, 0.25, 0.5, 1, 2, 4, 7, 11, 16, 22, 28]
+    parametros:
+      - {nombre: w, etiqueta: 'w', min: 0, max: 3, paso: 0.05, valor: 0.5}
+      - {nombre: bb, etiqueta: 'b', min: -2, max: 3, paso: 0.05, valor: 2.5}
+    punto: {x: w, y: bb}
+    gradiente: {escala: 0.1, negativo: true}
+    formula: '\nabla \text{ECM}([[px]],\ [[py]]) = \begin{pmatrix} [[fx|2]] \\ [[fy|2]] \end{pmatrix} \qquad -\nabla \text{ECM} = \begin{pmatrix} [[= -fx|2]] \\ [[= -fy|2]] \end{pmatrix}'
+    consigna: 'Dale un paso al punto en la dirección de la flecha y volvé a mirar: la flecha cambia. Seguir la flecha paso a paso lleva al fondo del valle, cerca de $(1{,}5;\ 0{,}33)$. Eso es el descenso por gradiente.'
+  - tipo: codigo
+    titulo: El gradiente con NumPy
+    texto: 'Una función que aproxima el gradiente moviendo cada variable un poquito, y la derivada direccional como producto punto.'
+    codigo: |
+      import numpy as np
+
+      def f(p):
+          x, y = p
+          return x**2 * y + y**3
+
+      def gradiente(f, p, h=1e-6):
+          g = np.zeros(len(p))
+          for i in range(len(p)):
+              e = np.zeros(len(p))
+              e[i] = h                       # mover solo la variable i
+              g[i] = (f(p + e) - f(p - e)) / (2 * h)
+          return g
+
+      p = np.array([1.0, 2.0])
+      g = gradiente(f, p)
+      u = np.array([3, 4]) / 5              # dirección de largo 1
+      print(np.round(g, 4))                 # [ 4. 13.]
+      print(round(np.linalg.norm(g), 2))    # tasa máxima
+      print(round(g @ u, 2))                # derivada direccional
+    consigna: 'La misma función sirve para cualquier cantidad de variables: probá con `f(p) = p[0]**2 + p[1]**2 + p[2]**2` y un punto de tres coordenadas.'
+ejemplo_vida:
+  titulo: El agua que corre por una ladera
+  texto: 'El agua de lluvia no elige: baja siempre por la dirección más empinada, la de $-\nabla h$, donde $h(x, y)$ es la altura del terreno. Por eso los arroyos cortan las curvas de nivel en ángulo recto, como se ve en cualquier mapa topográfico.'
+  calculo: 'h(x, y) = 500 - 0{,}01x^2 - 0{,}02y^2 \qquad -\nabla h(100, 50) = \begin{pmatrix} 2 \\ 2 \end{pmatrix}'
+ejemplo_empresa:
+  titulo: Dónde invertir el próximo peso
+  texto: 'Las ventas dependen de la inversión en publicidad digital $d$ y en vía pública $v$: $S(d, v)$. Si hoy $\nabla S = (3; 1{,}2)$ ventas por cada mil pesos, el próximo mil rinde más en digital. Y si hay que repartir un presupuesto extra, la mejor proporción es la del gradiente: 3 a 1,2.'
+  calculo: '\nabla S = \begin{pmatrix} 3 \\ 1{,}2 \end{pmatrix} \quad \Rightarrow \quad u = \frac{\nabla S}{\|\nabla S\|} \approx \begin{pmatrix} 0{,}93 \\ 0{,}37 \end{pmatrix}'
+errores_comunes:
+  - error: 'Usar un vector de dirección que no mide 1 en la derivada direccional.'
+    correccion: 'Primero dividí por su norma. Con $v = (3, 4)$ se usa $u = (0{,}6;\ 0{,}8)$.'
+  - error: 'Creer que el gradiente apunta hacia el máximo de la función.'
+    correccion: 'Apunta hacia la subida más empinada **desde ese punto**. Si la cima está en otra dirección, el gradiente no la «ve»: solo mira la pendiente local.'
+  - error: 'Pensar que el gradiente es un número.'
+    correccion: 'Es un **vector**, con una componente por variable. Lo que es un número es su norma o la derivada direccional.'
+  - error: 'Moverse en la dirección de $\nabla f$ para minimizar.'
+    correccion: '$\nabla f$ sube. Para bajar (minimizar el error) hay que ir hacia $-\nabla f$.'
+resumen:
+  - '$\nabla f = (f_x, f_y)$: el vector de las derivadas parciales.'
+  - 'Apunta hacia la mayor subida; su norma es esa tasa máxima.'
+  - '$-\nabla f$: la bajada más rápida.'
+  - 'Es perpendicular a las curvas de nivel.'
+  - 'Derivada direccional: $D_u f = \nabla f \cdot u$, con $\|u\| = 1$.'
+items_opcion_multiple:
+  - id: gt-01
+    pregunta: 'Para $f(x, y) = 3x + y^2$, ¿cuánto vale $\nabla f(2, 5)$?'
+    opciones:
+      - {id: a, texto: '$(3;\ 10)$'}
+      - {id: b, texto: '$(6;\ 25)$', por_que: 'Eso es evaluar los términos, no derivarlos.'}
+      - {id: c, texto: '$(3;\ 2)$', por_que: 'La derivada de $y^2$ es $2y$, que en $y = 5$ vale 10.'}
+      - {id: d, texto: '$13$', por_que: 'El gradiente es un vector, no un número.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$f_x = 3$ y $f_y = 2y = 10$.'
+  - id: gt-02
+    pregunta: 'El gradiente de $f$ en un punto es'
+    opciones:
+      - {id: a, texto: 'paralelo a la curva de nivel que pasa por el punto', por_que: 'Moverse sobre la curva de nivel no cambia $f$; el gradiente apunta donde $f$ cambia más.'}
+      - {id: b, texto: 'perpendicular a la curva de nivel que pasa por el punto'}
+      - {id: c, texto: 'siempre de largo 1', por_que: 'Su largo es la tasa máxima de crecimiento: puede ser cualquier número no negativo.'}
+      - {id: d, texto: 'siempre apunta al origen', por_que: 'Depende de la función: en $x^2 + y^2$ apunta hacia afuera.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Sobre la curva la derivada direccional es 0, y eso pasa cuando $u \perp \nabla f$.'
+  - id: gt-03
+    pregunta: 'Si $\nabla f(p) = (6;\ 8)$, la mayor tasa de crecimiento de $f$ desde $p$ es'
+    opciones:
+      - {id: a, texto: '14', por_que: 'Se calcula con Pitágoras, no sumando.'}
+      - {id: b, texto: '10'}
+      - {id: c, texto: '8', por_que: 'Es solo la componente mayor; la combinación de las dos da más.'}
+      - {id: d, texto: '100', por_que: 'Falta la raíz cuadrada.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\|\nabla f\| = \sqrt{36 + 64} = 10$.'
+  - id: gt-04
+    pregunta: 'Con $\nabla f(p) = (2;\ -1)$, ¿cuánto vale la derivada de $f$ en la dirección $u = (0;\ 1)$?'
+    opciones:
+      - {id: a, texto: '2', por_que: 'Esa es la derivada en la dirección $(1;\ 0)$.'}
+      - {id: b, texto: '-1'}
+      - {id: c, texto: '1', por_que: 'Cuidado con el signo de $f_y$.'}
+      - {id: d, texto: '$\sqrt{5}$', por_que: 'Eso es el máximo posible, en la dirección del gradiente.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$2 \cdot 0 + (-1) \cdot 1 = -1$: hacia el norte, $f$ baja.'
+  - id: gt-05
+    pregunta: 'Para que un modelo reduzca su error lo más rápido posible, sus parámetros se mueven en la dirección de'
+    opciones:
+      - {id: a, texto: '$\nabla L$', por_que: 'Esa es la dirección en que el error **sube** más rápido.'}
+      - {id: b, texto: '$-\nabla L$'}
+      - {id: c, texto: 'perpendicular a $\nabla L$', por_que: 'Ahí el error no cambia (al primer orden).'}
+      - {id: d, texto: 'cualquiera, si el paso es chico', por_que: 'La dirección importa: casi la mitad de las direcciones hacen subir el error.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'El menos gradiente es la bajada más empinada.'
+ejercicios:
+  - id: gt-calcular
+    enunciado: 'Calculá el gradiente de $f(x, y) = [[a|coef]]x^2 [[b|scoef]]xy [[c|scoef]]y$ en $([[p]];\ [[q]])$.'
+    parametros:
+      a: {valores: [-2, -1, 1, 2, 3]}
+      b: {min: -3, max: 3, excluir: [0]}
+      c: {min: -5, max: 5, excluir: [0]}
+      p: {min: -3, max: 3}
+      q: {min: -3, max: 3}
+    respuestas:
+      - {nombre: gx, etiqueta: 'Primera componente', expr: 2*a*p + b*q, formato: entero}
+      - {nombre: gy, etiqueta: 'Segunda componente', expr: b*p + c, formato: entero}
+    pistas:
+      - '$f_x = [[= 2*a|coef]]x [[b|scoef]]y$ y $f_y = [[b|coef]]x [[c|signo]]$.'
+    solucion:
+      - texto: Derivadas parciales.
+        formula: 'f_x = [[= 2*a|coef]]x [[b|scoef]]y \qquad f_y = [[b|coef]]x [[c|signo]]'
+      - texto: Evalúo.
+        formula: '\nabla f([[p]], [[q]]) = \begin{pmatrix} [[= 2*a*p + b*q]] \\ [[= b*p + c]] \end{pmatrix}'
+    paso_clave: 'El gradiente es el vector de las derivadas parciales evaluadas en el punto.'
+  - id: gt-tasa
+    enunciado: 'Para $f(x, y) = x^2 + y^2$, ¿cuál es la mayor tasa de crecimiento de $f$ desde el punto $([[p]];\ [[q]])$?'
+    parametros:
+      par: {valores: [0, 1, 2, 3, 4, 5]}
+      s1: {valores: [-1, 1]}
+      s2: {valores: [-1, 1]}
+    derivados:
+      p: s1 * (3 if par == 0 else 4 if par == 1 else 0 if par == 2 else 5 if par == 3 else 6 if par == 4 else 8)
+      q: s2 * (4 if par == 0 else 3 if par == 1 else 5 if par == 2 else 0 if par == 3 else 8 if par == 4 else 6)
+    respuestas:
+      - {nombre: t, etiqueta: 'Tasa máxima', expr: 2*sqrt(p**2 + q**2)}
+    pistas:
+      - '$\nabla f = (2x, 2y)$. La tasa máxima es su norma.'
+    solucion:
+      - texto: Gradiente en el punto.
+        formula: '\nabla f([[p]], [[q]]) = \begin{pmatrix} [[= 2*p]] \\ [[= 2*q]] \end{pmatrix}'
+      - texto: Su norma.
+        formula: '\sqrt{([[= 2*p]])^2 + ([[= 2*q]])^2} = \sqrt{[[= 4*p**2 + 4*q**2]]} = [[= 2*sqrt(p**2 + q**2)]]'
+    paso_clave: 'La tasa máxima de crecimiento es $\|\nabla f\|$.'
+  - id: gt-direccional
+    enunciado: 'Si $\nabla f(p) = ([[g1]];\ [[g2]])$, calculá la derivada de $f$ en $p$ en la dirección del vector $v = ([[v1]];\ [[v2]])$.'
+    parametros:
+      g1: {min: -6, max: 6}
+      g2: {min: -6, max: 6}
+      par: {valores: [0, 1, 2, 3]}
+      s: {valores: [-1, 1]}
+    derivados:
+      v1: s * (3 if par == 0 else 4 if par == 1 else 6 if par == 2 else 0)
+      v2: 4 if par == 0 else -3 if par == 1 else 8 if par == 2 else 2
+      n: sqrt(v1**2 + v2**2)
+    condicion: g1 != 0 or g2 != 0
+    respuestas:
+      - {nombre: d, etiqueta: '$D_u f$', expr: (g1*v1 + g2*v2) / n}
+    pistas:
+      - 'Primero normalizá: $\|v\| = [[n]]$, así que $u = v / [[n]]$.'
+      - 'Después, producto punto con el gradiente.'
+    solucion:
+      - texto: Normalizo la dirección.
+        formula: 'u = \frac{1}{[[n]]} \begin{pmatrix} [[v1]] \\ [[v2]] \end{pmatrix}'
+      - texto: Producto punto.
+        formula: 'D_u f = \frac{[[g1]] \cdot ([[v1]]) + ([[g2]]) \cdot ([[v2]])}{[[n]]} = \frac{[[= g1*v1 + g2*v2]]}{[[n]]} = [[= (g1*v1 + g2*v2)/n]]'
+    paso_clave: 'Sin normalizar, el resultado sale multiplicado por $\|v\|$.'
+  - id: gt-bajar
+    enunciado: 'Para $f(x, y) = [[a|coef]]x^2 + [[c|coef]]y^2$, desde el punto $([[p]];\ [[q]])$, ¿en qué dirección (como vector, sin normalizar) baja $f$ más rápido?'
+    parametros:
+      a: {min: 1, max: 3}
+      c: {min: 1, max: 3}
+      p: {min: -3, max: 3, excluir: [0]}
+      q: {min: -3, max: 3, excluir: [0]}
+    respuestas:
+      - {nombre: d1, etiqueta: 'Primera componente de $-\nabla f$', expr: -2*a*p, formato: entero}
+      - {nombre: d2, etiqueta: 'Segunda componente de $-\nabla f$', expr: -2*c*q, formato: entero}
+    pistas:
+      - 'La bajada más rápida es $-\nabla f$.'
+    solucion:
+      - texto: Gradiente.
+        formula: '\nabla f = \begin{pmatrix} [[= 2*a]]x \\ [[= 2*c]]y \end{pmatrix} = \begin{pmatrix} [[= 2*a*p]] \\ [[= 2*c*q]] \end{pmatrix}'
+      - texto: Cambio el signo.
+        formula: '-\nabla f([[p]], [[q]]) = \begin{pmatrix} [[= -2*a*p]] \\ [[= -2*c*q]] \end{pmatrix}'
+    paso_clave: 'Minimizar es moverse hacia $-\nabla f$.'
+  - id: gt-numpy
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      g = np.array([[[g1]], [[g2]]])     # el gradiente en un punto
+      v = np.array([[[v1]], [[v2]]])
+      u = v / np.linalg.norm(v)
+      print(round(g @ u, 2))
+      ```
+    parametros:
+      g1: {min: -5, max: 5}
+      g2: {min: -5, max: 5}
+      par: {valores: [0, 1, 2]}
+    derivados:
+      v1: 3 if par == 0 else 0 if par == 1 else -4
+      v2: 4 if par == 0 else 5 if par == 1 else 3
+      n: sqrt(v1**2 + v2**2)
+    condicion: g1 != 0 or g2 != 0
+    respuestas:
+      - {nombre: d, etiqueta: 'Lo que imprime', expr: 'round((g1*v1 + g2*v2) / n, 2)'}
+    pistas:
+      - '`u` es `v` normalizado: mide 1.'
+      - '`g @ u` es el producto punto: la derivada direccional.'
+    solucion:
+      - texto: 'Normalizo: $\|v\| = [[n]]$.'
+      - texto: Producto punto.
+        formula: '\frac{[[g1]] \cdot ([[v1]]) + ([[g2]]) \cdot ([[v2]])}{[[n]]} = [[= (g1*v1 + g2*v2)/n]]'
+    paso_clave: 'La derivada direccional es un producto punto: en NumPy, `g @ u`.'
+ejercicios_papel:
+  - id: gt-papel-placa
+    enunciado: |
+      La temperatura de una placa es $T(x, y) = 100 - x^2 - [[k]]y^2$ grados. Una hormiga está en $(2;\ 1)$.
+
+      1. Calculá $\nabla T(2, 1)$.
+      2. ¿En qué dirección tiene que caminar para **enfriarse** lo más rápido posible? Dibujá la curva de nivel que pasa por la hormiga ($T = [[= 96 - k]]$) y esa flecha.
+      3. ¿A qué ritmo baja la temperatura en esa dirección?
+      4. Dá una dirección en la que la temperatura **no cambie** (al primer orden) y explicá por qué.
+
+      Escribí el ritmo máximo de enfriamiento (grados por unidad de distancia).
+    parametros:
+      k: {valores: [1, 2, 3]}
+    respuestas:
+      - {nombre: r, etiqueta: Ritmo máximo, expr: 'sqrt(16 + 4*k**2)'}
+    pistas:
+      - '$\nabla T = (-2x;\ -[[= 2*k]]y)$.'
+    solucion:
+      - texto: '$\nabla T(2, 1) = (-4;\ -[[= 2*k]])$.'
+      - texto: 'Enfriarse más rápido: ir hacia $-\nabla T = (4;\ [[= 2*k]])$.'
+      - texto: 'Ritmo: $\|\nabla T\| = \sqrt{16 + [[= 4*k**2]]} \approx [[= sqrt(16 + 4*k**2) | 2]]$ grados por unidad.'
+      - texto: 'Sin cambio: perpendicular al gradiente, por ejemplo $([[= 2*k]];\ -4)$, que es tangente a la curva de nivel.'
+    paso_clave: 'Enfriarse es minimizar: dirección $-\nabla T$, ritmo $\|\nabla T\|$.'

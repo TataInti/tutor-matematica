@@ -1,0 +1,258 @@
+id: composicion_inversa
+titulo: Composición y función inversa
+objetivos:
+  - Componer dos funciones, $(g \circ f)(x) = g(f(x))$, y ver que el orden importa.
+  - Encontrar la función inversa de una función lineal despejando $x$.
+  - Reconocer que el gráfico de la inversa es el reflejo en la recta $y = x$.
+  - Entender por qué a veces hay que restringir el dominio para que exista la inversa (como con $x^2$ y $\sqrt{x}$).
+intuicion: |
+  Pensá cada función como una **máquina**: entra un número, sale otro. **Componer** es enchufar una máquina a la salida de otra: lo que sale de $f$ entra en $g$.
+
+  - $f$: «sumale 3». $g$: «duplicalo». Con el 1: $f(1) = 4$, y después $g(4) = 8$.
+  - Al revés: $g(1) = 2$ y $f(2) = 5$. **No da lo mismo**: el orden importa, como ponerse las medias y los zapatos.
+
+  La **inversa** es la máquina que deshace: si $f$ convierte 1 en 4, $f^{-1}$ convierte 4 en 1. Para «sumale 3», la inversa es «restale 3». Para «duplicalo», «dividilo por 2».
+bloques:
+  - tipo: tabla
+    titulo: Dos máquinas, dos órdenes
+    columnas: ['$x$', '$f(x) = x + 3$', '$g(f(x))$', '$g(x) = 2x$', '$f(g(x))$']
+    filas:
+      - ['0', '3', '6', '0', '3']
+      - ['1', '4', '8', '2', '5']
+      - ['2', '5', '10', '4', '7']
+      - ['5', '8', '16', '10', '13']
+    nota: '$(g \circ f)(x) = 2(x + 3) = 2x + 6$, mientras que $(f \circ g)(x) = 2x + 3$. Se lee de derecha a izquierda: en $g \circ f$ actúa **primero** $f$.'
+  - tipo: ejemplo_resuelto
+    titulo: 'La fórmula de una composición'
+    enunciado: 'Con $f(x) = 2x - 1$ y $g(x) = x^2 + 3$, calculá $(g \circ f)(x)$ y $(f \circ g)(x)$.'
+    pasos:
+      - texto: 'En $g \circ f$, donde $g$ tiene una $x$ pongo **toda** $f(x)$ entre paréntesis.'
+        formula: 'g(f(x)) = (2x - 1)^2 + 3 = 4x^2 - 4x + 1 + 3 = 4x^2 - 4x + 4'
+      - texto: 'En $f \circ g$, donde $f$ tiene una $x$ pongo $g(x)$.'
+        formula: 'f(g(x)) = 2(x^2 + 3) - 1 = 2x^2 + 5'
+        por_que: 'Son distintas: componer no es conmutativo.'
+    resultado: '$(g \circ f)(x) = 4x^2 - 4x + 4$; $\ (f \circ g)(x) = 2x^2 + 5$.'
+  - tipo: ejemplo_resuelto
+    titulo: Cómo encontrar la inversa
+    enunciado: 'Encontrá la inversa de $f(x) = 3x - 6$.'
+    pasos:
+      - texto: 'Escribo $y = f(x)$ y despejo $x$: quiero saber qué entró si sé lo que salió.'
+        formula: 'y = 3x - 6 \Rightarrow y + 6 = 3x \Rightarrow x = \frac{y + 6}{3}'
+      - texto: 'Renombro la variable para escribirla como función de $x$.'
+        formula: 'f^{-1}(x) = \frac{x + 6}{3}'
+      - texto: Compruebo que deshace.
+        formula: 'f(4) = 6 \qquad f^{-1}(6) = \frac{12}{3} = 4 \ \checkmark'
+        por_que: 'Siempre se cumple $f^{-1}(f(x)) = x$: la composición de una función con su inversa es la identidad.'
+    resultado: '$f^{-1}(x) = \frac{x + 6}{3}$, o sea, «sumale 6 y dividí por 3»: las operaciones de $f$ al revés y en orden inverso.'
+  - tipo: grafico
+    titulo: 'La inversa es un espejo en $y = x$'
+    x: [-6, 8]
+    y: [-6, 8]
+    funciones:
+      - {expr: 'a*x + b', etiqueta: 'f(x) = a x + b'}
+      - {expr: '(x - b)/a', etiqueta: 'f⁻¹(x)'}
+      - {expr: 'x', etiqueta: 'y = x', punteada: true}
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: 0.5, max: 3, paso: 0.5, valor: 2}
+      - {nombre: b, etiqueta: 'b', min: -4, max: 4, paso: 1, valor: -1}
+      - {nombre: c, etiqueta: 'x del punto', min: -2, max: 4, paso: 0.5, valor: 1.5}
+    puntos:
+      - {x: c, y: 'a*c + b', etiqueta: 'P'}
+      - {x: 'a*c + b', y: c, etiqueta: 'P′'}
+    formula: 'P = ([[c]];\ [[= a*c + b]]) \ \text{en } f \qquad P'' = ([[= a*c + b]];\ [[c]]) \ \text{en } f^{-1}'
+    consigna: 'La inversa intercambia entradas y salidas: si $(c;\ d)$ está en $f$, $(d;\ c)$ está en $f^{-1}$. Por eso los gráficos son simétricos respecto de la recta $y = x$.'
+  - tipo: grafico
+    titulo: 'Restringir para invertir: $x^2$ y $\sqrt{x}$'
+    x: [-4, 6]
+    y: [-2, 6]
+    funciones:
+      - {expr: 'x^2', etiqueta: 'x² (solo x ≥ 0)', desde: '0', hasta: '3'}
+      - {expr: 'sqrt(x)', etiqueta: '√x', desde: '0', hasta: '6'}
+      - {expr: 'x', etiqueta: 'y = x', punteada: true}
+      - {expr: 'x^2', etiqueta: 'x² con x < 0', desde: '-3', hasta: '0', color: d}
+    parametros:
+      - {nombre: c, etiqueta: 'y', min: 0.5, max: 5, paso: 0.5, valor: 4}
+    puntos:
+      - {x: 'sqrt(c)', y: c, etiqueta: '√y'}
+      - {x: '-sqrt(c)', y: c, etiqueta: '−√y'}
+    formula: 'x^2 = [[c]] \ \text{tiene dos soluciones: } \pm[[= round(sqrt(c), 3)]]'
+    consigna: 'Una inversa tiene que devolver **un solo** número. Pero $x^2$ convierte en el mismo $y$ a un número y a su opuesto. Por eso nos quedamos con la mitad $x \ge 0$: ahí $x^2$ tiene inversa, y es $\sqrt{x}$.'
+ejemplo_vida:
+  titulo: Celsius y Fahrenheit
+  texto: 'Para pasar de grados Celsius a Fahrenheit se multiplica por $\frac{9}{5}$ y se suma 32. Para volver, se deshace al revés: se resta 32 y se multiplica por $\frac{5}{9}$.'
+  calculo: 'F(C) = \frac{9}{5}C + 32 \qquad C(F) = \frac{5}{9}(F - 32) \qquad F(25) = 77,\ C(77) = 25'
+ejemplo_empresa:
+  titulo: Precio con descuento e impuesto
+  texto: 'Un comercio aplica un 20 % de descuento ($d(x) = 0{,}8x$) y después el 21 % de IVA ($i(x) = 1{,}21x$). El precio final es una composición. Para saber el precio de lista a partir del final, se usa la inversa.'
+  calculo: '(i \circ d)(x) = 1{,}21 \cdot 0{,}8x = 0{,}968x \qquad x = \frac{\text{final}}{0{,}968}'
+errores_comunes:
+  - error: 'Calcular $(g \circ f)(x)$ multiplicando $g(x) \cdot f(x)$.'
+    correccion: 'Componer es **reemplazar**: la $x$ de $g$ se cambia por $f(x)$ entera.'
+  - error: 'Pensar que $f^{-1}(x) = \frac{1}{f(x)}$.'
+    correccion: 'El $-1$ no es un exponente: $f^{-1}$ deshace a $f$. Para $f(x) = x + 3$, $f^{-1}(x) = x - 3$, no $\frac{1}{x + 3}$.'
+  - error: 'Invertir $3x - 6$ haciendo «dividir por 3 y sumar 6».'
+    correccion: 'Se deshace en orden inverso: primero se deshace lo último (el $-6$, sumando 6) y después lo primero (dividiendo por 3).'
+  - error: 'Decir que $\sqrt{x^2} = x$ siempre.'
+    correccion: 'Con $x = -3$: $\sqrt{9} = 3$. En general $\sqrt{x^2} = |x|$; solo vale $x$ si $x \ge 0$.'
+resumen:
+  - '$(g \circ f)(x) = g(f(x))$: primero $f$, después $g$. El orden importa.'
+  - 'Para invertir: $y = f(x)$, despejar $x$ y renombrar.'
+  - '$f^{-1}(f(x)) = x$ y $f(f^{-1}(x)) = x$.'
+  - 'El gráfico de $f^{-1}$ es el reflejo del de $f$ en la recta $y = x$.'
+  - 'Solo tienen inversa las funciones que no repiten salidas; a veces hay que restringir el dominio.'
+items_opcion_multiple:
+  - id: cin-01
+    pregunta: 'Si $f(x) = x + 5$ y $g(x) = 3x$, ¿cuánto vale $(g \circ f)(2)$?'
+    opciones:
+      - {id: a, texto: '11', por_que: 'Eso es $f(g(2))$: aplicaste primero $g$.'}
+      - {id: b, texto: '21'}
+      - {id: c, texto: '42', por_que: 'Multiplicaste $f(2) \cdot g(2) = 7 \cdot 6$; componer no es multiplicar.'}
+      - {id: d, texto: '13', por_que: 'Revisá: $f(2) = 7$ y $g(7) = 21$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Primero $f(2) = 7$, después $g(7) = 21$.'
+  - id: cin-02
+    pregunta: '¿Cuál es la inversa de $f(x) = 2x + 8$?'
+    opciones:
+      - {id: a, texto: '$f^{-1}(x) = \frac{x}{2} - 8$', por_que: 'Deshiciste en el orden equivocado: primero hay que restar 8.'}
+      - {id: b, texto: '$f^{-1}(x) = \frac{x - 8}{2}$'}
+      - {id: c, texto: '$f^{-1}(x) = \frac{1}{2x + 8}$', por_que: 'Eso es $\frac{1}{f(x)}$, no la inversa.'}
+      - {id: d, texto: '$f^{-1}(x) = -2x - 8$', por_que: 'Cambiar los signos no deshace la función.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$y = 2x + 8 \Rightarrow x = \frac{y - 8}{2}$.'
+  - id: cin-03
+    pregunta: 'El punto $(3;\ 7)$ está en el gráfico de $f$. ¿Qué punto está seguro en el de $f^{-1}$?'
+    opciones:
+      - {id: a, texto: '$(7;\ 3)$'}
+      - {id: b, texto: '$(-3;\ -7)$', por_que: 'Eso es simetría respecto del origen.'}
+      - {id: c, texto: '$(3;\ -7)$', por_que: 'Eso es simetría respecto del eje $x$.'}
+      - {id: d, texto: '$(\frac{1}{3};\ \frac{1}{7})$', por_que: 'La inversa no invierte los números, intercambia entrada y salida.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$f(3) = 7$ significa $f^{-1}(7) = 3$.'
+  - id: cin-04
+    pregunta: '¿Por qué $f(x) = x^2$, con dominio en todos los reales, no tiene inversa?'
+    opciones:
+      - {id: a, texto: 'Porque no es una función lineal', por_que: 'Muchas funciones no lineales tienen inversa, como $x^3$.'}
+      - {id: b, texto: 'Porque dos entradas distintas dan la misma salida'}
+      - {id: c, texto: 'Porque no está definida para negativos', por_que: '$x^2$ está definida para todos los reales; la que no lo está es $\sqrt{x}$.'}
+      - {id: d, texto: 'Sí tiene inversa, y es $\sqrt{x}$', por_que: '$\sqrt{9} = 3$, pero $-3$ también daba 9: no se puede recuperar.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$f(3) = f(-3) = 9$: la inversa no sabría si devolver 3 o $-3$. Restringiendo a $x \ge 0$, sí la tiene.'
+  - id: cin-05
+    pregunta: 'Con $f(x) = x - 4$ y $g(x) = x^2$, ¿cuál es $(f \circ g)(x)$?'
+    opciones:
+      - {id: a, texto: '$(x - 4)^2$', por_que: 'Esa es $g \circ f$: ahí actúa primero $f$.'}
+      - {id: b, texto: '$x^2 - 4$'}
+      - {id: c, texto: '$x^2 - 4x$', por_que: 'Eso es $g(x) \cdot f(x)$ con un error; componer es reemplazar.'}
+      - {id: d, texto: '$x - 16$', por_que: 'La $x$ de $f$ se reemplaza por $x^2$, no por 16.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Primero $g$: $x^2$. Después $f$: le resto 4.'
+ejercicios:
+  - id: cin-valor
+    enunciado: 'Si $f(x) = [[= a | coef]]x [[b | signo]]$ y $g(x) = x^2 [[c | signo]]$, ¿cuánto vale $(g \circ f)([[k]])$?'
+    parametros:
+      a: {valores: [-3, -2, 2, 3, 4]}
+      b: {valores: [-5, -3, -1, 1, 2, 4]}
+      c: {valores: [-6, -2, 1, 3, 5]}
+      k: {min: -3, max: 4}
+    respuestas:
+      - {nombre: v, etiqueta: '(g ∘ f)(k)', expr: (a * k + b)**2 + c, formato: entero}
+    pistas:
+      - 'Primero calculá $f([[k]])$; ese resultado entra en $g$.'
+    solucion:
+      - texto: Primero $f$.
+        formula: 'f([[k]]) = [[a]] \cdot ([[k]]) [[b | signo]] = [[= a * k + b]]'
+      - texto: Después $g$.
+        formula: 'g([[= a * k + b]]) = ([[= a * k + b]])^2 [[c | signo]] = [[= (a * k + b)**2 + c]]'
+    paso_clave: 'De adentro hacia afuera.'
+  - id: cin-orden
+    enunciado: 'Con $f(x) = x [[b | signo]]$ y $g(x) = [[m]]x$, calculá $(g \circ f)([[k]])$ y $(f \circ g)([[k]])$.'
+    parametros:
+      b: {valores: [-6, -4, -1, 2, 3, 5, 7]}
+      m: {valores: [-2, 2, 3, 4, 5]}
+      k: {min: -4, max: 6}
+    respuestas:
+      - {nombre: gf, etiqueta: '(g ∘ f)(k)', expr: m * (k + b), formato: entero}
+      - {nombre: fg, etiqueta: '(f ∘ g)(k)', expr: m * k + b, formato: entero}
+    pistas:
+      - 'En $g \circ f$ actúa primero $f$; en $f \circ g$, primero $g$.'
+    solucion:
+      - texto: '$g \circ f$: primero $f$, después $g$.'
+        formula: 'f([[k]]) = [[= k + b]] \Rightarrow g([[= k + b]]) = [[= m * (k + b)]]'
+      - texto: '$f \circ g$: primero $g$, después $f$.'
+        formula: 'g([[k]]) = [[= m * k]] \Rightarrow f([[= m * k]]) = [[= m * k + b]]'
+    paso_clave: 'El orden cambia el resultado.'
+  - id: cin-formula
+    enunciado: 'Si $f(x) = [[= a | coef]]x [[b | signo]]$ y $g(x) = [[= c | coef]]x [[d | signo]]$, escribí $(g \circ f)(x)$ como $Ax + B$.'
+    parametros:
+      a: {valores: [-3, -2, 2, 3, 5]}
+      b: {valores: [-4, -2, -1, 1, 3, 6]}
+      c: {valores: [-2, 2, 3, 4]}
+      d: {valores: [-5, -3, 1, 2, 7]}
+    respuestas:
+      - {nombre: A, etiqueta: 'A', expr: c * a, formato: entero}
+      - {nombre: B, etiqueta: 'B', expr: c * b + d, formato: entero}
+    pistas:
+      - 'Reemplazá la $x$ de $g$ por $([[= a | coef]]x [[b | signo]])$ y aplicá distributiva.'
+    solucion:
+      - texto: Reemplazo.
+        formula: 'g(f(x)) = [[c]] \cdot ([[= a | coef]]x [[b | signo]]) [[d | signo]]'
+      - texto: Distributiva.
+        formula: '= [[= c * a | coef]]x [[= c * b | signo]] [[d | signo]] = [[= c * a | coef]]x [[= c * b + d | signo]]'
+    paso_clave: 'Componer es reemplazar la expresión entera.'
+  - id: cin-inversa
+    enunciado: 'Si $f(x) = [[= a | coef]]x [[b | signo]]$, ¿cuánto vale $f^{-1}([[k]])$?'
+    parametros:
+      a: {valores: [-4, -3, -2, 2, 3, 4, 5]}
+      b: {valores: [-7, -3, -1, 2, 4, 6]}
+      m: {min: -5, max: 6}
+    derivados:
+      k: a * m + b
+    respuestas:
+      - {nombre: x, etiqueta: 'f⁻¹(k)', expr: m, formato: entero}
+    pistas:
+      - '$f^{-1}([[k]])$ es el número que $f$ convierte en [[k]]: resolvé $[[= a | coef]]x [[b | signo]] = [[k]]$.'
+    solucion:
+      - texto: Despejo.
+        formula: '[[= a | coef]]x [[b | signo]] = [[k]] \Rightarrow [[= a | coef]]x = [[= k - b]] \Rightarrow x = [[m]]'
+      - texto: 'Comprobación: $f([[m]]) = [[k]]$.'
+    paso_clave: 'Calcular $f^{-1}(k)$ es resolver $f(x) = k$.'
+  - id: cin-raiz
+    enunciado: 'La función $f(x) = x^2 [[c | signo]]$, con dominio $x \ge 0$, tiene inversa. ¿Cuánto vale $f^{-1}([[k]])$?'
+    parametros:
+      c: {valores: [-4, -2, 1, 3, 5, 10]}
+      m: {min: 1, max: 9}
+    derivados:
+      k: m * m + c
+    respuestas:
+      - {nombre: x, etiqueta: 'f⁻¹(k)', expr: m, formato: entero}
+    pistas:
+      - 'Resolvé $x^2 [[c | signo]] = [[k]]$ y quedate con la solución que está en el dominio.'
+    solucion:
+      - texto: Despejo.
+        formula: 'x^2 = [[k]] [[= -c | signo]] = [[= m * m]] \Rightarrow x = \pm [[m]]'
+      - texto: 'Como el dominio es $x \ge 0$, queda $x = [[m]]$. En general, $f^{-1}(x) = \sqrt{x [[= -c | signo]]}$.'
+    paso_clave: 'El dominio restringido elige una de las dos soluciones.'
+ejercicios_papel:
+  - id: cin-papel-temperatura
+    enunciado: |
+      La temperatura en grados Fahrenheit se obtiene con $F(C) = \frac{9}{5}C + 32$.
+
+      1. Armá una tabla de $F$ para $C = -10, 0, 20, 37, 100$.
+      2. Despejá $C$ para encontrar la función inversa.
+      3. Graficá las dos en el mismo sistema (con escalas iguales) junto con la recta $y = x$. ¿Dónde se cortan $F$ y su inversa?
+      4. Comprobá con dos valores que la inversa deshace a $F$.
+
+      Un termómetro marca [[f]] °F. ¿Cuántos grados Celsius son?
+    parametros:
+      c: {valores: [-20, -10, -5, 5, 15, 25, 30, 35, 40]}
+    derivados:
+      f: 9 * c / 5 + 32
+    respuestas:
+      - {nombre: x, etiqueta: '°C', expr: c, formato: entero}
+    pistas:
+      - 'Inversa: $C = \frac{5}{9}(F - 32)$.'
+    solucion:
+      - texto: Uso la inversa.
+        formula: 'C = \frac{5}{9}([[f]] - 32) = \frac{5}{9} \cdot ([[= f - 32]]) = [[c]]'
+      - texto: 'Las dos rectas se cortan sobre $y = x$, en $-40$: es la temperatura que da igual en las dos escalas.'
+    paso_clave: 'Restar 32 y multiplicar por $\frac{5}{9}$.'

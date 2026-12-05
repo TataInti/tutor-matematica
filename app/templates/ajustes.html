@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Ajustes{% endblock %}
+{% block contenido %}
+  <h1>Ajustes</h1>
+  {% if hecho == "todo" %}<p class="aviso aviso-suave" role="status">Borré todo el progreso.</p>{% endif %}
+  {% if hecho == "ubicacion" %}<p class="aviso aviso-suave" role="status">El diagnóstico de ubicación queda listo para hacerlo de nuevo.</p>{% endif %}
+  {% if hecho == "nada" %}<p class="aviso" role="status">No borré nada: hay que tildar la confirmación.</p>{% endif %}
+
+  <section class="bloque">
+    <h2>Tutor con IA</h2>
+    <p>Preguntas y pistas: <strong>{{ "activadas" if ia else "apagadas" }}</strong>. Lectura de fotos: <strong>{{ "activada" if vision else "apagada" }}</strong>.</p>
+    {% if not request.state.cuentas %}<p class="sutil">Se configuran en el archivo <code>.env</code> con <code>OPENROUTER_API_KEY</code>, <code>OPENROUTER_TUTOR_MODEL</code> y <code>OPENROUTER_VISION_MODEL</code>.</p>{% endif %}
+  </section>
+
+  <section class="bloque">
+    <h2>Tus datos</h2>
+    {% if request.state.usuario %}
+    <p>Entraste como <strong>{{ request.state.usuario.nombre or request.state.usuario.correo }}</strong> ({{ request.state.usuario.correo }}). Tu progreso es solo tuyo: nadie más que entre al tutor lo ve ni lo cambia.</p>
+    {% else %}
+    <p class="sutil">El progreso se guarda en <code>{{ db_path_texto }}</code>, solo en esta computadora.</p>
+    {% endif %}
+    <form method="post" action="/ajustes">
+      <button type="submit" name="accion" value="reiniciar_ubicacion" class="boton-secundario">Repetir el diagnóstico de ubicación</button>
+    </form>
+    <form method="post" action="/ajustes" class="peligro">
+      <label><input type="checkbox" name="confirmar" value="si"> Sí, quiero borrar todo mi progreso (no se puede deshacer)</label>
+      <button type="submit" name="accion" value="reiniciar_todo" class="boton-peligro">Borrar todo el progreso</button>
+    </form>
+  </section>
+{% endblock %}

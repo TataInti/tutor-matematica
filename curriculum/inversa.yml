@@ -1,0 +1,255 @@
+id: inversa
+titulo: Matriz inversa
+objetivos:
+  - Entender la inversa como la transformación que «deshace» a $A$.
+  - Calcular la inversa de una matriz de 2 × 2 con la fórmula.
+  - Calcular inversas con Gauss-Jordan, $[A \mid I] \to [I \mid A^{-1}]$.
+  - Resolver $Ax = b$ como $x = A^{-1}b$ y saber cuándo existe la inversa.
+intuicion: |
+  Con números, dividir por 3 es multiplicar por $\frac{1}{3} = 3^{-1}$, el número que «deshace» al 3: $3^{-1} \cdot 3 = 1$.
+
+  Con matrices no se divide, pero existe la misma idea: la **inversa** $A^{-1}$ es la matriz que deshace lo que hizo $A$. Si $A$ rota 30°, $A^{-1}$ rota $-30°$; si $A$ estira al doble, $A^{-1}$ achica a la mitad. Aplicar una y después la otra deja todo como estaba: $A^{-1}A = I$.
+
+  ¿Y si $A$ aplastó el plano sobre una recta ($\det A = 0$)? Muchos puntos fueron a parar al mismo lugar, y no hay forma de saber de dónde venía cada uno: **no hay inversa**.
+
+  En ML la inversa aparece en la fórmula cerrada de la regresión lineal, $w = (X^T X)^{-1} X^T y$, y en estadística multivariada.
+bloques:
+  - tipo: formula
+    titulo: Qué es la inversa
+    latex: '\ca{A^{-1}} \cb{A} = \cb{A} \ca{A^{-1}} = I'
+    lectura: «A a la menos uno por A da la identidad».
+    partes:
+      - {simbolo: 'A', color: b, significado: 'Una matriz **cuadrada** (misma cantidad de filas que de columnas).'}
+      - {simbolo: 'A^{-1}', color: a, significado: 'Su inversa, si existe. No es $\frac{1}{A}$ elemento a elemento.'}
+      - {simbolo: 'I', significado: 'La identidad: la transformación que no hace nada.'}
+    cuando: 'para deshacer una transformación o despejar $x$ en $Ax = b$.'
+  - tipo: formula
+    titulo: La inversa de 2 × 2
+    latex: '\begin{pmatrix} a & b \\ c & d \end{pmatrix}^{-1} = \frac{1}{\ca{ad - bc}} \begin{pmatrix} \cb{d} & \cc{-b} \\ \cc{-c} & \cb{a} \end{pmatrix}'
+    lectura: «uno sobre el determinante, por la matriz con la diagonal intercambiada y la otra diagonal cambiada de signo».
+    partes:
+      - {simbolo: 'ad - bc', color: a, significado: 'El determinante. Si es 0, la fracción no existe: no hay inversa.'}
+      - {simbolo: 'a \leftrightarrow d', color: b, significado: 'Los de la diagonal principal **se intercambian**.'}
+      - {simbolo: '-b,\ -c', color: c, significado: 'Los de la otra diagonal **cambian de signo** (y se quedan en su lugar).'}
+    cuando: 'para matrices de 2 × 2: es la forma más rápida.'
+  - tipo: ejemplo_resuelto
+    titulo: Inversa de 2 × 2 y verificación
+    enunciado: 'Calculá la inversa de $A = \begin{pmatrix} 2 & 1 \\ 5 & 3 \end{pmatrix}$.'
+    pasos:
+      - texto: Determinante.
+        formula: '\det A = 2 \cdot 3 - 1 \cdot 5 = 1'
+      - texto: 'Intercambio la diagonal principal, cambio de signo la otra y divido por el determinante.'
+        formula: 'A^{-1} = \frac{1}{1} \begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix} = \begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix}'
+      - texto: Verifico que $A^{-1}A = I$.
+        formula: '\begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix}\begin{pmatrix} 2 & 1 \\ 5 & 3 \end{pmatrix} = \begin{pmatrix} 6 - 5 & 3 - 3 \\ -10 + 10 & -5 + 6 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \checkmark'
+        por_que: 'Verificar es barato y atrapa casi todos los errores de signo.'
+    resultado: '$A^{-1} = \begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix}$.'
+  - tipo: vectores
+    titulo: Una transformación…
+    modo: transformacion
+    matriz: [[2, 1], [1, 1]]
+    x: [1, 2]
+    texto: 'Esta es $A = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$ ($\det A = 1$). Mirá adónde manda al vector $(1;\ 2)$.'
+    consigna: '$A$ manda $(1;\ 2)$ a $(4;\ 3)$. En el gráfico de abajo, la inversa manda $(4;\ 3)$ de vuelta a $(1;\ 2)$.'
+  - tipo: vectores
+    titulo: …y la que la deshace
+    modo: transformacion
+    matriz: [[1, -1], [-1, 2]]
+    x: [4, 3]
+    texto: 'Esta es $A^{-1} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}$. Fijate que el paralelogramo se inclina para el otro lado: deshace la deformación.'
+    consigna: 'Comprobá que $A^{-1} (4;\ 3) = (1;\ 2)$. Después cambiá los números hasta que el determinante dé 0: la animación aplasta todo sobre una recta, y eso ya no se puede deshacer.'
+  - tipo: formula
+    titulo: Resolver sistemas con la inversa
+    latex: '\cb{A}\ca{x} = \cc{b} \quad \Longrightarrow \quad \ca{x} = \cb{A^{-1}}\cc{b}'
+    lectura: «multiplicando por la inversa a la izquierda, se despeja x».
+    partes:
+      - {simbolo: 'A', color: b, significado: 'La matriz de coeficientes.'}
+      - {simbolo: 'x', color: a, significado: 'Las incógnitas.'}
+      - {simbolo: 'b', color: c, significado: 'Los términos independientes. Si cambia $b$ y $A$ no, se reutiliza $A^{-1}$.'}
+    cuando: 'para resolver muchos sistemas con la misma $A$. Para uno solo, Gauss es más rápido.'
+  - tipo: ejemplo_resuelto
+    titulo: Gauss-Jordan
+    enunciado: 'Calculá la inversa de $\begin{pmatrix} 1 & 2 \\ 3 & 7 \end{pmatrix}$ escalonando $[A \mid I]$.'
+    pasos:
+      - texto: Pongo la identidad al lado.
+        formula: '\left(\begin{array}{cc|cc} 1 & 2 & 1 & 0 \\ 3 & 7 & 0 & 1 \end{array}\right)'
+      - texto: 'Cero debajo del pivote: $F_2 \to F_2 - 3F_1$.'
+        formula: '\left(\begin{array}{cc|cc} 1 & 2 & 1 & 0 \\ 0 & 1 & -3 & 1 \end{array}\right)'
+      - texto: 'Cero **arriba** del segundo pivote: $F_1 \to F_1 - 2F_2$.'
+        formula: '\left(\begin{array}{cc|cc} 1 & 0 & 7 & -2 \\ 0 & 1 & -3 & 1 \end{array}\right)'
+        por_que: 'Gauss-Jordan sigue haciendo ceros también arriba de los pivotes, hasta que a la izquierda queda $I$.'
+      - texto: 'Lo que quedó a la derecha es la inversa.'
+        formula: 'A^{-1} = \begin{pmatrix} 7 & -2 \\ -3 & 1 \end{pmatrix}'
+    resultado: 'Sirve para matrices de cualquier tamaño.'
+  - tipo: tabla
+    titulo: Propiedades
+    columnas: ['Propiedad', 'Comentario']
+    filas:
+      - ['$A^{-1}$ existe ⇔ $\det A \ne 0$', 'una matriz sin inversa se llama **singular**']
+      - ['$(A^{-1})^{-1} = A$', 'deshacer lo deshecho']
+      - ['$(AB)^{-1} = B^{-1}A^{-1}$', 'se deshace en orden inverso (como sacarse medias y zapatos)']
+      - ['$\det(A^{-1}) = \frac{1}{\det A}$', 'si $A$ triplica áreas, $A^{-1}$ las divide por 3']
+      - ['$(A^T)^{-1} = (A^{-1})^T$', 'trasponer e invertir se pueden hacer en cualquier orden']
+ejemplo_vida:
+  titulo: Mensajes cifrados
+  texto: 'Un código simple transforma pares de números con una matriz $A$. Quien recibe el mensaje lo descifra multiplicando por $A^{-1}$. Si $\det A = 0$, dos mensajes distintos se cifrarían igual y no se podría descifrar.'
+  calculo: 'y = Ax \quad \Rightarrow \quad x = A^{-1}y'
+ejemplo_empresa:
+  titulo: Regresión lineal en una línea
+  texto: 'Los pesos óptimos de una regresión lineal se pueden escribir con una inversa. En la práctica, las bibliotecas resuelven el sistema sin calcular la inversa explícita (es más rápido y más estable).'
+  calculo: 'w = (X^T X)^{-1} X^T y'
+errores_comunes:
+  - error: 'Invertir elemento a elemento: $\begin{pmatrix} a & b \\ c & d \end{pmatrix}^{-1} = \begin{pmatrix} 1/a & 1/b \\ 1/c & 1/d \end{pmatrix}$.'
+    correccion: 'La inversa no se calcula así. Verificá multiplicando: no da la identidad.'
+  - error: 'En la fórmula de 2 × 2, cambiar de signo la diagonal principal o intercambiar la secundaria.'
+    correccion: 'Diagonal principal: **se intercambia**. Diagonal secundaria: **cambia de signo**.'
+  - error: 'Escribir $(AB)^{-1} = A^{-1}B^{-1}$.'
+    correccion: 'El orden se invierte: $(AB)^{-1} = B^{-1}A^{-1}$.'
+  - error: 'Calcular $x = bA^{-1}$.'
+    correccion: 'La inversa va a la **izquierda**: $x = A^{-1}b$.'
+resumen:
+  - '$A^{-1}A = AA^{-1} = I$: la inversa deshace a $A$.'
+  - '2 × 2: $\frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$.'
+  - 'Gauss-Jordan: $[A \mid I] \to [I \mid A^{-1}]$.'
+  - 'Existe solo si $\det A \ne 0$. $Ax = b \Rightarrow x = A^{-1}b$.'
+items_opcion_multiple:
+  - id: in-01
+    pregunta: '¿Cuál es la inversa de $\begin{pmatrix} 3 & 1 \\ 2 & 1 \end{pmatrix}$?'
+    opciones:
+      - {id: a, texto: '$\begin{pmatrix} 1 & -1 \\ -2 & 3 \end{pmatrix}$'}
+      - {id: b, texto: '$\begin{pmatrix} -3 & 1 \\ 2 & -1 \end{pmatrix}$', por_que: 'Cambiaste de signo la diagonal equivocada: la principal se intercambia, no cambia de signo.'}
+      - {id: c, texto: '$\begin{pmatrix} \frac{1}{3} & 1 \\ \frac{1}{2} & 1 \end{pmatrix}$', por_que: 'La inversa no es elemento a elemento.'}
+      - {id: d, texto: '$\begin{pmatrix} 1 & 2 \\ 1 & 3 \end{pmatrix}$', por_que: 'Faltan los signos de la diagonal secundaria.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\det = 3 - 2 = 1$; intercambio 3 y 1, cambio de signo 1 y 2.'
+  - id: in-02
+    pregunta: '¿Cuál de estas matrices **no** tiene inversa?'
+    opciones:
+      - {id: a, texto: '$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$', por_que: 'La identidad es su propia inversa.'}
+      - {id: b, texto: '$\begin{pmatrix} 2 & 4 \\ 1 & 2 \end{pmatrix}$'}
+      - {id: c, texto: '$\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$', por_que: 'Su determinante es $-1 \ne 0$.'}
+      - {id: d, texto: '$\begin{pmatrix} 3 & 0 \\ 0 & 5 \end{pmatrix}$', por_que: 'Su determinante es 15.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$2 \cdot 2 - 4 \cdot 1 = 0$: la segunda fila es la mitad de la primera.'
+  - id: in-03
+    pregunta: 'Si $Ax = b$ y $A$ es invertible, entonces'
+    opciones:
+      - {id: a, texto: '$x = bA^{-1}$', por_que: 'El producto de matrices no conmuta; la inversa va a la izquierda.'}
+      - {id: b, texto: '$x = \frac{b}{A}$', por_que: 'No existe dividir por una matriz.'}
+      - {id: c, texto: '$x = A^{-1}b$'}
+      - {id: d, texto: '$x = Ab$', por_que: 'Eso aplica $A$ otra vez en lugar de deshacerla.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Multiplico a la izquierda por $A^{-1}$: $A^{-1}Ax = A^{-1}b$.'
+  - id: in-04
+    pregunta: 'Si $\det A = 4$, ¿cuánto vale $\det(A^{-1})$?'
+    opciones:
+      - {id: a, texto: '-4', por_que: 'No cambia el signo: es el recíproco.'}
+      - {id: b, texto: '$\frac{1}{4}$'}
+      - {id: c, texto: '4', por_que: 'Si $A$ cuadruplica áreas, $A^{-1}$ tiene que dividirlas por 4.'}
+      - {id: d, texto: '16', por_que: 'Es el recíproco, no el cuadrado.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\det(A^{-1})\det(A) = \det(I) = 1$.'
+ejercicios:
+  - id: in-formula
+    enunciado: 'Calculá la inversa de $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$. (Podés escribir fracciones.)'
+    parametros:
+      b: {min: -4, max: 4}
+      c: {min: -4, max: 4}
+      d: {valores: [-2, -1, 1, 2, 3]}
+      D: {valores: [-2, -1, 1, 2]}
+    derivados:
+      a: (D + b * c) / d
+    condicion: den(a) == 1 and abs(a) <= 9
+    respuestas:
+      - {nombre: r11, etiqueta: 'Fila 1, columna 1', expr: d / D}
+      - {nombre: r12, etiqueta: 'Fila 1, columna 2', expr: -b / D}
+      - {nombre: r21, etiqueta: 'Fila 2, columna 1', expr: -c / D}
+      - {nombre: r22, etiqueta: 'Fila 2, columna 2', expr: a / D}
+    pistas:
+      - 'Primero el determinante: $[[a]] \cdot ([[d]]) - ([[b]]) \cdot ([[c]])$.'
+      - 'Intercambiá $[[a]]$ y $[[d]]$, cambiá de signo $[[b]]$ y $[[c]]$, y dividí todo por el determinante.'
+    solucion:
+      - texto: Determinante.
+        formula: '\det A = [[= a*d]] - ([[= b*c]]) = [[D]]'
+      - texto: Aplico la fórmula.
+        formula: 'A^{-1} = \frac{1}{[[D]]}\begin{pmatrix} [[d]] & [[= -b]] \\ [[= -c]] & [[a]] \end{pmatrix} = \begin{pmatrix} [[= d / D | tfrac]] & [[= -b / D | tfrac]] \\ [[= -c / D | tfrac]] & [[= a / D | tfrac]] \end{pmatrix}'
+    paso_clave: 'Uno sobre el determinante; intercambiar la diagonal y cambiar de signo la otra.'
+  - id: in-sistema
+    enunciado: 'Sabés que $A^{-1} = \begin{pmatrix} [[p]] & [[q]] \\ [[r]] & [[s]] \end{pmatrix}$. Resolvé $Ax = \begin{pmatrix} [[b1]] \\ [[b2]] \end{pmatrix}$.'
+    parametros:
+      p: {min: -4, max: 4}
+      q: {min: -4, max: 4}
+      r: {min: -4, max: 4}
+      s: {min: -4, max: 4}
+      b1: {min: -5, max: 5}
+      b2: {min: -5, max: 5}
+    condicion: p * s - q * r != 0
+    respuestas:
+      - {nombre: x1, etiqueta: '$x_1$', expr: p * b1 + q * b2}
+      - {nombre: x2, etiqueta: '$x_2$', expr: r * b1 + s * b2}
+    pistas:
+      - '$x = A^{-1}b$: no hace falta conocer $A$.'
+    solucion:
+      - texto: Multiplico la inversa por $b$.
+        formula: 'x = \begin{pmatrix} [[p]] & [[q]] \\ [[r]] & [[s]] \end{pmatrix}\begin{pmatrix} [[b1]] \\ [[b2]] \end{pmatrix} = \begin{pmatrix} [[p]] \cdot ([[b1]]) + [[q]] \cdot ([[b2]]) \\ [[r]] \cdot ([[b1]]) + [[s]] \cdot ([[b2]]) \end{pmatrix} = \begin{pmatrix} [[= p*b1 + q*b2]] \\ [[= r*b1 + s*b2]] \end{pmatrix}'
+    paso_clave: '$x = A^{-1}b$.'
+  - id: in-existe
+    enunciado: '¿Tiene inversa la matriz $\begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$?'
+    parametros:
+      a: {min: -4, max: 4, excluir: [0]}
+      b: {min: -4, max: 4, excluir: [0]}
+      m: {valores: [-2, -1, 2, 3]}
+      sing: {valores: [0, 1]}
+      o: {min: -3, max: 3, excluir: [0]}
+    derivados:
+      c: m * a
+      d: m * b + (0 if sing == 1 else o)
+    respuestas:
+      - nombre: r
+        etiqueta: ¿Tiene inversa?
+        expr: "'sí' if a * d - b * c != 0 else 'no'"
+        formato: opcion
+        opciones: ['sí', 'no']
+    pistas:
+      - 'Calculá el determinante.'
+    solucion:
+      - texto: Determinante.
+        formula: '\det = [[a]] \cdot ([[d]]) - ([[b]]) \cdot ([[c]]) = [[= a*d - b*c]]'
+      - texto: 'Tiene inversa si y solo si el determinante no es 0.'
+    paso_clave: 'Inversa ⇔ $\det \ne 0$.'
+  - id: in-propiedades
+    enunciado: '$A$ y $B$ son matrices de 2 × 2 invertibles con $\det A = [[p]]$ y $\det B = [[q]]$. Calculá $\det(A^{-1})$ y $\det\big((AB)^{-1}\big)$.'
+    parametros:
+      p: {valores: [-5, -4, -2, 2, 3, 4, 5]}
+      q: {valores: [-3, -2, 2, 3, 4]}
+    respuestas:
+      - {nombre: x, etiqueta: '$\det(A^{-1})$', expr: 1 / p}
+      - {nombre: y, etiqueta: '$\det((AB)^{-1})$', expr: 1 / (p * q)}
+    pistas:
+      - '$\det(A^{-1}) = \frac{1}{\det A}$.'
+      - '$\det(AB) = \det A \det B$.'
+    solucion:
+      - texto: Recíproco.
+        formula: '\det(A^{-1}) = \frac{1}{[[p]]} = [[= 1/p | tfrac]]'
+      - texto: Primero el producto, después el recíproco.
+        formula: '\det\big((AB)^{-1}\big) = \frac{1}{[[p]] \cdot ([[q]])} = [[= 1/(p*q) | tfrac]]'
+    paso_clave: 'La inversa invierte el factor de área.'
+ejercicios_papel:
+  - id: in-papel-gauss-jordan
+    enunciado: |
+      Calculá la inversa de $A = \begin{pmatrix} 1 & [[b]] \\ [[c]] & [[= b*c + 1]] \end{pmatrix}$ con Gauss-Jordan (escalonando $[A \mid I]$) y verificá multiplicando $A^{-1}A$.
+
+      Escribí el elemento de la fila 1, columna 1 de $A^{-1}$.
+    parametros:
+      b: {valores: [-3, -2, -1, 1, 2, 3]}
+      c: {valores: [-3, -2, -1, 1, 2, 3]}
+    respuestas:
+      - {nombre: r, etiqueta: 'Fila 1, columna 1', expr: b * c + 1, formato: entero}
+    pistas:
+      - 'Primer paso: $F_2 \to F_2 - ([[c]])F_1$.'
+      - 'Segundo paso: $F_1 \to F_1 - ([[b]])F_2$.'
+    solucion:
+      - texto: 'Con $F_2 - ([[c]])F_1$: $\left(\begin{array}{cc|cc} 1 & [[b]] & 1 & 0 \\ 0 & 1 & [[= -c]] & 1 \end{array}\right)$.'
+      - texto: 'Con $F_1 - ([[b]])F_2$: $\left(\begin{array}{cc|cc} 1 & 0 & [[= 1 + b*c]] & [[= -b]] \\ 0 & 1 & [[= -c]] & 1 \end{array}\right)$.'
+      - texto: '$A^{-1} = \begin{pmatrix} [[= 1 + b*c]] & [[= -b]] \\ [[= -c]] & 1 \end{pmatrix}$ (el determinante de $A$ es 1).'
+    paso_clave: 'Ceros abajo y arriba de los pivotes, hasta tener $I$ a la izquierda.'

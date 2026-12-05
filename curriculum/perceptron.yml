@@ -1,0 +1,356 @@
+id: perceptron
+titulo: La neurona artificial y el perceptrón
+objetivos:
+  - Calcular la salida de una neurona artificial como una suma ponderada más un sesgo, seguida de una función de activación.
+  - Interpretar los pesos y el sesgo geométricamente, como una recta (o hiperplano) que parte el espacio en dos.
+  - Aplicar la regla de aprendizaje del perceptrón y entender por qué converge cuando las clases se pueden separar con una recta.
+  - Reconocer el límite del perceptrón con el ejemplo del O exclusivo (XOR), que ninguna recta resuelve.
+  - Relacionar el perceptrón con la regresión logística, que es la misma neurona con una activación suave.
+intuicion: |
+  Una neurona biológica recibe señales de muchas otras, algunas la excitan y otras la frenan, y si el total supera un umbral, «dispara». La **neurona artificial** es una caricatura matemática de esa idea: multiplica cada entrada por un **peso** (cuánto importa y en qué sentido), suma todo, le agrega un **sesgo** (qué tan fácil es que dispare) y le aplica una **función de activación** que decide la salida.
+
+  Ya conocés una neurona sin saberlo: la regresión logística es exactamente una neurona con la sigmoide como activación. El **perceptrón**, inventado en 1958, es la versión más vieja: su activación es un escalón que responde 0 o 1, sin término medio. Y viene con una regla de aprendizaje muy simple: cada vez que se equivoca con un ejemplo, mueve los pesos un poco hacia ese ejemplo (o en contra).
+
+  Geométricamente, una neurona traza una recta: de un lado responde 1 y del otro, 0. Eso es a la vez su fuerza y su límite. Si las clases se pueden separar con una recta, el perceptrón la encuentra. Si no (como en el famoso XOR, donde las esquinas opuestas son de la misma clase), ninguna neurona sola lo logra. La salida va a ser **combinar neuronas en capas**: el tema de las próximas unidades.
+bloques:
+  - tipo: formula
+    titulo: Una neurona artificial
+    latex: '\hat{y} = \cd{\varphi}\big(\ca{w_1}\,x_1 + \ca{w_2}\,x_2 + \cdots + \ca{w_n}\,x_n + \cb{b}\big) = \cd{\varphi}\big(\ca{\mathbf{w}}^\top \mathbf{x} + \cb{b}\big)'
+    lectura: '«la salida es la activación aplicada a la suma de cada entrada por su peso, más el sesgo».'
+    partes:
+      - {simbolo: 'w_i', color: a, significado: 'El peso de la entrada $i$: si es positivo, esa entrada empuja hacia el 1; si es negativo, hacia el 0; si es grande, pesa mucho.'}
+      - {simbolo: 'b', color: b, significado: 'El sesgo: corre el umbral. Con $b$ muy negativo hace falta mucha evidencia para que la neurona dispare.'}
+      - {simbolo: '\varphi', color: d, significado: 'La activación. En el perceptrón es un escalón: $\varphi(z) = 1$ si $z \ge 0$ y $0$ si no. En la regresión logística es la sigmoide.'}
+    cuando: 'en toda red neuronal: cada «unidad» de cada capa hace exactamente esta cuenta. A la suma $z = \mathbf{w}^\top\mathbf{x} + b$ se la llama **preactivación**.'
+  - tipo: grafico
+    titulo: Del escalón a la sigmoide
+    texto: 'El escalón del perceptrón (salta de 0 a 1 en $z = 0$) y la sigmoide $\sigma(k\,z)$. El parámetro $k$ la hace más o menos empinada.'
+    x: [-5, 5]
+    y: [-0.1, 1.1]
+    parametros:
+      - {nombre: k, etiqueta: 'k (pendiente)', min: 0.2, max: 10, paso: 0.1, valor: 1}
+    funciones:
+      - {expr: '(1 + x/abs(x))/2', etiqueta: 'escalón (perceptrón)'}
+      - {expr: '1/(1 + exp(-k*x))', etiqueta: 'sigmoide σ(kz)'}
+    formula: '\sigma(k \cdot 1) = [[= 1/(1 + exp(-k)) | 3]] \qquad \sigma(k \cdot (-1)) = [[= 1/(1 + exp(k)) | 3]]'
+    consigna: 'Subí $k$ hasta 10: la sigmoide se vuelve casi un escalón. Bajalo a 0,5: la transición es suave y la salida se puede leer como una probabilidad. El escalón tiene un problema serio para aprender con gradientes: su derivada es 0 en todos lados (salvo en el salto, donde no existe). Por eso las redes modernas usan activaciones suaves o, al menos, con pendiente.'
+  - tipo: tabla
+    titulo: Compuertas lógicas con una neurona
+    texto: 'Con entradas 0 o 1 y la activación escalón, eligiendo bien los pesos una neurona calcula funciones lógicas.'
+    columnas: ['$x_1$', '$x_2$', 'Y (AND): $x_1 + x_2 - 1{,}5$', 'O (OR): $x_1 + x_2 - 0{,}5$', 'O exclusivo (XOR)']
+    filas:
+      - ['0', '0', '$-1{,}5 \to 0$', '$-0{,}5 \to 0$', '0']
+      - ['0', '1', '$-0{,}5 \to 0$', '$0{,}5 \to 1$', '1']
+      - ['1', '0', '$-0{,}5 \to 0$', '$0{,}5 \to 1$', '1']
+      - ['1', '1', '$0{,}5 \to 1$', '$1{,}5 \to 1$', '0']
+    nota: 'Y y O usan los mismos pesos $(1;\ 1)$ y solo cambia el sesgo: con $b = -1{,}5$ hacen falta las dos entradas; con $b = -0{,}5$ alcanza una. Para el XOR no existen pesos que funcionen: lo vas a comprobar más abajo.'
+  - tipo: formula
+    titulo: La regla de aprendizaje del perceptrón
+    latex: '\mathbf{w} \leftarrow \mathbf{w} + \cc{\eta}\,(\ca{y} - \cb{\hat{y}})\,\mathbf{x} \qquad b \leftarrow b + \cc{\eta}\,(\ca{y} - \cb{\hat{y}})'
+    lectura: '«a los pesos se les suma la tasa por el error por la entrada; al sesgo, la tasa por el error».'
+    partes:
+      - {simbolo: 'y', color: a, significado: 'La respuesta correcta (0 o 1).'}
+      - {simbolo: '\hat{y}', color: b, significado: 'Lo que respondió la neurona. Si acertó, $y - \hat{y} = 0$ y no cambia nada.'}
+      - {simbolo: '\eta', color: c, significado: 'La tasa de aprendizaje. En el perceptrón no cambia en qué termina, solo la escala de los pesos (se suele usar $\eta = 1$).'}
+    cuando: 'se recorre los ejemplos uno por uno, varias veces (cada pasada es una **época**). Si dijo 0 y era 1, suma $\mathbf{x}$ a los pesos (el puntaje de ese ejemplo sube); si dijo 1 y era 0, lo resta. **Teorema de convergencia**: si una recta separa las clases, la regla la encuentra en una cantidad finita de correcciones.'
+  - tipo: datos
+    titulo: El perceptrón aprendiendo
+    texto: 'Dos clases que una recta puede separar. Los deslizadores arrancan con una recta mala. El botón aplica la regla del perceptrón: recorre los datos, una pasada por vez, y corrige solo con los mal clasificados (los del anillo).'
+    datos:
+      grupos:
+        - {n: 25, mx: -1.5, my: -1, sx: 0.7, sy: 0.7, clase: 0}
+        - {n: 25, mx: 1.4, my: 1.3, sx: 0.7, sy: 0.7, clase: 1}
+      semilla: 4
+    parametros:
+      - {nombre: w1, etiqueta: 'w_1', min: -4, max: 4, paso: 0.01, valor: -1}
+      - {nombre: w2, etiqueta: 'w_2', min: -4, max: 4, paso: 0.01, valor: 0.5}
+      - {nombre: b, etiqueta: 'b', min: -4, max: 4, paso: 0.01, valor: 0}
+    modelo: {tipo: lineal, w: ['w1', 'w2'], b: 'b', probabilidad: false, vector: true, ajustar: perceptron}
+    formula: '\hat{y} = 1 \text{ si } [[w1|2]]\,x_1 [[w2|signo]]\,x_2 [[b|signo]] \ge 0 \qquad \text{errores} = [[errores]]'
+    consigna: 'Apretá el botón y mirá cómo la recta gira y se corre hasta que no queda ningún punto mal clasificado; ahí se detiene sola. La flecha $\mathbf{w}$ apunta siempre hacia el lado donde la neurona responde 1. Después probá mover los deslizadores a mano: muchas rectas distintas tienen 0 errores, y el perceptrón se conforma con la primera que encuentra (aunque pase rozando algún punto).'
+  - tipo: ejemplo_resuelto
+    titulo: Dos correcciones a mano
+    enunciado: 'Empezamos con $\mathbf{w} = (0;\ 0)$, $b = 0$ y $\eta = 1$. La neurona responde 1 si $z \ge 0$. Procesá el ejemplo $A = (2;\ 1)$ con $y = 0$ y después $B = (1;\ 3)$ con $y = 1$.'
+    pasos:
+      - texto: 'Ejemplo $A$: el puntaje es $z = 0 \cdot 2 + 0 \cdot 1 + 0 = 0$, así que responde $\hat{y} = 1$. Pero era 0: error $y - \hat{y} = -1$.'
+        formula: '\mathbf{w} = (0;\ 0) - (2;\ 1) = (-2;\ -1) \qquad b = 0 - 1 = -1'
+        por_que: 'Restar $A$ baja el puntaje de $A$: la próxima vez va a estar más cerca de responder 0.'
+      - texto: 'Ejemplo $B$: $z = -2 \cdot 1 + (-1) \cdot 3 - 1 = -6$, responde 0. Era 1: error $+1$.'
+        formula: '\mathbf{w} = (-2;\ -1) + (1;\ 3) = (-1;\ 2) \qquad b = -1 + 1 = 0'
+      - texto: 'Verificamos los dos ejemplos con los pesos nuevos.'
+        formula: 'z_A = -1 \cdot 2 + 2 \cdot 1 + 0 = 0 \to \hat{y} = 1 \ (\text{mal}) \qquad z_B = -1 + 6 + 0 = 5 \to 1 \ (\text{bien})'
+        por_que: '$A$ quedó justo en la frontera: hace falta otra pasada.'
+    resultado: 'En la segunda época, $A$ produce otra corrección: $\mathbf{w} = (-3;\ 1)$, $b = -1$. Ahora $z_A = -6$ y $z_B = -1$: falla $B$, que la corrige a $\mathbf{w} = (-2;\ 4)$, $b = 0$, con $z_A = 0$... En la tercera época $A$ vuelve a fallar y la corrige a $\mathbf{w} = (-4;\ 3)$, $b = -1$: ahora $z_A = -6$ y $z_B = 4$, y la cuarta época pasa sin errores. El perceptrón va y viene, pero el teorema asegura que termina.'
+  - tipo: codigo
+    titulo: El perceptrón aprende la compuerta Y
+    texto: 'La regla del perceptrón en Python puro, con los cuatro ejemplos de la compuerta Y. Seguilo paso a paso y mirá cómo cambian `w` y `b` solo cuando hay un error.'
+    codigo: |
+      datos = [((0, 0), 0), ((0, 1), 0), ((1, 0), 0), ((1, 1), 1)]  # la compuerta Y (AND)
+      w = [0, 0]
+      b = 0
+      for epoca in range(1, 10):
+          errores = 0
+          for (x1, x2), y in datos:
+              pred = 1 if w[0] * x1 + w[1] * x2 + b >= 0 else 0
+              if pred != y:
+                  w[0] += (y - pred) * x1
+                  w[1] += (y - pred) * x2
+                  b += y - pred
+                  errores += 1
+          print("época", epoca, "| errores:", errores, "| w =", w, "| b =", b)
+          if errores == 0:
+              break
+    consigna: 'En la época 6 no hay errores y se detiene, con $\mathbf{w} = (2;\ 1)$ y $b = -3$: solo $(1;\ 1)$ llega a $z = 0$. No es la solución «linda» $(1;\ 1)$, $-1{,}5$, pero funciona igual. Probá cambiar los datos por los del XOR (`0, 1, 1, 0` en las etiquetas): los errores nunca llegan a 0 y el bucle termina por agotar las 9 épocas.'
+  - tipo: datos
+    titulo: El XOR no tiene recta
+    texto: 'Datos del O exclusivo: los de una clase están en los cuadrantes 1 y 3, y los de la otra, en el 2 y el 4. Mové los deslizadores y buscá una recta que los separe.'
+    datos: {forma: xor, n: 120, ruido: 0.1, semilla: 6}
+    parametros:
+      - {nombre: w1, etiqueta: 'w_1', min: -4, max: 4, paso: 0.01, valor: 1}
+      - {nombre: w2, etiqueta: 'w_2', min: -4, max: 4, paso: 0.01, valor: 1}
+      - {nombre: b, etiqueta: 'b', min: -4, max: 4, paso: 0.01, valor: 0}
+    modelo: {tipo: lineal, w: ['w1', 'w2'], b: 'b', probabilidad: false}
+    formula: '\text{errores} = [[errores]] \text{ de } [[n]] \qquad \text{exactitud} = [[exactitud|2]]'
+    consigna: 'Por más que muevas la recta, siempre queda al menos un cuarto de los puntos mal clasificados: lo mejor que se logra es alrededor de 75 % (dejando un cuadrante afuera). Una recta parte el plano en dos mitades, y acá cada clase ocupa dos cuadrantes opuestos. Este ejemplo, publicado en 1969, frenó el entusiasmo por las redes neuronales durante más de una década. La solución llegó con las redes de varias capas.'
+ejemplo_vida:
+  titulo: ¿Salgo a correr?
+  texto: 'Decidís si salís a correr mirando tres cosas: si hace buen tiempo ($x_1$), si tenés tiempo libre ($x_2$) y si dormiste bien ($x_3$), cada una 0 o 1. Para vos el tiempo libre es lo más importante (peso 3), el clima importa (peso 2) y el sueño un poco (peso 1). Y sos medio vago: hace falta un total de al menos 4 para salir (sesgo $-4$). Con tiempo libre y buen clima salís aunque hayas dormido mal; con solo tiempo libre, no.'
+  calculo: 'z = 2 \cdot 1 + 3 \cdot 1 + 1 \cdot 0 - 4 = 1 \ge 0 \Rightarrow \text{salgo} \qquad z = 2 \cdot 0 + 3 \cdot 1 + 1 \cdot 0 - 4 = -1 \Rightarrow \text{me quedo}'
+ejemplo_empresa:
+  titulo: Un primer filtro de reclamos
+  texto: 'Una empresa de servicios recibe miles de reclamos por día y quiere separar los urgentes. Un analista arma un perceptrón con tres señales por reclamo: si menciona un corte del servicio, cuántas veces reclamó el cliente en el mes y si es un cliente de empresa. Lo entrena con reclamos ya clasificados y converge en pocas épocas. Los pesos aprendidos se pueden leer directamente (el corte de servicio pesa más que todo lo demás), lo que ayuda a que el equipo confíe en el filtro. Cuando quisieron agregar el texto completo del reclamo, el perceptrón ya no alcanzó: las relaciones dejaron de ser lineales.'
+  calculo: 'z = 2{,}5\,x_{\text{corte}} + 0{,}6\,x_{\text{reclamos}} + 1{,}1\,x_{\text{empresa}} - 3 \qquad \text{urgente si } z \ge 0'
+errores_comunes:
+  - error: 'Pensar que el perceptrón da probabilidades.'
+    correccion: 'Con el escalón responde solo 0 o 1. Para tener una probabilidad hace falta una activación suave como la sigmoide: eso es la regresión logística.'
+  - error: 'Olvidarse del sesgo.'
+    correccion: 'Sin $b$, la recta $\mathbf{w}^\top\mathbf{x} = 0$ pasa siempre por el origen. Con la compuerta Y, por ejemplo, no habría solución.'
+  - error: 'Actualizar los pesos también cuando la neurona acierta.'
+    correccion: 'En la regla del perceptrón el factor es $y - \hat{y}$: si acierta vale 0 y no hay cambio. Solo los errores mueven la recta.'
+  - error: 'Creer que, si el perceptrón no converge, hay que entrenar más épocas.'
+    correccion: 'Si las clases no se pueden separar con una recta (como el XOR), el perceptrón no converge nunca: va y viene para siempre. Hace falta otro modelo.'
+  - error: 'Pensar que la recta que encuentra el perceptrón es la mejor posible.'
+    correccion: 'Se detiene en la primera recta sin errores, que puede pasar rozando algún punto. La SVM, en cambio, busca la de margen máximo.'
+resumen:
+  - 'Una neurona calcula $\varphi(\mathbf{w}^\top\mathbf{x} + b)$: suma ponderada, sesgo y activación.'
+  - 'El perceptrón usa un escalón: responde 1 si $\mathbf{w}^\top\mathbf{x} + b \ge 0$ y 0 si no.'
+  - 'Regla de aprendizaje: $\mathbf{w} \leftarrow \mathbf{w} + \eta\,(y - \hat{y})\,\mathbf{x}$, $b \leftarrow b + \eta\,(y - \hat{y})$; solo los errores cambian algo.'
+  - 'Si una recta separa las clases, converge en una cantidad finita de correcciones (a lo sumo $(R/\gamma)^2$).'
+  - 'Una neurona sola traza una recta: no puede con el XOR.'
+  - 'La regresión logística es una neurona con activación sigmoide, entrenada con descenso por gradiente.'
+items_opcion_multiple:
+  - id: pe-01
+    pregunta: 'Una neurona con escalón tiene $\mathbf{w} = (2;\ -1)$ y $b = -1$. ¿Qué responde para $\mathbf{x} = (1;\ 1)$?'
+    opciones:
+      - {id: a, texto: '0, porque $z = 0$ no es positivo.', por_que: 'La cuenta está bien, pero el escalón responde 1 cuando $z \ge 0$, incluido el 0.'}
+      - {id: b, texto: '1, porque $z = 2 \cdot 1 - 1 \cdot 1 - 1 = 0 \ge 0$.'}
+      - {id: c, texto: '0, porque el sesgo es negativo.', por_que: 'El sesgo solo es una parte de la suma: hay que hacer la cuenta completa.'}
+      - {id: d, texto: '$-1$', por_que: 'El escalón del perceptrón solo responde 0 o 1.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'En el borde ($z = 0$) la convención de esta unidad es responder 1.'
+  - id: pe-02
+    pregunta: 'El perceptrón respondió 1 a un ejemplo que era de la clase 0. ¿Qué hace la regla de aprendizaje (con $\eta = 1$)?'
+    opciones:
+      - {id: a, texto: 'Le resta el ejemplo a los pesos y 1 al sesgo.'}
+      - {id: b, texto: 'Le suma el ejemplo a los pesos y 1 al sesgo.', por_que: 'Eso subiría todavía más el puntaje del ejemplo: el error es $y - \hat{y} = -1$.'}
+      - {id: c, texto: 'No cambia nada.', por_que: 'Solo no cambia cuando acierta.'}
+      - {id: d, texto: 'Pone todos los pesos en 0.', por_que: 'Corrige un poco, no reinicia.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con $y - \hat{y} = -1$: $\mathbf{w} \leftarrow \mathbf{w} - \mathbf{x}$ y $b \leftarrow b - 1$. El puntaje de ese ejemplo baja en $\|\mathbf{x}\|^2 + 1$.'
+  - id: pe-03
+    pregunta: '¿Por qué una sola neurona no puede calcular el XOR?'
+    opciones:
+      - {id: a, texto: 'Porque una neurona separa el plano con una recta, y en el XOR los puntos de cada clase están en esquinas opuestas.'}
+      - {id: b, texto: 'Porque hace falta más tasa de aprendizaje.', por_que: 'La tasa no cambia la forma de la frontera: siempre es una recta.'}
+      - {id: c, texto: 'Porque el XOR tiene solo cuatro ejemplos.', por_que: 'El problema es la geometría, no la cantidad de datos.'}
+      - {id: d, texto: 'Sí puede, con pesos negativos.', por_que: 'Ninguna combinación de pesos sirve: cualquier recta deja al menos una esquina del lado equivocado.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Las clases del XOR no son linealmente separables. Una red con una capa oculta sí lo resuelve.'
+  - id: pe-04
+    pregunta: '¿Qué relación hay entre el perceptrón y la regresión logística?'
+    opciones:
+      - {id: a, texto: 'Las dos son una neurona $\varphi(\mathbf{w}^\top\mathbf{x} + b)$; cambian la activación (escalón o sigmoide) y la forma de aprender.'}
+      - {id: b, texto: 'No tienen nada que ver.', por_que: 'Calculan el mismo puntaje lineal y tienen la misma frontera recta.'}
+      - {id: c, texto: 'La logística puede separar el XOR.', por_que: 'Su frontera también es una recta.'}
+      - {id: d, texto: 'El perceptrón usa descenso por gradiente sobre la entropía cruzada.', por_que: 'Eso es la logística. El perceptrón usa su propia regla, que solo mira los errores.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La logística da probabilidades y se entrena con gradiente; el perceptrón da 0 o 1 y se entrena con su regla de corrección.'
+  - id: pe-05
+    pregunta: 'Los datos están todos a distancia a lo sumo $R = 3$ del origen y existe una recta (por el origen) que los separa dejando un margen $\gamma = 0{,}5$. ¿Cuántas correcciones hace el perceptrón como máximo?'
+    opciones:
+      - {id: a, texto: '$\left(\frac{3}{0{,}5}\right)^2 = 36$'}
+      - {id: b, texto: '6', por_que: 'La cota del teorema es el cociente al cuadrado.'}
+      - {id: c, texto: 'Infinitas.', por_que: 'Si los datos son separables, el teorema garantiza un número finito.'}
+      - {id: d, texto: '1,5', por_que: 'Es $R/\gamma$ al cuadrado, no $R \cdot \gamma$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Teorema de Novikoff: a lo sumo $(R/\gamma)^2$ correcciones, sin importar cuántos datos haya. Con margen chico, puede tardar mucho.'
+ejercicios:
+  - id: pe-salida
+    enunciado: 'Una neurona con activación escalón tiene pesos $\mathbf{w} = ([[w1]];\ [[w2]])$ y sesgo $b = [[b]]$. Calculá la preactivación $z$ y la salida $\hat{y}$ para la entrada $\mathbf{x} = ([[x1]];\ [[x2]])$.'
+    parametros:
+      x1: {min: -3, max: 3}
+      x2: {min: -3, max: 3}
+      w1: {min: -2, max: 2}
+      w2: {min: -2, max: 2}
+      b: {min: -3, max: 3}
+    derivados:
+      z: w1*x1 + w2*x2 + b
+    condicion: z != 0 and w1 != 0 and w2 != 0
+    respuestas:
+      - {nombre: z, etiqueta: '$z$', expr: z}
+      - {nombre: y, etiqueta: '$\hat{y}$', expr: '1 if z >= 0 else 0', formato: entero}
+    pistas:
+      - '$z = w_1 x_1 + w_2 x_2 + b$. Después, el escalón: 1 si $z \ge 0$, 0 si no.'
+    solucion:
+      - formula: 'z = [[w1]] \cdot ([[x1]]) [[w2|signo]] \cdot ([[x2]]) [[b|signo]] = [[z]]'
+      - texto: '$z = [[z]]$ es [[= "mayor o igual que 0: la neurona responde 1" if z >= 0 else "negativo: la neurona responde 0"]].'
+    paso_clave: 'Suma ponderada más sesgo, y después el escalón.'
+  - id: pe-actualizar
+    enunciado: 'Un perceptrón tiene $\mathbf{w} = ([[w1]];\ [[w2]])$ y $b = [[b]]$, y responde 1 si $z \ge 0$. Recibe el ejemplo $\mathbf{x} = ([[x1]];\ [[x2]])$ de clase $y = [[y]]$ y se equivoca. Aplicá la regla del perceptrón con $\eta = 1$.'
+    parametros:
+      x1: {min: -3, max: 3}
+      x2: {min: -3, max: 3}
+      w1: {min: -2, max: 2}
+      w2: {min: -2, max: 2}
+      b: {min: -2, max: 2}
+      y: {valores: [0, 1]}
+    derivados:
+      z: w1*x1 + w2*x2 + b
+      yh: 1 if z >= 0 else 0
+      e: y - yh
+    condicion: yh != y and x1 != 0 and x2 != 0
+    respuestas:
+      - {nombre: n1, etiqueta: 'nuevo $w_1$', expr: w1 + e*x1}
+      - {nombre: n2, etiqueta: 'nuevo $w_2$', expr: w2 + e*x2}
+      - {nombre: nb, etiqueta: 'nuevo $b$', expr: b + e}
+    pistas:
+      - 'Primero calculá $z$ y lo que respondió: $\hat{y} = [[yh]]$. El error es $y - \hat{y} = [[e]]$.'
+      - '[[= "Hay que sumar" if e > 0 else "Hay que restar"]] el ejemplo a los pesos, y [[= "sumar" if e > 0 else "restar"]] 1 al sesgo.'
+    solucion:
+      - formula: 'z = [[w1]] \cdot ([[x1]]) [[w2|signo]] \cdot ([[x2]]) [[b|signo]] = [[z]] \Rightarrow \hat{y} = [[yh]] \qquad y - \hat{y} = [[e]]'
+      - formula: '\mathbf{w} = ([[w1]];\ [[w2]]) + ([[e]]) \cdot ([[x1]];\ [[x2]]) = ([[= w1 + e*x1]];\ [[= w2 + e*x2]]) \qquad b = [[b]] + ([[e]]) = [[= b + e]]'
+      - texto: 'Con los pesos nuevos, el puntaje del ejemplo es $[[= (w1 + e*x1)*x1 + (w2 + e*x2)*x2 + b + e]]$: se movió $[[= e*(x1*x1 + x2*x2 + 1)]]$, en la dirección correcta.'
+    paso_clave: 'Si dijo 0 y era 1, sumar el ejemplo; si dijo 1 y era 0, restarlo.'
+  - id: pe-distancia
+    enunciado: 'La frontera de una neurona es la recta $[[w1]]\,x_1 + [[w2]]\,x_2 + ([[b]]) = 0$. ¿A qué distancia de la frontera está el punto $([[x1]];\ [[x2]])$? ¿De qué lado está (qué responde la neurona)?'
+    parametros:
+      w1: {valores: [3, 4, 6, 8]}
+      b: {min: -6, max: 6}
+      x1: {min: -3, max: 3}
+      x2: {min: -3, max: 3}
+    derivados:
+      w2: '4 if w1 == 3 else (3 if w1 == 4 else (8 if w1 == 6 else 6))'
+      nw: '5 if w1 <= 4 else 10'
+      z: w1*x1 + w2*x2 + b
+    condicion: z != 0
+    respuestas:
+      - {nombre: d, etiqueta: 'distancia', expr: abs(z)/nw}
+      - {nombre: y, etiqueta: 'salida $\hat{y}$', expr: '1 if z >= 0 else 0', formato: entero}
+    pistas:
+      - 'La distancia es $\frac{|\mathbf{w}^\top\mathbf{x} + b|}{\|\mathbf{w}\|}$.'
+      - '$\|\mathbf{w}\| = \sqrt{[[w1]]^2 + [[w2]]^2} = [[nw]]$.'
+    solucion:
+      - formula: 'z = [[w1]] \cdot ([[x1]]) [[w2|signo]] \cdot ([[x2]]) [[b|signo]] = [[z]] \qquad \|\mathbf{w}\| = \sqrt{[[= w1*w1]] + [[= w2*w2]]} = [[nw]]'
+      - formula: '\text{distancia} = \frac{|[[z]]|}{[[nw]]} = [[= abs(z)/nw]]'
+      - texto: 'El puntaje es [[= "positivo: la neurona responde 1" if z > 0 else "negativo: la neurona responde 0"]].'
+    paso_clave: 'El puntaje dividido por la norma de los pesos es la distancia con signo.'
+  - id: pe-sigmoide
+    enunciado: 'La misma neurona, $\mathbf{w} = ([[w1]];\ [[w2]])$ y $b = [[b]]$, pero con la sigmoide como activación (es decir, una regresión logística). Calculá su salida para $\mathbf{x} = ([[x1]];\ [[x2]])$. (Redondeá a 4 decimales.)'
+    parametros:
+      x1: {min: -2, max: 2}
+      x2: {min: -2, max: 2}
+      w1: {min: -2, max: 2}
+      w2: {min: -2, max: 2}
+      b: {min: -2, max: 2}
+    derivados:
+      z: w1*x1 + w2*x2 + b
+    condicion: abs(z) <= 4
+    respuestas:
+      - {nombre: p, etiqueta: '$\sigma(z)$', expr: 'round(1/(1 + exp(-z)), 4)'}
+    pistas:
+      - 'Primero $z$; después $\sigma(z) = \frac{1}{1 + e^{-z}}$.'
+    solucion:
+      - formula: 'z = [[w1]] \cdot ([[x1]]) [[w2|signo]] \cdot ([[x2]]) [[b|signo]] = [[z]] \qquad \sigma([[z]]) = \frac{1}{1 + e^{[[= -z]]}} \approx [[= round(1/(1 + exp(-z)), 4)]]'
+      - texto: '[[= "Es mayor que 0,5: el perceptrón con escalón respondería 1." if z >= 0 else "Es menor que 0,5: el perceptrón con escalón respondería 0."]] La sigmoide además dice qué tan seguro está.'
+    paso_clave: 'Misma preactivación; la sigmoide la convierte en probabilidad.'
+  - id: pe-cota
+    enunciado: 'Todos los ejemplos están a distancia a lo sumo $R = [[R]]$ del origen, y existe una frontera que los separa con margen $\gamma = [[= g/10]]$. Según el teorema de convergencia, ¿cuántas correcciones hace el perceptrón como máximo? ¿Y si el margen fuera la mitad?'
+    parametros:
+      R: {valores: [2, 3, 4, 5]}
+      g: {valores: [5, 10]}
+    respuestas:
+      - {nombre: k, etiqueta: 'correcciones como máximo', expr: (10*R/g)**2, formato: entero}
+      - {nombre: k2, etiqueta: 'con la mitad de margen', expr: (20*R/g)**2, formato: entero}
+    pistas:
+      - 'La cota es $\left(\frac{R}{\gamma}\right)^2$.'
+    solucion:
+      - formula: '\left(\frac{[[R]]}{[[= g/10]]}\right)^2 = [[= 10*R/g]]^2 = [[= (10*R/g)**2]] \qquad \left(\frac{[[R]]}{[[= g/20]]}\right)^2 = [[= (20*R/g)**2]]'
+      - texto: 'Con la mitad de margen la cota se multiplica por 4: cuanto más pegadas están las clases, más le cuesta al perceptrón.'
+    paso_clave: 'Cota de Novikoff: $(R/\gamma)^2$, que no depende de la cantidad de datos.'
+  - id: pe-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Los datos son la compuerta O.)
+
+      ```python
+      datos = [((0, 0), 0), ((0, 1), 1), ((1, 0), 1), ((1, 1), 1)]
+      w1, w2, b = [[w1]], [[w2]], [[b]]
+      errores = 0
+      for (x1, x2), y in datos:
+          pred = 1 if w1 * x1 + w2 * x2 + b >= 0 else 0
+          if pred != y:
+              errores += 1
+      print(errores)
+      ```
+    parametros:
+      w1: {valores: [-1, 1, 2]}
+      w2: {valores: [-1, 1, 2]}
+      b: {valores: [-2, -1, 0, 1]}
+    derivados:
+      e00: '1 if b >= 0 else 0'
+      e01: '0 if w2 + b >= 0 else 1'
+      e10: '0 if w1 + b >= 0 else 1'
+      e11: '0 if w1 + w2 + b >= 0 else 1'
+    respuestas:
+      - {nombre: n, etiqueta: 'errores', expr: e00 + e01 + e10 + e11, formato: entero}
+    pistas:
+      - 'Calculá $z$ para las cuatro entradas: $b$, $w_2 + b$, $w_1 + b$ y $w_1 + w_2 + b$.'
+    solucion:
+      - formula: 'z_{00} = [[b]] \quad z_{01} = [[= w2 + b]] \quad z_{10} = [[= w1 + b]] \quad z_{11} = [[= w1 + w2 + b]]'
+      - texto: 'Las respuestas son $([[= 1 if b >= 0 else 0]];\ [[= 1 if w2 + b >= 0 else 0]];\ [[= 1 if w1 + b >= 0 else 0]];\ [[= 1 if w1 + w2 + b >= 0 else 0]])$ y las correctas, $(0;\ 1;\ 1;\ 1)$. Cantidad de errores: $[[= e00 + e01 + e10 + e11]]$.'
+    paso_clave: 'Recorrer los ejemplos y contar dónde la respuesta no coincide.'
+ejercicios_papel:
+  - id: pe-papel
+    ejecutar: true
+    enunciado: |
+      En papel: hacé una época del perceptrón sobre dos ejemplos y calculá lo que imprime el programa.
+
+      ```python
+      datos = [(([[a1]], [[a2]]), 1), (([[b1]], [[b2]]), 0)]
+      w, b = [0, 0], 0
+      for (x1, x2), y in datos:
+          pred = 1 if w[0] * x1 + w[1] * x2 + b >= 0 else 0
+          w = [w[0] + (y - pred) * x1, w[1] + (y - pred) * x2]
+          b = b + (y - pred)
+      print(w[0] * [[a1]] + w[1] * [[a2]] + b)
+      ```
+
+      1. Procesá el primer ejemplo: calculá $z$, la respuesta y si hay corrección.
+      2. Procesá el segundo ejemplo con los pesos que quedaron.
+      3. Con los pesos finales, calculá el puntaje del primer ejemplo.
+    parametros:
+      a1: {min: 1, max: 4}
+      a2: {min: 1, max: 4}
+      b1: {min: 1, max: 4}
+      b2: {min: -2, max: 3}
+    respuestas:
+      - {nombre: z, etiqueta: 'lo que imprime', expr: -(b1*a1 + b2*a2) - 1}
+    pistas:
+      - 'Con $\mathbf{w} = (0;\ 0)$ y $b = 0$, el primer ejemplo da $z = 0$: la neurona responde 1, que es correcto.'
+      - 'El segundo ejemplo también da $z = 0$ y responde 1, pero era 0: hay que restarlo.'
+    solucion:
+      - texto: 'Primer ejemplo: $z = 0$, responde 1 y era 1: no cambia nada.'
+      - texto: 'Segundo ejemplo: $z = 0$, responde 1 y era 0: $\mathbf{w} = (-[[b1]];\ [[= -b2]])$, $b = -1$.'
+      - formula: 'z = -[[b1]] \cdot [[a1]] + ([[= -b2]]) \cdot [[a2]] - 1 = [[= -(b1*a1 + b2*a2) - 1]]'
+      - texto: 'Ahora el primer ejemplo [[= "quedó del lado equivocado: hace falta otra época." if -(b1*a1 + b2*a2) - 1 < 0 else "sigue bien clasificado."]]'
+    paso_clave: 'Solo los errores mueven los pesos; una corrección puede estropear otro ejemplo.'

@@ -1,0 +1,305 @@
+id: normal_multivariada
+titulo: Normal multivariada
+objetivos:
+  - Leer la densidad normal multivariada y el papel del vector de medias $\boldsymbol{\mu}$ y la matriz $\Sigma$.
+  - Calcular la distancia de Mahalanobis y entender por qué las curvas de nivel son elipses.
+  - Obtener marginales y la distribución condicional de una normal bivariada.
+  - Generar muestras con $\mathbf{x} = \boldsymbol{\mu} + L\mathbf{z}$, usando $\Sigma = LL^T$.
+intuicion: |
+  La normal de una variable es una campana. Con dos variables (altura y peso, por ejemplo) la campana se vuelve una **montaña** sobre el plano. Vista desde arriba, sus curvas de nivel son **elipses**.
+
+  La matriz de covarianza $\Sigma$ decide la forma de la montaña. Si las variables no están correlacionadas y tienen el mismo desvío, la montaña es redonda. Si una varía más que la otra, se estira en esa dirección. Si están correlacionadas, la elipse se inclina, igual que la nube de puntos de la unidad anterior. Los ejes de la elipse son los **autovectores** de $\Sigma$, y sus largos dependen de los autovalores.
+
+  Es la distribución más usada en ML con muchas variables: modela el ruido de varios sensores, los «clusters» de un modelo de mezclas gaussianas, el espacio latente de un autoencoder variacional y la incertidumbre en los procesos gaussianos. Y tiene propiedades muy cómodas: sus marginales y sus condicionales también son normales.
+bloques:
+  - tipo: formula
+    titulo: La densidad normal multivariada
+    latex: 'f(\mathbf{x}) = \frac{1}{(2\pi)^{d/2}\,\cb{|\Sigma|}^{1/2}}\; \exp\!\left(-\tfrac{1}{2}\,\ca{(\mathbf{x} - \boldsymbol{\mu})^T\,\Sigma^{-1}\,(\mathbf{x} - \boldsymbol{\mu})}\right)'
+    lectura: '«uno sobre dos pi a la d medios por la raíz del determinante de sigma, por e a la menos un medio de la distancia de Mahalanobis al cuadrado».'
+    partes:
+      - {simbolo: '\boldsymbol{\mu}', significado: 'El vector de medias: el centro (la cima) de la montaña.'}
+      - {simbolo: '\Sigma', significado: 'La matriz de covarianza ($d \times d$, simétrica, definida positiva).'}
+      - {simbolo: '(\mathbf{x} - \boldsymbol{\mu})^T\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu})', color: a, significado: 'La **distancia de Mahalanobis** al cuadrado: qué tan lejos está $\mathbf{x}$ del centro, medido en «desvíos» según cada dirección. Es la versión matricial de $\left(\frac{x - \mu}{\sigma}\right)^2$.'}
+      - {simbolo: '|\Sigma|', color: b, significado: 'El determinante de $\Sigma$: cuánto se extiende la nube. Más extendida → la cima más baja (el volumen total es 1).'}
+    cuando: 'se escribe $\mathbf{X} \sim N(\boldsymbol{\mu}, \Sigma)$. Con $d = 1$ se recupera la normal de siempre, con $\Sigma = \sigma^2$.'
+  - tipo: campo
+    titulo: La montaña gaussiana
+    texto: 'Densidad de una normal bivariada con medias 0, desvíos $\sigma_X$, $\sigma_Y$ y correlación $\rho$. Los puntos son 300 muestras de esa misma distribución.'
+    expr: 'exp(-(x^2/sx^2 - 2*rho*x*y/(sx*sy) + y^2/sy^2) / (2*(1 - rho^2))) / (2*pi*sx*sy*sqrt(1 - rho^2))'
+    nube: {n: 300, rho: rho, sx: sx, sy: sy, medias: false}
+    x: [-4, 4]
+    y: [-4, 4]
+    z: [0, 0.25]
+    vista3d: true
+    niveles: 8
+    nombre: 'f(x, y)'
+    parametros:
+      - {nombre: sx, etiqueta: 'σ_X', min: 0.6, max: 2, paso: 0.1, valor: 1.4}
+      - {nombre: sy, etiqueta: 'σ_Y', min: 0.6, max: 2, paso: 0.1, valor: 0.9}
+      - {nombre: rho, etiqueta: 'ρ', min: -0.9, max: 0.9, paso: 0.05, valor: 0.6}
+    animar: rho
+    formula: '\Sigma = \begin{pmatrix} [[= sx^2 | 2]] & [[= rho*sx*sy | 2]] \\ [[= rho*sx*sy | 2]] & [[= sy^2 | 2]] \end{pmatrix} \qquad |\Sigma| = [[= sx^2*sy^2*(1 - rho^2) | 3]] \qquad f(\boldsymbol{\mu}) = [[= 1/(2*pi*sx*sy*sqrt(1 - rho^2)) | 3]]'
+    consigna: 'Con $\rho = 0$ y $\sigma_X = \sigma_Y$, las curvas de nivel son círculos. Animá $\rho$: las elipses se inclinan y los puntos las siguen. Achicá los desvíos: la montaña se vuelve más alta y angosta. Girá la vista 3D para ver la campana.'
+  - tipo: formula
+    titulo: La distancia de Mahalanobis
+    latex: 'd_M^2(\mathbf{x}) = (\mathbf{x} - \boldsymbol{\mu})^T\,\Sigma^{-1}\,(\mathbf{x} - \boldsymbol{\mu}) \qquad \text{con } \Sigma = \begin{pmatrix} \sigma_1^2 & 0 \\ 0 & \sigma_2^2 \end{pmatrix}: \quad d_M^2 = \ca{\left(\tfrac{x_1 - \mu_1}{\sigma_1}\right)^2} + \cb{\left(\tfrac{x_2 - \mu_2}{\sigma_2}\right)^2}'
+    lectura: '«con covarianza diagonal, es la suma de los puntajes z al cuadrado».'
+    partes:
+      - {simbolo: '\left(\tfrac{x_1 - \mu_1}{\sigma_1}\right)^2', color: a, significado: 'El puntaje $z$ de la primera coordenada, al cuadrado.'}
+      - {simbolo: '\left(\tfrac{x_2 - \mu_2}{\sigma_2}\right)^2', color: b, significado: 'El de la segunda.'}
+    cuando: 'para medir qué tan raro es un punto. Las curvas $d_M = 1, 2, 3$ son las elipses de nivel. Se usa para detectar anomalías: un punto puede estar cerca en distancia común y lejísimos en Mahalanobis, si va «en contra» de la correlación.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Qué punto es más raro?
+    enunciado: 'Con $\boldsymbol{\mu} = (0;\ 0)$ y $\Sigma = \begin{pmatrix} 1 & 0{,}8 \\ 0{,}8 & 1 \end{pmatrix}$, compará $\mathbf{a} = (1;\ 1)$ y $\mathbf{b} = (1;\ -1)$. Los dos están a la misma distancia común del centro.'
+    pasos:
+      - texto: Inversa de $\Sigma$ ($|\Sigma| = 1 - 0{,}64 = 0{,}36$).
+        formula: '\Sigma^{-1} = \frac{1}{0{,}36}\begin{pmatrix} 1 & -0{,}8 \\ -0{,}8 & 1 \end{pmatrix}'
+      - texto: Distancia de $\mathbf{a}$.
+        formula: 'd_M^2(\mathbf{a}) = \frac{1 - 0{,}8 - 0{,}8 + 1}{0{,}36} = \frac{0{,}4}{0{,}36} \approx 1{,}11'
+      - texto: Distancia de $\mathbf{b}$.
+        formula: 'd_M^2(\mathbf{b}) = \frac{1 + 0{,}8 + 0{,}8 + 1}{0{,}36} = \frac{3{,}6}{0{,}36} = 10'
+    resultado: '$\mathbf{b}$ es muchísimo más raro: va en contra de la correlación positiva (una variable arriba y la otra abajo). Con la distancia común no se nota.'
+  - tipo: formula
+    titulo: Condicionar una normal bivariada
+    latex: 'Y \mid X = x \;\sim\; N\!\left(\mu_Y + \ca{\rho\,\frac{\sigma_Y}{\sigma_X}}\,(x - \mu_X),\ \ \sigma_Y^2\,\cb{(1 - \rho^2)}\right)'
+    lectura: '«sabiendo X, Y sigue siendo normal, con la media corrida sobre una recta y la varianza achicada».'
+    partes:
+      - {simbolo: '\rho\,\frac{\sigma_Y}{\sigma_X}', color: a, significado: 'La pendiente de la recta de regresión: cuánto cambia lo esperado de $Y$ por cada unidad de $x$.'}
+      - {simbolo: '1 - \rho^2', color: b, significado: 'La fracción de la varianza de $Y$ que queda sin explicar. Con $\rho = \pm 1$ es 0: conocer $X$ determina $Y$.'}
+    cuando: 'para predecir una variable a partir de otra. Es exactamente la regresión lineal: si los datos son normales, la mejor predicción es una recta. Además, las marginales se leen directo: $X \sim N(\mu_X, \sigma_X^2)$, sin integrar.'
+  - tipo: formula
+    titulo: Generar muestras
+    latex: '\Sigma = \ca{L}\ca{L}^T \qquad \mathbf{z} \sim N(\mathbf{0}, I) \;\Rightarrow\; \mathbf{x} = \boldsymbol{\mu} + \ca{L}\,\mathbf{z} \sim N(\boldsymbol{\mu}, \Sigma)'
+    lectura: '«con la descomposición de Cholesky, transformás ruido estándar en ruido con la covarianza que quieras».'
+    partes:
+      - {simbolo: 'L', color: a, significado: 'Triangular inferior con diagonal positiva (descomposición de **Cholesky**). Es como la «raíz cuadrada» de $\Sigma$.'}
+      - {simbolo: '\mathbf{z}', significado: 'Normales estándar independientes: fáciles de generar.'}
+    cuando: 'para simular. La covarianza de $L\mathbf{z}$ es $L\,I\,L^T = \Sigma$. Es el «truco de reparametrización» de los autoencoders variacionales.'
+  - tipo: codigo
+    titulo: Muestras, Cholesky y Mahalanobis
+    texto: 'Generamos muestras a mano con Cholesky y comparamos su covarianza con la pedida.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      mu = np.array([170.0, 70.0])                  # altura (cm) y peso (kg)
+      Sigma = np.array([[64.0, 40.0],
+                        [40.0, 100.0]])
+
+      L = np.linalg.cholesky(Sigma)
+      print("L:\n", np.round(L, 3))
+
+      z = rng.standard_normal((10_000, 2))
+      x = mu + z @ L.T                              # cada fila es una persona
+      print("covarianza de las muestras:\n", np.round(np.cov(x.T), 1))
+
+      Sinv = np.linalg.inv(Sigma)
+      for p in ([186, 90], [186, 55]):
+          d = np.array(p) - mu
+          print(p, "Mahalanobis²:", round(d @ Sinv @ d, 2))
+    consigna: 'Las dos personas miden 186 cm. La que pesa 55 kg está mucho más lejos en Mahalanobis: alto y muy liviano va en contra de la correlación positiva entre altura y peso.'
+ejemplo_vida:
+  titulo: Predecir la altura de un hijo
+  texto: 'Supongamos que la altura de madres e hijas es normal bivariada con medias 162 cm, desvíos 6 cm y correlación 0,5. Para una madre de 174 cm (dos desvíos arriba), la altura esperada de la hija está solo un desvío arriba: es la **regresión a la media** que describió Galton.'
+  calculo: 'E[Y \mid X = 174] = 162 + 0{,}5 \cdot \tfrac{6}{6} \cdot 12 = 168 \text{ cm} \qquad \sigma_{Y \mid X} = 6\sqrt{1 - 0{,}25} \approx 5{,}2'
+ejemplo_empresa:
+  titulo: Detectar transacciones raras
+  texto: 'Un banco modela el monto y la hora de las compras de cada cliente como una normal bivariada. Una compra con distancia de Mahalanobis mayor que 3 (muy fuera de la elipse habitual) se marca para revisar, aunque el monto solo no sea extraño.'
+  calculo: 'P(d_M^2 > 9) = e^{-9/2} \approx 1{,}1\,\% \text{ en dos dimensiones}'
+errores_comunes:
+  - error: 'Usar $\Sigma$ en vez de $\Sigma^{-1}$ en la distancia de Mahalanobis.'
+    correccion: 'Se divide por la variabilidad: en una dimensión es $(x - \mu)^2/\sigma^2$, así que en varias aparece la **inversa**.'
+  - error: 'Pensar que las elipses de nivel apuntan siempre a lo largo de los ejes $x$ e $y$.'
+    correccion: 'Solo si $\Sigma$ es diagonal. En general, los ejes son los autovectores de $\Sigma$.'
+  - error: 'Creer que covarianza 0 nunca implica independencia.'
+    correccion: 'Para variables **conjuntamente normales** sí la implica: con $\rho = 0$ la densidad se factoriza. Es una propiedad especial de la normal.'
+  - error: 'Olvidar que condicionar achica la varianza.'
+    correccion: 'La varianza condicional es $\sigma_Y^2(1 - \rho^2) \leq \sigma_Y^2$: saber $X$ siempre ayuda (o no cambia nada si $\rho = 0$).'
+resumen:
+  - '$N(\boldsymbol{\mu}, \Sigma)$: centro $\boldsymbol{\mu}$, forma dada por $\Sigma$.'
+  - 'Curvas de nivel: elipses $d_M = $ cte., con ejes en los autovectores de $\Sigma$.'
+  - '$d_M^2 = (\mathbf{x} - \boldsymbol{\mu})^T\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu})$.'
+  - 'Marginales normales; $Y \mid X$ normal con media sobre la recta de regresión y varianza $\sigma_Y^2(1 - \rho^2)$.'
+  - 'Muestras: $\mathbf{x} = \boldsymbol{\mu} + L\mathbf{z}$ con $\Sigma = LL^T$.'
+items_opcion_multiple:
+  - id: nm-01
+    pregunta: 'Si $\Sigma = \begin{pmatrix} 4 & 0 \\ 0 & 1 \end{pmatrix}$, las curvas de nivel de la densidad son'
+    opciones:
+      - {id: a, texto: 'elipses más anchas en la dirección $x$'}
+      - {id: b, texto: 'círculos', por_que: 'Los desvíos son distintos (2 y 1).'}
+      - {id: c, texto: 'elipses inclinadas', por_que: 'Sin covarianza, los ejes son los de coordenadas.'}
+      - {id: d, texto: 'elipses más anchas en la dirección $y$', por_que: 'La varianza mayor (4) es la de $x$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Desvío 2 en $x$ y 1 en $y$: las elipses miden el doble de ancho que de alto.'
+  - id: nm-02
+    pregunta: '$(X, Y)$ es normal bivariada con $\operatorname{Cov}(X, Y) = 0$. Entonces $X$ e $Y$'
+    opciones:
+      - {id: a, texto: 'son independientes'}
+      - {id: b, texto: 'pueden ser dependientes', por_que: 'En general sí, pero no si son conjuntamente normales.'}
+      - {id: c, texto: 'son iguales', por_que: 'No tiene relación.'}
+      - {id: d, texto: 'tienen la misma varianza', por_que: 'Las varianzas pueden ser cualesquiera.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con $\rho = 0$ la densidad bivariada es el producto de las dos densidades normales.'
+  - id: nm-03
+    pregunta: 'En una normal bivariada, la marginal de $X$ es'
+    opciones:
+      - {id: a, texto: '$N(\mu_X, \Sigma_{11})$'}
+      - {id: b, texto: '$N(\mu_X, |\Sigma|)$', por_que: 'El determinante mezcla las dos variables.'}
+      - {id: c, texto: 'uniforme', por_que: 'Las marginales de una normal son normales.'}
+      - {id: d, texto: 'no se puede saber sin integrar', por_que: 'Se lee directamente de $\boldsymbol{\mu}$ y $\Sigma$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La marginal usa la media de $X$ y la varianza de la diagonal.'
+  - id: nm-04
+    pregunta: 'Con $\rho = 0{,}8$, la varianza de $Y$ sabiendo $X$ es'
+    opciones:
+      - {id: a, texto: 'el 36 % de la varianza de $Y$'}
+      - {id: b, texto: 'el 20 % de la varianza de $Y$', por_que: 'Es $1 - \rho^2$, no $1 - \rho$.'}
+      - {id: c, texto: 'la misma que la de $Y$', por_que: 'Conocer una variable correlacionada achica la incertidumbre.'}
+      - {id: d, texto: 'el 64 % de la varianza de $Y$', por_que: 'Ese 64 % es lo que $X$ **explica**; queda el resto.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$1 - 0{,}8^2 = 0{,}36$.'
+  - id: nm-05
+    pregunta: 'Para generar $\mathbf{x} \sim N(\boldsymbol{\mu}, \Sigma)$ a partir de $\mathbf{z} \sim N(\mathbf{0}, I)$ se usa'
+    opciones:
+      - {id: a, texto: '$\mathbf{x} = \boldsymbol{\mu} + L\mathbf{z}$ con $LL^T = \Sigma$'}
+      - {id: b, texto: '$\mathbf{x} = \boldsymbol{\mu} + \Sigma\mathbf{z}$', por_que: 'Eso daría covarianza $\Sigma^2$.'}
+      - {id: c, texto: '$\mathbf{x} = \Sigma^{-1}(\mathbf{z} - \boldsymbol{\mu})$', por_que: 'Eso va en la dirección contraria y con la matriz equivocada.'}
+      - {id: d, texto: '$\mathbf{x} = \boldsymbol{\mu}\mathbf{z}$', por_que: 'No tiene en cuenta $\Sigma$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La covarianza de $L\mathbf{z}$ es $LL^T = \Sigma$.'
+ejercicios:
+  - id: nm-mahalanobis
+    enunciado: 'Con $\boldsymbol{\mu} = ([[m1]];\ [[m2]])$ y $\Sigma = \begin{pmatrix} [[= s1**2]] & 0 \\ 0 & [[= s2**2]] \end{pmatrix}$, calculá la distancia de Mahalanobis al cuadrado del punto $\mathbf{x} = ([[x1]];\ [[x2]])$.'
+    parametros:
+      m1: {min: -3, max: 5}
+      m2: {min: -3, max: 5}
+      s1: {valores: [1, 2, 3]}
+      s2: {valores: [1, 2, 4]}
+      z1: {valores: [-2, -1, 1, 2, 3]}
+      z2: {valores: [-2, -1, 0, 1, 2]}
+    derivados:
+      x1: m1 + z1*s1
+      x2: m2 + z2*s2
+    respuestas:
+      - {nombre: d2, etiqueta: '$d_M^2$', expr: z1**2 + z2**2, formato: entero}
+    pistas:
+      - 'Con $\Sigma$ diagonal, $d_M^2$ es la suma de los puntajes $z$ al cuadrado.'
+    solucion:
+      - texto: Puntajes $z$ de cada coordenada.
+        formula: 'z_1 = \frac{[[x1]] - ([[m1]])}{[[s1]]} = [[z1]] \qquad z_2 = \frac{[[x2]] - ([[m2]])}{[[s2]]} = [[z2]]'
+      - texto: Suma de cuadrados.
+        formula: 'd_M^2 = ([[z1]])^2 + ([[z2]])^2 = [[= z1**2 + z2**2]]'
+    paso_clave: 'Mahalanobis con $\Sigma$ diagonal = suma de $z^2$.'
+  - id: nm-condicional
+    enunciado: '$(X, Y)$ es normal bivariada con $\mu_X = [[mx]]$, $\mu_Y = [[my]]$, $\sigma_X = [[sx]]$, $\sigma_Y = [[sy]]$ y $\rho = [[r]]$. Si se observa $X = [[x]]$, ¿cuál es la media y la varianza de $Y$?'
+    parametros:
+      mx: {valores: [10, 20, 50]}
+      my: {valores: [5, 30, 100]}
+      sx: {valores: [2, 4, 5]}
+      sy: {valores: [3, 5, 10]}
+      r: {valores: [-0.8, -0.6, -0.5, 0.5, 0.6, 0.8]}
+      k: {valores: [-2, -1, 1, 2]}
+    derivados:
+      x: mx + k*sx
+    respuestas:
+      - {nombre: media, etiqueta: '$E[Y \mid X = [[x]]]$', expr: my + r*sy*k}
+      - {nombre: var, etiqueta: '$\operatorname{Var}(Y \mid X = [[x]])$', expr: sy**2 * (1 - r**2)}
+    pistas:
+      - '$x$ está a $[[k]]$ desvíos de $\mu_X$. La media de $Y$ se corre $\rho \cdot [[k]]$ desvíos de $Y$.'
+    solucion:
+      - texto: Media condicional.
+        formula: 'E[Y \mid X = [[x]]] = [[my]] + ([[r]]) \cdot \frac{[[sy]]}{[[sx]]} \cdot ([[x]] - [[mx]]) = [[= my + r*sy*k]]'
+      - texto: Varianza condicional.
+        formula: '\operatorname{Var}(Y \mid X) = [[sy]]^2 \cdot (1 - ([[r]])^2) = [[= sy**2*(1 - r**2)]]'
+    paso_clave: 'La media sigue la recta de regresión; la varianza se multiplica por $1 - \rho^2$.'
+  - id: nm-marginal
+    enunciado: '$(X_1, X_2) \sim N(\boldsymbol{\mu}, \Sigma)$ con $\boldsymbol{\mu} = ([[m1]];\ [[m2]])$ y $\Sigma = \begin{pmatrix} [[= s1**2]] & [[c]] \\ [[c]] & [[= s2**2]] \end{pmatrix}$. Calculá $P(X_2 > [[t]])$.'
+    parametros:
+      m1: {min: 0, max: 10}
+      m2: {min: 0, max: 10}
+      s1: {valores: [2, 3, 4]}
+      s2: {valores: [2, 3, 5]}
+      c: {valores: [-3, -2, -1, 1, 2, 3]}
+      k: {valores: [-1, 0.5, 1, 1.5, 2]}
+    derivados:
+      t: m2 + k*s2
+    condicion: c**2 < s1**2 * s2**2
+    respuestas:
+      - {nombre: p, etiqueta: 'Probabilidad', expr: 1 - phi(k)}
+    pistas:
+      - 'La marginal de $X_2$ es $N([[m2]], [[= s2**2]])$: la covarianza y $X_1$ no importan.'
+    solucion:
+      - texto: 'Marginal: $X_2 \sim N([[m2]], [[s2]]^2)$.'
+      - texto: Estandarizo.
+        formula: 'z = \frac{[[t]] - [[m2]]}{[[s2]]} = [[k]] \qquad P(X_2 > [[t]]) = 1 - \Phi([[k]]) \approx [[= 1 - phi(k) | 4]]'
+    paso_clave: 'La marginal de una coordenada usa su media y su varianza de la diagonal.'
+  - id: nm-cholesky
+    enunciado: 'Encontrá la matriz triangular inferior $L = \begin{pmatrix} \ell_{11} & 0 \\ \ell_{21} & \ell_{22} \end{pmatrix}$, con diagonal positiva, tal que $LL^T = \Sigma = \begin{pmatrix} [[= a**2]] & [[= a*c]] \\ [[= a*c]] & [[= c**2 + d**2]] \end{pmatrix}$.'
+    parametros:
+      a: {min: 1, max: 4}
+      c: {min: -3, max: 3}
+      d: {min: 1, max: 3}
+    respuestas:
+      - {nombre: l11, etiqueta: '$\ell_{11}$', expr: a, formato: entero}
+      - {nombre: l21, etiqueta: '$\ell_{21}$', expr: c, formato: entero}
+      - {nombre: l22, etiqueta: '$\ell_{22}$', expr: d, formato: entero}
+    pistas:
+      - '$LL^T = \begin{pmatrix} \ell_{11}^2 & \ell_{11}\ell_{21} \\ \ell_{11}\ell_{21} & \ell_{21}^2 + \ell_{22}^2 \end{pmatrix}$. Igualá entrada por entrada, empezando arriba a la izquierda.'
+    solucion:
+      - texto: 'Entrada (1, 1): $\ell_{11}^2 = [[= a**2]]$, así que $\ell_{11} = [[a]]$.'
+      - texto: 'Entrada (2, 1): $\ell_{11}\ell_{21} = [[= a*c]]$, así que $\ell_{21} = [[c]]$.'
+      - texto: 'Entrada (2, 2): $\ell_{21}^2 + \ell_{22}^2 = [[= c**2 + d**2]]$, así que $\ell_{22}^2 = [[= d**2]]$ y $\ell_{22} = [[d]]$.'
+    paso_clave: 'Cholesky se resuelve entrada por entrada, de arriba a la izquierda hacia abajo.'
+  - id: nm-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      Sigma = np.array([[[[a]], [[b]]], [[[b]], [[c]]]])
+      d = np.array([[[x1]], [[x2]]])           # x - mu
+      d2 = d @ np.linalg.inv(Sigma) @ d
+      print(round(d2, 3))
+      ```
+    parametros:
+      a: {min: 1, max: 5}
+      b: {min: -2, max: 2}
+      c: {min: 1, max: 5}
+      x1: {min: -3, max: 3}
+      x2: {min: -3, max: 3}
+    derivados:
+      det: a*c - b**2
+    condicion: det > 0 and (x1 != 0 or x2 != 0) and b != 0
+    respuestas:
+      - {nombre: d2, etiqueta: 'Lo que imprime', expr: 'round((c*x1**2 - 2*b*x1*x2 + a*x2**2) / det, 3)'}
+    pistas:
+      - '$\Sigma^{-1} = \frac{1}{[[det]]}\begin{pmatrix} [[c]] & [[= -b]] \\ [[= -b]] & [[a]] \end{pmatrix}$.'
+    solucion:
+      - texto: 'Inversa de $2 \times 2$: $\Sigma^{-1} = \frac{1}{[[det]]}\begin{pmatrix} [[c]] & [[= -b]] \\ [[= -b]] & [[a]] \end{pmatrix}$.'
+      - texto: 'La forma cuadrática.'
+        formula: 'd^T\Sigma^{-1}d = \frac{[[c]] \cdot ([[x1]])^2 - 2 \cdot ([[b]]) \cdot ([[x1]]) \cdot ([[x2]]) + [[a]] \cdot ([[x2]])^2}{[[det]]} = \frac{[[= c*x1**2 - 2*b*x1*x2 + a*x2**2]]}{[[det]]} \approx [[= (c*x1**2 - 2*b*x1*x2 + a*x2**2)/det | 3]]'
+    paso_clave: '$d^T\Sigma^{-1}d$ es la versión matricial de $(x - \mu)^2/\sigma^2$.'
+ejercicios_papel:
+  - id: nm-papel-elipse
+    enunciado: |
+      Sea $\Sigma = \begin{pmatrix} [[a]] & [[b]] \\ [[b]] & [[a]] \end{pmatrix}$ la covarianza de una normal bivariada centrada en el origen.
+
+      1. Encontrá los autovalores y autovectores de $\Sigma$.
+      2. La elipse $d_M = 1$ tiene sus ejes en las direcciones de los autovectores, con semiejes $\sqrt{\lambda_1}$ y $\sqrt{\lambda_2}$. Dibujala.
+      3. ¿Hacia qué diagonal está inclinada? Relacionalo con el signo de la covarianza.
+
+      ¿Cuánto mide el semieje mayor de la elipse $d_M = 1$? (Con dos decimales.)
+    parametros:
+      a: {valores: [3, 4, 5, 6]}
+      b: {valores: [-2, -1, 1, 2]}
+    respuestas:
+      - {nombre: semieje, etiqueta: 'Semieje mayor', expr: sqrt(a + abs(b))}
+    pistas:
+      - 'Los autovectores de $\begin{pmatrix} a & b \\ b & a \end{pmatrix}$ son $(1;\ 1)$ y $(1;\ -1)$, con autovalores $a + b$ y $a - b$.'
+    solucion:
+      - texto: 'Autovalores $[[= a + b]]$ (en $(1;\ 1)$) y $[[= a - b]]$ (en $(1;\ -1)$).'
+      - texto: 'El mayor es $[[= a + abs(b)]]$: semieje mayor $\sqrt{[[= a + abs(b)]]} \approx [[= sqrt(a + abs(b)) | 2]]$.'
+      - texto: 'Con covarianza $[[b]]$ la elipse se alarga en la dirección del autovalor mayor: la diagonal $(1;\ 1)$ si $b > 0$, la $(1;\ -1)$ si $b < 0$.'
+    paso_clave: 'Ejes de la elipse = autovectores de $\Sigma$; semiejes = raíces de los autovalores.'

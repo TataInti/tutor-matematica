@@ -1,0 +1,319 @@
+id: espacio_generado
+titulo: Combinaciones lineales y espacio generado
+objetivos:
+  - Calcular combinaciones lineales de vectores.
+  - Encontrar los coeficientes que llevan a un vector dado (resolviendo un sistema).
+  - Describir el espacio generado por uno, dos o tres vectores (recta, plano, espacio).
+  - Leer $A\mathbf{x}$ como una combinación de las columnas de $A$.
+intuicion: |
+  Una **combinación lineal** es una receta: «$\alpha$ veces el vector $u$ más $\beta$ veces el vector $v$». Con dos ingredientes y cantidades a elección, ¿qué platos se pueden cocinar?
+
+  Si $u$ y $v$ apuntan en direcciones distintas, se puede llegar a **cualquier punto del plano**: $u$ te mueve en una dirección, $v$ en otra, y combinándolas cubrís todo. Si $u$ y $v$ están sobre la misma recta, por más que los combines nunca salís de esa recta.
+
+  Todo lo que se puede alcanzar se llama **espacio generado**. Es la pregunta central del álgebra lineal: ¿el sistema $A\mathbf{x} = \mathbf{b}$ tiene solución? Sí, exactamente cuando $\mathbf{b}$ se puede cocinar con las columnas de $A$.
+
+  En ML, las predicciones de un modelo lineal $X\mathbf{w}$ son combinaciones de las columnas de datos: el modelo solo puede producir lo que está en ese espacio generado.
+bloques:
+  - tipo: formula
+    titulo: Combinación lineal
+    latex: '\cd{\alpha}\,\ca{u} + \cd{\beta}\,\cb{v}'
+    lectura: '«alfa por u más beta por v».'
+    partes:
+      - {simbolo: 'u, v', color: a, significado: 'Los vectores que se combinan (los ingredientes).'}
+      - {simbolo: '\alpha, \beta', color: d, significado: 'Los coeficientes: números cualesquiera, positivos, negativos o cero (las cantidades).'}
+    cuando: 'cada vez que se mezclan vectores con pesos. Con más vectores es igual: $c_1 v_1 + c_2 v_2 + \cdots + c_k v_k$.'
+  - tipo: vectores
+    titulo: Llegar a un objetivo
+    texto: 'Con $u = (1;\ 1)$ y $v = (2;\ 0)$, mové $\alpha$ y $\beta$ hasta que la flecha verde termine en el objetivo $(1;\ 3)$.'
+    modo: combinacion
+    u: [1, 1]
+    v: [2, 0]
+    k: 1
+    m: 1
+    objetivo: [1, 3]
+    numpy: true
+    consigna: 'Se llega con $\alpha = 3$, $\beta = -1$. Después apretá «Recorrer combinaciones»: los puntitos verdes muestran a dónde llegan combinaciones al azar. Llenan el plano.'
+  - tipo: ejemplo_resuelto
+    titulo: Encontrar los coeficientes
+    enunciado: 'Escribí $b = (7;\ 4)$ como combinación de $u = (1;\ 1)$ y $v = (2;\ 0)$.'
+    pasos:
+      - texto: 'Planteo $\alpha u + \beta v = b$, componente por componente.'
+        formula: '\alpha \begin{pmatrix} 1 \\ 1 \end{pmatrix} + \beta \begin{pmatrix} 2 \\ 0 \end{pmatrix} = \begin{pmatrix} 7 \\ 4 \end{pmatrix} \quad \Rightarrow \quad \begin{cases} \alpha + 2\beta = 7 \\ \alpha = 4 \end{cases}'
+        por_que: 'Encontrar coeficientes siempre lleva a un sistema de ecuaciones lineales.'
+      - texto: 'De la segunda, $\alpha = 4$. En la primera: $4 + 2\beta = 7$.'
+        formula: '\beta = 1{,}5'
+      - texto: Verifico.
+        formula: '4 \begin{pmatrix} 1 \\ 1 \end{pmatrix} + 1{,}5 \begin{pmatrix} 2 \\ 0 \end{pmatrix} = \begin{pmatrix} 4 + 3 \\ 4 + 0 \end{pmatrix} = \begin{pmatrix} 7 \\ 4 \end{pmatrix}'
+    resultado: '$b = 4u + 1{,}5v$.'
+  - tipo: vectores
+    titulo: Cuando los vectores están alineados
+    texto: 'Ahora $v = -2u$: los dos están sobre la misma recta.'
+    modo: combinacion
+    u: [1, 2]
+    v: [-1, -2]
+    k: 1
+    m: 1
+    objetivo: [2, 1]
+    consigna: 'Intentá llegar al objetivo $(2;\ 1)$: imposible, porque toda combinación cae sobre la recta punteada. Apretá «Recorrer combinaciones» para verlo. Después mové $v$ para que deje de estar alineado: de golpe se puede llegar a todos lados.'
+  - tipo: formula
+    titulo: El espacio generado
+    latex: '\operatorname{gen}\{\ca{v_1}, \ldots, \ca{v_k}\} = \{\, \cd{c_1} v_1 + \cdots + \cd{c_k} v_k \;:\; c_1, \ldots, c_k \in \mathbb{R} \,\}'
+    lectura: '«el espacio generado por v₁ hasta vₖ es el conjunto de todas sus combinaciones lineales».'
+    partes:
+      - {simbolo: 'v_1, \ldots, v_k', color: a, significado: 'Los vectores generadores.'}
+      - {simbolo: 'c_1, \ldots, c_k', color: d, significado: 'Todos los coeficientes posibles.'}
+    cuando: 'para describir todo lo alcanzable. También se escribe $\operatorname{span}\{v_1, \ldots, v_k\}$ (en inglés).'
+  - tipo: tabla
+    titulo: Qué generan los vectores
+    columnas: ['Vectores', 'En el plano $\mathbb{R}^2$', 'En el espacio $\mathbb{R}^3$']
+    filas:
+      - ['uno, no nulo', 'una recta por el origen', 'una recta por el origen']
+      - ['dos, no alineados', 'todo el plano', 'un plano por el origen']
+      - ['dos, alineados', 'una recta', 'una recta']
+      - ['tres, no en un mismo plano', '—', 'todo el espacio']
+    nota: 'El espacio generado siempre pasa por el origen (con todos los coeficientes en 0 se obtiene el vector nulo). Que haya muchos vectores no garantiza llenar el espacio: depende de si apuntan en direcciones de verdad distintas. Eso es la **independencia lineal**, el tema que sigue.'
+  - tipo: formula
+    titulo: Matriz por vector = combinación de columnas
+    latex: 'A\mathbf{x} = \begin{pmatrix} \ca{a_1} & \cb{a_2} \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = x_1 \ca{a_1} + x_2 \cb{a_2}'
+    lectura: '«A por x es x₁ veces la primera columna más x₂ veces la segunda».'
+    partes:
+      - {simbolo: 'a_1', color: a, significado: 'La primera columna de $A$.'}
+      - {simbolo: 'a_2', color: b, significado: 'La segunda columna.'}
+      - {simbolo: 'x_1, x_2', significado: 'Las entradas de $\mathbf{x}$ son los **coeficientes** de la combinación.'}
+    cuando: 'para entender los sistemas: $A\mathbf{x} = \mathbf{b}$ tiene solución si y solo si $\mathbf{b}$ está en el espacio generado por las columnas de $A$ (el **espacio columna**).'
+  - tipo: ejemplo_resuelto
+    titulo: Las dos lecturas de A·x
+    enunciado: 'Calculá $\begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix} \begin{pmatrix} 4 \\ -1 \end{pmatrix}$ de las dos formas.'
+    pasos:
+      - texto: 'Por filas (como siempre): cada entrada es una fila por el vector.'
+        formula: '\begin{pmatrix} 2 \cdot 4 + 1 \cdot (-1) \\ 0 \cdot 4 + 3 \cdot (-1) \end{pmatrix} = \begin{pmatrix} 7 \\ -3 \end{pmatrix}'
+      - texto: 'Por columnas: 4 veces la primera columna menos 1 vez la segunda.'
+        formula: '4 \begin{pmatrix} 2 \\ 0 \end{pmatrix} - 1 \begin{pmatrix} 1 \\ 3 \end{pmatrix} = \begin{pmatrix} 8 - 1 \\ 0 - 3 \end{pmatrix} = \begin{pmatrix} 7 \\ -3 \end{pmatrix}'
+        por_que: 'Las dos dan lo mismo. La lectura por columnas es la que explica qué vectores puede producir una matriz.'
+    resultado: '$(7;\ -3)$, que es una combinación lineal de las columnas.'
+  - tipo: codigo
+    titulo: Combinaciones con NumPy
+    texto: 'Las dos lecturas de $A\mathbf{x}$ dan lo mismo. Y `np.linalg.solve` encuentra los coeficientes.'
+    codigo: |
+      import numpy as np
+
+      u = np.array([1, 1])
+      v = np.array([2, 0])
+      print(4 * u + 1.5 * v)              # una combinación
+
+      A = np.column_stack([u, v])         # u y v como columnas
+      coef = np.linalg.solve(A, np.array([7, 4]))
+      print(coef)                         # los coeficientes: 4 y 1.5
+
+      x = np.array([4, -1])
+      print(A @ x, x[0] * A[:, 0] + x[1] * A[:, 1])   # misma cuenta, dos lecturas
+    consigna: 'Cambiá `v` por `np.array([2, 2])` (alineado con `u`): `solve` da un error, porque ya no se puede llegar a $(7;\ 4)$.'
+ejemplo_vida:
+  titulo: Mezclar pinturas
+  texto: 'Un pintor tiene dos latas: una con 1 parte de rojo y 1 de azul por litro, y otra con 2 partes de rojo y nada de azul. ¿Cuántos litros de cada una para obtener 7 partes de rojo y 4 de azul? Es el ejemplo resuelto: 4 litros de la primera y 1,5 de la segunda. Con esas dos latas nunca va a conseguir amarillo: no está en el espacio generado.'
+  calculo: '4 \begin{pmatrix} 1 \\ 1 \end{pmatrix} + 1{,}5 \begin{pmatrix} 2 \\ 0 \end{pmatrix} = \begin{pmatrix} 7 \\ 4 \end{pmatrix}'
+ejemplo_empresa:
+  titulo: Canastas de productos
+  texto: 'Un comercio arma dos tipos de canasta: la A trae 2 kg de harina y 1 de azúcar; la B, 1 kg de harina y 3 de azúcar. Un cliente mayorista pide 10 kg de harina y 15 de azúcar. ¿Se puede armar con canastas enteras? Hay que escribir el pedido como combinación de las canastas.'
+  calculo: '\alpha \begin{pmatrix} 2 \\ 1 \end{pmatrix} + \beta \begin{pmatrix} 1 \\ 3 \end{pmatrix} = \begin{pmatrix} 10 \\ 15 \end{pmatrix} \Rightarrow \alpha = 3,\ \beta = 4'
+errores_comunes:
+  - error: 'Creer que con más vectores siempre se genera más.'
+    correccion: 'Si el vector nuevo es combinación de los anteriores, no agrega nada. Tres vectores en un mismo plano generan solo ese plano.'
+  - error: 'Pensar que el espacio generado por un vector es solo el vector.'
+    correccion: 'Son todos sus múltiplos: la recta entera que pasa por el origen en esa dirección.'
+  - error: 'Olvidar que los coeficientes pueden ser negativos o fraccionarios.'
+    correccion: 'En una combinación lineal los coeficientes son cualquier número real. (Con solo positivos se obtiene un «cono», no el espacio generado.)'
+resumen:
+  - 'Combinación lineal: $c_1 v_1 + \cdots + c_k v_k$.'
+  - 'Espacio generado: todas las combinaciones posibles. Siempre contiene al origen.'
+  - 'Dos vectores no alineados generan el plano; alineados, solo una recta.'
+  - '$A\mathbf{x}$ es una combinación de las columnas de $A$, con coeficientes $x_i$.'
+  - '$A\mathbf{x} = \mathbf{b}$ tiene solución si y solo si $\mathbf{b}$ está en el espacio columna de $A$.'
+items_opcion_multiple:
+  - id: eg-01
+    pregunta: '¿Cuánto vale $2u - v$ con $u = (1;\ 3)$ y $v = (4;\ -1)$?'
+    opciones:
+      - {id: a, texto: '$(-2;\ 7)$'}
+      - {id: b, texto: '$(-2;\ 5)$', por_que: 'Restar $-1$ es sumar 1: $6 + 1 = 7$.'}
+      - {id: c, texto: '$(6;\ 5)$', por_que: 'Sumaste $v$ en lugar de restarlo.'}
+      - {id: d, texto: '$(-3;\ 4)$', por_que: 'Te olvidaste de multiplicar $u$ por 2.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(2 - 4;\ 6 + 1) = (-2;\ 7)$.'
+  - id: eg-02
+    pregunta: 'El espacio generado por $u = (2;\ 1)$ en el plano es'
+    opciones:
+      - {id: a, texto: 'el punto $(2;\ 1)$', por_que: 'Incluye todos los múltiplos de $u$, no solo $u$.'}
+      - {id: b, texto: 'la recta que pasa por el origen y por $(2;\ 1)$'}
+      - {id: c, texto: 'todo el plano', por_que: 'Con un solo vector solo te movés en una dirección.'}
+      - {id: d, texto: 'el segmento del origen a $(2;\ 1)$', por_que: 'Los coeficientes pueden ser mayores que 1 o negativos.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Todos los $c\,u$ con $c$ real.'
+  - id: eg-03
+    pregunta: '¿Cuál de estos pares de vectores genera todo el plano?'
+    opciones:
+      - {id: a, texto: '$(1;\ 2)$ y $(2;\ 4)$', por_que: 'El segundo es el doble del primero: están alineados.'}
+      - {id: b, texto: '$(1;\ 2)$ y $(2;\ 1)$'}
+      - {id: c, texto: '$(0;\ 0)$ y $(3;\ 1)$', por_que: 'El vector nulo no aporta: solo generan una recta.'}
+      - {id: d, texto: '$(-1;\ 3)$ y $(2;\ -6)$', por_que: '$(2;\ -6) = -2 \cdot (-1;\ 3)$: alineados.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Apuntan en direcciones distintas.'
+  - id: eg-04
+    pregunta: 'El sistema $A\mathbf{x} = \mathbf{b}$ tiene solución exactamente cuando'
+    opciones:
+      - {id: a, texto: '$\mathbf{b}$ es una combinación lineal de las columnas de $A$'}
+      - {id: b, texto: '$\mathbf{b}$ es una combinación lineal de las filas de $A$', por_que: '$A\mathbf{x}$ combina **columnas**, con los $x_i$ como coeficientes.'}
+      - {id: c, texto: '$A$ es cuadrada', por_que: 'Hay sistemas no cuadrados con solución, y cuadrados sin solución.'}
+      - {id: d, texto: '$\mathbf{b} = \mathbf{0}$', por_que: 'Con $\mathbf{b} = \mathbf{0}$ siempre hay solución, pero también con muchos otros $\mathbf{b}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los $x_i$ son los coeficientes que buscás.'
+  - id: eg-05
+    pregunta: 'Tres vectores de $\mathbb{R}^3$ que están en un mismo plano generan'
+    opciones:
+      - {id: a, texto: 'todo $\mathbb{R}^3$', por_que: 'Para eso tendrían que salir del plano.'}
+      - {id: b, texto: 'ese plano (o una recta, si además están alineados)'}
+      - {id: c, texto: 'tres rectas', por_que: 'El espacio generado incluye todas las combinaciones, no solo las rectas de cada vector.'}
+      - {id: d, texto: 'solo el origen', por_que: 'Solo si los tres fueran nulos.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Ninguna combinación sale del plano que los contiene.'
+ejercicios:
+  - id: eg-combinar
+    enunciado: 'Calculá $[[a|coef]]u [[b|scoef]]v$ con $u = ([[u1]];\ [[u2]])$ y $v = ([[v1]];\ [[v2]])$.'
+    parametros:
+      a: {min: -3, max: 3, excluir: [0]}
+      b: {min: -3, max: 3, excluir: [0]}
+      u1: {min: -4, max: 4}
+      u2: {min: -4, max: 4}
+      v1: {min: -4, max: 4}
+      v2: {min: -4, max: 4}
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera componente', expr: a*u1 + b*v1, formato: entero}
+      - {nombre: r2, etiqueta: 'Segunda componente', expr: a*u2 + b*v2, formato: entero}
+    pistas:
+      - 'Multiplicá cada vector por su coeficiente y sumá componente a componente.'
+    solucion:
+      - texto: Componente por componente.
+        formula: '\begin{pmatrix} [[a]] \cdot ([[u1]]) + ([[b]]) \cdot ([[v1]]) \\ [[a]] \cdot ([[u2]]) + ([[b]]) \cdot ([[v2]]) \end{pmatrix} = \begin{pmatrix} [[= a*u1 + b*v1]] \\ [[= a*u2 + b*v2]] \end{pmatrix}'
+    paso_clave: 'Escalar por vector y suma, cada una componente a componente.'
+  - id: eg-coeficientes
+    enunciado: 'Encontrá $\alpha$ y $\beta$ tales que $\alpha\,([[u1]];\ [[u2]]) + \beta\,([[v1]];\ [[v2]]) = ([[b1]];\ [[b2]])$.'
+    parametros:
+      u1: {min: -3, max: 3}
+      u2: {min: -3, max: 3}
+      v1: {min: -3, max: 3}
+      v2: {min: -3, max: 3}
+      al: {min: -3, max: 3, excluir: [0]}
+      be: {min: -3, max: 3, excluir: [0]}
+    derivados:
+      det: u1*v2 - u2*v1
+      b1: al*u1 + be*v1
+      b2: al*u2 + be*v2
+    condicion: det != 0
+    respuestas:
+      - {nombre: al, etiqueta: '$\alpha$', expr: al, formato: entero}
+      - {nombre: be, etiqueta: '$\beta$', expr: be, formato: entero}
+    pistas:
+      - 'Escribí el sistema: $[[u1]]\alpha + ([[v1]])\beta = [[b1]]$ y $[[u2]]\alpha + ([[v2]])\beta = [[b2]]$.'
+      - 'Resolvelo por sustitución, igualación o Cramer.'
+    solucion:
+      - texto: El sistema.
+        formula: '\begin{cases} [[u1]]\alpha + ([[v1]])\beta = [[b1]] \\ [[u2]]\alpha + ([[v2]])\beta = [[b2]] \end{cases}'
+      - texto: 'Con Cramer: $\det = [[u1]] \cdot ([[v2]]) - ([[u2]]) \cdot ([[v1]]) = [[det]]$.'
+        formula: '\alpha = \frac{[[b1]] \cdot ([[v2]]) - ([[b2]]) \cdot ([[v1]])}{[[det]]} = [[al]] \qquad \beta = \frac{[[u1]] \cdot ([[b2]]) - ([[u2]]) \cdot ([[b1]])}{[[det]]} = [[be]]'
+    paso_clave: 'Buscar coeficientes es resolver un sistema lineal.'
+  - id: eg-columnas
+    enunciado: 'Calculá $A\mathbf{x}$ como combinación de columnas, con $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$ y $\mathbf{x} = ([[x1]];\ [[x2]])$.'
+    parametros:
+      a: {min: -4, max: 4}
+      b: {min: -4, max: 4}
+      c: {min: -4, max: 4}
+      d: {min: -4, max: 4}
+      x1: {min: -3, max: 3, excluir: [0]}
+      x2: {min: -3, max: 3, excluir: [0]}
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera componente', expr: a*x1 + b*x2, formato: entero}
+      - {nombre: r2, etiqueta: 'Segunda componente', expr: c*x1 + d*x2, formato: entero}
+    pistas:
+      - '$A\mathbf{x} = [[x1]] \cdot (\text{columna 1}) + ([[x2]]) \cdot (\text{columna 2})$.'
+    solucion:
+      - texto: Combinación de columnas.
+        formula: '[[x1]] \begin{pmatrix} [[a]] \\ [[c]] \end{pmatrix} + ([[x2]]) \begin{pmatrix} [[b]] \\ [[d]] \end{pmatrix} = \begin{pmatrix} [[= a*x1 + b*x2]] \\ [[= c*x1 + d*x2]] \end{pmatrix}'
+    paso_clave: 'Las entradas de $\mathbf{x}$ son los coeficientes de las columnas.'
+  - id: eg-pertenece
+    enunciado: '¿El vector $([[b1]];\ [[b2]])$ está en el espacio generado por $u = ([[u1]];\ [[u2]])$? Si está, ¿por cuánto hay que multiplicar a $u$?'
+    parametros:
+      u1: {min: 1, max: 4}
+      u2: {min: -4, max: 4, excluir: [0]}
+      k: {min: -3, max: 3, excluir: [0, 1]}
+      si: {valores: [0, 1]}
+      d: {valores: [-1, 1]}
+    derivados:
+      b1: k*u1
+      b2: k*u2 + (0 if si == 1 else d)
+      resp: "'sí' if si == 1 else 'no'"
+      coef: k if si == 1 else 0
+    respuestas:
+      - nombre: r
+        etiqueta: '¿Está?'
+        expr: resp
+        formato: opcion
+        opciones: ['sí', 'no']
+      - {nombre: c, etiqueta: 'El múltiplo (escribí 0 si no está)', expr: coef, formato: entero}
+    pistas:
+      - 'Está si existe un número $c$ tal que $c\,u = ([[b1]];\ [[b2]])$ en las **dos** componentes.'
+    solucion:
+      - texto: 'De la primera componente: $c \cdot [[u1]] = [[b1]]$, así que $c = [[k]]$.'
+      - texto: 'Pruebo en la segunda: $[[k]] \cdot ([[u2]]) = [[= k*u2]]$, y el vector tiene $[[b2]]$. Respuesta: [[resp]].'
+    paso_clave: 'El espacio generado por un vector son sus múltiplos: el mismo número tiene que servir en todas las componentes.'
+  - id: eg-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      u = np.array([[[u1]], [[u2]]])
+      v = np.array([[[v1]], [[v2]]])
+      w = [[a]] * u + [[b]] * v
+      print(w[0])
+      print(w[1])
+      ```
+    parametros:
+      a: {min: -3, max: 3, excluir: [0]}
+      b: {min: -3, max: 3, excluir: [0]}
+      u1: {min: -4, max: 4}
+      u2: {min: -4, max: 4}
+      v1: {min: -4, max: 4}
+      v2: {min: -4, max: 4}
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera línea', expr: a*u1 + b*v1, formato: entero}
+      - {nombre: r2, etiqueta: 'Segunda línea', expr: a*u2 + b*v2, formato: entero}
+    pistas:
+      - '`w` es la combinación $[[a]]u + ([[b]])v$.'
+    solucion:
+      - texto: Componente por componente.
+        formula: 'w = \begin{pmatrix} [[= a*u1 + b*v1]] \\ [[= a*u2 + b*v2]] \end{pmatrix}'
+    paso_clave: 'Con arrays, una combinación lineal se escribe igual que en el papel.'
+ejercicios_papel:
+  - id: eg-papel-base
+    enunciado: |
+      Sean $u = (1;\ 1)$ y $v = (1;\ -1)$.
+
+      1. Dibujá $u$, $v$, $u + v$ y $u - v$.
+      2. Mostrá que cualquier vector $(x;\ y)$ se puede escribir como $\alpha u + \beta v$: encontrá $\alpha$ y $\beta$ en función de $x$ e $y$.
+      3. Usá tu fórmula para escribir $([[p]];\ [[q]])$ como combinación de $u$ y $v$, y verificalo.
+      4. ¿Qué pasaría si $v$ fuera $(2;\ 2)$?
+
+      Escribí el $\alpha$ del punto 3.
+    parametros:
+      p: {min: -6, max: 8}
+      q: {min: -6, max: 8}
+    respuestas:
+      - {nombre: a, etiqueta: '$\alpha$', expr: (p + q) / 2}
+    pistas:
+      - 'El sistema es $\alpha + \beta = x$, $\alpha - \beta = y$. Sumá las dos ecuaciones.'
+    solucion:
+      - texto: 'Sumando: $2\alpha = x + y$, así que $\alpha = \frac{x + y}{2}$. Restando: $\beta = \frac{x - y}{2}$.'
+      - texto: 'Para $([[p]];\ [[q]])$: $\alpha = [[= (p + q)/2]]$ y $\beta = [[= (p - q)/2]]$.'
+      - texto: 'Con $v = (2;\ 2)$, $u$ y $v$ quedarían alineados y solo se generaría la recta $y = x$.'
+    paso_clave: 'Dos vectores no alineados permiten escribir cualquier vector del plano.'

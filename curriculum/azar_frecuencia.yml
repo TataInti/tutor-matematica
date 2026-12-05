@@ -1,0 +1,250 @@
+id: azar_frecuencia
+titulo: Azar y probabilidad
+objetivos:
+  - Reconocer experimentos aleatorios, su espacio muestral y sus sucesos.
+  - Calcular probabilidades con la regla de Laplace (casos favorables sobre casos posibles).
+  - Relacionar la frecuencia relativa de muchos intentos con la probabilidad.
+  - Usar el suceso contrario y contar resultados de dos dados con una tabla.
+intuicion: |
+  Si tirás una moneda, no sabés si va a salir cara o ceca. Pero si la tirás **mil veces**, sabés casi seguro que van a salir alrededor de 500 caras. El azar es impredecible de a uno, pero muy ordenado en grandes cantidades.
+
+  La **probabilidad** es un número entre 0 y 1 que mide qué tan posible es algo: 0 es imposible, 1 es seguro, $\frac{1}{2}$ es «mitad y mitad». Cuando todos los resultados son igual de posibles (un dado sin trucar, una bolsa bien mezclada), se calcula contando:
+
+  $$P = \frac{\text{casos favorables}}{\text{casos posibles}}$$
+
+  Y si no se puede contar (¿qué probabilidad hay de que llueva?), se estima con la **frecuencia relativa** de muchas observaciones.
+bloques:
+  - tipo: formula
+    titulo: Regla de Laplace
+    latex: 'P(\cc{A}) = \frac{\ca{\text{casos favorables a } A}}{\cb{\text{casos posibles}}}'
+    lectura: «la probabilidad de A es la cantidad de casos favorables dividido la cantidad de casos posibles».
+    partes:
+      - {simbolo: '\cb{\text{casos posibles}}', color: b, significado: 'Todos los resultados del **espacio muestral**. En un dado: 1, 2, 3, 4, 5, 6 (son 6).'}
+      - {simbolo: '\ca{\text{favorables}}', color: a, significado: 'Los resultados que cumplen lo que pedimos. «Sale par»: 2, 4, 6 (son 3).'}
+      - {simbolo: '\cc{A}', color: c, significado: 'El **suceso**: lo que queremos que pase.'}
+    cuando: 'solo si todos los resultados son **igual de probables** (dado sin trucar, bolsa bien mezclada). Una moneda «cayó de canto» no cuenta igual que cara o ceca.'
+  - tipo: estadistica
+    titulo: Tirá la moneda muchas veces
+    texto: 'Cada tirada es impredecible, pero la frecuencia relativa de «cara» se va acercando a $\frac{1}{2}$.'
+    modo: azar
+    experimento: moneda
+    suceso: [cara]
+    formula: '\text{tiradas: } [[n]] \qquad \text{caras: } [[exitos]] \qquad fr = \frac{[[exitos]]}{[[n]]} \approx [[= round(fr, 3)]] \qquad P = [[p]]'
+    consigna: 'Tirá de a 1 y después de a 1000. Con pocas tiradas la frecuencia salta mucho; con muchas se estabiliza cerca de 0,5.'
+  - tipo: tabla
+    titulo: Los 36 resultados de dos dados
+    texto: 'Cada casilla es la suma de los dos dados. Los 36 resultados son igual de probables.'
+    columnas: ['', '1', '2', '3', '4', '5', '6']
+    filas:
+      - ['**1**', '2', '3', '4', '5', '6', '**7**']
+      - ['**2**', '3', '4', '5', '6', '**7**', '8']
+      - ['**3**', '4', '5', '6', '**7**', '8', '9']
+      - ['**4**', '5', '6', '**7**', '8', '9', '10']
+      - ['**5**', '6', '**7**', '8', '9', '10', '11']
+      - ['**6**', '**7**', '8', '9', '10', '11', '12']
+    nota: 'La suma 7 aparece 6 veces: $P(7) = \frac{6}{36} = \frac{1}{6}$. La suma 2 aparece una sola vez: $P(2) = \frac{1}{36}$. Por eso no todas las sumas son igual de probables.'
+  - tipo: estadistica
+    titulo: Dos dados, sumando
+    texto: 'Simulá muchas tiradas de dos dados y contá cuántas veces la suma da 7.'
+    modo: azar
+    experimento: dos_dados
+    suceso: ['7']
+    formula: 'fr(\text{suma } 7) = \frac{[[exitos]]}{[[n]]} \approx [[= round(fr, 3)]] \qquad P = \frac{6}{36} \approx [[= round(p, 3)]]'
+    consigna: 'Tirá 1000 veces. Las barras del medio (6, 7, 8) quedan más altas que las de las puntas (2 y 12).'
+  - tipo: estadistica
+    titulo: Sacar de una bolsa
+    texto: 'Una bolsa tiene 5 bolitas rojas, 3 azules y 2 verdes. Se saca una sin mirar y se vuelve a poner.'
+    modo: azar
+    experimento: bolsa
+    bolsa:
+      - {nombre: roja, cantidad: 5}
+      - {nombre: azul, cantidad: 3}
+      - {nombre: verde, cantidad: 2}
+    suceso: [azul]
+    formula: 'P(\text{azul}) = \frac{3}{10} = [[p]] \qquad fr = \frac{[[exitos]]}{[[n]]} \approx [[= round(fr, 3)]]'
+    consigna: 'Hacé 1000 extracciones: la frecuencia de azul se acerca a 0,3.'
+  - tipo: ejemplo_resuelto
+    titulo: El suceso contrario
+    enunciado: 'Se tira un dado. ¿Cuál es la probabilidad de que **no** salga un 6? ¿Y de sacar al menos un número mayor que 2?'
+    pasos:
+      - texto: 'Probabilidad de 6: un caso favorable de seis.'
+        formula: 'P(6) = \frac{1}{6}'
+      - texto: 'El contrario: «no sale 6». Entre los dos completan todo (probabilidad 1).'
+        formula: 'P(\text{no } 6) = 1 - \frac{1}{6} = \frac{5}{6}'
+        por_que: 'También se puede contar: 1, 2, 3, 4, 5 son 5 casos de 6.'
+      - texto: 'Mayor que 2: 3, 4, 5, 6.'
+        formula: 'P(\text{mayor que } 2) = \frac{4}{6} = \frac{2}{3}'
+    resultado: '$\frac{5}{6}$ y $\frac{2}{3}$.'
+ejemplo_vida:
+  titulo: El pronóstico del tiempo
+  texto: '«70 % de probabilidad de lluvia» quiere decir que, en días con condiciones parecidas, llovió en 7 de cada 10. Es una frecuencia relativa de muchas observaciones.'
+  calculo: 'P(\text{lluvia}) \approx \frac{70}{100} = 0{,}7 \qquad P(\text{no llueve}) \approx 0{,}3'
+ejemplo_empresa:
+  titulo: Control de calidad
+  texto: 'Una fábrica revisa 2000 lamparitas y encuentra 30 defectuosas. Estima la probabilidad de que una lamparita salga fallada y cuántas fallarán en un lote de 50 000:'
+  calculo: '\frac{30}{2000} = 0{,}015 \qquad 0{,}015 \cdot 50\,000 = 750'
+errores_comunes:
+  - error: 'Creer que si salió cara 5 veces seguidas, la próxima «tiene que» salir ceca.'
+    correccion: 'La moneda no tiene memoria: cada tirada sigue siendo $\frac{1}{2}$ y $\frac{1}{2}$. Lo que se equilibra es la proporción en muchas tiradas, no la próxima.'
+  - error: 'Pensar que con dos dados todas las sumas son igual de probables ($\frac{1}{11}$ cada una).'
+    correccion: 'Hay 36 resultados igual de probables; la suma 7 sale de 6 maneras y la suma 2 de una sola.'
+  - error: 'Dar una probabilidad mayor que 1 o negativa.'
+    correccion: 'Siempre está entre 0 (imposible) y 1 (seguro). Si da más de 1, hay un error de conteo.'
+resumen:
+  - 'Laplace: $P(A) = \frac{\text{favorables}}{\text{posibles}}$, si todos son igual de probables.'
+  - '$0 \le P(A) \le 1$. Imposible: 0. Seguro: 1.'
+  - 'Contrario: $P(\text{no } A) = 1 - P(A)$.'
+  - 'Con muchas repeticiones, la frecuencia relativa se acerca a la probabilidad.'
+items_opcion_multiple:
+  - id: af-01
+    pregunta: 'Se tira un dado. ¿Cuál es la probabilidad de sacar un número mayor que 4?'
+    opciones:
+      - {id: a, texto: '$\frac{1}{6}$', por_que: 'Hay dos números mayores que 4: el 5 y el 6.'}
+      - {id: b, texto: '$\frac{1}{3}$'}
+      - {id: c, texto: '$\frac{4}{6}$', por_que: 'Esos son los que no son mayores que 4.'}
+      - {id: d, texto: '$\frac{1}{2}$', por_que: 'Revisá: 5 y 6 son 2 de 6.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{2}{6} = \frac{1}{3}$.'
+  - id: af-02
+    pregunta: 'Una moneda salió cara 4 veces seguidas. ¿Cuál es la probabilidad de cara en la próxima tirada?'
+    opciones:
+      - {id: a, texto: 'Menor que $\frac{1}{2}$, porque ya salieron muchas', por_que: 'La moneda no recuerda lo que salió.'}
+      - {id: b, texto: '$\frac{1}{2}$'}
+      - {id: c, texto: 'Mayor que $\frac{1}{2}$, porque viene saliendo', por_que: 'Si la moneda no está trucada, cada tirada es independiente.'}
+      - {id: d, texto: '$\frac{1}{5}$', por_que: 'No depende de cuántas tiradas hubo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Cada tirada es independiente de las anteriores.'
+  - id: af-03
+    pregunta: 'Con dos dados, ¿cuál es la probabilidad de que la suma sea 12?'
+    opciones:
+      - {id: a, texto: '$\frac{1}{11}$', por_que: 'Las 11 sumas posibles no son igual de probables.'}
+      - {id: b, texto: '$\frac{1}{36}$'}
+      - {id: c, texto: '$\frac{1}{12}$', por_que: 'Los casos posibles son 36.'}
+      - {id: d, texto: '$\frac{2}{36}$', por_que: 'Solo hay una forma: 6 y 6.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Solo (6; 6) de 36 resultados.'
+  - id: af-04
+    pregunta: 'La probabilidad de que mañana llueva es 0,35. ¿Cuál es la probabilidad de que no llueva?'
+    opciones:
+      - {id: a, texto: '0,35', por_que: 'Esa es la de que llueva.'}
+      - {id: b, texto: '0,65'}
+      - {id: c, texto: '65', por_que: 'Una probabilidad no puede ser mayor que 1 (sería 65 %).'}
+      - {id: d, texto: '-0,35', por_que: 'Las probabilidades no son negativas.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$1 - 0{,}35 = 0{,}65$.'
+  - id: af-05
+    pregunta: 'Se tiró una chinche 200 veces y cayó con la punta para arriba 130 veces. ¿Cuál es la mejor estimación de la probabilidad de punta para arriba?'
+    opciones:
+      - {id: a, texto: '0,5', por_que: 'La chinche no es simétrica: no hay por qué suponer mitad y mitad.'}
+      - {id: b, texto: '0,65'}
+      - {id: c, texto: '130', por_que: 'Esa es la frecuencia absoluta.'}
+      - {id: d, texto: '0,35', por_que: 'Esa es la de punta para abajo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Sin casos igual de probables, se estima con la frecuencia relativa: $\frac{130}{200}$.'
+ejercicios:
+  - id: af-dado
+    enunciado: 'Se tira un dado común. ¿Cuál es la probabilidad de sacar [[= "un número par" if c == 0 else ("un múltiplo de 3" if c == 1 else ("un número menor que " if c == 2 else "un número mayor o igual que "))]][[= "" if c < 2 else k]]?'
+    parametros:
+      c: {valores: [0, 1, 2, 3]}
+      k: {valores: [2, 3, 4, 5]}
+    derivados:
+      fav: '3 if c == 0 else (2 if c == 1 else (k - 1 if c == 2 else 7 - k))'
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: fav / 6}
+    pistas:
+      - 'Escribí los 6 resultados posibles y marcá los que sirven.'
+    solucion:
+      - texto: 'Casos favorables: [[= "2, 4, 6" if c == 0 else ("3, 6" if c == 1 else ("del 1 al " if c == 2 else "del "))]][[= "" if c < 2 else (k - 1 if c == 2 else k)]][[= "" if c < 3 else " al 6"]] ([[fav]] casos). Casos posibles: 6.'
+      - texto: Laplace.
+        formula: 'P = \frac{[[fav]]}{6} = [[= fav / 6 | tfrac]]'
+    paso_clave: 'Favorables sobre posibles.'
+  - id: af-bolsa
+    enunciado: 'Una bolsa tiene [[r]] bolitas rojas, [[a]] [[= "azul" if a == 1 else "azules"]] y [[v]] [[= "verde" if v == 1 else "verdes"]]. Se saca una sin mirar. ¿Cuál es la probabilidad de que sea [[= "roja" if c == 0 else ("azul" if c == 1 else "verde")]]? ¿Y de que no lo sea?'
+    parametros:
+      r: {min: 2, max: 8}
+      a: {min: 1, max: 6}
+      v: {min: 1, max: 6}
+      c: {valores: [0, 1, 2]}
+    derivados:
+      t: r + a + v
+      fav: 'r if c == 0 else (a if c == 1 else v)'
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: fav / t}
+      - {nombre: q, etiqueta: Probabilidad de que no, expr: 1 - fav / t}
+    pistas:
+      - 'Casos posibles: todas las bolitas.'
+      - 'El contrario: $1 - P$.'
+    solucion:
+      - texto: Total de bolitas.
+        formula: '[[r]] + [[a]] + [[v]] = [[t]]'
+      - texto: Laplace.
+        formula: 'P = \frac{[[fav]]}{[[t]]} [[= "" if gcd(fav, t) == 1 else "= "]][[= "" if gcd(fav, t) == 1 else fav / t | tfrac]]'
+      - texto: Contrario.
+        formula: '1 - \frac{[[fav]]}{[[t]]} = \frac{[[= t - fav]]}{[[t]]} [[= "" if gcd(t - fav, t) == 1 else "= "]][[= "" if gcd(t - fav, t) == 1 else 1 - fav / t | tfrac]]'
+    paso_clave: 'Contrario: $1 - P(A)$.'
+  - id: af-suma
+    enunciado: 'Se tiran dos dados. ¿Cuál es la probabilidad de que la suma sea [[s]]?'
+    parametros:
+      s: {min: 2, max: 12}
+    derivados:
+      fav: 6 - abs(s - 7)
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: fav / 36}
+    pistas:
+      - 'Mirá la tabla de 6 × 6: ¿en cuántas casillas aparece [[s]]?'
+    solucion:
+      - texto: 'La suma [[s]] aparece [[fav]] [[= "vez" if fav == 1 else "veces"]] en la tabla de 36 resultados.'
+      - texto: Laplace.
+        formula: 'P = \frac{[[fav]]}{36} = [[= fav / 36 | tfrac]]'
+    paso_clave: 'Contar en la tabla de 36.'
+  - id: af-frecuencia
+    enunciado: 'Se tiró un dado [[n]] veces y salió el [[d]] en [[k]] ocasiones. ¿Cuál es la frecuencia relativa? ¿Cuál es la probabilidad teórica (redondeá a 3 decimales)?'
+    parametros:
+      n: {valores: [60, 120, 300, 600]}
+      d: {min: 1, max: 6}
+      e: {valores: [-0.04, -0.02, 0.01, 0.03, 0.05]}
+    derivados:
+      k: round(n * (1 / 6 + e))
+    respuestas:
+      - {nombre: fr, etiqueta: Frecuencia relativa, expr: k / n}
+      - {nombre: p, etiqueta: Probabilidad teórica, expr: 1 / 6}
+    pistas:
+      - 'Frecuencia relativa: veces que salió dividido el total de tiradas.'
+    solucion:
+      - texto: Frecuencia relativa.
+        formula: '\frac{[[k]]}{[[n]]} \approx [[= round(k / n, 3)]]'
+      - texto: 'Probabilidad teórica: $\frac{1}{6} \approx 0{,}167$. Están cerca; con más tiradas se acercarían más.'
+    paso_clave: 'Frecuencia (experimento) contra probabilidad (teoría).'
+  - id: af-esperado
+    enunciado: 'La probabilidad de que un pasajero llegue tarde es [[p]]. Si hay [[n]] pasajeros, ¿cuántos se espera que lleguen tarde?'
+    parametros:
+      p: {valores: [0.02, 0.05, 0.1, 0.15, 0.2, 0.25]}
+      n: {valores: [40, 60, 80, 100, 200, 300]}
+    respuestas:
+      - {nombre: r, etiqueta: Pasajeros, expr: p * n}
+    pistas:
+      - 'Si la probabilidad es [[p]], de cada 100 llegan tarde alrededor de $[[p]] \cdot 100$.'
+    solucion:
+      - texto: Multiplico la probabilidad por la cantidad.
+        formula: '[[p]] \cdot [[n]] = [[= p * n]]'
+    paso_clave: 'Cantidad esperada = probabilidad · total.'
+ejercicios_papel:
+  - id: af-papel-moneda
+    enunciado: |
+      Tomá una moneda y tirala 50 veces. Anotá los resultados.
+
+      1. Armá una tabla con la frecuencia absoluta y relativa de cara después de 10, 20, 30, 40 y 50 tiradas.
+      2. Hacé un gráfico de la frecuencia relativa según la cantidad de tiradas. ¿Se acerca a 0,5?
+      3. Juntá tus datos con los de otra persona: ¿se acerca más?
+
+      Para practicar: si en 50 tiradas salieron [[k]] caras, ¿cuál es la frecuencia relativa de cara?
+    parametros:
+      k: {valores: [21, 23, 24, 26, 27, 29]}
+    respuestas:
+      - {nombre: fr, etiqueta: Frecuencia relativa, expr: k / 50}
+    pistas:
+      - 'Dividí por 50.'
+    solucion:
+      - texto: Frecuencia relativa.
+        formula: '\frac{[[k]]}{50} = [[= k / 50]]'
+    paso_clave: 'Con muchas tiradas, la frecuencia relativa se acerca a la probabilidad.'

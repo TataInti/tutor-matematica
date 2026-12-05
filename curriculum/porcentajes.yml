@@ -1,0 +1,243 @@
+id: porcentajes
+titulo: Porcentajes y proporciones
+objetivos:
+  - Entender un porcentaje como «cuántos de cada 100».
+  - Pasar entre porcentaje, fracción y decimal.
+  - Calcular el p % de una cantidad y qué porcentaje es una parte del total.
+  - Aplicar aumentos, descuentos y variaciones porcentuales.
+intuicion: |
+  «Por ciento» quiere decir **por cada cien**. Decir 25 % es decir «25 de cada 100», o sea la fracción $\frac{25}{100}$, que es $0,25$.
+
+  Por eso un porcentaje es solo **otra forma de escribir una fracción**: 50 % es la mitad, 25 % es un cuarto, 10 % es un décimo.
+
+  El truco que resuelve casi todo: **pasá el porcentaje a decimal** (dividí por 100) y multiplicá.
+bloques:
+  - tipo: fraccion
+    titulo: 'Cuadrícula de 100: cada casilla es 1 %'
+    modo: cuadricula
+    porcentaje: 25
+    de: 80
+    consigna: 'Mové el porcentaje y mirá cuántas casillas se pintan. Abajo ves cuánto es ese porcentaje de 80.'
+  - tipo: tabla
+    titulo: Porcentajes que conviene reconocer
+    columnas: ['Porcentaje', 'Fracción', 'Decimal', 'Cómo calcularlo rápido']
+    filas:
+      - ['50 %', '$\frac{1}{2}$', '0,5', 'La mitad']
+      - ['25 %', '$\frac{1}{4}$', '0,25', 'La mitad de la mitad']
+      - ['10 %', '$\frac{1}{10}$', '0,1', 'Correr la coma un lugar a la izquierda']
+      - ['20 %', '$\frac{1}{5}$', '0,2', 'El doble del 10 %']
+      - ['75 %', '$\frac{3}{4}$', '0,75', 'Tres veces el 25 %']
+      - ['1 %', '$\frac{1}{100}$', '0,01', 'Correr la coma dos lugares']
+  - tipo: formula
+    titulo: El p % de una cantidad
+    latex: '\ca{p}\,\% \text{ de } \cb{N} = \frac{\ca{p}}{100} \cdot \cb{N}'
+    lectura: «el p por ciento de N es p sobre cien por N».
+    partes:
+      - {simbolo: 'p', color: a, significado: 'El porcentaje (por ejemplo 15).'}
+      - {simbolo: '\frac{p}{100}', color: a, significado: 'El porcentaje pasado a decimal: 15 % es 0,15.'}
+      - {simbolo: 'N', color: b, significado: 'La cantidad total, el 100 %.'}
+    cuando: cuando conocés el total y el porcentaje, y querés la parte.
+  - tipo: formula
+    titulo: ¿Qué porcentaje es?
+    latex: '\text{porcentaje} = \frac{\cc{\text{parte}}}{\cb{\text{total}}} \cdot 100'
+    lectura: «la parte dividida el total, por cien».
+    partes:
+      - {simbolo: '\text{parte}', color: c, significado: 'Lo que querés medir (los aprobados, lo gastado, etc.).'}
+      - {simbolo: '\text{total}', color: b, significado: 'Lo que vale como 100 %.'}
+      - {simbolo: '\cdot 100', significado: 'Pasa la proporción (un número entre 0 y 1) a porcentaje.'}
+    cuando: cuando conocés la parte y el total, y querés el porcentaje.
+  - tipo: formula
+    titulo: Aumentos y descuentos con un solo número
+    latex: '\text{nuevo} = \cb{\text{original}} \cdot (1 \pm \ca{\tfrac{p}{100}})'
+    lectura: «el nuevo valor es el original por uno más (o menos) p sobre cien».
+    partes:
+      - {simbolo: '1 + \tfrac{p}{100}', color: a, significado: 'Aumento: un 20 % más es multiplicar por 1,20 (el 100 % original más el 20 %).'}
+      - {simbolo: '1 - \tfrac{p}{100}', color: a, significado: 'Descuento: un 20 % menos es multiplicar por 0,80 (queda el 80 %).'}
+    cuando: 'en precios, sueldos, inflación y descuentos. Es la idea que después vamos a usar en interés compuesto.'
+  - tipo: ejemplo_resuelto
+    titulo: Un descuento en un precio
+    enunciado: Un producto cuesta 2400 pesos y tiene 15 % de descuento. ¿Cuánto se paga?
+    pasos:
+      - texto: Paso el porcentaje a decimal.
+        formula: '15\,\% = \frac{15}{100} = 0{,}15'
+      - texto: 'Si me descuentan el 15 %, pago el 85 % (100 − 15).'
+        por_que: 'El precio original es el 100 %. Si saco 15 de cada 100, quedan 85 de cada 100.'
+      - texto: Multiplico el precio por 0,85.
+        formula: '2400 \cdot 0{,}85 = 2040'
+      - texto: 'Compruebo de la otra forma: el descuento es $2400 \cdot 0{,}15 = 360$ y $2400 - 360 = 2040$. Coincide.'
+    resultado: 2040 pesos
+  - tipo: ejemplo_resuelto
+    titulo: Variación porcentual
+    enunciado: Un precio pasó de 500 a 650 pesos. ¿En qué porcentaje aumentó?
+    pasos:
+      - texto: Calculo cuánto cambió.
+        formula: '650 - 500 = 150'
+      - texto: Comparo el cambio con el valor **original** (el de antes).
+        formula: '\frac{150}{500} = 0{,}3'
+        por_que: 'El porcentaje de variación siempre se mide respecto del punto de partida. Si lo dividiera por 650 estaría midiendo otra cosa.'
+      - texto: Paso a porcentaje.
+        formula: '0{,}3 \cdot 100 = 30\,\%'
+    resultado: Aumentó un 30 %.
+ejemplo_vida:
+  titulo: Propina en un restaurante
+  texto: La cuenta es de 3200 pesos y querés dejar 10 % de propina. El 10 % se calcula corriendo la coma un lugar.
+  calculo: '10\,\% \text{ de } 3200 = 0{,}1 \cdot 3200 = 320'
+ejemplo_empresa:
+  titulo: Conversión de visitas en ventas
+  texto: Una tienda online tuvo 1250 visitas y 50 compras. La tasa de conversión es la parte sobre el total.
+  calculo: '\frac{50}{1250} \cdot 100 = 4\,\%'
+errores_comunes:
+  - error: Pensar que subir 20 % y después bajar 20 % deja el precio igual.
+    correccion: 'Cada porcentaje se aplica sobre un valor distinto. $100 \cdot 1{,}2 = 120$ y $120 \cdot 0{,}8 = 96$: queda 4 % por debajo.'
+  - error: Calcular la variación dividiendo por el valor nuevo.
+    correccion: 'La variación se mide respecto del valor **original**: $\frac{\text{nuevo} - \text{original}}{\text{original}}$.'
+  - error: 'Confundir 0,5 % con 50 %.'
+    correccion: '0,5 % es $\frac{0{,}5}{100} = 0{,}005$, mucho menos que la mitad.'
+resumen:
+  - 'p % es $\frac{p}{100}$: pasá el porcentaje a decimal y multiplicá.'
+  - '¿Qué porcentaje es? Parte dividido total, por 100.'
+  - 'Aumento de p %: multiplicar por $1 + \frac{p}{100}$. Descuento: por $1 - \frac{p}{100}$.'
+  - 'La variación porcentual se mide siempre respecto del valor original.'
+items_opcion_multiple:
+  - id: pc-01
+    pregunta: ¿Cuánto es el 15 % de 200?
+    opciones:
+      - {id: a, texto: '15', por_que: 'Eso sería el 15 % de 100. Como 200 es el doble, el resultado también es el doble.'}
+      - {id: b, texto: '30'}
+      - {id: c, texto: '3000', por_que: 'Multiplicaste 15 por 200 sin dividir por 100.'}
+      - {id: d, texto: '185', por_que: 'Eso es lo que queda después de restar 15, no el 15 %.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$0{,}15 \cdot 200 = 30$.'
+  - id: pc-02
+    pregunta: Un precio de 100 sube 10 % y después baja 10 %. ¿Cuánto queda?
+    opciones:
+      - {id: a, texto: '100', por_que: 'El 10 % de bajada se calcula sobre 110, no sobre 100, así que se resta más de lo que se sumó.'}
+      - {id: b, texto: '99'}
+      - {id: c, texto: '101', por_que: 'Revisá el orden: primero sube a 110 y después baja 11.'}
+      - {id: d, texto: '90', por_que: 'Eso sería solo la bajada desde 100.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$100 \cdot 1{,}1 = 110$ y $110 \cdot 0{,}9 = 99$.'
+  - id: pc-03
+    pregunta: En una clase de 40 personas aprobaron 30. ¿Qué porcentaje aprobó?
+    opciones:
+      - {id: a, texto: '30 %', por_que: 'Esos son los aprobados, pero el total no es 100: es 40.'}
+      - {id: b, texto: '75 %'}
+      - {id: c, texto: '0,75 %', por_que: '0,75 es la proporción; falta multiplicar por 100.'}
+      - {id: d, texto: '25 %', por_que: Ese es el porcentaje de desaprobados.}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{30}{40} = 0{,}75$, que es 75 %.'
+  - id: pc-04
+    pregunta: Multiplicar un precio por 0,8 es lo mismo que
+    opciones:
+      - {id: a, texto: 'aumentarlo 80 %', por_que: 'Aumentarlo 80 % sería multiplicar por 1,8.'}
+      - {id: b, texto: 'descontarle 80 %', por_que: 'Descontar 80 % es multiplicar por 0,2.'}
+      - {id: c, texto: 'descontarle 20 %'}
+      - {id: d, texto: 'aumentarlo 20 %', por_que: 'Aumentar 20 % es multiplicar por 1,2.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Multiplicar por 0,8 deja el 80 % del precio: se descontó el 20 %.'
+  - id: pc-05
+    pregunta: Un sueldo pasó de 800 a 1000. ¿En qué porcentaje aumentó?
+    opciones:
+      - {id: a, texto: '20 %', por_que: 'Dividiste el aumento (200) por el valor nuevo (1000). Hay que dividir por el original.'}
+      - {id: b, texto: '25 %'}
+      - {id: c, texto: '200 %', por_que: '200 es el aumento en pesos, no en porcentaje.'}
+      - {id: d, texto: '125 %', por_que: 'El sueldo nuevo es el 125 % del viejo, pero el aumento es la diferencia: 25 %.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{1000 - 800}{800} = \frac{200}{800} = 0{,}25$, o sea 25 %.'
+ejercicios:
+  - id: pc-de-cantidad
+    enunciado: ¿Cuánto es el [[p]] % de [[n]]?
+    parametros:
+      p: {valores: [5, 10, 12, 15, 20, 25, 30, 40, 60, 75, 80]}
+      n: {min: 20, max: 900, paso: 20}
+    respuestas:
+      - {nombre: r, etiqueta: Resultado, expr: p / 100 * n}
+    pistas:
+      - 'Pasá [[p]] % a decimal: dividí por 100.'
+      - 'Multiplicá [[= p / 100]] por [[n]].'
+    solucion:
+      - texto: Paso el porcentaje a decimal.
+        formula: '[[p]]\,\% = \frac{[[p]]}{100} = [[= p / 100]]'
+      - texto: Multiplico por la cantidad.
+        formula: '[[= p / 100]] \cdot [[n]] = [[= p / 100 * n]]'
+    paso_clave: Pasar el porcentaje a decimal (dividir por 100) y multiplicar.
+  - id: pc-que-porcentaje
+    enunciado: De [[t]] personas encuestadas, [[k]] respondieron que sí. ¿Qué porcentaje respondió que sí?
+    parametros:
+      t: {valores: [20, 25, 40, 50, 80, 200, 250, 400]}
+      q: {valores: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9]}
+    derivados:
+      k: q * t
+    condicion: den(k) == 1
+    respuestas:
+      - {nombre: r, etiqueta: Porcentaje, expr: k / t, formato: porcentaje}
+    pistas:
+      - 'La parte es [[k]] y el total es [[t]]. Dividí parte sobre total.'
+      - '$\frac{[[k]]}{[[t]]} = [[= k / t]]$. Ahora pasalo a porcentaje.'
+    solucion:
+      - texto: Divido la parte por el total.
+        formula: '\frac{[[k]]}{[[t]]} = [[= k / t]]'
+      - texto: Multiplico por 100 para expresarlo como porcentaje.
+        formula: '[[= k / t]] \cdot 100 = [[= k / t * 100]]\,\%'
+    paso_clave: Dividir la parte por el total y multiplicar por 100.
+  - id: pc-descuento
+    enunciado: Un producto cuesta [[n]] pesos y tiene [[p]] % de descuento. ¿Cuántos pesos se pagan?
+    parametros:
+      p: {valores: [10, 15, 20, 25, 30, 35, 40, 50]}
+      n: {min: 200, max: 6000, paso: 100}
+    respuestas:
+      - {nombre: r, etiqueta: Precio final, expr: n * (1 - p / 100)}
+    pistas:
+      - Si te descuentan el [[p]] %, ¿qué porcentaje del precio pagás?
+      - Pagás el [[= 100 - p]] %. Multiplicá [[n]] por [[= 1 - p / 100]].
+    solucion:
+      - texto: Con [[p]] % de descuento pago el [[= 100 - p]] % del precio.
+        formula: '1 - \frac{[[p]]}{100} = [[= 1 - p / 100]]'
+      - texto: Multiplico el precio por ese número.
+        formula: '[[n]] \cdot [[= 1 - p / 100]] = [[= n * (1 - p / 100)]]'
+    paso_clave: Un descuento de [[p]] % es multiplicar por [[= 1 - p / 100]].
+  - id: pc-variacion
+    enunciado: Un valor pasó de [[a]] a [[b]]. ¿Cuál fue la variación porcentual? (Si bajó, el porcentaje es negativo.)
+    parametros:
+      a: {valores: [40, 50, 80, 100, 120, 200, 250, 400, 500, 800]}
+      v: {valores: [-40, -30, -25, -20, -15, -10, -5, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75]}
+    derivados:
+      b: a * (1 + v / 100)
+    condicion: den(b) == 1
+    respuestas:
+      - {nombre: r, etiqueta: Variación, expr: v / 100, formato: porcentaje}
+    pistas:
+      - 'Calculá cuánto cambió: el valor nuevo menos el original.'
+      - 'Cambió [[= b - a]]. Ahora dividí por el valor **original**, [[a]].'
+    solucion:
+      - texto: Calculo la diferencia.
+        formula: '[[b]] - [[a]] = [[= b - a]]'
+      - texto: La comparo con el valor original.
+        formula: '\frac{[[= b - a]]}{[[a]]} = [[= (b - a) / a]]'
+      - texto: Paso a porcentaje.
+        formula: '[[= (b - a) / a]] \cdot 100 = [[v]]\,\%'
+    paso_clave: Dividir la diferencia por el valor original, no por el nuevo.
+ejercicios_papel:
+  - id: pc-papel-sucesivos
+    enunciado: |
+      Un precio de [[n]] pesos aumenta un [[p]] % en enero y otro [[q]] % en febrero.
+
+      1. ¿Cuál es el precio al final de febrero?
+      2. Explicá por qué el aumento total no es [[= p + q]] %.
+
+      Escribí el precio final como resultado.
+    parametros:
+      n: {valores: [1000, 2000, 5000, 10000]}
+      p: {valores: [5, 10, 20]}
+      q: {valores: [5, 10, 20]}
+    respuestas:
+      - {nombre: r, etiqueta: Precio final, expr: n * (1 + p / 100) * (1 + q / 100)}
+    pistas:
+      - El segundo aumento se calcula sobre el precio de enero, no sobre el original.
+    solucion:
+      - texto: Aplico el primer aumento.
+        formula: '[[n]] \cdot [[= 1 + p / 100]] = [[= n * (1 + p / 100)]]'
+      - texto: Aplico el segundo aumento sobre el nuevo precio.
+        formula: '[[= n * (1 + p / 100)]] \cdot [[= 1 + q / 100]] = [[= n * (1 + p / 100) * (1 + q / 100)]]'
+      - texto: 'El aumento total es de [[= ((1 + p / 100) * (1 + q / 100) - 1) * 100]] %, un poco más que [[= p + q]] %, porque el segundo aumento también se aplica sobre lo que ya había aumentado.'
+    paso_clave: Encadenar multiplicaciones, cada una sobre el precio anterior.

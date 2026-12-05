@@ -1,0 +1,246 @@
+id: determinante
+titulo: Determinante
+objetivos:
+  - Calcular el determinante de matrices de 2 × 2 y de 3 × 3.
+  - Interpretarlo como el factor por el que la matriz agranda las áreas (con signo).
+  - Saber que determinante cero significa que la matriz «aplasta» el plano y no tiene inversa.
+  - 'Usar propiedades: $\det(AB) = \det A \det B$, efecto de las operaciones de fila.'
+intuicion: |
+  Una matriz transforma el plano. El cuadradito de lado 1 que forman $(1;\ 0)$ y $(0;\ 1)$ se convierte en un paralelogramo. El **determinante** es el **área de ese paralelogramo**: dice por cuánto se multiplican todas las áreas.
+
+  - $\det A = 3$: todo queda con el triple de área.
+  - $\det A = 0{,}5$: todo se achica a la mitad.
+  - $\det A < 0$: además el plano se **da vuelta** (como mirarlo en un espejo).
+  - $\det A = 0$: el plano se **aplasta** sobre una recta (o un punto). Se pierde información y no hay forma de volver atrás: la matriz no tiene inversa.
+
+  Esa última es la más importante: un determinante cero avisa que un sistema no tiene solución única, o que en un dataset hay columnas redundantes.
+bloques:
+  - tipo: formula
+    titulo: Determinante de 2 × 2
+    latex: '\det \begin{pmatrix} \ca{a} & \cb{b} \\ \cb{c} & \ca{d} \end{pmatrix} = \ca{ad} - \cb{bc}'
+    lectura: «diagonal principal menos diagonal secundaria».
+    partes:
+      - {simbolo: 'ad', color: a, significado: 'El producto de la diagonal que baja (de arriba a la izquierda a abajo a la derecha).'}
+      - {simbolo: 'bc', color: b, significado: 'El producto de la otra diagonal, que se resta.'}
+      - {simbolo: '|A|', significado: 'También se escribe con barras: $|A|$ o $\begin{vmatrix} a & b \\ c & d \end{vmatrix}$.'}
+    cuando: 'para saber si una matriz de 2 × 2 tiene inversa o si un sistema de 2 × 2 tiene solución única.'
+  - tipo: vectores
+    titulo: El determinante es un área
+    modo: transformacion
+    matriz: [[2, 1], [1, 2]]
+    texto: 'El cuadrado de lado 1 se transforma en el paralelogramo de color. Su área es $|\det A|$.'
+    consigna: 'Hacé $d = 0{,}5$ y mirá que el área baja. Ahora buscá un determinante 0, por ejemplo $a = 2$, $b = 1$, $c = 4$, $d = 2$: las columnas quedan sobre la misma recta y el paralelogramo se aplasta. Probá también un determinante negativo intercambiando las columnas.'
+  - tipo: ejemplo_resuelto
+    titulo: Un determinante de 2 × 2
+    enunciado: 'Calculá $\det \begin{pmatrix} 3 & -2 \\ 4 & 1 \end{pmatrix}$ e interpretalo.'
+    pasos:
+      - texto: Diagonal principal.
+        formula: '3 \cdot 1 = 3'
+      - texto: Diagonal secundaria.
+        formula: '(-2) \cdot 4 = -8'
+      - texto: Resto.
+        formula: '\det = 3 - (-8) = 11'
+        por_que: 'Ojo con el doble signo: restar $-8$ es sumar 8.'
+    resultado: '$\det = 11$: la matriz multiplica las áreas por 11 y no da vuelta el plano.'
+  - tipo: formula
+    titulo: Determinante de 3 × 3 (desarrollo por la primera fila)
+    latex: '\det \begin{pmatrix} \ca{a} & \cb{b} & \cc{c} \\ d & e & f \\ g & h & i \end{pmatrix} = \ca{a} \begin{vmatrix} e & f \\ h & i \end{vmatrix} - \cb{b} \begin{vmatrix} d & f \\ g & i \end{vmatrix} + \cc{c} \begin{vmatrix} d & e \\ g & h \end{vmatrix}'
+    lectura: «cada elemento de la primera fila por el determinante que queda al tachar su fila y su columna, con signos alternados».
+    partes:
+      - {simbolo: 'a', color: a, significado: 'Tachás la fila 1 y la columna 1: queda un 2 × 2. Signo $+$.'}
+      - {simbolo: 'b', color: b, significado: 'Tachás la fila 1 y la columna 2. Signo $-$.'}
+      - {simbolo: 'c', color: c, significado: 'Tachás la fila 1 y la columna 3. Signo $+$.'}
+    cuando: 'para matrices de 3 × 3. En 3D el determinante es un **volumen**.'
+  - tipo: ejemplo_resuelto
+    titulo: Un determinante de 3 × 3
+    enunciado: 'Calculá $\det \begin{pmatrix} 2 & 0 & 1 \\ 1 & 3 & -1 \\ 0 & 2 & 4 \end{pmatrix}$.'
+    pasos:
+      - texto: 'Por el 2 (tacho fila 1 y columna 1).'
+        formula: '2 \cdot \begin{vmatrix} 3 & -1 \\ 2 & 4 \end{vmatrix} = 2 \cdot (12 + 2) = 28'
+      - texto: 'Por el 0: no hace falta calcular nada.'
+        formula: '-0 \cdot (\ldots) = 0'
+        por_que: 'Conviene desarrollar por la fila o columna con más ceros.'
+      - texto: 'Por el 1 (tacho fila 1 y columna 3).'
+        formula: '+1 \cdot \begin{vmatrix} 1 & 3 \\ 0 & 2 \end{vmatrix} = 1 \cdot (2 - 0) = 2'
+      - texto: Sumo.
+        formula: '\det = 28 - 0 + 2 = 30'
+    resultado: '$\det = 30$.'
+  - tipo: tabla
+    titulo: Propiedades útiles
+    columnas: ['Propiedad', 'Por qué tiene sentido']
+    filas:
+      - ['$\det(AB) = \det A \cdot \det B$', 'aplicar dos transformaciones multiplica los factores de área']
+      - ['$\det(A^T) = \det A$', 'filas y columnas juegan el mismo papel']
+      - ['$\det(kA) = k^n \det A$ ($A$ de $n \times n$)', 'cada una de las $n$ direcciones se estira por $k$']
+      - ['Intercambiar dos filas cambia el signo', 'es como mirar el plano en un espejo']
+      - ['Sumar a una fila un múltiplo de otra no cambia el determinante', 'por eso Gauss sirve para calcularlo']
+      - ['Matriz triangular: producto de la diagonal', 'ejemplo: $\det \begin{pmatrix} 2 & 5 \\ 0 & 3 \end{pmatrix} = 6$']
+      - ['$\det A = 0$ ⇔ $A$ no tiene inversa', 'el plano se aplastó: no se puede «desaplastar»']
+ejemplo_vida:
+  titulo: El área de un terreno
+  texto: 'Un terreno con forma de paralelogramo tiene lados dados por los vectores $(30;\ 5)$ y $(10;\ 20)$ (en metros). Su área es el valor absoluto del determinante.'
+  calculo: '\left|\det \begin{pmatrix} 30 & 10 \\ 5 & 20 \end{pmatrix}\right| = |600 - 50| = 550 \text{ m}^2'
+ejemplo_empresa:
+  titulo: Columnas redundantes
+  texto: 'Si en un dataset una columna es el precio en pesos y otra el mismo precio en dólares (un múltiplo), la matriz $X^T X$ tiene determinante 0 y la regresión lineal no tiene solución única. Hay que sacar una de las dos.'
+  calculo: '\det(X^T X) = 0 \Rightarrow \text{columnas dependientes}'
+errores_comunes:
+  - error: 'Sumar las diagonales en vez de restarlas.'
+    correccion: '$ad - bc$: la segunda diagonal **se resta**.'
+  - error: 'Olvidar el signo menos del término del medio en el desarrollo de 3 × 3.'
+    correccion: 'Los signos van $+\ -\ +$ en la primera fila.'
+  - error: 'Pensar que $\det(A + B) = \det A + \det B$.'
+    correccion: 'No es cierto en general. La propiedad buena es con el producto: $\det(AB) = \det A \det B$.'
+  - error: 'Pensar que $\det(2A) = 2\det A$.'
+    correccion: 'En $2 \times 2$ es $4 \det A$: cada fila se multiplica por 2.'
+resumen:
+  - '$\det \begin{pmatrix} a & b \\ c & d \end{pmatrix} = ad - bc$.'
+  - '$|\det A|$ es el factor de área (o volumen); el signo dice si da vuelta el plano.'
+  - '$\det A = 0$ ⇔ aplasta ⇔ no hay inversa.'
+  - '$\det(AB) = \det A \det B$.'
+items_opcion_multiple:
+  - id: de-01
+    pregunta: '¿Cuánto vale $\det \begin{pmatrix} 4 & 3 \\ 2 & 5 \end{pmatrix}$?'
+    opciones:
+      - {id: a, texto: '26', por_que: 'Sumaste las diagonales; la segunda se resta.'}
+      - {id: b, texto: '14'}
+      - {id: c, texto: '2', por_que: 'Multiplicaste por filas ($12 - 10$); son las diagonales.'}
+      - {id: d, texto: '-14', por_que: 'El orden es diagonal principal menos secundaria: $20 - 6$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$4 \cdot 5 - 3 \cdot 2 = 20 - 6 = 14$.'
+  - id: de-02
+    pregunta: 'Si $\det A = 0$, entonces'
+    opciones:
+      - {id: a, texto: 'todos los elementos de $A$ son cero', por_que: '$\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ tiene determinante 0 y no es la matriz cero.'}
+      - {id: b, texto: '$A$ no tiene inversa'}
+      - {id: c, texto: '$A$ es la identidad', por_que: 'La identidad tiene determinante 1.'}
+      - {id: d, texto: '$Ax = b$ tiene solución única', por_que: 'Es al revés: con determinante 0 no puede haber solución única.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La matriz aplasta el plano: no se puede deshacer.'
+  - id: de-03
+    pregunta: 'Si $\det A = 3$ y $\det B = -2$, ¿cuánto vale $\det(AB)$?'
+    opciones:
+      - {id: a, texto: '1', por_que: 'No se suman: se multiplican.'}
+      - {id: b, texto: '-6'}
+      - {id: c, texto: '6', por_que: 'Falta el signo.'}
+      - {id: d, texto: 'no se puede saber', por_que: 'Se puede: $\det(AB) = \det A \det B$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$3 \cdot (-2) = -6$.'
+  - id: de-04
+    pregunta: 'Una matriz de 2 × 2 tiene determinante $-4$. Al aplicarla a un círculo de área 5, el resultado'
+    opciones:
+      - {id: a, texto: 'tiene área $-20$', por_que: 'Las áreas no son negativas: se usa el valor absoluto.'}
+      - {id: b, texto: 'tiene área 20 y quedó espejado'}
+      - {id: c, texto: 'tiene área 1', por_que: 'No se suman: se multiplica por $|\det|$.'}
+      - {id: d, texto: 'sigue teniendo área 5', por_que: 'El área se multiplica por $|\det A| = 4$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$|-4| \cdot 5 = 20$; el signo negativo indica que la orientación se invirtió.'
+ejercicios:
+  - id: de-dos
+    enunciado: 'Calculá $\det \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$.'
+    parametros:
+      a: {min: -7, max: 7}
+      b: {min: -7, max: 7}
+      c: {min: -7, max: 7}
+      d: {min: -7, max: 7}
+    respuestas:
+      - {nombre: det, etiqueta: Determinante, expr: a * d - b * c, formato: entero}
+    pistas:
+      - 'Diagonal principal menos diagonal secundaria.'
+      - '$[[a]] \cdot ([[d]]) - ([[b]]) \cdot ([[c]])$'
+    solucion:
+      - texto: Las dos diagonales.
+        formula: '[[a]] \cdot ([[d]]) = [[= a*d]] \qquad ([[b]]) \cdot ([[c]]) = [[= b*c]]'
+      - texto: Resto.
+        formula: '\det = [[= a*d]] - ([[= b*c]]) = [[= a*d - b*c]]'
+    paso_clave: '$ad - bc$.'
+  - id: de-singular
+    enunciado: '¿Para qué valor de $k$ la matriz $\begin{pmatrix} [[a]] & [[b]] \\ k & [[d]] \end{pmatrix}$ **no** tiene inversa?'
+    parametros:
+      b: {valores: [-4, -3, -2, -1, 1, 2, 3, 4]}
+      k: {min: -8, max: 8, excluir: [0]}
+      d: {min: -6, max: 6, excluir: [0]}
+    derivados:
+      a: b * k / d
+    condicion: den(a) == 1
+    respuestas:
+      - {nombre: k, etiqueta: '$k$', expr: k}
+    pistas:
+      - 'No tiene inversa cuando el determinante es 0.'
+      - '$[[a]] \cdot ([[d]]) - ([[b]]) \cdot k = 0$'
+    solucion:
+      - texto: Igualo el determinante a cero.
+        formula: '[[a]] \cdot ([[d]]) - ([[b]])k = 0 \Rightarrow [[= a*d]] = [[b|coef]]k'
+      - texto: Despejo.
+        formula: 'k = \frac{[[= a*d]]}{[[b]]} = [[k]]'
+    paso_clave: 'Sin inversa ⇔ determinante cero.'
+  - id: de-tres
+    enunciado: 'Calculá $\det \begin{pmatrix} [[a]] & [[b]] & [[c]] \\ [[d]] & [[e]] & [[f]] \\ [[g]] & [[h]] & [[i]] \end{pmatrix}$.'
+    parametros:
+      a: {min: -3, max: 3}
+      b: {min: -3, max: 3}
+      c: {min: -3, max: 3}
+      d: {min: -3, max: 3}
+      e: {min: -3, max: 3}
+      f: {min: -3, max: 3}
+      g: {min: -3, max: 3}
+      h: {min: -3, max: 3}
+      i: {min: -3, max: 3}
+    derivados:
+      m1: e * i - f * h
+      m2: d * i - f * g
+      m3: d * h - e * g
+    respuestas:
+      - {nombre: det, etiqueta: Determinante, expr: a * m1 - b * m2 + c * m3, formato: entero}
+    pistas:
+      - 'Desarrollá por la primera fila con signos $+\ -\ +$.'
+      - 'Los tres determinantes de 2 × 2 son [[m1]], [[m2]] y [[m3]].'
+    solucion:
+      - texto: Los determinantes que quedan al tachar.
+        formula: '\begin{vmatrix} [[e]] & [[f]] \\ [[h]] & [[i]] \end{vmatrix} = [[m1]] \quad \begin{vmatrix} [[d]] & [[f]] \\ [[g]] & [[i]] \end{vmatrix} = [[m2]] \quad \begin{vmatrix} [[d]] & [[e]] \\ [[g]] & [[h]] \end{vmatrix} = [[m3]]'
+      - texto: Combino con signos alternados.
+        formula: '\det = [[a]] \cdot ([[m1]]) - ([[b]]) \cdot ([[m2]]) + ([[c]]) \cdot ([[m3]]) = [[= a*m1 - b*m2 + c*m3]]'
+    paso_clave: 'Desarrollo por fila: elemento × menor, con $+\ -\ +$.'
+  - id: de-propiedades
+    enunciado: '$A$ y $B$ son matrices de 2 × 2 con $\det A = [[p]]$ y $\det B = [[q]]$. Calculá $\det(AB)$ y $\det([[k]]A)$.'
+    parametros:
+      p: {min: -5, max: 5, excluir: [0]}
+      q: {min: -5, max: 5, excluir: [0]}
+      k: {valores: [2, 3, -2, -3]}
+    respuestas:
+      - {nombre: x, etiqueta: '$\det(AB)$', expr: p * q, formato: entero}
+      - {nombre: y, etiqueta: '$\det([[k]]A)$', expr: k**2 * p, formato: entero}
+    pistas:
+      - '$\det(AB) = \det A \cdot \det B$.'
+      - 'Multiplicar una matriz de 2 × 2 por $k$ multiplica sus **dos** filas por $k$.'
+    solucion:
+      - texto: Producto.
+        formula: '\det(AB) = [[p]] \cdot ([[q]]) = [[= p*q]]'
+      - texto: Escalar.
+        formula: '\det([[k]]A) = ([[k]])^2 \cdot [[p]] = [[= k**2 * p]]'
+        por_que: 'Cada una de las 2 direcciones se estira por [[k]]: el área, por $([[k]])^2$.'
+    paso_clave: '$\det(AB) = \det A \det B$ y $\det(kA) = k^n \det A$.'
+ejercicios_papel:
+  - id: de-papel-area
+    enunciado: |
+      Un triángulo tiene vértices $O = (0;\ 0)$, $P = ([[p1]];\ [[p2]])$ y $Q = ([[q1]];\ [[q2]])$.
+
+      1. Dibujalo.
+      2. El paralelogramo formado por $\overrightarrow{OP}$ y $\overrightarrow{OQ}$ tiene área $|\det|$ de la matriz con esas columnas. Calculala.
+      3. El triángulo es la mitad del paralelogramo: calculá su área.
+
+      Escribí el área del triángulo.
+    parametros:
+      p1: {min: 1, max: 8}
+      p2: {min: -3, max: 4}
+      q1: {min: -3, max: 4}
+      q2: {min: 1, max: 8}
+    condicion: p1 * q2 - q1 * p2 != 0
+    respuestas:
+      - {nombre: a, etiqueta: Área del triángulo, expr: abs(p1 * q2 - q1 * p2) / 2}
+    pistas:
+      - 'La matriz es $\begin{pmatrix} [[p1]] & [[q1]] \\ [[p2]] & [[q2]] \end{pmatrix}$.'
+    solucion:
+      - texto: 'Determinante: $[[p1]] \cdot [[q2]] - ([[q1]]) \cdot ([[p2]]) = [[= p1*q2 - q1*p2]]$.'
+      - texto: 'Área del paralelogramo: $[[= abs(p1*q2 - q1*p2)]]$. Del triángulo: $[[= abs(p1*q2 - q1*p2) / 2]]$.'
+    paso_clave: 'Área = valor absoluto del determinante (y la mitad para el triángulo).'

@@ -1,0 +1,274 @@
+id: notacion_cientifica
+titulo: Notación científica
+objetivos:
+  - Escribir potencias de 10 con exponente positivo, cero y negativo.
+  - Pasar números muy grandes y muy chicos a notación científica y al revés.
+  - Multiplicar y dividir números en notación científica.
+  - Comparar órdenes de magnitud.
+intuicion: |
+  La distancia de la Tierra al Sol es de unos 150 000 000 km. Una bacteria mide unos 0,000002 metros. Escribir tantos ceros es incómodo y es fácil equivocarse contándolos.
+
+  La **notación científica** escribe cualquier número como **un número entre 1 y 10, multiplicado por una potencia de 10**:
+
+  $$150\,000\,000 = 1{,}5 \cdot 10^{8} \qquad 0{,}000002 = 2 \cdot 10^{-6}$$
+
+  El exponente cuenta cuántos lugares se corre la coma: positivo para números grandes y negativo para números chicos.
+bloques:
+  - tipo: tabla
+    titulo: Potencias de 10
+    columnas: ['Potencia', 'Número', 'Se lee']
+    filas:
+      - ['$10^{3}$', '1000', 'mil']
+      - ['$10^{2}$', '100', 'cien']
+      - ['$10^{1}$', '10', 'diez']
+      - ['$10^{0}$', '1', 'uno']
+      - ['$10^{-1}$', '0,1', 'un décimo']
+      - ['$10^{-2}$', '0,01', 'un centésimo']
+      - ['$10^{-3}$', '0,001', 'un milésimo']
+    nota: 'Cada vez que el exponente baja 1, el número se divide por 10. Por eso $10^0 = 1$ y $10^{-1} = \frac{1}{10}$. En general, $10^{-n} = \frac{1}{10^n}$.'
+  - tipo: formula
+    titulo: La forma de la notación científica
+    latex: '\ca{a} \cdot 10^{\cb{n}} \qquad 1 \le \ca{a} < 10, \quad \cb{n} \text{ entero}'
+    lectura: «a por diez a la n, con a mayor o igual que uno y menor que diez».
+    partes:
+      - {simbolo: '\ca{a}', color: a, significado: 'La mantisa: una sola cifra distinta de cero antes de la coma (de 1 a 9,99…).'}
+      - {simbolo: '\cb{n}', color: b, significado: 'El exponente: cuántos lugares se corrió la coma. Positivo si el número es grande, negativo si es menor que 1.'}
+    cuando: 'en ciencia, en tecnología (los gigabytes, los nanómetros) y en la calculadora, que lo muestra como «1.5E8».'
+  - tipo: recta
+    titulo: Una regla de tamaños (en metros)
+    texto: 'Cada marca es una potencia de 10 metros. Un paso a la derecha es multiplicar por 10.'
+    min: -9
+    max: 12
+    marcas: 1
+    parametros:
+      - {nombre: k, etiqueta: 'k (exponente)', min: -9, max: 12, paso: 1, valor: 0}
+    puntos:
+      - {x: '-7', etiqueta: 'virus', color: c, mover: false}
+      - {x: '-5', etiqueta: 'célula', color: c, mover: false}
+      - {x: '-3', etiqueta: 'hormiga', color: c, mover: false}
+      - {x: '0', etiqueta: 'una persona', color: c, mover: false}
+      - {x: '4', etiqueta: 'Aconcagua', color: c, mover: false}
+      - {x: '7', etiqueta: 'la Tierra', color: c, mover: false}
+      - {x: '11', etiqueta: 'Tierra–Sol', color: c, mover: false}
+      - {x: k, etiqueta: '10^[[k]] m', color: b}
+    formula: '10^{[[k]]} \text{ m} = [[= 10^k | exacto]] \text{ m}'
+    consigna: 'Mové el punto naranja. Entre un virus y una persona hay 7 pasos: una persona es unas 10 000 000 de veces más grande.'
+  - tipo: ejemplo_resuelto
+    titulo: Un número grande y uno chico
+    enunciado: 'Escribir en notación científica: a) 4 560 000; b) 0,00072.'
+    pasos:
+      - texto: 'a) Pongo la coma después de la primera cifra: 4,56. ¿Cuántos lugares la corrí hacia la izquierda?'
+        formula: '4\,560\,000 = 4{,}56 \cdot 10^{6}'
+        por_que: 'Desde el final del número hasta después del 4 hay 6 lugares. Multiplicar 4,56 por $10^6$ devuelve la coma a su lugar.'
+      - texto: 'b) La primera cifra distinta de cero es el 7: pongo la coma después de él.'
+        formula: '0{,}00072 = 7{,}2 \cdot 10^{-4}'
+        por_que: 'Corrí la coma 4 lugares hacia la derecha. Para compensar, divido por $10^4$, que es multiplicar por $10^{-4}$.'
+    resultado: 'a) $4{,}56 \cdot 10^{6}$; b) $7{,}2 \cdot 10^{-4}$'
+  - tipo: formula
+    titulo: Multiplicar y dividir
+    latex: '(\ca{3} \cdot 10^{\cb{5}}) \cdot (\ca{4} \cdot 10^{\cb{-2}}) = \ca{12} \cdot 10^{\cb{3}} = 1{,}2 \cdot 10^{4} \qquad \frac{\ca{6} \cdot 10^{\cb{8}}}{\ca{2} \cdot 10^{\cb{3}}} = \ca{3} \cdot 10^{\cb{5}}'
+    lectura: «se multiplican las mantisas y se suman los exponentes; se dividen las mantisas y se restan los exponentes».
+    partes:
+      - {simbolo: '\ca{a}', color: a, significado: 'Las mantisas se multiplican (o se dividen) como números comunes.'}
+      - {simbolo: '10^{\cb{m}} \cdot 10^{\cb{n}} = 10^{m + n}', color: b, significado: 'Los exponentes se suman al multiplicar y se restan al dividir.'}
+      - {simbolo: '1{,}2 \cdot 10^{4}', significado: 'Si la mantisa queda fuera de 1 a 10, se acomoda: $12 = 1{,}2 \cdot 10$, así que el exponente sube 1.'}
+    cuando: 'para hacer cuentas con números enormes o diminutos sin escribir todos los ceros.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Cuánto tarda la luz del Sol?
+    enunciado: 'La luz viaja a $3 \cdot 10^{5}$ km por segundo y el Sol está a $1{,}5 \cdot 10^{8}$ km. ¿Cuántos segundos tarda la luz en llegar?'
+    pasos:
+      - texto: Tiempo es distancia dividido velocidad.
+        formula: '\frac{1{,}5 \cdot 10^{8}}{3 \cdot 10^{5}}'
+      - texto: Divido las mantisas y resto los exponentes.
+        formula: '\frac{1{,}5}{3} \cdot 10^{8 - 5} = 0{,}5 \cdot 10^{3}'
+      - texto: Acomodo la mantisa (0,5 no está entre 1 y 10).
+        formula: '0{,}5 \cdot 10^{3} = 5 \cdot 10^{2} = 500 \text{ segundos}'
+    resultado: 'Unos 500 segundos: 8 minutos y 20 segundos.'
+ejemplo_vida:
+  titulo: El tamaño de las fotos
+  texto: 'Una foto ocupa unos 4 MB, o sea $4 \cdot 10^6$ bytes. En un celular de 128 GB ($1{,}28 \cdot 10^{11}$ bytes) entran:'
+  calculo: '\frac{1{,}28 \cdot 10^{11}}{4 \cdot 10^{6}} = 0{,}32 \cdot 10^{5} = 3{,}2 \cdot 10^{4} = 32\,000 \text{ fotos}'
+ejemplo_empresa:
+  titulo: Chips de computadora
+  texto: 'Los transistores de un chip moderno miden unos 5 nanómetros: $5 \cdot 10^{-9}$ metros. ¿Cuántos entran en fila en 1 milímetro ($10^{-3}$ m)?'
+  calculo: '\frac{10^{-3}}{5 \cdot 10^{-9}} = 0{,}2 \cdot 10^{6} = 2 \cdot 10^{5} = 200\,000'
+errores_comunes:
+  - error: 'Escribir $45 \cdot 10^{3}$ como notación científica.'
+    correccion: 'La mantisa tiene que estar entre 1 y 10: $45 \cdot 10^3 = 4{,}5 \cdot 10^4$.'
+  - error: 'Pensar que $10^{-3}$ es un número negativo.'
+    correccion: 'El exponente negativo da un número chico pero positivo: $10^{-3} = 0{,}001$.'
+  - error: 'Multiplicar los exponentes: $10^{5} \cdot 10^{3} = 10^{15}$.'
+    correccion: 'Al multiplicar potencias de la misma base, los exponentes se **suman**: $10^{5} \cdot 10^{3} = 10^{8}$.'
+resumen:
+  - '$10^{-n} = \frac{1}{10^n}$ y $10^0 = 1$.'
+  - 'Notación científica: $a \cdot 10^n$ con $1 \le a < 10$.'
+  - 'Números grandes: exponente positivo. Menores que 1: exponente negativo.'
+  - 'Multiplicar: mantisas por mantisas, exponentes sumados. Dividir: mantisas divididas, exponentes restados. Al final, acomodar la mantisa.'
+items_opcion_multiple:
+  - id: nc-01
+    pregunta: ¿Cómo se escribe 32 000 en notación científica?
+    opciones:
+      - {id: a, texto: '$32 \cdot 10^{3}$', por_que: 'La mantisa 32 no está entre 1 y 10.'}
+      - {id: b, texto: '$3{,}2 \cdot 10^{4}$'}
+      - {id: c, texto: '$3{,}2 \cdot 10^{3}$', por_que: '$3{,}2 \cdot 1000 = 3200$. Falta un lugar.'}
+      - {id: d, texto: '$0{,}32 \cdot 10^{5}$', por_que: 'La mantisa 0,32 es menor que 1.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La coma va después del 3, y la corrí 4 lugares: $3{,}2 \cdot 10^4 = 32\,000$.'
+  - id: nc-02
+    pregunta: ¿Cuánto es $10^{-2}$?
+    opciones:
+      - {id: a, texto: '$-100$', por_que: 'El exponente negativo no hace negativo al número.'}
+      - {id: b, texto: '$-20$', por_que: 'No se multiplica la base por el exponente.'}
+      - {id: c, texto: '0,01'}
+      - {id: d, texto: '0,1', por_que: 'Eso es $10^{-1}$.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$10^{-2} = \frac{1}{10^2} = \frac{1}{100} = 0{,}01$.'
+  - id: nc-03
+    pregunta: ¿Cuánto es $(2 \cdot 10^{4}) \cdot (3 \cdot 10^{5})$?
+    opciones:
+      - {id: a, texto: '$6 \cdot 10^{9}$'}
+      - {id: b, texto: '$6 \cdot 10^{20}$', por_que: 'Los exponentes se suman, no se multiplican.'}
+      - {id: c, texto: '$5 \cdot 10^{9}$', por_que: 'Las mantisas se multiplican, no se suman.'}
+      - {id: d, texto: '$6 \cdot 10^{1}$', por_que: 'Restaste los exponentes; eso se hace al dividir.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$2 \cdot 3 = 6$ y $10^{4 + 5} = 10^9$.'
+  - id: nc-04
+    pregunta: ¿Cuál es el número más chico?
+    opciones:
+      - {id: a, texto: '$9 \cdot 10^{-3}$', por_que: 'Es 0,009. Hay uno con exponente más negativo.'}
+      - {id: b, texto: '$1 \cdot 10^{-2}$', por_que: 'Es 0,01.'}
+      - {id: c, texto: '$2 \cdot 10^{-4}$'}
+      - {id: d, texto: '$5 \cdot 10^{-3}$', por_que: 'Es 0,005, más grande que 0,0002.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Primero se compara el exponente: $-4$ es el menor. $2 \cdot 10^{-4} = 0{,}0002$.'
+  - id: nc-05
+    pregunta: 'La calculadora muestra «7.1E-5». ¿Qué número es?'
+    opciones:
+      - {id: a, texto: '0,000071'}
+      - {id: b, texto: '$-355$', por_que: '«E» no es una multiplicación por $-5$: quiere decir «por 10 a la».'}
+      - {id: c, texto: '710 000', por_que: 'El exponente es negativo: el número es chico.'}
+      - {id: d, texto: '0,0000071', por_que: 'Contá: $10^{-5}$ corre la coma 5 lugares, no 6.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$7{,}1 \cdot 10^{-5} = 0{,}000071$: la coma se corre 5 lugares a la izquierda.'
+ejercicios:
+  - id: nc-grande
+    enunciado: 'Escribí [[N]] en notación científica, $a \cdot 10^{n}$.'
+    parametros:
+      m: {min: 11, max: 99}
+      n: {min: 4, max: 9}
+    condicion: m - floor(m / 10) * 10 != 0
+    derivados:
+      a: m / 10
+      N: m * 10**(n - 1)
+    respuestas:
+      - {nombre: a, etiqueta: '$a$', expr: a}
+      - {nombre: n, etiqueta: '$n$', expr: n, formato: entero}
+    pistas:
+      - 'Poné la coma después de la primera cifra: [[a]].'
+      - '¿Cuántos lugares la corriste hacia la izquierda?'
+    solucion:
+      - texto: Pongo la coma después de la primera cifra y cuento los lugares.
+        formula: '[[N]] = [[a]] \cdot 10^{[[n]]}'
+    paso_clave: 'La mantisa queda entre 1 y 10; el exponente cuenta los lugares.'
+  - id: nc-chico
+    enunciado: 'Escribí $[[= N | exacto]]$ en notación científica, $a \cdot 10^{n}$.'
+    parametros:
+      m: {min: 11, max: 99}
+      k: {min: 2, max: 7}
+    condicion: m - floor(m / 10) * 10 != 0
+    derivados:
+      a: m / 10
+      n: -k
+      N: m / 10**(k + 1)
+    respuestas:
+      - {nombre: a, etiqueta: '$a$', expr: a}
+      - {nombre: n, etiqueta: '$n$', expr: n, formato: entero}
+    pistas:
+      - 'Buscá la primera cifra distinta de cero y poné la coma después de ella.'
+      - 'Si corriste la coma hacia la derecha, el exponente es negativo.'
+    solucion:
+      - texto: 'La mantisa es [[a]]. Corrí la coma [[k]] lugares hacia la derecha.'
+        formula: '[[= N | exacto]] = [[a]] \cdot 10^{[[n]]}'
+    paso_clave: 'Número menor que 1: exponente negativo.'
+  - id: nc-producto
+    enunciado: 'Calculá $([[a]] \cdot 10^{[[m]]}) \cdot ([[b]] \cdot 10^{[[n]]})$ y escribí el resultado en notación científica, $c \cdot 10^{p}$.'
+    parametros:
+      a: {valores: [1.5, 2, 2.5, 3, 4, 5, 6, 8]}
+      b: {valores: [1.2, 2, 3, 4, 5, 6]}
+      m: {min: -6, max: 8, excluir: [0]}
+      n: {min: -6, max: 8, excluir: [0]}
+    derivados:
+      q: a * b
+      s: '1 if q >= 10 else 0'
+    respuestas:
+      - {nombre: c, etiqueta: '$c$', expr: q / 10**s}
+      - {nombre: p, etiqueta: '$p$', expr: m + n + s, formato: entero}
+    pistas:
+      - 'Multiplicá las mantisas: $[[a]] \cdot [[b]]$. Sumá los exponentes.'
+      - '¿Quedó la mantisa entre 1 y 10? Si no, acomodala.'
+    solucion:
+      - texto: Multiplico mantisas y sumo exponentes.
+        formula: '[[a]] \cdot [[b]] = [[q]] \qquad 10^{[[m]] + ([[n]])} = 10^{[[= m + n]]}'
+      - texto: '[[= "La mantisa pasó de 10: la divido por 10 y el exponente sube 1." if s == 1 else "La mantisa ya está entre 1 y 10."]]'
+        formula: '[[= q / 10**s]] \cdot 10^{[[= m + n + s]]}'
+    paso_clave: 'Mantisas multiplicadas, exponentes sumados, mantisa acomodada.'
+  - id: nc-cociente
+    enunciado: 'Calculá $\dfrac{[[a]] \cdot 10^{[[m]]}}{[[b]] \cdot 10^{[[n]]}}$ y escribí el resultado en notación científica, $c \cdot 10^{p}$.'
+    parametros:
+      b: {valores: [2, 4, 5, 8]}
+      c0: {valores: [1.5, 2, 2.5, 3, 4, 5, 6, 7.5]}
+      m: {min: -4, max: 12}
+      n: {min: -6, max: 6, excluir: [0]}
+    derivados:
+      a: c0 * b
+      s: '1 if a >= 10 else 0'
+      a2: a / 10**s
+    respuestas:
+      - {nombre: c, etiqueta: '$c$', expr: c0}
+      - {nombre: p, etiqueta: '$p$', expr: m + s - n, formato: entero}
+    pistas:
+      - 'Dividí las mantisas y restá los exponentes.'
+    solucion:
+      - texto: Divido mantisas y resto exponentes.
+        formula: '\frac{[[a]]}{[[b]]} = [[c0]] \qquad 10^{[[m]] - ([[n]])} = 10^{[[= m - n]]}'
+      - texto: 'Resultado (con la mantisa entre 1 y 10):'
+        formula: '[[c0]] \cdot 10^{[[= m - n]]}'
+    paso_clave: Al dividir, los exponentes se restan.
+  - id: nc-comparar
+    enunciado: '¿Cuántas veces más grande es $10^{[[m]]}$ que $10^{[[n]]}$? Escribilo como potencia de 10: $10^{k}$.'
+    parametros:
+      m: {min: -3, max: 12}
+      n: {min: -9, max: 6}
+    condicion: m > n
+    respuestas:
+      - {nombre: k, etiqueta: '$k$', expr: m - n, formato: entero}
+    pistas:
+      - 'Dividí: $\frac{10^{[[m]]}}{10^{[[n]]}}$.'
+    solucion:
+      - texto: Divido las potencias.
+        formula: '\frac{10^{[[m]]}}{10^{[[n]]}} = 10^{[[m]] - ([[n]])} = 10^{[[= m - n]]}'
+    paso_clave: Comparar órdenes de magnitud es restar exponentes.
+ejercicios_papel:
+  - id: nc-papel-luz
+    enunciado: |
+      La luz recorre $3 \cdot 10^{5}$ km por segundo.
+
+      1. ¿Cuántos segundos hay en [[h]] horas? Escribilo en notación científica.
+      2. ¿Cuántos km recorre la luz en [[h]] horas? Hacé la cuenta en notación científica.
+
+      Escribí el **exponente** del resultado del punto 2.
+    parametros:
+      h: {valores: [1, 2, 3, 5, 10, 24]}
+    derivados:
+      d: 3 * 10**5 * 3600 * h
+      p: floor(log(d, 10))
+    respuestas:
+      - {nombre: p, etiqueta: Exponente, expr: p, formato: entero}
+    pistas:
+      - 'En una hora hay $3600 = 3{,}6 \cdot 10^{3}$ segundos.'
+    solucion:
+      - texto: 'Segundos en [[h]] horas.'
+        formula: '[[h]] \cdot 3600 = [[= h * 3600]]'
+      - texto: Multiplico por la velocidad y acomodo.
+        formula: '3 \cdot 10^{5} \cdot [[= h * 3600]] = [[= d / 10**p]] \cdot 10^{[[p]]} \text{ km}'
+    paso_clave: Multiplicar mantisas y sumar exponentes.

@@ -1,0 +1,263 @@
+id: reglas_derivacion
+titulo: Reglas de derivación
+objetivos:
+  - Derivar potencias, sumas y múltiplos sin usar la definición.
+  - Derivar $e^x$ y $\ln x$.
+  - Usar la regla del producto y la del cociente.
+  - Combinar reglas para derivar funciones armadas con varias partes.
+intuicion: |
+  Calcular cada derivada con la definición (el límite) es largo. Por suerte, alcanza con hacerlo **una vez** para cada tipo de función y para cada forma de combinarlas. El resultado es un pequeño recetario:
+
+  - **Potencias**: $x^n \to n\,x^{n-1}$ (el exponente «baja» y se le resta 1).
+  - **Sumas y múltiplos**: se deriva cada parte por separado.
+  - **$e^x$**: es su propia derivada. Es la única función (con sus múltiplos) que crece exactamente tan rápido como lo que vale.
+  - **$\ln x$**: su derivada es $\frac{1}{x}$.
+  - **Productos y cocientes**: tienen su propia regla (no se deriva cada factor por separado).
+
+  Con estas reglas y la de la cadena (la próxima unidad) se puede derivar todo lo que aparece en un modelo de Machine Learning.
+bloques:
+  - tipo: formula
+    titulo: Regla de la potencia
+    latex: '\frac{d}{dx}\, x^{\ca{n}} = \ca{n}\, x^{\ca{n} - 1}'
+    lectura: «la derivada de x a la n es n por x a la n menos uno».
+    partes:
+      - {simbolo: 'n', color: a, significado: 'Cualquier número: 2, 3, $-1$, $\frac{1}{2}$… El exponente baja multiplicando y queda uno menos.'}
+      - {simbolo: 'x^{n-1}', significado: 'Por ejemplo $(x^5)'' = 5x^4$, $(x)'' = 1$ y $(\text{número})'' = 0$.'}
+    cuando: 'en cualquier polinomio, raíz ($\sqrt{x} = x^{1/2}$) o división por potencias ($\frac{1}{x} = x^{-1}$).'
+  - tipo: grafico
+    titulo: La potencia y su derivada
+    texto: 'La curva azul es $x^n$ y la naranja es su derivada $n\,x^{n-1}$. El punto marca la tangente en $a$.'
+    x: [-2, 2]
+    y: [-4, 6]
+    parametros:
+      - {nombre: n, etiqueta: 'n', min: 1, max: 5, paso: 1, valor: 3}
+      - {nombre: a, etiqueta: 'a', min: -1.8, max: 1.8, paso: 0.1, valor: 1}
+    animar: a
+    funciones:
+      - {expr: 'x^n', etiqueta: 'x^n'}
+      - {expr: 'n * x^(n - 1)', etiqueta: 'n x^{n-1}'}
+    tangente: {funcion: 0, en: 'a'}
+    formula: '\frac{d}{dx} x^{[[n]]} = [[n|coef]]x^{[[= n - 1]]} \qquad \text{en } x = [[a]]: \ \text{pendiente} = [[pendiente|2]]'
+    consigna: 'Para cada $n$, animá $a$ y comprobá que la pendiente de la tangente coincide con la altura de la curva naranja.'
+  - tipo: tabla
+    titulo: El recetario
+    columnas: ['Función', 'Derivada', 'Ejemplo']
+    filas:
+      - ['$c$ (número)', '$0$', '$(7)'' = 0$']
+      - ['$x^n$', '$n\,x^{n-1}$', '$(x^4)'' = 4x^3$']
+      - ['$c \cdot f(x)$', '$c \cdot f''(x)$', '$(5x^2)'' = 10x$']
+      - ['$f(x) + g(x)$', '$f''(x) + g''(x)$', '$(x^3 + x)'' = 3x^2 + 1$']
+      - ['$\frac{1}{x} = x^{-1}$', '$-\frac{1}{x^2}$', 'la potencia con $n = -1$']
+      - ['$\sqrt{x} = x^{1/2}$', '$\frac{1}{2\sqrt{x}}$', 'la potencia con $n = \frac{1}{2}$']
+      - ['$e^x$', '$e^x$', 'es su propia derivada']
+      - ['$\ln x$', '$\frac{1}{x}$', '$(3\ln x)'' = \frac{3}{x}$']
+  - tipo: grafico
+    titulo: La exponencial es su propia derivada
+    texto: 'La pendiente de $e^x$ en cada punto es igual a su altura.'
+    x: [-3, 2.5]
+    y: [-1, 9]
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -2.5, max: 2, paso: 0.1, valor: 1}
+    animar: a
+    funciones:
+      - {expr: 'exp(x)', etiqueta: 'e^x'}
+    tangente: {funcion: 0, en: 'a'}
+    formula: 'e^{[[a]]} = [[fa|3]] \qquad \text{pendiente} = [[pendiente|3]]'
+    consigna: 'Animá $a$: los dos números son siempre iguales. Por eso $e$ es «la» base natural.'
+  - tipo: ejemplo_resuelto
+    titulo: Derivar un polinomio
+    enunciado: 'Derivá $f(x) = 4x^3 - 5x^2 + 7x - 2$ y calculá $f''(1)$.'
+    pasos:
+      - texto: Derivo cada término.
+        formula: '(4x^3)'' = 12x^2 \quad (-5x^2)'' = -10x \quad (7x)'' = 7 \quad (-2)'' = 0'
+      - texto: Junto.
+        formula: 'f''(x) = 12x^2 - 10x + 7'
+      - texto: Evalúo.
+        formula: 'f''(1) = 12 - 10 + 7 = 9'
+    resultado: '$f''(1) = 9$.'
+  - tipo: formula
+    titulo: Regla del producto
+    latex: '(\ca{f} \cdot \cb{g})'' = \ca{f''}\,\cb{g} + \ca{f}\,\cb{g''}'
+    lectura: «derivada del primero por el segundo sin derivar, más el primero sin derivar por la derivada del segundo».
+    partes:
+      - {simbolo: 'f''g', color: a, significado: 'Lo que cambia por culpa de $f$, con $g$ quieta.'}
+      - {simbolo: 'fg''', color: b, significado: 'Lo que cambia por culpa de $g$, con $f$ quieta.'}
+      - {simbolo: '\ne f''g''', significado: 'La derivada de un producto **no** es el producto de las derivadas.'}
+    cuando: 'cuando la función es una multiplicación de dos partes que dependen de $x$.'
+  - tipo: formula
+    titulo: Regla del cociente
+    latex: '\left(\frac{\ca{f}}{\cb{g}}\right)'' = \frac{\ca{f''}\,\cb{g} - \ca{f}\,\cb{g''}}{\cb{g}^2}'
+    lectura: «derivada del de arriba por el de abajo, menos el de arriba por la derivada del de abajo, todo sobre el de abajo al cuadrado».
+    partes:
+      - {simbolo: 'f''g - fg''', significado: 'Como en el producto, pero con **resta** (el orden importa).'}
+      - {simbolo: 'g^2', color: b, significado: 'El denominador al cuadrado.'}
+    cuando: 'para divisiones donde arriba y abajo dependen de $x$.'
+  - tipo: ejemplo_resuelto
+    titulo: Producto y cociente
+    enunciado: 'Derivá $p(x) = x^2 e^x$ y $q(x) = \frac{x}{x + 1}$.'
+    pasos:
+      - texto: 'Producto con $f = x^2$ y $g = e^x$.'
+        formula: 'p''(x) = 2x \cdot e^x + x^2 \cdot e^x = e^x (x^2 + 2x)'
+      - texto: 'Cociente con $f = x$ y $g = x + 1$ (las dos derivadas valen 1).'
+        formula: 'q''(x) = \frac{1 \cdot (x + 1) - x \cdot 1}{(x + 1)^2} = \frac{1}{(x + 1)^2}'
+        por_que: 'Siempre positiva: $q$ crece en todo su dominio.'
+    resultado: '$p''(x) = e^x(x^2 + 2x)$ y $q''(x) = \frac{1}{(x + 1)^2}$.'
+ejemplo_vida:
+  titulo: Crecimiento de una inversión
+  texto: 'Si una inversión vale $V(t) = 1000\,e^{t}$ (en miles), su velocidad de crecimiento es igual a su valor: cuanto más tenés, más rápido crece.'
+  calculo: 'V''(t) = 1000\,e^{t} = V(t)'
+ejemplo_empresa:
+  titulo: Ganancia marginal
+  texto: 'Si el ingreso es $I(q) = 50q$ y el costo $C(q) = 200 + 0{,}1q^2$, la ganancia es $G = I - C$. La ganancia marginal es'
+  calculo: 'G''(q) = 50 - 0{,}2q \quad \Rightarrow \quad G''(100) = 30'
+errores_comunes:
+  - error: 'Derivar $x^n$ como $n\,x^{n}$ (sin restar 1) o $x^{n-1}$ (sin bajar el $n$).'
+    correccion: 'Las dos cosas: baja el exponente **y** se le resta 1.'
+  - error: 'Derivar un producto multiplicando las derivadas: $(fg)'' = f''g''$.'
+    correccion: 'Es $f''g + fg''$. Probá con $x \cdot x = x^2$: $f''g'' = 1$, pero la derivada es $2x$.'
+  - error: 'Pensar que la derivada de $e^x$ es $x\,e^{x-1}$.'
+    correccion: 'La regla de la potencia es para $x^n$ (la base varía). En $e^x$ varía el exponente: su derivada es $e^x$.'
+  - error: 'Invertir el orden de la resta en el cociente.'
+    correccion: 'Arriba va $f''g - fg''$: empieza con la derivada **del de arriba**.'
+resumen:
+  - '$(x^n)'' = nx^{n-1}$; constantes dan 0; sumas y múltiplos, término a término.'
+  - '$(e^x)'' = e^x$, $(\ln x)'' = \frac{1}{x}$.'
+  - 'Producto: $f''g + fg''$.'
+  - 'Cociente: $\frac{f''g - fg''}{g^2}$.'
+items_opcion_multiple:
+  - id: rd-01
+    pregunta: '¿Cuál es la derivada de $3x^4$?'
+    opciones:
+      - {id: a, texto: '$12x^3$'}
+      - {id: b, texto: '$12x^4$', por_que: 'Faltó restarle 1 al exponente.'}
+      - {id: c, texto: '$3x^3$', por_que: 'Faltó bajar el 4 multiplicando.'}
+      - {id: d, texto: '$4x^3$', por_que: 'Faltó el 3 que multiplica.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$3 \cdot 4 x^{3} = 12x^3$.'
+  - id: rd-02
+    pregunta: '¿Cuál es la derivada de $\frac{1}{x}$?'
+    opciones:
+      - {id: a, texto: '$\ln x$', por_que: 'Es al revés: la derivada de $\ln x$ es $\frac{1}{x}$.'}
+      - {id: b, texto: '$-\frac{1}{x^2}$'}
+      - {id: c, texto: '$\frac{1}{x^2}$', por_que: 'Falta el signo: el exponente $-1$ baja multiplicando.'}
+      - {id: d, texto: '0', por_que: 'No es una constante.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$(x^{-1})'' = -1 \cdot x^{-2}$.'
+  - id: rd-03
+    pregunta: 'La derivada de $x \ln x$ es'
+    opciones:
+      - {id: a, texto: '$\frac{1}{x}$', por_que: 'Multiplicaste las derivadas ($1 \cdot \frac{1}{x}$); hay que usar la regla del producto.'}
+      - {id: b, texto: '$\ln x + 1$'}
+      - {id: c, texto: '$\ln x$', por_que: 'Falta el término $x \cdot \frac{1}{x}$.'}
+      - {id: d, texto: '$x + \ln x$', por_que: 'Revisá la regla: $f''g + fg''$ con $f = x$, $g = \ln x$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$1 \cdot \ln x + x \cdot \frac{1}{x} = \ln x + 1$.'
+  - id: rd-04
+    pregunta: 'Si $f(x) = 5e^x$, ¿cuánto vale $f''(0)$?'
+    opciones:
+      - {id: a, texto: '0', por_que: 'La derivada de $e^x$ no es 0.'}
+      - {id: b, texto: '5'}
+      - {id: c, texto: '$5e$', por_que: 'Es $5e^0$ y $e^0 = 1$.'}
+      - {id: d, texto: '1', por_que: 'Falta el 5.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$f''(x) = 5e^x$ y $e^0 = 1$.'
+ejercicios:
+  - id: rd-polinomio
+    enunciado: 'Calculá $f''([[x0]])$ para $f(x) = [[a|coef]]x^3 [[b|scoef]]x^2 [[c|scoef]]x [[d|signo]]$.'
+    parametros:
+      a: {valores: [-2, -1, 1, 2, 3]}
+      b: {min: -5, max: 5, excluir: [0]}
+      c: {min: -6, max: 6, excluir: [0]}
+      d: {min: -9, max: 9}
+      x0: {min: -3, max: 3}
+    respuestas:
+      - {nombre: r, etiqueta: '$f''([[x0]])$', expr: 3 * a * x0**2 + 2 * b * x0 + c, formato: entero}
+    pistas:
+      - 'Derivá término a término con la regla de la potencia.'
+      - '$f''(x) = [[= 3*a|coef]]x^2 [[= 2*b|scoef]]x [[c|signo]]$'
+    solucion:
+      - texto: Derivada.
+        formula: 'f''(x) = [[= 3*a|coef]]x^2 [[= 2*b|scoef]]x [[c|signo]]'
+      - texto: Evalúo.
+        formula: 'f''([[x0]]) = [[= 3*a]] \cdot ([[x0]])^2 + [[= 2*b]] \cdot ([[x0]]) [[c|signo]] = [[= 3*a*x0**2 + 2*b*x0 + c]]'
+    paso_clave: 'Potencia término a término; la constante desaparece.'
+  - id: rd-producto
+    enunciado: 'Calculá $f''([[x0]])$ para $f(x) = ([[a|coef]]x [[b|signo]])(x^2 [[c|signo]])$ usando la regla del producto.'
+    parametros:
+      a: {valores: [-3, -2, -1, 1, 2, 3]}
+      b: {min: -5, max: 5, excluir: [0]}
+      c: {min: -5, max: 5, excluir: [0]}
+      x0: {min: -3, max: 3}
+    respuestas:
+      - {nombre: r, etiqueta: '$f''([[x0]])$', expr: a * (x0**2 + c) + (a * x0 + b) * 2 * x0, formato: entero}
+    pistas:
+      - '$f = [[a|coef]]x [[b|signo]]$ (derivada $[[a]]$) y $g = x^2 [[c|signo]]$ (derivada $2x$).'
+      - '$f''([[x0]]) = [[a]] \cdot g([[x0]]) + f([[x0]]) \cdot 2 \cdot ([[x0]])$'
+    solucion:
+      - texto: Las piezas en $x = [[x0]]$.
+        formula: 'f = [[= a*x0 + b]] \quad f'' = [[a]] \quad g = [[= x0**2 + c]] \quad g'' = [[= 2*x0]]'
+      - texto: Regla del producto.
+        formula: '[[a]] \cdot ([[= x0**2 + c]]) + ([[= a*x0 + b]]) \cdot ([[= 2*x0]]) = [[= a*(x0**2 + c) + (a*x0 + b)*2*x0]]'
+    paso_clave: '$f''g + fg''$.'
+  - id: rd-cociente
+    enunciado: 'Calculá $h''([[x0]])$ para $h(x) = \frac{[[a|coef]]x [[b|signo]]}{x [[c|signo]]}$. (Podés escribir una fracción.)'
+    parametros:
+      a: {valores: [-3, -2, -1, 1, 2, 3, 4]}
+      b: {min: -6, max: 6, excluir: [0]}
+      c: {min: -4, max: 4, excluir: [0]}
+      x0: {min: -3, max: 3}
+    condicion: x0 + c != 0 and a * c - b != 0
+    respuestas:
+      - {nombre: r, etiqueta: '$h''([[x0]])$', expr: (a * c - b) / (x0 + c)**2}
+    pistas:
+      - 'Arriba $f = [[a|coef]]x [[b|signo]]$ con $f'' = [[a]]$; abajo $g = x [[c|signo]]$ con $g'' = 1$.'
+      - '$h'' = \frac{f''g - fg''}{g^2}$'
+    solucion:
+      - texto: Regla del cociente.
+        formula: 'h''(x) = \frac{[[a]](x [[c|signo]]) - ([[a|coef]]x [[b|signo]]) \cdot 1}{(x [[c|signo]])^2} = \frac{[[= a*c - b]]}{(x [[c|signo]])^2}'
+        por_que: 'Los términos con $x$ se cancelan arriba.'
+      - texto: Evalúo.
+        formula: 'h''([[x0]]) = \frac{[[= a*c - b]]}{[[= (x0 + c)**2]]} = [[= (a*c - b) / (x0 + c)**2 | tfrac]]'
+    paso_clave: '$\frac{f''g - fg''}{g^2}$.'
+  - id: rd-exp-log
+    enunciado: 'Calculá $f''([[x0]])$ para $f(x) = [[a|coef]]x^{[[n]]} [[b|scoef]]\ln x$. (Podés escribir una fracción.)'
+    parametros:
+      a: {valores: [-2, -1, 1, 2, 3]}
+      n: {min: 2, max: 4}
+      b: {min: -6, max: 6, excluir: [0]}
+      x0: {min: 1, max: 4}
+    respuestas:
+      - {nombre: r, etiqueta: '$f''([[x0]])$', expr: a * n * x0**(n - 1) + b / x0}
+    pistas:
+      - '$(\ln x)'' = \frac{1}{x}$.'
+    solucion:
+      - texto: Derivo.
+        formula: 'f''(x) = [[= a*n|coef]]x^{[[= n - 1]]} [[b|signo]] \cdot \frac{1}{x}'
+      - texto: Evalúo.
+        formula: 'f''([[x0]]) = [[= a*n*x0**(n - 1)]] + \frac{[[b]]}{[[x0]]} = [[= a*n*x0**(n - 1) + b/x0 | tfrac]]'
+    paso_clave: 'Potencia y logaritmo, cada uno con su regla.'
+ejercicios_papel:
+  - id: rd-papel-ganancia
+    enunciado: |
+      Una empresa vende $q$ unidades a un precio que depende de cuántas vende: $p(q) = [[A]] - [[B]]q$ pesos. El ingreso es $I(q) = q \cdot p(q)$ y el costo es $C(q) = [[F]] + [[v]]q$.
+
+      1. Calculá $I''(q)$ con la regla del producto (o desarrollando).
+      2. Calculá la ganancia marginal $G''(q) = I''(q) - C''(q)$.
+      3. ¿Para qué $q$ la ganancia marginal es cero?
+
+      Escribí ese $q$.
+    parametros:
+      B: {valores: [1, 2, 4, 5]}
+      v: {valores: [10, 20, 30]}
+      q: {valores: [10, 20, 25, 40, 50]}
+      F: {valores: [500, 1000, 2000]}
+    derivados:
+      A: 2 * B * q + v
+    respuestas:
+      - {nombre: q, etiqueta: '$q$', expr: q}
+    pistas:
+      - '$I(q) = [[A]]q - [[B]]q^2$.'
+    solucion:
+      - texto: '$I''(q) = [[A]] - [[= 2*B]]q$ y $C''(q) = [[v]]$.'
+      - texto: '$G''(q) = [[= A - v]] - [[= 2*B]]q = 0 \Rightarrow q = [[q]]$.'
+    paso_clave: 'Ingreso marginal = costo marginal.'

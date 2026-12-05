@@ -1,0 +1,230 @@
+id: valor_absoluto
+titulo: Valor absoluto, distancia e intervalos
+objetivos:
+  - Interpretar $|x|$ como la distancia de $x$ al 0 y $|x - c|$ como la distancia entre $x$ y $c$.
+  - 'Escribir y leer intervalos, como $[a; b]$, $(a; b)$ y $[a; +\infty)$.'
+  - Resolver ecuaciones como $|x - c| = r$.
+  - Resolver inecuaciones como $|x - c| \le r$ y $|x - c| > r$, y escribir la solución como intervalo.
+intuicion: |
+  Un termostato mantiene la heladera a 4 °C «con un margen de 2 grados». Eso quiere decir que la temperatura $T$ puede estar entre 2 °C y 6 °C: a **distancia 2 o menos** de 4. En símbolos:
+
+  $$|T - 4| \le 2 \iff 2 \le T \le 6$$
+
+  El valor absoluto mide **distancias**, y las distancias nunca son negativas. Cada vez que leas $|x - c|$, pensá: «qué tan lejos está $x$ de $c$». Con esa idea, las ecuaciones e inecuaciones con valor absoluto se resuelven mirando la recta.
+bloques:
+  - tipo: recta
+    titulo: '$|x - c| \le r$: los puntos cerca de $c$'
+    texto: 'El tramo pintado son todos los $x$ que están a distancia $r$ o menos de $c$. Arrastrá $x$ para ver su distancia a $c$.'
+    min: -10
+    max: 10
+    parametros:
+      - {nombre: c, etiqueta: 'c (centro)', min: -6, max: 6, paso: 0.5, valor: 2}
+      - {nombre: r, etiqueta: 'r (radio)', min: 0.5, max: 5, paso: 0.5, valor: 3}
+      - {nombre: x, etiqueta: 'x', min: -10, max: 10, paso: 0.5, valor: 4}
+    segmentos:
+      - {desde: c - r, hasta: c + r, color: a}
+    puntos:
+      - {x: c, etiqueta: 'c = [[c]]', color: c, mover: false, abajo: true}
+      - {x: x, etiqueta: 'x = [[x]]', color: b}
+    distancia: {desde: c, hasta: x, etiqueta: '|x − c| = [[= abs(x - c)]]'}
+    formula: '|x - [[c]]| \le [[r]] \iff [[= c - r]] \le x \le [[= c + r]] \iff x \in [\,[[= c - r]];\ [[= c + r]]\,] \qquad |[[x]] - [[c]]| = [[= abs(x - c)]]'
+    explicacion: 'El intervalo tiene centro $c$ y se extiende $r$ para cada lado: de $c - r$ a $c + r$.'
+    consigna: 'Mové $x$ afuera del tramo pintado: la distancia supera a $r$. ¿Qué números cumplen $|x - c| > r$?'
+  - tipo: tabla
+    titulo: Intervalos
+    columnas: ['Notación', 'Desigualdad', 'En la recta', 'Se lee']
+    filas:
+      - ['$[a; b]$', '$a \le x \le b$', 'tramo con los dos extremos llenos', 'cerrado: incluye $a$ y $b$']
+      - ['$(a; b)$', '$a < x < b$', 'tramo con extremos vacíos', 'abierto: no los incluye']
+      - ['$[a; b)$', '$a \le x < b$', 'lleno en $a$, vacío en $b$', 'semiabierto']
+      - ['$[a; +\infty)$', '$x \ge a$', 'semirrecta hacia la derecha', '«desde $a$ hasta infinito»']
+      - ['$(-\infty; b)$', '$x < b$', 'semirrecta hacia la izquierda', 'el infinito siempre va con paréntesis']
+    nota: 'El símbolo $\cup$ (unión) junta dos intervalos: $(-\infty; -2) \cup (2; +\infty)$ son los números «lejos del 0».'
+  - tipo: formula
+    titulo: Las tres reglas
+    latex: '|x - \ca{c}| = \cb{r} \iff x = \ca{c} \pm \cb{r} \qquad |x - \ca{c}| \le \cb{r} \iff \ca{c} - \cb{r} \le x \le \ca{c} + \cb{r} \qquad |x - \ca{c}| > \cb{r} \iff x < \ca{c} - \cb{r} \text{ o } x > \ca{c} + \cb{r}'
+    lectura: «distancia igual a r, dos puntos; menor o igual, un intervalo; mayor, dos semirrectas».
+    partes:
+      - {simbolo: '\ca{c}', color: a, significado: 'El centro: el número del que medimos la distancia. Ojo: en $|x + 3|$ el centro es $-3$, porque $x + 3 = x - (-3)$.'}
+      - {simbolo: '\cb{r}', color: b, significado: 'La distancia. Si $r$ es negativo, $|x - c| = r$ no tiene solución (una distancia no puede ser negativa).'}
+    cuando: 'tolerancias, márgenes de error, rangos aceptables («entre 18 y 22 grados» es $|T - 20| \le 2$).'
+  - tipo: ejemplo_resuelto
+    titulo: Una ecuación y una inecuación
+    enunciado: 'Resolvé $|2x - 6| = 4$ y $|x + 1| > 3$.'
+    pasos:
+      - texto: 'En la primera, lo de adentro puede valer 4 o $-4$.'
+        formula: '2x - 6 = 4 \Rightarrow x = 5 \qquad 2x - 6 = -4 \Rightarrow x = 1'
+      - texto: 'En la segunda, el centro es $-1$ (porque $x + 1 = x - (-1)$) y la distancia tiene que ser mayor que 3.'
+        formula: 'x < -1 - 3 = -4 \quad \text{o} \quad x > -1 + 3 = 2'
+      - texto: Como intervalos.
+        formula: '(-\infty; -4) \cup (2; +\infty)'
+        por_que: 'Los extremos $-4$ y $2$ no van, porque ahí la distancia es exactamente 3 (no mayor).'
+    resultado: '$x = 1$ o $x = 5$; y $x \in (-\infty; -4) \cup (2; +\infty)$.'
+ejemplo_vida:
+  titulo: El margen del termómetro
+  texto: 'Un termómetro de cocina tiene un error de 0,5 °C. Si marca 37 °C, la temperatura real $T$ cumple:'
+  calculo: '|T - 37| \le 0{,}5 \iff T \in [36{,}5;\ 37{,}5]'
+ejemplo_empresa:
+  titulo: Tolerancia de fabricación
+  texto: 'Un tornillo debe medir 40 mm con una tolerancia de 0,2 mm. Se descartan los que cumplen:'
+  calculo: '|L - 40| > 0{,}2 \iff L < 39{,}8 \text{ o } L > 40{,}2'
+errores_comunes:
+  - error: 'Resolver $|x - 3| = 5$ y dar solo $x = 8$.'
+    correccion: 'Hay dos puntos a distancia 5 de 3: el 8 y el $-2$.'
+  - error: 'En $|x + 2| \le 1$, tomar como centro el 2.'
+    correccion: '$x + 2 = x - (-2)$: el centro es $-2$. La solución es $[-3; -1]$.'
+  - error: 'Escribir $|x| > 4$ como $-4 > x > 4$.'
+    correccion: 'Ningún número es a la vez menor que $-4$ y mayor que 4. Son dos tramos separados: $x < -4$ **o** $x > 4$.'
+  - error: 'Poner corchete en el infinito: $[3; +\infty]$.'
+    correccion: 'El infinito no es un número que se alcanza: siempre va con paréntesis.'
+resumen:
+  - '$|x - c|$ es la distancia entre $x$ y $c$; nunca es negativa.'
+  - '$|x - c| = r$ ($r > 0$): $x = c \pm r$.'
+  - '$|x - c| \le r$: intervalo $[c - r; c + r]$.'
+  - '$|x - c| > r$: $(-\infty; c - r) \cup (c + r; +\infty)$.'
+items_opcion_multiple:
+  - id: vab-01
+    pregunta: '¿Cuáles son las soluciones de $|x - 4| = 7$?'
+    opciones:
+      - {id: a, texto: '$x = 11$', por_que: 'Falta la otra: a la izquierda del 4.'}
+      - {id: b, texto: '$x = 11$ o $x = -3$'}
+      - {id: c, texto: '$x = 3$ o $x = -11$', por_que: 'El centro es 4, no $-4$.'}
+      - {id: d, texto: 'No tiene solución', por_que: '7 es positivo: hay dos puntos a esa distancia.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$4 + 7 = 11$ y $4 - 7 = -3$.'
+  - id: vab-02
+    pregunta: '¿Qué intervalo es la solución de $|x| < 3$?'
+    opciones:
+      - {id: a, texto: '$(-3; 3)$'}
+      - {id: b, texto: '$[-3; 3]$', por_que: 'La desigualdad es estricta: los extremos no van.'}
+      - {id: c, texto: '$(-\infty; 3)$', por_que: 'El $-5$ está en ese intervalo, pero $|-5| = 5 > 3$.'}
+      - {id: d, texto: '$(3; +\infty)$', por_que: 'Esos están lejos del 0, no cerca.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los números a distancia menor que 3 del 0.'
+  - id: vab-03
+    pregunta: '$|x + 5| \le 2$ es equivalente a:'
+    opciones:
+      - {id: a, texto: '$3 \le x \le 7$', por_que: 'El centro es $-5$, no 5.'}
+      - {id: b, texto: '$-7 \le x \le -3$'}
+      - {id: c, texto: '$x \le -3$', por_que: 'Falta el límite de la izquierda.'}
+      - {id: d, texto: '$-2 \le x \le 2$', por_que: 'Ese sería con centro 0.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Centro $-5$, radio 2: $[-7; -3]$.'
+  - id: vab-04
+    pregunta: '¿Cuántas soluciones tiene $|x - 1| = -2$?'
+    opciones:
+      - {id: a, texto: 'Ninguna'}
+      - {id: b, texto: 'Una', por_que: 'Una distancia no puede ser $-2$.'}
+      - {id: c, texto: 'Dos: 3 y $-1$', por_que: 'Esas cumplen $|x - 1| = 2$, no $-2$.'}
+      - {id: d, texto: 'Infinitas', por_que: 'El valor absoluto nunca da negativo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Un valor absoluto nunca es negativo.'
+  - id: vab-05
+    pregunta: '¿Cómo se escribe «$x$ mayor o igual que $-2$» como intervalo?'
+    opciones:
+      - {id: a, texto: '$(-2; +\infty)$', por_que: 'El $-2$ está incluido: va corchete.'}
+      - {id: b, texto: '$[-2; +\infty)$'}
+      - {id: c, texto: '$[-2; +\infty]$', por_que: 'El infinito va con paréntesis.'}
+      - {id: d, texto: '$(-\infty; -2]$', por_que: 'Eso es menor o igual.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Corchete donde se incluye, paréntesis en el infinito.'
+ejercicios:
+  - id: vab-ecuacion
+    enunciado: 'Resolvé $|x [[= -c | signo]]| = [[r]]$. Respondé la solución más chica y la más grande.'
+    parametros:
+      c: {min: -8, max: 8}
+      r: {min: 1, max: 9}
+    condicion: c != 0
+    respuestas:
+      - {nombre: x1, etiqueta: Solución menor, expr: c - r}
+      - {nombre: x2, etiqueta: Solución mayor, expr: c + r}
+    pistas:
+      - 'El centro es [[c]]. ¿Qué números están a distancia [[r]] de él?'
+    solucion:
+      - texto: Centro y distancia.
+        formula: '|x - ([[c]])| = [[r]]'
+      - texto: Dos puntos.
+        formula: 'x = [[c]] - [[r]] = [[= c - r]] \qquad x = [[c]] + [[r]] = [[= c + r]]'
+    paso_clave: 'Distancia $r$ al centro: dos soluciones.'
+  - id: vab-intervalo
+    enunciado: 'La solución de $|x [[= -c | signo]]| \le [[r]]$ es un intervalo $[a; b]$. ¿Cuánto valen $a$ y $b$?'
+    parametros:
+      c: {min: -6, max: 6}
+      r: {valores: [0.5, 1, 1.5, 2, 3, 4, 5]}
+    condicion: c != 0
+    respuestas:
+      - {nombre: a, etiqueta: 'a', expr: c - r}
+      - {nombre: b, etiqueta: 'b', expr: c + r}
+    pistas:
+      - 'Los números a distancia [[r]] o menos de [[c]].'
+    solucion:
+      - texto: Centro [[c]], radio [[r]].
+        formula: '[[c]] - [[r]] \le x \le [[c]] + [[r]] \iff x \in [\,[[= c - r]];\ [[= c + r]]\,]'
+    paso_clave: '$|x - c| \le r \iff x \in [c - r; c + r]$.'
+  - id: vab-lineal
+    enunciado: 'Resolvé $|[[a]]x [[b|signo]]| = [[r]]$. Respondé la solución más chica y la más grande.'
+    parametros:
+      a: {valores: [2, 3, 4, 5]}
+      b: {valores: [-9, -6, -4, -3, 2, 3, 5, 8]}
+      r: {valores: [2, 3, 4, 6, 8, 10]}
+    respuestas:
+      - {nombre: x1, etiqueta: Solución menor, expr: (-r - b) / a}
+      - {nombre: x2, etiqueta: Solución mayor, expr: (r - b) / a}
+    pistas:
+      - 'Lo de adentro vale [[r]] o $-[[r]]$. Resolvé las dos ecuaciones.'
+    solucion:
+      - texto: Primera.
+        formula: '[[a]]x [[b|signo]] = [[r]] \Rightarrow x = \frac{[[r]] [[= -b | signo]]}{[[a]]} = [[= (r - b) / a | tfrac]]'
+      - texto: Segunda.
+        formula: '[[a]]x [[b|signo]] = -[[r]] \Rightarrow x = \frac{-[[r]] [[= -b | signo]]}{[[a]]} = [[= (-r - b) / a | tfrac]]'
+    paso_clave: 'Lo de adentro puede ser $r$ o $-r$.'
+  - id: vab-cuenta
+    enunciado: '¿Cuántos números enteros cumplen $|x [[= -c | signo]]| [[= "<" if s == 0 else "\\le"]] [[r]]$?'
+    parametros:
+      c: {min: -5, max: 5}
+      r: {min: 1, max: 6}
+      s: {valores: [0, 1]}
+    respuestas:
+      - {nombre: n, etiqueta: Cantidad de enteros, expr: '2 * r - 1 if s == 0 else 2 * r + 1', formato: entero}
+    pistas:
+      - 'Escribí el intervalo y contá los enteros adentro. ¿Los extremos entran?'
+    solucion:
+      - texto: Intervalo.
+        formula: 'x \in [[= "(" if s == 0 else "["]][[= c - r]];\ [[= c + r]][[= ")" if s == 0 else "]"]]'
+      - texto: 'Enteros de [[= c - r + 1 if s == 0 else c - r]] a [[= c + r - 1 if s == 0 else c + r]]: son [[= 2 * r - 1 if s == 0 else 2 * r + 1]].'
+    paso_clave: 'Con $<$ los extremos no cuentan.'
+  - id: vab-mayor
+    enunciado: 'La solución de $|x [[= -c | signo]]| > [[r]]$ es $(-\infty; a) \cup (b; +\infty)$. ¿Cuánto valen $a$ y $b$?'
+    parametros:
+      c: {min: -5, max: 5}
+      r: {min: 1, max: 6}
+    condicion: c != 0
+    respuestas:
+      - {nombre: a, etiqueta: 'a', expr: c - r}
+      - {nombre: b, etiqueta: 'b', expr: c + r}
+    pistas:
+      - 'Los que están **lejos** del centro [[c]]: más de [[r]] a la izquierda o a la derecha.'
+    solucion:
+      - texto: Dos semirrectas.
+        formula: 'x < [[= c - r]] \quad \text{o} \quad x > [[= c + r]]'
+    paso_clave: 'Mayor que $r$: afuera del intervalo.'
+ejercicios_papel:
+  - id: vab-papel-tolerancia
+    enunciado: |
+      Una receta dice que el horno tiene que estar a 180 °C con un margen de [[m]] °C.
+
+      1. Escribí la condición con valor absoluto.
+      2. Escribila como intervalo y dibujala en la recta.
+      3. Inventá otra situación con tolerancia (peso de un paquete, horario de llegada) y escribila de las tres formas.
+
+      ¿Cuál es la temperatura máxima permitida?
+    parametros:
+      m: {valores: [5, 8, 10, 15]}
+    respuestas:
+      - {nombre: t, etiqueta: Temperatura máxima (°C), expr: 180 + m, formato: entero}
+    pistas:
+      - '$|T - 180| \le [[m]]$.'
+    solucion:
+      - texto: Condición e intervalo.
+        formula: '|T - 180| \le [[m]] \iff T \in [\,[[= 180 - m]];\ [[= 180 + m]]\,]'
+    paso_clave: 'Centro ± margen.'

@@ -1,0 +1,235 @@
+id: norma
+titulo: Norma y distancia
+objetivos:
+  - Calcular el largo (norma) de un vector con Pitágoras, en el plano y en más dimensiones.
+  - Calcular la distancia entre dos puntos.
+  - Normalizar un vector (llevarlo a largo 1 sin cambiar su dirección).
+  - Conocer la norma «Manhattan» ($L_1$) y para qué se usa en ML.
+intuicion: |
+  ¿Cuánto mide la flecha $(3;\ 4)$? Se mueve 3 en horizontal y 4 en vertical: forma un triángulo rectángulo, y su largo es la hipotenusa. Por Pitágoras, $\sqrt{3^2 + 4^2} = 5$.
+
+  Ese largo se llama **norma** y se escribe $\|u\|$. Con la norma se miden **distancias**: la distancia entre dos puntos es la norma del vector que va de uno al otro.
+
+  En Machine Learning, medir distancias es medir **qué tan distintos son dos datos**. El algoritmo de vecinos más cercanos clasifica un dato mirando los que están a menor distancia; la regularización controla la norma de los pesos de un modelo; y el error de una predicción es, muchas veces, una norma.
+bloques:
+  - tipo: formula
+    titulo: Norma (largo) de un vector
+    latex: '\|u\| = \sqrt{\ca{u_1}^2 + \cb{u_2}^2}'
+    lectura: «la norma de u es la raíz de la suma de los cuadrados de sus componentes».
+    partes:
+      - {simbolo: 'u_1', color: a, significado: 'Un cateto: lo que se mueve en horizontal.'}
+      - {simbolo: 'u_2', color: b, significado: 'El otro cateto: lo que se mueve en vertical.'}
+      - {simbolo: '\sqrt{\ \ }', significado: 'Pitágoras: la hipotenusa es la raíz de la suma de los catetos al cuadrado.'}
+    cuando: 'cada vez que necesites el tamaño de algo con varias componentes.'
+  - tipo: vectores
+    titulo: Pitágoras en vivo
+    modo: norma
+    u: [3, 4]
+    consigna: 'Probá $(3;\ 4)$, $(6;\ 8)$ y $(-3;\ 4)$. El signo no cambia el largo (se eleva al cuadrado) y duplicar el vector duplica su norma.'
+  - tipo: formula
+    titulo: En cualquier cantidad de dimensiones
+    latex: '\|u\| = \sqrt{u_1^2 + u_2^2 + \cdots + u_n^2} = \sqrt{u \cdot u}'
+    lectura: «la raíz de la suma de todos los cuadrados».
+    partes:
+      - {simbolo: 'u_1^2 + \cdots + u_n^2', significado: 'Se agregan tantos cuadrados como componentes haya. En 3D es Pitágoras dos veces.'}
+      - {simbolo: '\sqrt{u \cdot u}', significado: 'Es lo mismo que la raíz del producto punto del vector consigo mismo.'}
+    cuando: 'para vectores de datos con muchas características.'
+  - tipo: formula
+    titulo: Distancia entre dos puntos
+    latex: 'd(\ca{P}, \cb{Q}) = \|\cb{Q} - \ca{P}\| = \sqrt{(\cb{q_1} - \ca{p_1})^2 + (\cb{q_2} - \ca{p_2})^2}'
+    lectura: «la distancia es la norma de la diferencia».
+    partes:
+      - {simbolo: 'P', color: a, significado: 'Un punto.'}
+      - {simbolo: 'Q', color: b, significado: 'El otro. Da igual el orden: las diferencias se elevan al cuadrado.'}
+      - {simbolo: 'Q - P', significado: 'El vector que va de $P$ a $Q$; su largo es la distancia.'}
+    cuando: 'para comparar dos datos: cuanto más cerca, más parecidos.'
+  - tipo: vectores
+    titulo: La distancia como un vector
+    modo: norma
+    distancia: true
+    u: [-2, -1]
+    v: [3, 3]
+    texto: 'Ahora $u$ y $v$ son los puntos $P$ y $Q$. La distancia es el largo del segmento que los une.'
+    consigna: 'Mové los puntos. Fijate que los catetos del triángulo son las diferencias de coordenadas.'
+  - tipo: ejemplo_resuelto
+    titulo: Normalizar un vector
+    enunciado: 'Encontrá el vector de largo 1 que apunta igual que $u = (6;\ -8)$.'
+    pasos:
+      - texto: Calculo la norma.
+        formula: '\|u\| = \sqrt{36 + 64} = \sqrt{100} = 10'
+      - texto: 'Divido cada componente por la norma.'
+        formula: '\hat{u} = \frac{u}{\|u\|} = \left(\frac{6}{10};\ -\frac{8}{10}\right) = (0{,}6;\ -0{,}8)'
+        por_que: 'Multiplicar por $\frac{1}{10}$ achica la flecha a la décima parte sin cambiar su dirección.'
+      - texto: Verifico.
+        formula: '\sqrt{0{,}36 + 0{,}64} = 1 \checkmark'
+    resultado: '$\hat{u} = (0{,}6;\ -0{,}8)$, el **vector unitario** de $u$.'
+  - tipo: tabla
+    titulo: Otras formas de medir
+    columnas: ['Norma', 'Fórmula', 'Para $(3;\ -4)$', 'Se usa en']
+    filas:
+      - ['$L_2$ (euclídea)', '$\sqrt{\sum u_i^2}$', '5', 'distancias comunes, regularización Ridge']
+      - ['$L_1$ (Manhattan)', '$\sum |u_i|$', '7', 'regularización Lasso; caminar por cuadras']
+      - ['$L_\infty$ (máximo)', '$\max |u_i|$', '4', 'el peor caso entre componentes']
+    nota: 'Si no se aclara, «norma» es la euclídea $L_2$.'
+ejemplo_vida:
+  titulo: Cuadras en diagonal
+  texto: 'Tu casa está 3 cuadras al este y 4 al norte de la plaza. En línea recta (como un dron) la distancia es la norma $L_2$; caminando por las calles, la $L_1$.'
+  calculo: '\sqrt{3^2 + 4^2} = 5 \text{ cuadras} \qquad 3 + 4 = 7 \text{ cuadras}'
+ejemplo_empresa:
+  titulo: Clientes parecidos
+  texto: 'Dos clientes se describen con (edad; compras por mes): $(30;\ 4)$ y $(34;\ 1)$. Su distancia es'
+  calculo: '\sqrt{(34 - 30)^2 + (1 - 4)^2} = \sqrt{16 + 9} = 5'
+errores_comunes:
+  - error: 'Calcular $\sqrt{u_1^2 + u_2^2}$ como $u_1 + u_2$.'
+    correccion: 'La raíz no se distribuye en la suma: $\sqrt{9 + 16} = 5$, no $3 + 4 = 7$.'
+  - error: 'Olvidar el paréntesis al elevar componentes negativas.'
+    correccion: '$(-3)^2 = 9$. Las normas nunca son negativas.'
+  - error: 'Normalizar dividiendo solo una componente.'
+    correccion: 'Se divide **todo** el vector por su norma.'
+resumen:
+  - '$\|u\| = \sqrt{u_1^2 + \cdots + u_n^2}$ (Pitágoras).'
+  - '$d(P, Q) = \|Q - P\|$.'
+  - 'Vector unitario: $\frac{u}{\|u\|}$, de largo 1.'
+  - '$L_1 = \sum |u_i|$, $L_2$ es la euclídea.'
+items_opcion_multiple:
+  - id: no-01
+    pregunta: '¿Cuánto vale $\|(5;\ -12)\|$?'
+    opciones:
+      - {id: a, texto: '13'}
+      - {id: b, texto: '-7', por_que: 'Una norma nunca es negativa; además no se suman las componentes.'}
+      - {id: c, texto: '17', por_que: 'Eso es la norma $L_1$ ($5 + 12$).'}
+      - {id: d, texto: '$\sqrt{119}$', por_que: 'El cuadrado de $-12$ es $+144$: $25 + 144 = 169$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\sqrt{25 + 144} = \sqrt{169} = 13$.'
+  - id: no-02
+    pregunta: 'Si $\|u\| = 4$, ¿cuánto vale $\|-3u\|$?'
+    opciones:
+      - {id: a, texto: '-12', por_que: 'Las normas no son negativas: $\|ku\| = |k| \, \|u\|$.'}
+      - {id: b, texto: '12'}
+      - {id: c, texto: '1', por_que: 'No se suma el escalar: se multiplica por $|k|$.'}
+      - {id: d, texto: '36', por_que: 'Eso sería $\|u\|$ por $|k|^2$; la norma escala con $|k|$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$|-3| \cdot 4 = 12$.'
+  - id: no-03
+    pregunta: 'La distancia entre $(1;\ 2)$ y $(4;\ 6)$ es'
+    opciones:
+      - {id: a, texto: '7', por_que: 'Eso es $3 + 4$; hay que usar Pitágoras.'}
+      - {id: b, texto: '$\sqrt{65}$', por_que: 'Sumaste las coordenadas en vez de restarlas.'}
+      - {id: c, texto: '5'}
+      - {id: d, texto: '25', por_que: 'Faltó la raíz.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$\sqrt{3^2 + 4^2} = 5$.'
+  - id: no-04
+    pregunta: '¿Cuál de estos vectores es unitario?'
+    opciones:
+      - {id: a, texto: '$(1;\ 1)$', por_que: 'Su norma es $\sqrt{2} \approx 1{,}41$.'}
+      - {id: b, texto: '$(0{,}5;\ 0{,}5)$', por_que: 'Su norma es $\sqrt{0{,}5} \approx 0{,}71$.'}
+      - {id: c, texto: '$(0{,}8;\ -0{,}6)$'}
+      - {id: d, texto: '$(1;\ -1)$', por_que: 'Su norma es $\sqrt{2}$.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$\sqrt{0{,}64 + 0{,}36} = 1$.'
+ejercicios:
+  - id: no-norma
+    enunciado: 'Calculá la norma de $u = ([[a]];\ [[b]])$. (Podés redondear a 2 decimales.)'
+    parametros:
+      a: {min: -9, max: 9}
+      b: {min: -9, max: 9}
+    condicion: a != 0 or b != 0
+    respuestas:
+      - {nombre: n, etiqueta: '$\|u\|$', expr: sqrt(a**2 + b**2)}
+    pistas:
+      - 'Elevá cada componente al cuadrado, sumá y sacá la raíz.'
+    solucion:
+      - texto: Sumo los cuadrados.
+        formula: '([[a]])^2 + ([[b]])^2 = [[= a**2]] + [[= b**2]] = [[= a**2 + b**2]]'
+      - texto: Raíz.
+        formula: '\|u\| = \sqrt{[[= a**2 + b**2]]} \approx [[= sqrt(a**2 + b**2) | 2]]'
+    paso_clave: 'Pitágoras: raíz de la suma de cuadrados.'
+  - id: no-distancia
+    enunciado: '¿Cuál es la distancia entre $P = ([[p1]];\ [[p2]])$ y $Q = ([[q1]];\ [[q2]])$? (Podés redondear a 2 decimales.)'
+    parametros:
+      p1: {min: -6, max: 6}
+      p2: {min: -6, max: 6}
+      q1: {min: -6, max: 6}
+      q2: {min: -6, max: 6}
+    condicion: p1 != q1 or p2 != q2
+    respuestas:
+      - {nombre: d, etiqueta: 'Distancia', expr: sqrt((q1 - p1)**2 + (q2 - p2)**2)}
+    pistas:
+      - 'Primero el vector $Q - P$.'
+      - '$Q - P = ([[= q1 - p1]];\ [[= q2 - p2]])$. Ahora su norma.'
+    solucion:
+      - texto: Diferencia.
+        formula: 'Q - P = ([[= q1 - p1]];\ [[= q2 - p2]])'
+      - texto: Norma.
+        formula: 'd = \sqrt{[[= (q1 - p1)**2]] + [[= (q2 - p2)**2]]} = \sqrt{[[= (q1 - p1)**2 + (q2 - p2)**2]]} \approx [[= sqrt((q1 - p1)**2 + (q2 - p2)**2) | 2]]'
+    paso_clave: 'La distancia es la norma de la diferencia.'
+  - id: no-unitario
+    enunciado: 'Normalizá $u = ([[a]];\ [[b]])$: encontrá el vector de largo 1 con la misma dirección.'
+    parametros:
+      t: {valores: [0, 1, 2, 3]}
+      sa: {valores: [-1, 1]}
+      sb: {valores: [-1, 1]}
+      m: {valores: [1, 2]}
+    derivados:
+      a: m * sa * (3 if t == 0 else 5 if t == 1 else 8 if t == 2 else 7)
+      b: m * sb * (4 if t == 0 else 12 if t == 1 else 15 if t == 2 else 24)
+      n: m * (5 if t == 0 else 13 if t == 1 else 17 if t == 2 else 25)
+    respuestas:
+      - {nombre: x, etiqueta: 'Primera componente', expr: a / n}
+      - {nombre: y, etiqueta: 'Segunda componente', expr: b / n}
+    pistas:
+      - 'Calculá la norma de $u$: da un número entero.'
+      - 'Dividí cada componente por [[n]].'
+    solucion:
+      - texto: Norma.
+        formula: '\|u\| = \sqrt{[[= a**2]] + [[= b**2]]} = \sqrt{[[= n**2]]} = [[n]]'
+      - texto: Divido.
+        formula: '\hat{u} = \left([[= a / n | tfrac]];\ [[= b / n | tfrac]]\right)'
+    paso_clave: 'Dividir el vector por su norma.'
+  - id: no-l1
+    enunciado: 'El error de un modelo en tres predicciones es el vector $e = ([[a]];\ [[b]];\ [[c]])$. Calculá su norma $L_1$ (suma de valores absolutos) y su norma $L_2$. (Podés redondear a 2 decimales.)'
+    parametros:
+      a: {min: -6, max: 6}
+      b: {min: -6, max: 6}
+      c: {min: -6, max: 6}
+    condicion: a != 0 and b != 0
+    respuestas:
+      - {nombre: l1, etiqueta: '$L_1$', expr: abs(a) + abs(b) + abs(c)}
+      - {nombre: l2, etiqueta: '$L_2$', expr: sqrt(a**2 + b**2 + c**2)}
+    pistas:
+      - '$L_1$: sumá los valores absolutos.'
+      - '$L_2$: raíz de la suma de cuadrados.'
+    solucion:
+      - texto: '$L_1$.'
+        formula: '[[a|abs]] + [[b|abs]] + [[c|abs]] = [[= abs(a) + abs(b) + abs(c)]]'
+      - texto: '$L_2$.'
+        formula: '\sqrt{[[= a**2]] + [[= b**2]] + [[= c**2]]} = \sqrt{[[= a**2 + b**2 + c**2]]} \approx [[= sqrt(a**2 + b**2 + c**2) | 2]]'
+    paso_clave: '$L_1$ suma tamaños; $L_2$ usa Pitágoras.'
+ejercicios_papel:
+  - id: no-papel-vecino
+    enunciado: |
+      Un sistema clasifica clientes por su vecino más cercano. Cada cliente es (edad en décadas; compras por mes; reclamos por año).
+
+      - Cliente nuevo: $N = ([[n1]];\ [[n2]];\ [[n3]])$
+      - Cliente A (fiel): $A = (3;\ 6;\ 0)$
+      - Cliente B (se fue): $B = (5;\ 1;\ 4)$
+
+      1. Calculá $d(N, A)$ y $d(N, B)$.
+      2. ¿A cuál se parece más el cliente nuevo?
+
+      Escribí la menor de las dos distancias (2 decimales).
+    parametros:
+      n1: {min: 2, max: 6}
+      n2: {min: 0, max: 7}
+      n3: {min: 0, max: 5}
+    condicion: (n1 - 3)**2 + (n2 - 6)**2 + n3**2 != (n1 - 5)**2 + (n2 - 1)**2 + (n3 - 4)**2
+    respuestas:
+      - {nombre: d, etiqueta: Menor distancia, expr: 'sqrt(min((n1 - 3)**2 + (n2 - 6)**2 + n3**2, (n1 - 5)**2 + (n2 - 1)**2 + (n3 - 4)**2))'}
+    pistas:
+      - 'En 3D hay tres diferencias al cuadrado dentro de la raíz.'
+    solucion:
+      - texto: '$d(N, A) = \sqrt{[[= (n1 - 3)**2 + (n2 - 6)**2 + n3**2]]} \approx [[= sqrt((n1 - 3)**2 + (n2 - 6)**2 + n3**2) | 2]]$.'
+      - texto: '$d(N, B) = \sqrt{[[= (n1 - 5)**2 + (n2 - 1)**2 + (n3 - 4)**2]]} \approx [[= sqrt((n1 - 5)**2 + (n2 - 1)**2 + (n3 - 4)**2) | 2]]$.'
+      - texto: 'Se parece más al de menor distancia.'
+    paso_clave: 'Más cerca = más parecido.'

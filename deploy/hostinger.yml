@@ -1,0 +1,32 @@
+# Despliegue en el VPS de Hostinger (Docker + Traefik), con el administrador de Docker.
+#
+# La imagen se arma desde GitHub, en el commit indicado en `context` (cambiarlo
+# es lo que hace que el servidor arme la versión nueva). Las variables van en el
+# campo de entorno del proyecto, no en este archivo. Ver deploy/README.md.
+services:
+  tutor:
+    build:
+      context: https://github.com/TataInti/tutor-matematica.git#COMMIT
+    restart: unless-stopped
+    volumes:
+      - datos:/data
+    environment:
+      URL_PUBLICA: https://educa360.com.ar
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?falta GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?falta GOOGLE_CLIENT_SECRET}
+      SESION_SECRETO: ${SESION_SECRETO:?falta SESION_SECRETO}
+      CORREOS_PERMITIDOS: ${CORREOS_PERMITIDOS:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_TUTOR_MODEL: ${OPENROUTER_TUTOR_MODEL:-}
+      OPENROUTER_VISION_MODEL: ${OPENROUTER_VISION_MODEL:-}
+    mem_limit: 768m
+    cpus: "1.0"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.educa360.rule=Host(`educa360.com.ar`)
+      - traefik.http.routers.educa360.entrypoints=websecure
+      - traefik.http.routers.educa360.tls.certresolver=letsencrypt
+      - traefik.http.services.educa360.loadbalancer.server.port=8090
+
+volumes:
+  datos:

@@ -1,0 +1,281 @@
+id: optimizacion_1d
+titulo: Optimización en una variable
+objetivos:
+  - Encontrar puntos críticos igualando la derivada a cero.
+  - Decidir si un punto crítico es máximo o mínimo (con la segunda derivada o con el signo de $f'$).
+  - Encontrar máximos y mínimos en un intervalo cerrado.
+  - Entender el descenso por gradiente, el algoritmo con el que se entrenan los modelos de ML.
+intuicion: |
+  Optimizar es buscar **el mejor valor**: el precio que da más ganancia, la medida que usa menos material, los parámetros que dan **menos error**.
+
+  En la cima de una montaña o en el fondo de un valle, el terreno está **plano**: la pendiente es cero. Por eso los máximos y mínimos (de funciones suaves) se buscan donde $f'(x) = 0$. Esos puntos se llaman **críticos**.
+
+  Cuando la función es complicada y no podemos despejar $f'(x) = 0$, se usa otra estrategia: pararse en algún punto, mirar hacia dónde baja el terreno (el signo de la derivada) y dar un pasito en esa dirección. Repetir muchas veces. Eso es el **descenso por gradiente**, y así aprende prácticamente toda red neuronal.
+bloques:
+  - tipo: formula
+    titulo: Puntos críticos
+    latex: '\ca{f''(x^*) = 0}'
+    lectura: «x estrella es un punto crítico si la derivada vale cero ahí».
+    partes:
+      - {simbolo: 'x^*', significado: 'Un candidato a máximo o mínimo.'}
+      - {simbolo: 'f''(x^*) = 0', color: a, significado: 'La tangente es horizontal. **Ojo**: es necesario pero no suficiente; puede ser un punto de inflexión (como $x^3$ en 0).'}
+    cuando: 'para encontrar candidatos a óptimos.'
+  - tipo: grafico
+    titulo: Donde la tangente se pone horizontal
+    texto: 'La curva es $f(x) = x^3 - 3x$. Mové $a$ y buscá dónde la tangente queda horizontal.'
+    x: [-3, 3]
+    y: [-4, 4]
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -2.4, max: 2.4, paso: 0.1, valor: -2}
+    animar: a
+    funciones:
+      - {expr: 'x^3 - 3*x', etiqueta: 'f(x) = x³ − 3x'}
+    tangente: {funcion: 0, en: 'a'}
+    puntos:
+      - {x: '-1', y: '2', etiqueta: 'máximo local'}
+      - {x: '1', y: '-2', etiqueta: 'mínimo local'}
+    formula: 'f''([[a]]) = 3 \cdot ([[a]])^2 - 3 = [[= 3*a^2 - 3 | 2]]'
+    consigna: '$f''(x) = 3x^2 - 3 = 0$ en $x = \pm 1$. Fijate en el signo de $f''$ antes y después de cada uno: de $+$ a $-$ es máximo; de $-$ a $+$, mínimo.'
+  - tipo: formula
+    titulo: Criterio de la segunda derivada
+    latex: 'f''''(x^*) \ca{> 0} \Rightarrow \text{mínimo} \qquad f''''(x^*) \cb{< 0} \Rightarrow \text{máximo}'
+    lectura: «si la segunda derivada es positiva, es un mínimo; si es negativa, un máximo».
+    partes:
+      - {simbolo: 'f''''', significado: 'La derivada de la derivada: dice si la pendiente aumenta o disminuye (la **curvatura**).'}
+      - {simbolo: '> 0', color: a, significado: 'Curva hacia arriba, como una U (sonrisa): el punto plano es un fondo.'}
+      - {simbolo: '< 0', color: b, significado: 'Curva hacia abajo, como una ∩: el punto plano es una cima.'}
+    cuando: 'para clasificar un punto crítico rápido. Si $f''''(x^*) = 0$ no decide: mirá el signo de $f''$ alrededor.'
+  - tipo: ejemplo_resuelto
+    titulo: Clasificar los puntos críticos
+    enunciado: 'Encontrá y clasificá los puntos críticos de $f(x) = x^3 - 3x$.'
+    pasos:
+      - texto: Derivo e igualo a cero.
+        formula: 'f''(x) = 3x^2 - 3 = 0 \Rightarrow x^2 = 1 \Rightarrow x = 1 \text{ o } x = -1'
+      - texto: Segunda derivada.
+        formula: 'f''''(x) = 6x'
+      - texto: Evalúo en cada candidato.
+        formula: 'f''''(1) = 6 > 0 \Rightarrow \text{mínimo} \qquad f''''(-1) = -6 < 0 \Rightarrow \text{máximo}'
+      - texto: Calculo los valores.
+        formula: 'f(1) = -2 \qquad f(-1) = 2'
+    resultado: 'Mínimo local en $(1;\ -2)$ y máximo local en $(-1;\ 2)$.'
+  - tipo: tabla
+    titulo: Máximo y mínimo en un intervalo cerrado
+    texto: 'Si buscás el mayor y el menor valor de $f$ en $[a;\ b]$, los candidatos son tres tipos de puntos:'
+    columnas: ['Candidato', 'Por qué']
+    filas:
+      - ['Puntos críticos dentro de $(a;\ b)$', 'donde la curva se aplana']
+      - ['El extremo $a$', 'la función puede seguir bajando o subiendo hasta el borde']
+      - ['El extremo $b$', 'ídem']
+    nota: 'Evaluás $f$ en todos los candidatos y te quedás con el mayor y el menor. No hace falta clasificar.'
+  - tipo: formula
+    titulo: Descenso por gradiente
+    latex: 'x_{\text{nuevo}} = \ca{x} - \cc{\eta} \, \cb{f''(x)}'
+    lectura: «el nuevo x es el x actual menos eta por la derivada».
+    partes:
+      - {simbolo: 'x', color: a, significado: 'Dónde estás parado ahora.'}
+      - {simbolo: 'f''(x)', color: b, significado: 'La pendiente. Si es positiva, la función sube hacia la derecha: hay que ir a la izquierda (por eso el signo menos).'}
+      - {simbolo: '\eta', color: c, significado: '«Eta», la **tasa de aprendizaje**: el tamaño del paso. Muy chica: tarda mucho. Muy grande: se pasa de largo y puede diverger.'}
+    cuando: 'para minimizar funciones complicadas (el error de un modelo) paso a paso.'
+  - tipo: grafico
+    titulo: El descenso por gradiente en acción
+    texto: 'La función es $f(x) = (x - 2)^2 + 1$, con mínimo en $x = 2$. Los puntos $x_0, x_1, \ldots, x_5$ son los primeros pasos del descenso, empezando en $x_0 = a$.'
+    x: [-3, 7]
+    y: [-1, 16]
+    parametros:
+      - {nombre: a, etiqueta: 'x_0 (inicio)', min: -2, max: 6, paso: 0.5, valor: -1}
+      - {nombre: eta, etiqueta: '\eta (tasa de aprendizaje)', min: 0.05, max: 1.05, paso: 0.05, valor: 0.2}
+    animar: eta
+    funciones:
+      - {expr: '(x - 2)^2 + 1', etiqueta: 'f(x) = (x − 2)² + 1'}
+    puntos:
+      - {x: 'a', y: '(a - 2)^2 + 1', etiqueta: 'x₀'}
+      - {x: '2 + (a - 2)*(1 - 2*eta)', y: '((a - 2)*(1 - 2*eta))^2 + 1', etiqueta: 'x₁'}
+      - {x: '2 + (a - 2)*(1 - 2*eta)^2', y: '((a - 2)*(1 - 2*eta)^2)^2 + 1', etiqueta: 'x₂'}
+      - {x: '2 + (a - 2)*(1 - 2*eta)^3', y: '((a - 2)*(1 - 2*eta)^3)^2 + 1', etiqueta: 'x₃'}
+      - {x: '2 + (a - 2)*(1 - 2*eta)^4', y: '((a - 2)*(1 - 2*eta)^4)^2 + 1', etiqueta: 'x₄'}
+      - {x: '2 + (a - 2)*(1 - 2*eta)^5', y: '((a - 2)*(1 - 2*eta)^5)^2 + 1', etiqueta: 'x₅'}
+    formula: 'x_{k+1} = x_k - [[eta]] \cdot 2(x_k - 2) \qquad x_5 = [[= 2 + (a - 2)*(1 - 2*eta)^5 | 3]]'
+    consigna: 'Con $\eta = 0{,}2$ los pasos se acercan al mínimo de a poco. Probá $\eta = 0{,}5$: llega en un paso. Con $\eta = 0{,}8$ salta de un lado al otro. Con $\eta > 1$ se aleja cada vez más: ¡diverge!'
+  - tipo: ejemplo_resuelto
+    titulo: Dos pasos de descenso
+    enunciado: 'Minimizá $f(x) = x^2$ empezando en $x_0 = 4$ con $\eta = 0{,}25$. Hacé dos pasos.'
+    pasos:
+      - texto: 'La derivada es $f''(x) = 2x$.'
+      - texto: Primer paso.
+        formula: 'x_1 = 4 - 0{,}25 \cdot 8 = 2'
+      - texto: Segundo paso.
+        formula: 'x_2 = 2 - 0{,}25 \cdot 4 = 1'
+        por_que: 'Cada paso es más corto porque la pendiente se achica al acercarse al mínimo.'
+    resultado: '$x_1 = 2$, $x_2 = 1$: se acerca al mínimo $x = 0$.'
+ejemplo_vida:
+  titulo: La caja de mayor volumen
+  texto: 'De una chapa de 30 cm × 30 cm se cortan cuadrados de lado $x$ en las esquinas y se doblan los bordes. El volumen es $V(x) = x(30 - 2x)^2$. Derivando e igualando a cero se obtiene el mejor corte:'
+  calculo: 'V''(x) = (30 - 2x)(30 - 6x) = 0 \Rightarrow x = 5 \text{ cm}, \quad V = 2000 \text{ cm}^3'
+ejemplo_empresa:
+  titulo: Precio óptimo
+  texto: 'Si a un precio $p$ se venden $q = 1000 - 20p$ unidades, el ingreso es $I(p) = p(1000 - 20p)$. El ingreso máximo está donde $I''(p) = 1000 - 40p = 0$:'
+  calculo: 'p = 25 \qquad I(25) = 25 \cdot 500 = 12\,500'
+errores_comunes:
+  - error: 'Creer que todo punto con $f''(x) = 0$ es máximo o mínimo.'
+    correccion: '$x^3$ tiene $f''(0) = 0$ y no es ni máximo ni mínimo. Hay que clasificar.'
+  - error: 'Olvidar los extremos del intervalo.'
+    correccion: 'En $[a;\ b]$ el máximo puede estar en un borde, donde la derivada no vale cero.'
+  - error: 'En descenso por gradiente, sumar $\eta f''(x)$ en lugar de restarlo.'
+    correccion: 'Sumar sube la colina (eso sería maximizar). Para minimizar se **resta**.'
+  - error: 'Usar una tasa de aprendizaje muy grande.'
+    correccion: 'Los pasos se pasan del mínimo y pueden diverger. Si el error crece, achicá $\eta$.'
+resumen:
+  - 'Candidatos: $f''(x) = 0$ (y los bordes si hay intervalo).'
+  - '$f''''(x^*) > 0$: mínimo; $f''''(x^*) < 0$: máximo.'
+  - 'En $[a;\ b]$: evaluar $f$ en críticos y extremos.'
+  - 'Descenso por gradiente: $x \leftarrow x - \eta f''(x)$.'
+items_opcion_multiple:
+  - id: op-01
+    pregunta: 'Si $f''(3) = 0$ y $f''''(3) = -2$, en $x = 3$ hay'
+    opciones:
+      - {id: a, texto: 'un mínimo local', por_que: 'Segunda derivada negativa: curva hacia abajo, es una cima.'}
+      - {id: b, texto: 'un máximo local'}
+      - {id: c, texto: 'un punto donde $f$ vale 0', por_que: 'La derivada nula no dice nada del valor de $f$.'}
+      - {id: d, texto: 'no se puede saber', por_que: 'Con $f''''(3) \ne 0$ el criterio decide.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Tangente horizontal y curvatura hacia abajo.'
+  - id: op-02
+    pregunta: 'En descenso por gradiente, si $f''(x) > 0$, el próximo paso va'
+    opciones:
+      - {id: a, texto: 'hacia la derecha', por_que: 'Hacia la derecha la función sube.'}
+      - {id: b, texto: 'hacia la izquierda'}
+      - {id: c, texto: 'no se mueve', por_que: 'Solo se queda quieto si $f''(x) = 0$.'}
+      - {id: d, texto: 'depende de $\eta$', por_que: 'El tamaño depende de $\eta$, pero la dirección la da el signo de $f''$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$x - \eta f''(x)$ es menor que $x$.'
+  - id: op-03
+    pregunta: 'El máximo de $f(x) = x^2$ en $[-1;\ 3]$ es'
+    opciones:
+      - {id: a, texto: '0', por_que: 'En $x = 0$ está el mínimo.'}
+      - {id: b, texto: '1', por_que: 'Es $f(-1)$, pero $f(3)$ es mayor.'}
+      - {id: c, texto: '9'}
+      - {id: d, texto: 'no tiene', por_que: 'En un intervalo cerrado, una función continua siempre tiene máximo.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'El único crítico es 0 (mínimo); el máximo está en el borde $x = 3$.'
+  - id: op-04
+    pregunta: 'Si la tasa de aprendizaje es demasiado grande, el descenso por gradiente'
+    opciones:
+      - {id: a, texto: 'converge más rápido siempre', por_que: 'Hasta cierto punto; pasado eso, salta por encima del mínimo.'}
+      - {id: b, texto: 'puede oscilar o diverger'}
+      - {id: c, texto: 'encuentra un máximo', por_que: 'Sigue bajando en la dirección de la pendiente; el problema es el tamaño del paso.'}
+      - {id: d, texto: 'no cambia nada', por_que: '$\eta$ es el tamaño del paso: importa mucho.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Los pasos se pasan del mínimo y pueden crecer.'
+ejercicios:
+  - id: op-vertice
+    enunciado: 'Encontrá el punto crítico de $f(x) = [[a|coef]]x^2 [[b|scoef]]x [[c|signo]]$ y decí si es máximo o mínimo.'
+    parametros:
+      a: {valores: [-3, -2, -1, 1, 2, 3]}
+      xs: {min: -5, max: 5, excluir: [0]}
+      c: {min: -9, max: 9}
+    derivados:
+      b: -2 * a * xs
+      tipo: "'mínimo' if a > 0 else 'máximo'"
+      signo2: "'positiva' if a > 0 else 'negativa'"
+    respuestas:
+      - {nombre: x, etiqueta: '$x^*$', expr: xs}
+      - nombre: t
+        etiqueta: Tipo
+        expr: tipo
+        formato: opcion
+        opciones: ['mínimo', 'máximo']
+    pistas:
+      - '$f''(x) = [[= 2*a|coef]]x [[b|signo]]$. Igualala a cero.'
+      - '$f''''(x) = [[= 2*a]]$: ¿positiva o negativa?'
+    solucion:
+      - texto: Derivo e igualo a cero.
+        formula: '[[= 2*a|coef]]x [[b|signo]] = 0 \Rightarrow x^* = [[xs]]'
+      - texto: Segunda derivada.
+        formula: 'f''''(x) = [[= 2*a]]'
+      - texto: 'La segunda derivada es [[signo2]], así que es un [[tipo]].'
+    paso_clave: 'Derivada cero para encontrarlo; segunda derivada para clasificarlo.'
+  - id: op-cubica
+    enunciado: 'Encontrá los dos puntos críticos de $f(x) = x^3 - [[= 3*p**2]]x [[c|signo]]$.'
+    parametros:
+      p: {min: 1, max: 4}
+      c: {min: -9, max: 9}
+    respuestas:
+      - {nombre: x1, etiqueta: 'Un punto crítico', expr: p}
+      - {nombre: x2, etiqueta: 'El otro', expr: -p}
+    sin_orden: true
+    pistas:
+      - '$f''(x) = 3x^2 - [[= 3*p**2]]$.'
+    solucion:
+      - texto: Derivo e igualo a cero.
+        formula: '3x^2 - [[= 3*p**2]] = 0 \Rightarrow x^2 = [[= p**2]] \Rightarrow x = \pm [[p]]'
+      - texto: 'Con $f''''(x) = 6x$: en $x = [[p]]$ es mínimo y en $x = -[[p]]$ es máximo.'
+    paso_clave: 'Una cúbica puede tener dos puntos críticos.'
+  - id: op-intervalo
+    enunciado: 'Encontrá el valor mínimo y el valor máximo de $f(x) = x^2 [[= -2*m | scoef]]x$ en el intervalo $[\,[[lo]];\ [[hi]]\,]$.'
+    parametros:
+      m: {min: -3, max: 3, excluir: [0]}
+      dl: {min: 1, max: 3}
+      dh: {min: 1, max: 4}
+    derivados:
+      lo: m - dl
+      hi: m + dh
+      flo: lo**2 - 2 * m * lo
+      fhi: hi**2 - 2 * m * hi
+    condicion: dl != dh
+    respuestas:
+      - {nombre: mn, etiqueta: Mínimo, expr: -m**2}
+      - {nombre: mx, etiqueta: Máximo, expr: 'max(flo, fhi)'}
+    pistas:
+      - 'Candidatos: el punto crítico y los dos extremos.'
+      - '$f''(x) = 2x [[= -2*m | signo]] = 0$ en $x = [[m]]$.'
+    solucion:
+      - texto: Punto crítico.
+        formula: 'x = [[m]] \quad f([[m]]) = [[= -m**2]]'
+      - texto: Extremos.
+        formula: 'f([[lo]]) = [[flo]] \qquad f([[hi]]) = [[fhi]]'
+      - texto: 'El menor es [[= -m**2]] y el mayor es [[= max(flo, fhi)]].'
+    paso_clave: 'Evaluar en críticos y bordes y comparar.'
+  - id: op-descenso
+    enunciado: 'Querés minimizar $f(x) = (x [[= -m | signo]])^2$ con descenso por gradiente. Estás en $x_0 = [[x0]]$ y usás $\eta = [[eta]]$. ¿Cuánto valen $x_1$ y $x_2$?'
+    parametros:
+      m: {min: -3, max: 3}
+      x0: {min: -5, max: 6}
+      eta: {valores: [0.1, 0.25, 0.4]}
+    condicion: x0 != m
+    derivados:
+      x1: x0 - eta * 2 * (x0 - m)
+      x2: x1 - eta * 2 * (x1 - m)
+    respuestas:
+      - {nombre: x1, etiqueta: '$x_1$', expr: x1}
+      - {nombre: x2, etiqueta: '$x_2$', expr: x2}
+    pistas:
+      - '$f''(x) = 2(x [[= -m | signo]])$.'
+      - '$x_1 = [[x0]] - [[eta]] \cdot f''([[x0]])$'
+    solucion:
+      - texto: Primer paso.
+        formula: 'f''([[x0]]) = [[= 2*(x0 - m)]] \Rightarrow x_1 = [[x0]] - [[eta]] \cdot ([[= 2*(x0 - m)]]) = [[x1]]'
+      - texto: Segundo paso.
+        formula: 'f''([[x1]]) = [[= 2*(x1 - m)]] \Rightarrow x_2 = [[x1]] - [[eta]] \cdot ([[= 2*(x1 - m)]]) = [[x2]]'
+    paso_clave: '$x \leftarrow x - \eta f''(x)$.'
+ejercicios_papel:
+  - id: op-papel-corral
+    enunciado: |
+      Querés armar un corral rectangular contra una pared, usando [[L]] metros de alambre para los otros tres lados (dos lados de largo $x$, perpendiculares a la pared, y uno de largo $[[L]] - 2x$, paralelo).
+
+      1. Escribí el área $A(x)$.
+      2. Derivá e igualá a cero.
+      3. Verificá con la segunda derivada que es un máximo.
+      4. ¿Cuál es el área máxima?
+
+      Escribí el área máxima (en m²).
+    parametros:
+      L: {valores: [20, 40, 60, 80, 100, 120]}
+    respuestas:
+      - {nombre: a, etiqueta: Área máxima, expr: L**2 / 8}
+    pistas:
+      - '$A(x) = x([[L]] - 2x)$.'
+    solucion:
+      - texto: '$A(x) = [[L]]x - 2x^2$, $A''(x) = [[L]] - 4x = 0 \Rightarrow x = [[= L/4]]$.'
+      - texto: '$A''''(x) = -4 < 0$: es máximo.'
+      - texto: 'Área: $[[= L/4]] \cdot [[= L/2]] = [[= L**2/8]]$ m².'
+    paso_clave: 'Escribir lo que se optimiza en función de una sola variable.'

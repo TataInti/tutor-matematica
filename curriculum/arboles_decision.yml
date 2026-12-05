@@ -1,0 +1,409 @@
+id: arboles_decision
+titulo: Árboles de decisión
+objetivos:
+  - Leer un árbol de decisión como una serie de preguntas de sí o no sobre las variables.
+  - Medir qué tan mezclado está un grupo con la impureza de Gini y con la entropía.
+  - Elegir la mejor pregunta calculando la ganancia (cuánto baja la impureza al dividir).
+  - Entender cómo se construye el árbol de forma codiciosa, pregunta por pregunta, y cómo se usa para regresión.
+  - Controlar el sobreajuste limitando la profundidad, el tamaño de las hojas o podando.
+intuicion: |
+  Un médico de guardia decide rápido con preguntas encadenadas: «¿tiene fiebre?» Si la respuesta es sí: «¿hace más de tres días?» Si es no: «¿le duele el pecho?»… Cada respuesta lo manda por un camino distinto hasta una conclusión. Un **árbol de decisión** es exactamente eso: un diagrama de preguntas de sí o no, donde cada pregunta mira **una sola variable** y compara con un umbral («¿edad ≤ 40?»), y cada camino termina en una **hoja** con una predicción.
+
+  La gracia es que el árbol se aprende de los datos. En cada paso se busca la pregunta que mejor **separa** las clases: la que deja grupos lo más puros posible (todos sí o todos no). Para comparar preguntas hace falta medir qué tan mezclado está un grupo: eso es la **impureza**. Se elige la pregunta que más la reduce, se divide, y se repite en cada grupo nuevo.
+
+  Los árboles son fáciles de explicar y no necesitan escalar las variables. Su problema: si se los deja crecer sin freno, hacen una pregunta para cada ejemplo raro y terminan memorizando los datos. Hay que podarlos, o combinar muchos (eso viene en la unidad de ensambles).
+bloques:
+  - tipo: tabla
+    titulo: Un árbol pequeño, leído como reglas
+    columnas: ['Camino', 'Predicción', 'Ejemplos de entrenamiento en la hoja']
+    filas:
+      - ['ingreso $\le 50$ y edad $\le 30$', 'no compra', '40 (35 no, 5 sí)']
+      - ['ingreso $\le 50$ y edad $> 30$', 'compra', '25 (8 no, 17 sí)']
+      - ['ingreso $> 50$', 'compra', '35 (3 no, 32 sí)']
+    nota: 'Cada fila es una hoja. La primera pregunta (la **raíz**) es sobre el ingreso; la segunda, solo en la rama izquierda, sobre la edad. La predicción de una hoja es la clase más común entre sus ejemplos, y la proporción da una probabilidad: en la segunda hoja, $\frac{17}{25} = 0{,}68$.'
+  - tipo: formula
+    titulo: Medir la mezcla de un grupo
+    latex: '\ca{G} = 1 - \sum_{k} \cc{p_k}^2 \qquad \cb{H} = -\sum_{k} \cc{p_k} \log_2 \cc{p_k}'
+    lectura: '«la impureza de Gini es uno menos la suma de las proporciones al cuadrado; la entropía es menos la suma de cada proporción por su logaritmo en base dos».'
+    partes:
+      - {simbolo: 'G', color: a, significado: 'Impureza de **Gini**: la probabilidad de equivocarse si se elige un ejemplo al azar y se le pone una etiqueta al azar según las proporciones del grupo. Vale 0 en un grupo puro.'}
+      - {simbolo: 'H', color: b, significado: '**Entropía**: cuántos bits de sorpresa trae, en promedio, conocer la clase. Vale 0 en un grupo puro y 1 con dos clases mitad y mitad.'}
+      - {simbolo: 'p_k', color: c, significado: 'La proporción de ejemplos de la clase $k$ dentro del grupo.'}
+    cuando: 'para decidir qué pregunta separa mejor. Las dos medidas casi siempre eligen la misma pregunta; Gini es un poco más barata porque no tiene logaritmos.'
+  - tipo: grafico
+    titulo: Gini, entropía y error con dos clases
+    texto: 'Con dos clases, si $p$ es la proporción de la clase 1, la impureza de Gini es $2p(1 - p)$. Se comparan con el error de clasificación, $\min(p,\ 1 - p)$.'
+    x: [0, 1]
+    y: [0, 1.05]
+    parametros:
+      - {nombre: p, etiqueta: 'p (proporción de la clase 1)', min: 0.01, max: 0.99, paso: 0.01, valor: 0.3}
+    funciones:
+      - {expr: '2*x*(1 - x)', etiqueta: 'Gini'}
+      - {expr: '-(x*ln(x) + (1 - x)*ln(1 - x))/ln(2)', etiqueta: 'entropía'}
+      - {expr: 'min(x, 1 - x)', etiqueta: 'error de clasificación'}
+    puntos:
+      - {x: 'p', y: '2*p*(1 - p)'}
+      - {x: 'p', y: '-(p*ln(p) + (1 - p)*ln(1 - p))/ln(2)'}
+    formula: 'p = [[p|2]] \qquad G = 2 \cdot [[p|2]] \cdot [[= 1 - p|2]] = [[= 2*p*(1 - p) | 3]] \qquad H = [[= -(p*ln(p) + (1 - p)*ln(1 - p))/ln(2) | 3]]'
+    consigna: 'Las tres valen 0 en los extremos (grupo puro) y son máximas en $p = 0{,}5$. Gini y entropía son **curvas** hacia abajo (cóncavas); el error es una V con lados rectos. Esa curvatura es la que hace que Gini y entropía premien las divisiones que dejan algún grupo casi puro, aunque el error total no cambie.'
+  - tipo: formula
+    titulo: La ganancia de una pregunta
+    latex: '\Delta = \ca{I(\text{padre})} - \left( \frac{\cb{n_{\text{izq}}}}{n}\, I(\text{izq}) + \frac{\cb{n_{\text{der}}}}{n}\, I(\text{der}) \right)'
+    lectura: '«la ganancia es la impureza del grupo antes de dividir menos el promedio ponderado de las impurezas de los dos grupos que quedan».'
+    partes:
+      - {simbolo: 'I(\text{padre})', color: a, significado: 'La impureza (Gini o entropía) del grupo antes de hacer la pregunta.'}
+      - {simbolo: 'n_{\text{izq}}', color: b, significado: 'Cuántos ejemplos van a cada lado. Se pondera por tamaño: un grupo puro de 2 ejemplos vale poco.'}
+    cuando: 'en cada nodo, para cada variable y cada umbral posible (los puntos medios entre valores consecutivos), se calcula la ganancia y se elige la mayor. Con entropía, la ganancia se llama **ganancia de información**.'
+  - tipo: datos
+    titulo: Buscar el mejor corte
+    texto: 'Una sola pregunta: «¿$x \le a$?». Los puntos a la izquierda de la línea van a un grupo y los de la derecha al otro; cada grupo predice su clase mayoritaria (el color del fondo). A la derecha, la ganancia para cada umbral posible.'
+    datos:
+      grupos:
+        - {n: 40, mx: -1.1, my: -0.3, sx: 0.9, sy: 1.1, clase: 0}
+        - {n: 30, mx: 1.3, my: 0.4, sx: 0.8, sy: 1, clase: 1}
+        - {n: 12, mx: -1.4, my: 2.2, sx: 0.5, sy: 0.4, clase: 1}
+      semilla: 4
+    parametros:
+      - {nombre: a, etiqueta: 'a (umbral)', min: -3.5, max: 3.5, paso: 0.05, valor: -1.5}
+    modelo: {tipo: corte, eje: x, valor: 'a', criterio: gini}
+    panel: true
+    formula: '\text{izquierda: } [[izq_0]] \text{ azules y } [[izq_1]] \text{ naranjas} \ (G = [[imp_izq|3]]) \qquad \text{derecha: } [[der_0]] \text{ azules y } [[der_1]] \text{ naranjas} \ (G = [[imp_der|3]]) \qquad \Delta = [[imp_padre|3]] - [[imp_hijos|3]] = [[ganancia|3]]'
+    consigna: 'Mové el umbral hasta el pico del panel: ese es el mejor corte. Fijate que la ganancia es casi 0 en los extremos: separar 2 puntos del resto no ayuda. Los naranjas de arriba a la izquierda quedan del lado equivocado: ninguna recta vertical los separa. El árbol los resolvería con una **segunda** pregunta en el grupo izquierdo, sobre $y$.'
+  - tipo: ejemplo_resuelto
+    titulo: Elegir entre dos preguntas
+    enunciado: 'Un nodo tiene 10 clientes: 6 compraron y 4 no. La pregunta A deja a la izquierda 4 clientes (los 4 compraron) y a la derecha 6 (2 compraron, 4 no). La pregunta B deja dos grupos de 5, cada uno con 3 que compraron y 2 que no. ¿Cuál es mejor según Gini?'
+    pasos:
+      - texto: 'Impureza del padre.'
+        formula: 'G = 1 - 0{,}6^2 - 0{,}4^2 = 1 - 0{,}36 - 0{,}16 = 0{,}48'
+      - texto: 'Pregunta A: el grupo izquierdo es puro; el derecho tiene proporciones $\frac{2}{6}$ y $\frac{4}{6}$.'
+        formula: 'G_{\text{izq}} = 0 \qquad G_{\text{der}} = 1 - \left(\tfrac{1}{3}\right)^2 - \left(\tfrac{2}{3}\right)^2 = \tfrac{4}{9} \approx 0{,}444 \qquad \Delta_A = 0{,}48 - \tfrac{6}{10} \cdot 0{,}444 \approx 0{,}213'
+        por_que: 'El grupo puro pesa $\frac{4}{10}$ y aporta impureza 0.'
+      - texto: 'Pregunta B: los dos grupos tienen las mismas proporciones que el padre.'
+        formula: 'G_{\text{izq}} = G_{\text{der}} = 0{,}48 \qquad \Delta_B = 0{,}48 - 0{,}48 = 0'
+        por_que: 'Una pregunta que no cambia las proporciones no enseña nada.'
+    resultado: 'Se elige la pregunta A, con ganancia $\approx 0{,}213$. La B divide en dos mitades, pero no separa nada.'
+  - tipo: formula
+    titulo: Árboles de regresión
+    latex: '\hat{y}_{\text{hoja}} = \ca{\bar{y}_{\text{hoja}}} \qquad I(\text{grupo}) = \cb{\frac{1}{n} \sum_{i \in \text{grupo}} \left(y_i - \bar{y}_{\text{grupo}}\right)^2}'
+    lectura: '«cada hoja predice el promedio de sus ejemplos; la impureza de un grupo es su varianza, el error cuadrático medio alrededor de su promedio».'
+    partes:
+      - {simbolo: '\bar{y}_{\text{hoja}}', color: a, significado: 'El promedio de la variable a predecir en la hoja. Es el número que minimiza el error cuadrático del grupo.'}
+      - {simbolo: '\frac{1}{n}\sum (y_i - \bar{y})^2', color: b, significado: 'La varianza del grupo: la impureza para regresión. La ganancia es cuánto baja al dividir, con la misma fórmula ponderada.'}
+    cuando: 'para predecir números. El resultado es una función **escalonada**: constante dentro de cada región.'
+  - tipo: grafico
+    titulo: Escalones cada vez más finos
+    texto: 'Un árbol de regresión de profundidad $p$ tiene hasta $2^p$ hojas: aproxima la curva con $2^p$ escalones. Acá, para simplificar, los cortes están a distancias iguales; un árbol real elige los cortes donde más baja el error.'
+    x: [0, 6.28]
+    y: [-1.5, 1.5]
+    parametros:
+      - {nombre: pr, etiqueta: 'p (profundidad)', min: 0, max: 7, paso: 1, valor: 2}
+    funciones:
+      - {expr: 'sin(x)', etiqueta: 'la relación verdadera'}
+      - {expr: 'sin((floor(x*2^pr/(2*pi)) + 0.5)*2*pi/2^pr)', etiqueta: 'predicción del árbol'}
+    formula: 'p = [[pr]] \ \Rightarrow \ [[= 2^pr]] \text{ hojas}'
+    consigna: 'Con profundidad 0 hay una sola hoja: predice siempre lo mismo. Cada nivel más duplica las hojas y los escalones se pegan a la curva. Con datos de verdad (con ruido), demasiada profundidad deja hojas con un solo ejemplo, que copian el ruido: es el sobreajuste de los árboles.'
+  - tipo: tabla
+    titulo: Cómo frenar el crecimiento
+    columnas: ['Control', 'Qué hace', 'Efecto']
+    filas:
+      - ['Profundidad máxima', 'no más de $p$ preguntas por camino', 'el más usado; $p$ entre 3 y 10']
+      - ['Mínimo de ejemplos por hoja', 'no se divide si alguna hoja quedaría con menos de $m$ ejemplos', 'evita hojas que copian un solo dato']
+      - ['Ganancia mínima', 'no se divide si la ganancia es muy chica', 'frena preguntas inútiles']
+      - ['Poda', 'se deja crecer el árbol y después se cortan ramas que no mejoran la validación', 'suele dar mejores árboles que frenar antes']
+    nota: 'Todos son hiperparámetros: se eligen con validación. Un árbol con hojas de un solo ejemplo tiene error de entrenamiento 0 y suele generalizar mal.'
+  - tipo: codigo
+    titulo: El mejor corte de una variable, paso a paso
+    texto: 'Se prueban los puntos medios entre valores consecutivos y se calcula la ganancia de Gini de cada uno.'
+    codigo: |
+      import numpy as np
+
+      x = np.array([1, 2, 3, 4, 5, 6, 7, 8])
+      y = np.array([0, 0, 1, 0, 1, 1, 1, 1])
+
+      def gini(etiquetas):
+          p = etiquetas.mean()
+          return 1 - p**2 - (1 - p)**2
+
+      mejor = None
+      for corte in [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]:
+          izq, der = y[x <= corte], y[x > corte]
+          hijos = (len(izq) * gini(izq) + len(der) * gini(der)) / len(y)
+          ganancia = gini(y) - hijos
+          print(corte, round(ganancia, 3))
+          if mejor is None or ganancia > mejor[1]:
+              mejor = (corte, ganancia)
+      print("mejor corte:", mejor[0])
+    consigna: 'El corte $4{,}5$ gana: deja a la derecha cuatro unos (grupo puro) y a la izquierda solo un 1 entre cuatro. El corte $3{,}5$ casi no gana nada, aunque parezca razonable: deja los dos grupos mezclados.'
+  - tipo: codigo
+    titulo: Un árbol completo, desde cero
+    texto: 'La función `crecer` busca la mejor pregunta entre todas las variables y umbrales, divide los datos y se llama a sí misma en cada mitad (recursión), hasta llegar a la profundidad máxima.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(1)
+      X = rng.uniform(-3, 3, size=(300, 2))
+      # clase 1: (x1 > 0 y x2 > -1) o bien x2 > 2
+      y = ((X[:, 0] > 0) & (X[:, 1] > -1) | (X[:, 1] > 2)).astype(int)
+
+      def gini(y):
+          p = y.mean()
+          return 1 - p**2 - (1 - p)**2
+
+      def mejor_corte(X, y):
+          mejor = (0.0, None, None)
+          for j in range(X.shape[1]):
+              valores = np.unique(X[:, j])
+              for v in (valores[:-1] + valores[1:]) / 2:
+                  izq = X[:, j] <= v
+                  hijos = (izq.sum() * gini(y[izq]) + (~izq).sum() * gini(y[~izq])) / len(y)
+                  if gini(y) - hijos > mejor[0]:
+                      mejor = (gini(y) - hijos, j, v)
+          return mejor
+
+      def crecer(X, y, prof=0, max_prof=2, rama="raíz"):
+          sangria = "      " * prof
+          g, j, v = mejor_corte(X, y)
+          if prof == max_prof or j is None or len(y) < 5:
+              print(f"{sangria}{rama}: hoja → clase {int(y.mean() > 0.5)} ({len(y)} ejemplos, {y.mean():.0%} de clase 1)")
+              return
+          print(f"{sangria}{rama}: ¿x{j + 1} <= {v:.2f}?  (ganancia {g:.3f})")
+          izq = X[:, j] <= v
+          crecer(X[izq], y[izq], prof + 1, max_prof, "sí")
+          crecer(X[~izq], y[~izq], prof + 1, max_prof, "no")
+
+      crecer(X, y)
+    consigna: 'El árbol encuentra solo los umbrales de la regla verdadera: primero $x_2$ cerca de $-1$ y después $x_1$ cerca de $0$. Cambiá `max_prof=3`: aparece la pregunta sobre $x_2 \le 2$. Las preguntas siempre miran una variable a la vez, así que las fronteras son líneas horizontales y verticales.'
+ejemplo_vida:
+  titulo: El juego de las 20 preguntas
+  texto: 'En el juego de adivinar un personaje con preguntas de sí o no, conviene empezar por las que parten a los candidatos en dos mitades parejas («¿es real?», «¿está vivo?») y no por las muy específicas («¿es Messi?»). Una pregunta que casi siempre se responde «no» no enseña casi nada. Un árbol de decisión elige sus preguntas con el mismo criterio: la que más reduce la incertidumbre, medida con la entropía.'
+  calculo: '\text{pregunta pareja: } H = 1 \text{ bit} \qquad \text{pregunta con } p = 0{,}01: \ H \approx 0{,}08 \text{ bits}'
+ejemplo_empresa:
+  titulo: Aprobar créditos con reglas explicables
+  texto: 'Un banco necesita explicar por qué rechaza un crédito: la ley se lo exige. Un árbol de profundidad 4 entrenado con el historial de pagos da reglas que un analista puede leer y defender: «ingreso mensual $\le$ 3 cuotas y más de 2 atrasos en el último año → rechazo (78 % de impagos en esa hoja)». Un modelo más preciso, pero imposible de explicar, no le serviría. El banco valida la profundidad con datos de años anteriores para no sobreajustar.'
+  calculo: 'P(\text{impago} \mid \text{hoja}) = \frac{\text{impagos en la hoja}}{\text{clientes en la hoja}} = \frac{156}{200} = 0{,}78'
+errores_comunes:
+  - error: 'Dejar crecer el árbol hasta que todas las hojas sean puras.'
+    correccion: 'Tiene error de entrenamiento 0 y memoriza el ruido. Se limita la profundidad o el tamaño mínimo de las hojas, o se poda con validación.'
+  - error: 'Olvidar ponderar por el tamaño de cada grupo al calcular la ganancia.'
+    correccion: 'Un grupo puro de 2 ejemplos no compensa un grupo mezclado de 98. Las impurezas de los hijos se promedian con pesos $\frac{n_{\text{izq}}}{n}$ y $\frac{n_{\text{der}}}{n}$.'
+  - error: 'Creer que el árbol encuentra el mejor árbol posible.'
+    correccion: 'Elige la mejor pregunta **en cada paso** (es codicioso), sin mirar las siguientes. Puede perderse combinaciones que solo sirven juntas.'
+  - error: 'Estandarizar las variables antes de un árbol «por las dudas».'
+    correccion: 'No hace falta: cada pregunta compara una sola variable con un umbral, y escalar no cambia qué ejemplos quedan de cada lado.'
+  - error: 'Interpretar un árbol como la verdad sobre las causas.'
+    correccion: 'Con otra muestra el árbol puede cambiar mucho (varianza alta): la primera pregunta puede ser otra. Por eso se combinan muchos árboles.'
+resumen:
+  - 'Un árbol hace preguntas de sí o no sobre una variable por vez; cada hoja predice la clase mayoritaria (o el promedio, en regresión).'
+  - 'Impureza: Gini $1 - \sum p_k^2$ o entropía $-\sum p_k \log_2 p_k$; 0 en un grupo puro.'
+  - 'Ganancia: impureza del padre menos el promedio ponderado de la de los hijos. Se elige la pregunta con mayor ganancia.'
+  - 'Se construye de forma codiciosa y recursiva.'
+  - 'Las fronteras son escalones paralelos a los ejes.'
+  - 'Sin límites sobreajusta: se controla con profundidad máxima, tamaño mínimo de hoja o poda.'
+items_opcion_multiple:
+  - id: ar-01
+    pregunta: 'Un grupo tiene 5 ejemplos de la clase A y 5 de la clase B. ¿Cuánto vale su impureza de Gini?'
+    opciones:
+      - {id: a, texto: '0,5'}
+      - {id: b, texto: '0', por_que: 'Gini vale 0 en un grupo puro; este está mitad y mitad.'}
+      - {id: c, texto: '1', por_que: 'La entropía vale 1 en este caso; Gini vale $1 - 0{,}25 - 0{,}25$.'}
+      - {id: d, texto: '0,25', por_que: 'Falta restarle a 1 las dos proporciones al cuadrado: $1 - 0{,}5^2 - 0{,}5^2$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$G = 1 - 0{,}5^2 - 0{,}5^2 = 0{,}5$, el máximo posible con dos clases.'
+  - id: ar-02
+    pregunta: 'Una pregunta divide un nodo en dos grupos que tienen exactamente las mismas proporciones de clases que el padre. Su ganancia es'
+    opciones:
+      - {id: a, texto: '0'}
+      - {id: b, texto: 'máxima', por_que: 'No separa nada: las proporciones no cambiaron.'}
+      - {id: c, texto: 'negativa', por_que: 'La ganancia con Gini o entropía nunca es negativa: son funciones cóncavas.'}
+      - {id: d, texto: 'depende del tamaño de los grupos', por_que: 'Si los dos grupos tienen la impureza del padre, el promedio ponderado es esa misma impureza.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los hijos tienen la misma impureza que el padre; el promedio ponderado también, y la diferencia es 0.'
+  - id: ar-03
+    pregunta: '¿Por qué no hace falta estandarizar las variables para un árbol?'
+    opciones:
+      - {id: a, texto: 'Porque cada pregunta compara una sola variable con un umbral, y cambiar la escala no cambia qué ejemplos quedan de cada lado.'}
+      - {id: b, texto: 'Porque el árbol estandariza solo.', por_que: 'No lo hace; simplemente no lo necesita.'}
+      - {id: c, texto: 'Porque los árboles usan distancias.', por_que: 'Es al revés: los modelos con distancias son los que necesitan escalar.'}
+      - {id: d, texto: 'Sí hace falta.', por_que: 'Multiplicar una variable por 1000 multiplica el umbral elegido por 1000 y deja los mismos grupos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La pregunta «¿$x \le a$?» separa igual a los ejemplos que «¿$1000x \le 1000a$?».'
+  - id: ar-04
+    pregunta: 'Un árbol sin límites tiene exactitud 1 en entrenamiento y 0,71 en prueba. ¿Qué conviene hacer?'
+    opciones:
+      - {id: a, texto: 'Limitar la profundidad o exigir más ejemplos por hoja, eligiendo el valor con validación.'}
+      - {id: b, texto: 'Dejarlo crecer más.', por_que: 'Ya memoriza los datos; crecer más no puede bajar el error de prueba.'}
+      - {id: c, texto: 'Cambiar Gini por entropía.', por_que: 'Casi siempre eligen las mismas preguntas: no resuelve el sobreajuste.'}
+      - {id: d, texto: 'Estandarizar las variables.', por_que: 'No cambia nada en un árbol.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La distancia entre entrenamiento y prueba es sobreajuste. Se reduce la complejidad del árbol.'
+  - id: ar-05
+    pregunta: '¿Qué forma tienen las fronteras de decisión de un árbol con dos variables?'
+    opciones:
+      - {id: a, texto: 'Escalones formados por segmentos horizontales y verticales.'}
+      - {id: b, texto: 'Rectas con cualquier inclinación.', por_que: 'Cada pregunta mira una sola variable: corta paralelo a un eje.'}
+      - {id: c, texto: 'Curvas suaves.', por_que: 'Son tramos rectos paralelos a los ejes.'}
+      - {id: d, texto: 'Círculos alrededor de cada punto.', por_que: 'Eso se parece más a k vecinos con $k = 1$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Cada pregunta «¿$x_j \le a$?» corta el plano con una línea paralela a un eje; combinadas, dan rectángulos.'
+ejercicios:
+  - id: ar-gini
+    enunciado: 'Un nodo tiene ejemplos de dos clases: $[[a]]$ de la clase 1 y $[[b]]$ de la clase 0. Calculá su impureza de Gini y su entropía (en bits).'
+    parametros:
+      a: {min: 1, max: 12}
+      b: {min: 1, max: 12}
+    derivados:
+      n: a + b
+      p: a / (a + b)
+      q: b / (a + b)
+    respuestas:
+      - {nombre: g, etiqueta: 'Gini', expr: 1 - p**2 - q**2}
+      - {nombre: h, etiqueta: 'entropía', expr: -(p*ln(p) + q*ln(q))/ln(2)}
+    pistas:
+      - 'Las proporciones son $\frac{[[a]]}{[[n]]}$ y $\frac{[[b]]}{[[n]]}$.'
+      - '$\log_2 u = \frac{\ln u}{\ln 2}$.'
+    solucion:
+      - formula: 'G = 1 - \left(\tfrac{[[a]]}{[[n]]}\right)^2 - \left(\tfrac{[[b]]}{[[n]]}\right)^2 \approx [[= round(1 - p**2 - q**2, 4)]]'
+      - formula: 'H = -\tfrac{[[a]]}{[[n]]} \log_2 \tfrac{[[a]]}{[[n]]} - \tfrac{[[b]]}{[[n]]} \log_2 \tfrac{[[b]]}{[[n]]} \approx [[= round(-(p*ln(p) + q*ln(q))/ln(2), 4)]]'
+    paso_clave: 'Las dos medidas valen 0 en un grupo puro y son máximas con mitad y mitad.'
+  - id: ar-ganancia
+    enunciado: 'Una pregunta divide un nodo en dos. A la izquierda quedan $[[a]]$ de la clase 1 y $[[b]]$ de la clase 0; a la derecha, $[[c]]$ de la clase 1 y $[[d]]$ de la clase 0. Calculá la impureza de Gini del padre, el promedio ponderado de los hijos y la ganancia.'
+    parametros:
+      a: {min: 3, max: 8}
+      b: {min: 0, max: 3}
+      c: {min: 0, max: 3}
+      d: {min: 3, max: 8}
+    derivados:
+      ni: a + b
+      nd: c + d
+      n: a + b + c + d
+      gp: 1 - ((a + c)/n)**2 - ((b + d)/n)**2
+      gi: 1 - (a/ni)**2 - (b/ni)**2
+      gd: 1 - (c/nd)**2 - (d/nd)**2
+      gh: ni/n*gi + nd/n*gd
+    respuestas:
+      - {nombre: gp, etiqueta: 'Gini del padre', expr: gp}
+      - {nombre: gh, etiqueta: 'promedio ponderado de los hijos', expr: gh}
+      - {nombre: dg, etiqueta: 'ganancia', expr: gp - gh}
+    pistas:
+      - 'El padre tiene $[[= a + c]]$ de la clase 1 y $[[= b + d]]$ de la clase 0, en total $[[n]]$.'
+      - 'Los pesos de los hijos son $\frac{[[ni]]}{[[n]]}$ y $\frac{[[nd]]}{[[n]]}$.'
+    solucion:
+      - formula: 'G_{\text{padre}} = 1 - \left(\tfrac{[[= a + c]]}{[[n]]}\right)^2 - \left(\tfrac{[[= b + d]]}{[[n]]}\right)^2 \approx [[= round(gp, 4)]]'
+      - formula: 'G_{\text{izq}} \approx [[= round(gi, 4)]] \qquad G_{\text{der}} \approx [[= round(gd, 4)]] \qquad \tfrac{[[ni]]}{[[n]]} \cdot [[= round(gi, 4)]] + \tfrac{[[nd]]}{[[n]]} \cdot [[= round(gd, 4)]] \approx [[= round(gh, 4)]]'
+      - formula: '\Delta \approx [[= round(gp, 4)]] - [[= round(gh, 4)]] = [[= round(gp - gh, 4)]]'
+    paso_clave: 'La ganancia compara la mezcla antes y después, ponderando cada hijo por su tamaño.'
+  - id: ar-informacion
+    enunciado: 'Un nodo tiene 8 ejemplos, 4 de cada clase. Una pregunta deja a la izquierda $[[i1]]$ de la clase 1 y $[[i0]]$ de la clase 0, y el resto a la derecha. Calculá la ganancia de información (con entropía en bits).'
+    parametros:
+      i1: {valores: [1, 2, 3, 4]}
+      i0: {valores: [0, 1]}
+    derivados:
+      ni: i1 + i0
+      d1: 4 - i1
+      d0: 4 - i0
+      nd: 8 - i1 - i0
+      hi: 0 if i1*i0 == 0 else -(i1/ni*ln(i1/ni) + i0/ni*ln(i0/ni))/ln(2)
+      hd: -(d1/nd*ln(d1/nd) + d0/nd*ln(d0/nd))/ln(2) if d1*d0 > 0 else 0
+    respuestas:
+      - {nombre: ig, etiqueta: 'ganancia de información', expr: 1 - (ni/8*hi + nd/8*hd)}
+    pistas:
+      - 'El padre está mitad y mitad: su entropía es 1 bit.'
+      - 'A la derecha quedan $[[d1]]$ de la clase 1 y $[[d0]]$ de la clase 0. Un grupo puro tiene entropía 0.'
+    solucion:
+      - formula: 'H_{\text{izq}} \approx [[= round(hi, 4)]] \ (n = [[ni]]) \qquad H_{\text{der}} \approx [[= round(hd, 4)]] \ (n = [[nd]])'
+      - formula: '\Delta = 1 - \left(\tfrac{[[ni]]}{8} \cdot [[= round(hi, 4)]] + \tfrac{[[nd]]}{8} \cdot [[= round(hd, 4)]]\right) \approx [[= round(1 - (ni/8*hi + nd/8*hd), 4)]]'
+    paso_clave: 'La ganancia de información es cuántos bits de incertidumbre quita la pregunta.'
+  - id: ar-regresion
+    enunciado: 'Una hoja de un árbol de regresión tiene cinco ejemplos con $y = [[y1]], [[y2]], [[y3]], [[y4]], [[y5]]$. Una pregunta manda los dos primeros a la izquierda y los otros tres a la derecha. Calculá la predicción de cada lado y el error cuadrático medio antes y después de dividir.'
+    parametros:
+      y1: {min: 1, max: 6}
+      y2: {min: 1, max: 6}
+      y3: {min: 8, max: 14}
+      y4: {min: 8, max: 14}
+      y5: {min: 8, max: 14}
+    derivados:
+      mt: (y1 + y2 + y3 + y4 + y5)/5
+      mi: (y1 + y2)/2
+      md: (y3 + y4 + y5)/3
+      antes: ((y1 - mt)**2 + (y2 - mt)**2 + (y3 - mt)**2 + (y4 - mt)**2 + (y5 - mt)**2)/5
+      despues: ((y1 - mi)**2 + (y2 - mi)**2 + (y3 - md)**2 + (y4 - md)**2 + (y5 - md)**2)/5
+    respuestas:
+      - {nombre: mi, etiqueta: 'predicción izquierda', expr: mi}
+      - {nombre: md, etiqueta: 'predicción derecha', expr: md}
+      - {nombre: antes, etiqueta: 'ECM antes', expr: antes}
+      - {nombre: despues, etiqueta: 'ECM después', expr: despues}
+    pistas:
+      - 'Cada lado predice el promedio de sus valores. Antes de dividir, la predicción es el promedio de los cinco: $[[mt]]$.'
+      - 'El ECM después suma los cuadrados de los dos lados (cada uno respecto de su propio promedio) y divide por 5.'
+    solucion:
+      - formula: '\bar{y}_{\text{izq}} = [[mi]] \qquad \bar{y}_{\text{der}} = [[= round(md, 4)]]'
+      - formula: '\text{ECM antes} = \frac{1}{5}\sum (y_i - [[= round(mt, 4)]])^2 \approx [[= round(antes, 4)]] \qquad \text{ECM después} \approx [[= round(despues, 4)]]'
+      - texto: 'El error bajó en $[[= round(antes - despues, 4)]]$: esa es la ganancia de la pregunta para regresión.'
+    paso_clave: 'En regresión, la impureza es la varianza y la predicción de una hoja es su promedio.'
+  - id: ar-hojas
+    enunciado: 'Un árbol binario completo tiene profundidad $[[p]]$ y se entrenó con $[[n]]$ ejemplos. ¿Cuántas hojas tiene? ¿Cuántas preguntas se responden para clasificar un ejemplo? Si los ejemplos se repartieran en partes iguales, ¿cuántos quedarían en cada hoja?'
+    parametros:
+      p: {valores: [3, 5, 8, 10]}
+      n: {valores: [1024, 4096, 10000]}
+    respuestas:
+      - {nombre: h, etiqueta: 'hojas', expr: 2**p, formato: entero}
+      - {nombre: q, etiqueta: 'preguntas', expr: p, formato: entero}
+      - {nombre: m, etiqueta: 'ejemplos por hoja', expr: n / 2**p}
+    pistas:
+      - 'Cada nivel duplica la cantidad de nodos.'
+    solucion:
+      - formula: '\text{hojas} = 2^{[[p]]} = [[= 2**p]] \qquad \text{preguntas} = [[p]] \qquad \frac{[[n]]}{[[= 2**p]]} \approx [[= round(n/2**p, 4)]]'
+      - texto: 'Con profundidad 10 y unos pocos miles de ejemplos, cada hoja tendría muy pocos datos: su predicción se apoya en casi nada, y el árbol sobreajusta.'
+    paso_clave: 'Las hojas crecen como $2^p$, pero las preguntas por ejemplo solo como $p$.'
+  - id: ar-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      y = np.array([1] * [[u]] + [0] * [[z]])
+      p = y.mean()
+      print(len(y))
+      print(1 - p**2 - (1 - p)**2)
+      print(-(p * np.log2(p) + (1 - p) * np.log2(1 - p)))
+      ```
+    parametros:
+      u: {min: 1, max: 9}
+      z: {min: 1, max: 9}
+    derivados:
+      n: u + z
+      p: u / (u + z)
+    respuestas:
+      - {nombre: n, etiqueta: 'Primera línea', expr: n, formato: entero}
+      - {nombre: g, etiqueta: 'Segunda línea', expr: 1 - p**2 - (1 - p)**2}
+      - {nombre: h, etiqueta: 'Tercera línea', expr: -(p*ln(p) + (1 - p)*ln(1 - p))/ln(2)}
+    pistas:
+      - '`[1] * 3` es la lista `[1, 1, 1]`, y `+` pega listas. `y.mean()` es la proporción de unos.'
+    solucion:
+      - texto: '`y` tiene $[[u]]$ unos y $[[z]]$ ceros: $[[n]]$ elementos, y $p = \frac{[[u]]}{[[n]]}$.'
+      - formula: 'G = 1 - p^2 - (1 - p)^2 \approx [[= round(1 - p**2 - (1 - p)**2, 6)]] \qquad H \approx [[= round(-(p*ln(p) + (1 - p)*ln(1 - p))/ln(2), 6)]]'
+    paso_clave: 'Con dos clases, todo depende de la proporción $p$.'
+ejercicios_papel:
+  - id: ar-papel-maximo
+    enunciado: |
+      Un nodo tiene $K$ clases con proporciones $p_1, \ldots, p_K$ (que suman 1).
+
+      1. Mostrá que la impureza de Gini, $1 - \sum_k p_k^2$, es máxima cuando todas las proporciones son iguales. Podés usar multiplicadores de Lagrange para minimizar $\sum_k p_k^2$ con la condición $\sum_k p_k = 1$.
+      2. ¿Cuánto vale ese máximo, en función de $K$?
+      3. Con $K = [[k]]$ clases, calculá el valor máximo.
+
+      Escribí el máximo para $K = [[k]]$.
+    parametros:
+      k: {valores: [2, 3, 4, 5, 10]}
+    respuestas:
+      - {nombre: g, etiqueta: 'Gini máximo', expr: 1 - 1/k}
+    pistas:
+      - 'El lagrangiano es $\sum_k p_k^2 - \lambda\left(\sum_k p_k - 1\right)$. Derivá respecto de cada $p_k$.'
+    solucion:
+      - texto: 'Derivando: $2p_k - \lambda = 0$, así que todas las $p_k$ valen $\frac{\lambda}{2}$: son iguales. Con la condición, $p_k = \frac{1}{K}$. Como $\sum p_k^2$ es convexa, ese punto es su mínimo, y Gini es máxima.'
+      - texto: 'El máximo es $1 - K \cdot \frac{1}{K^2} = 1 - \frac{1}{K}$.'
+      - texto: 'Con $K = [[k]]$: $1 - \frac{1}{[[k]]} = [[= 1 - 1/k]]$.'
+    paso_clave: 'La mezcla máxima es el reparto parejo; con más clases, el máximo se acerca a 1.'

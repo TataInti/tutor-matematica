@@ -1,0 +1,241 @@
+id: tales_semejanza
+titulo: Teorema de Tales y semejanza
+objetivos:
+  - Usar el teorema de Tales para calcular segmentos cortados por rectas paralelas.
+  - Reconocer figuras semejantes (misma forma, distinto tamaño) y su razón de semejanza.
+  - Saber que si los lados se multiplican por $k$, el perímetro se multiplica por $k$ y el área por $k^2$.
+  - Calcular alturas que no se pueden medir usando sombras.
+intuicion: |
+  Cuenta la historia que Tales de Mileto midió la altura de una pirámide sin subirse: clavó un palo en el piso y esperó al momento en que la sombra del palo midiera lo mismo que el palo. En ese momento, la sombra de la pirámide también medía lo mismo que la pirámide.
+
+  La idea es que el palo con su sombra y la pirámide con su sombra forman dos triángulos con **la misma forma** (los rayos del sol llegan paralelos). Son **semejantes**: uno es una ampliación del otro. Y en una ampliación, todas las medidas se multiplican por el **mismo número**.
+
+  Es lo que hace una fotocopiadora al ampliar al 200 %, o el zoom del celular: cambia el tamaño, no la forma.
+bloques:
+  - tipo: geometria
+    titulo: Una ampliación (homotecia)
+    texto: 'El triángulo naranja es el azul ampliado desde el punto $O$ con razón $k$: cada punto se aleja de $O$ multiplicando su distancia por $k$.'
+    x: [-1, 13]
+    y: [-1, 9]
+    parametros:
+      - {nombre: k, etiqueta: 'razón k', min: 0.5, max: 3, paso: 0.25, valor: 2}
+    puntos:
+      - {id: O, x: '0', y: '0'}
+      - {id: A, x: '2', y: '1'}
+      - {id: B, x: '4', y: '1'}
+      - {id: C, x: '2.5', y: '2.5'}
+    figuras:
+      - {tipo: poligono, vertices: [A, B, C], color: a, lados: true}
+      - {tipo: imagen, de: [A, B, C], homotecia: {centro: O, razon: k}, color: b, guias: true, lados: true}
+    formula: '\frac{A^\prime B^\prime}{AB} = \frac{[[= round(d_ApBp, 2)]]}{[[= round(d_AB, 2)]]} = [[k]] \qquad \frac{\text{perímetro}^\prime}{\text{perímetro}} = [[= round(per_ApBpCp / per_ABC, 2)]] \qquad \frac{\text{área}^\prime}{\text{área}} = [[= round(area_ApBpCp / area_ABC, 2)]] = [[k]]^2'
+    explicacion: 'Los ángulos no cambian. Los lados y el perímetro se multiplican por $k$; el área, por $k^2$ (al duplicar, el área se cuadruplica).'
+    consigna: 'Probá $k = 2$ y $k = 3$: ¿por cuánto se multiplica el área? Con $k$ menor que 1 la figura se achica.'
+  - tipo: geometria
+    titulo: Teorema de Tales
+    texto: 'Dos rectas que salen de $O$ son cortadas por dos rectas **paralelas** (las verticales). Los segmentos que quedan son proporcionales.'
+    x: [-0.5, 11]
+    y: [-6.5, 4]
+    cuadricula: false
+    parametros:
+      - {nombre: p, etiqueta: 'primera paralela', min: 1, max: 6, paso: 0.5, valor: 4}
+      - {nombre: q, etiqueta: 'segunda paralela', min: 6.5, max: 10, paso: 0.5, valor: 9}
+      - {nombre: m, etiqueta: 'abertura', min: -0.9, max: -0.2, paso: 0.05, valor: -0.6}
+    puntos:
+      - {id: O, x: '0', y: '0'}
+      - {id: A, x: p, y: '0.35*p'}
+      - {id: C, x: q, y: '0.35*q'}
+      - {id: B, x: p, y: 'm*p'}
+      - {id: D, x: q, y: 'm*q'}
+    figuras:
+      - {tipo: semirrecta, desde: O, hacia: C}
+      - {tipo: semirrecta, desde: O, hacia: D}
+      - {tipo: segmento, de: A, a: B, color: c, medida: true}
+      - {tipo: segmento, de: C, a: D, color: c, medida: true}
+      - {tipo: segmento, de: O, a: A, color: a, medida: true}
+      - {tipo: segmento, de: O, a: B, color: b, medida: true}
+    formula: '\frac{\ca{OA}}{OC} = \frac{[[= round(d_OA, 2)]]}{[[= round(d_OC, 2)]]} \approx [[= round(d_OA / d_OC, 3)]] \qquad \frac{\cb{OB}}{OD} = \frac{[[= round(d_OB, 2)]]}{[[= round(d_OD, 2)]]} \approx [[= round(d_OB / d_OD, 3)]] \qquad \frac{\cc{AB}}{CD} \approx [[= round(d_AB / d_CD, 3)]]'
+    explicacion: 'Las tres razones son iguales a $\frac{p}{q} = [[= round(p / q, 3)]]$: los triángulos $OAB$ y $OCD$ son semejantes.'
+    consigna: 'Mové las paralelas y la abertura: las razones cambian, pero siempre coinciden entre sí.'
+  - tipo: formula
+    titulo: Razón de semejanza
+    latex: '\frac{\cb{a^\prime}}{\ca{a}} = \frac{\cb{b^\prime}}{\ca{b}} = \frac{\cb{c^\prime}}{\ca{c}} = \cc{k}'
+    lectura: «cada lado nuevo dividido su lado correspondiente da siempre k».
+    partes:
+      - {simbolo: '\ca{a}, \ca{b}, \ca{c}', color: a, significado: 'Los lados de la figura original.'}
+      - {simbolo: '\cb{a^\prime}, \cb{b^\prime}, \cb{c^\prime}', color: b, significado: 'Los lados **correspondientes** de la figura semejante (los que están en el mismo lugar).'}
+      - {simbolo: '\cc{k}', color: c, significado: 'La razón de semejanza. Si $k > 1$ es una ampliación; si $k < 1$, una reducción. Perímetro $\times k$, área $\times k^2$.'}
+    cuando: 'Dos triángulos son semejantes si tienen **dos ángulos iguales** (el tercero también lo es), o los tres lados proporcionales.'
+  - tipo: ejemplo_resuelto
+    titulo: La altura del árbol
+    enunciado: 'Un palo de 1,5 m da una sombra de 2 m. A la misma hora, la sombra de un árbol mide 12 m. ¿Cuánto mide el árbol?'
+    pasos:
+      - texto: 'Los rayos del sol son paralelos, así que el triángulo palo-sombra y el triángulo árbol-sombra son semejantes (tienen un ángulo recto y el mismo ángulo de inclinación del sol).'
+      - texto: Razón de semejanza con las sombras.
+        formula: 'k = \frac{12}{2} = 6'
+      - texto: El árbol es 6 veces el palo.
+        formula: 'h = 6 \cdot 1{,}5 = 9 \text{ m}'
+        por_que: 'Con proporciones: $\frac{h}{12} = \frac{1{,}5}{2}$.'
+    resultado: 'El árbol mide 9 m.'
+ejemplo_vida:
+  titulo: La foto ampliada
+  texto: 'Una foto de 10 cm × 15 cm se amplía a 20 cm × 30 cm. La razón es 2, así que el papel necesario es 4 veces más:'
+  calculo: '10 \cdot 15 = 150 \text{ cm}^2 \qquad 20 \cdot 30 = 600 \text{ cm}^2 = 4 \cdot 150'
+ejemplo_empresa:
+  titulo: Maquetas a escala
+  texto: 'Un estudio de arquitectura hace una maqueta a escala 1 : 100 de una casa de 200 m² de planta. La razón es $\frac{1}{100}$, así que la planta de la maqueta es:'
+  calculo: '200 \cdot \left(\frac{1}{100}\right)^2 = 0{,}02 \text{ m}^2 = 200 \text{ cm}^2'
+errores_comunes:
+  - error: 'Creer que si los lados se duplican, el área también se duplica.'
+    correccion: 'El área se multiplica por $k^2$: al duplicar los lados, el área se multiplica por 4.'
+  - error: 'Comparar lados que no se corresponden (el más corto de uno con el más largo del otro).'
+    correccion: 'Ordená los lados de cada figura de menor a mayor y compará en ese orden.'
+  - error: 'Usar Tales cuando las rectas que cortan no son paralelas.'
+    correccion: 'La proporcionalidad solo está garantizada con paralelas.'
+resumen:
+  - 'Semejantes: misma forma (ángulos iguales), lados proporcionales con razón $k$.'
+  - 'Perímetro $\times k$; área $\times k^2$.'
+  - 'Tales: paralelas que cortan a dos rectas determinan segmentos proporcionales.'
+  - 'Dos triángulos con dos ángulos iguales son semejantes (por eso funcionan las sombras).'
+items_opcion_multiple:
+  - id: ts-01
+    pregunta: 'Un triángulo tiene lados 3, 4 y 5. Otro semejante tiene el lado más corto de 9. ¿Cuánto mide su lado más largo?'
+    opciones:
+      - {id: a, texto: '11', por_que: 'Sumaste 6 a cada lado. En la semejanza se multiplica.'}
+      - {id: b, texto: '15'}
+      - {id: c, texto: '12', por_que: 'Ese es el lado mediano ($4 \cdot 3$).'}
+      - {id: d, texto: '45', por_que: 'Multiplicaste por 9 en vez de por 3.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$k = \frac{9}{3} = 3$, y $5 \cdot 3 = 15$.'
+  - id: ts-02
+    pregunta: 'Si una figura se amplía con razón 3, su área se multiplica por:'
+    opciones:
+      - {id: a, texto: '3', por_que: 'Eso pasa con el perímetro.'}
+      - {id: b, texto: '6', por_que: 'No es el doble de la razón.'}
+      - {id: c, texto: '9'}
+      - {id: d, texto: '27', por_que: 'Eso le pasaría a un volumen ($3^3$).'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'El área se multiplica por $k^2 = 9$.'
+  - id: ts-03
+    pregunta: '¿Cuáles de estos triángulos son siempre semejantes?'
+    opciones:
+      - {id: a, texto: 'Dos triángulos rectángulos cualesquiera', por_que: 'Comparten el ángulo recto, pero los otros pueden ser distintos.'}
+      - {id: b, texto: 'Dos triángulos equiláteros'}
+      - {id: c, texto: 'Dos triángulos isósceles cualesquiera', por_que: 'El ángulo desigual puede cambiar.'}
+      - {id: d, texto: 'Dos triángulos con el mismo perímetro', por_que: 'El perímetro no fija la forma.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Todos tienen ángulos de 60°: con dos ángulos iguales alcanza.'
+  - id: ts-04
+    pregunta: 'Un poste de 2 m da una sombra de 3 m. A la misma hora, un edificio da una sombra de 30 m. ¿Cuánto mide el edificio?'
+    opciones:
+      - {id: a, texto: '45 m', por_que: 'Invertiste la proporción: el edificio es más bajo que su sombra, como el poste.'}
+      - {id: b, texto: '20 m'}
+      - {id: c, texto: '29 m', por_que: 'Restaste en vez de usar la razón.'}
+      - {id: d, texto: '60 m', por_que: 'Multiplicaste 30 por 2 sin dividir por 3.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$k = \frac{30}{3} = 10$; $2 \cdot 10 = 20$ m.'
+  - id: ts-05
+    pregunta: 'En un mapa a escala 1 : 1000, un terreno ocupa 6 cm². ¿Cuál es su área real?'
+    opciones:
+      - {id: a, texto: '6000 cm²', por_que: 'El área se multiplica por $1000^2$, no por 1000.'}
+      - {id: b, texto: '600 m²'}
+      - {id: c, texto: '60 m²', por_que: 'Revisá el paso: $6\,000\,000 \text{ cm}^2 = 600 \text{ m}^2$.'}
+      - {id: d, texto: '6 km²', por_que: 'Es mucho menos.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$6 \cdot 1000^2 = 6\,000\,000 \text{ cm}^2 = 600 \text{ m}^2$.'
+ejercicios:
+  - id: ts-sombra
+    enunciado: 'Un palo de [[p]] m da una sombra de [[s]] m. A la misma hora, la sombra de una torre mide [[S]] m. ¿Cuánto mide la torre?'
+    parametros:
+      p: {valores: [1, 1.2, 1.5, 2]}
+      s: {valores: [0.8, 1, 1.5, 2, 2.5, 3]}
+      m: {valores: [5, 8, 10, 12, 15, 20]}
+    derivados:
+      S: s * m
+    respuestas:
+      - {nombre: h, etiqueta: Altura (m), expr: p * m}
+    pistas:
+      - '¿Cuántas veces más larga es la sombra de la torre que la del palo?'
+    solucion:
+      - texto: Razón de semejanza.
+        formula: 'k = \frac{[[S]]}{[[s]]} = [[m]]'
+      - texto: La torre mide [[m]] veces el palo.
+        formula: '[[m]] \cdot [[p]] = [[= m * p]] \text{ m}'
+    paso_clave: 'Triángulos semejantes: misma razón para alturas y sombras.'
+  - id: ts-lado
+    enunciado: 'Un triángulo tiene lados [[a]] cm, [[b]] cm y [[c]] cm. Un triángulo semejante tiene el lado más corto de [[a2]] cm. ¿Cuánto miden sus otros dos lados?'
+    parametros:
+      a: {valores: [2, 3, 4, 5]}
+      kb: {valores: [1.25, 1.5, 2]}
+      kc: {valores: [1.75, 2, 2.5]}
+      k: {valores: [1.5, 2, 2.5, 3, 4]}
+    condicion: kc > kb and kc < 1 + kb
+    derivados:
+      b: a * kb
+      c: a * kc
+      a2: a * k
+    respuestas:
+      - {nombre: b2, etiqueta: 'Lado mediano (cm)', expr: b * k}
+      - {nombre: c2, etiqueta: 'Lado más largo (cm)', expr: c * k}
+    pistas:
+      - 'La razón es $\frac{[[a2]]}{[[a]]}$.'
+    solucion:
+      - texto: Razón de semejanza.
+        formula: 'k = \frac{[[a2]]}{[[a]]} = [[k]]'
+      - texto: Multiplico los otros lados.
+        formula: '[[b]] \cdot [[k]] = [[= b*k]] \qquad [[c]] \cdot [[k]] = [[= c*k]]'
+    paso_clave: 'Todos los lados se multiplican por el mismo $k$.'
+  - id: ts-tales
+    enunciado: 'Dos rectas que salen de un punto $O$ son cortadas por dos paralelas. Sobre una recta, $OA = [[a]]$ cm y $OC = [[c]]$ cm. Sobre la otra, $OB = [[b]]$ cm. ¿Cuánto mide $OD$?'
+    parametros:
+      a: {valores: [2, 3, 4, 5, 6]}
+      b: {valores: [3, 4, 5, 6, 8, 9]}
+      k: {valores: [1.5, 2, 2.5, 3]}
+    derivados:
+      c: a * k
+    respuestas:
+      - {nombre: d, etiqueta: 'OD (cm)', expr: b * k}
+    pistas:
+      - 'Tales: $\frac{OA}{OC} = \frac{OB}{OD}$.'
+    solucion:
+      - texto: Planteo la proporción.
+        formula: '\frac{[[a]]}{[[c]]} = \frac{[[b]]}{OD}'
+      - texto: Despejo.
+        formula: 'OD = \frac{[[b]] \cdot [[c]]}{[[a]]} = [[= b*k]] \text{ cm}'
+    paso_clave: 'Las paralelas cortan segmentos proporcionales.'
+  - id: ts-area
+    enunciado: 'Una figura tiene un área de [[A]] cm². Se [[= "amplía" if k > 1 else "reduce"]] con razón [[k]]. ¿Cuál es el área de la nueva figura? ¿Y por cuánto se multiplica el perímetro?'
+    parametros:
+      A: {valores: [12, 20, 36, 48, 50, 80]}
+      k: {valores: [0.5, 2, 3, 4, 1.5]}
+    respuestas:
+      - {nombre: area, etiqueta: 'Área nueva (cm²)', expr: A * k ** 2}
+      - {nombre: per, etiqueta: 'El perímetro se multiplica por', expr: k}
+    pistas:
+      - 'El área se multiplica por $k^2$.'
+    solucion:
+      - texto: Área.
+        formula: '[[A]] \cdot [[k]]^2 = [[A]] \cdot [[= k**2]] = [[= A * k**2]] \text{ cm}^2'
+      - texto: 'El perímetro, que es una longitud, se multiplica por $k = [[k]]$.'
+    paso_clave: 'Longitudes $\times k$, áreas $\times k^2$.'
+ejercicios_papel:
+  - id: ts-papel-sombras
+    enunciado: |
+      Un día de sol, salí con una cinta métrica:
+
+      1. Medí tu altura y la largura de tu sombra.
+      2. Medí la sombra de un árbol, un poste o la casa.
+      3. Hacé un dibujo con los dos triángulos semejantes y calculá la altura.
+
+      Para practicar: si medís [[h]] m y tu sombra mide [[s]] m, ¿cuánto mide un poste cuya sombra es de [[S]] m?
+    parametros:
+      h: {valores: [1.4, 1.5, 1.6]}
+      s: {valores: [1, 2]}
+      S: {valores: [4, 5, 6, 8]}
+    respuestas:
+      - {nombre: r, etiqueta: Altura del poste (m), expr: h * S / s}
+    pistas:
+      - 'Razón: sombra del poste dividido tu sombra.'
+    solucion:
+      - texto: Razón y altura.
+        formula: 'k = \frac{[[S]]}{[[s]]} = [[= S/s]] \qquad [[h]] \cdot [[= S/s]] = [[= h*S/s]] \text{ m}'
+    paso_clave: 'Medir lo fácil para calcular lo difícil.'

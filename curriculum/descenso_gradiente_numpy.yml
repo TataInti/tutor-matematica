@@ -1,0 +1,383 @@
+id: descenso_gradiente_numpy
+titulo: Implementar descenso por gradiente con NumPy
+objetivos:
+  - Traducir la pérdida, el gradiente y la regla de actualización a NumPy, sin bucles sobre los datos.
+  - Controlar las formas de cada paso y detectar el error silencioso de `(n,)` contra `(n, 1)`.
+  - Guardar el historial de la pérdida y cortar el bucle con un criterio de convergencia.
+  - Verificar un gradiente con diferencias finitas.
+intuicion: |
+  Ya sabés lo que hace el descenso por gradiente en el papel. Ahora lo vas a escribir de punta a punta, como se hace en cualquier biblioteca de machine learning. Son cuatro piezas:
+
+  1. una función que calcula la **pérdida** (cuánto se equivoca el modelo),
+  2. una función que calcula el **gradiente** de la pérdida,
+  3. un **bucle** que repite $\mathbf{w} \leftarrow \mathbf{w} - \eta\,\nabla L$,
+  4. un **criterio para parar** y un registro de cómo fue bajando la pérdida.
+
+  La clave para que sea rápido es no recorrer los datos uno por uno: con `X @ w` NumPy calcula las predicciones de **todos** los ejemplos a la vez, y con `X.T @ residuos` suma las contribuciones de todos al gradiente. El único bucle que queda es el de los pasos. Y la clave para que sea correcto es vigilar las **formas** y comprobar el gradiente con una cuenta independiente.
+bloques:
+  - tipo: tabla
+    titulo: De la fórmula al código
+    texto: '$X$ tiene una fila por ejemplo ($n$ filas) y una columna por característica ($d$ columnas).'
+    columnas: ['Matemática', 'NumPy', 'Forma']
+    filas:
+      - ['$\hat{\mathbf{y}} = X\mathbf{w}$', '`X @ w`', '`(n,)`']
+      - ['$\mathbf{r} = \hat{\mathbf{y}} - \mathbf{y}$', '`X @ w - y`', '`(n,)`']
+      - ['$L = \frac{1}{n}\sum r_i^2$', '`np.mean(r ** 2)`', 'un número']
+      - ['$\nabla L = \frac{2}{n}X^T\mathbf{r}$', '`2 / n * X.T @ r`', '`(d,)`']
+      - ['$\mathbf{w} \leftarrow \mathbf{w} - \eta\nabla L$', '`w = w - eta * g`', '`(d,)`']
+      - ['$\|\nabla L\|$', '`np.linalg.norm(g)`', 'un número']
+  - tipo: formula
+    titulo: El gradiente del error cuadrático medio, con formas
+    latex: '\nabla L(\mathbf{w}) = \frac{2}{n}\,\underbrace{\ca{X^T}}_{d \times n}\,\underbrace{\cb{(X\mathbf{w} - \mathbf{y})}}_{n}'
+    lectura: '«el gradiente es dos sobre n por la traspuesta de X por el vector de residuos».'
+    partes:
+      - {simbolo: 'X^T', color: a, significado: 'Cada fila de $X^T$ es una columna de $X$: una característica en todos los ejemplos.'}
+      - {simbolo: 'X\mathbf{w} - \mathbf{y}', color: b, significado: 'Los residuos: cuánto se equivoca el modelo en cada ejemplo.'}
+    cuando: 'para cualquier regresión lineal. La componente $j$ del gradiente es $\frac{2}{n}\sum_i x_{ij}\,r_i$: la característica $j$ «vota» con el error de cada ejemplo. Si agregás una columna de unos a $X$, el $w$ de esa columna hace de ordenada al origen.'
+  - tipo: ejemplo_resuelto
+    titulo: Un paso a mano, con formas
+    enunciado: 'Con $X = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}$, $\mathbf{y} = (1;\ 3)$, $\mathbf{w} = (0;\ 0)$ y $\eta = 0{,}1$, hacé lo que haría el código en un paso.'
+    pasos:
+      - texto: '`r = X @ w - y`: con $\mathbf{w} = \mathbf{0}$ las predicciones son 0.'
+        formula: '\mathbf{r} = (0 - 1;\ 0 - 3) = (-1;\ -3) \qquad \text{forma } (2,)'
+      - texto: '`X.T @ r`: cada columna de $X$ por los residuos.'
+        formula: 'X^T\mathbf{r} = \begin{pmatrix} 1 \cdot (-1) + 1 \cdot (-3) \\ 1 \cdot (-1) + 2 \cdot (-3) \end{pmatrix} = \begin{pmatrix} -4 \\ -7 \end{pmatrix}'
+      - texto: '`g = 2 / n * X.T @ r` con $n = 2$.'
+        formula: '\mathbf{g} = \frac{2}{2}\,(-4;\ -7) = (-4;\ -7)'
+      - texto: '`w = w - eta * g`.'
+        formula: '\mathbf{w} = (0;\ 0) - 0{,}1 \cdot (-4;\ -7) = (0{,}4;\ 0{,}7)'
+        por_que: 'Los dos residuos son negativos (el modelo predice de menos), así que los dos pesos suben. El segundo sube más porque su característica es más grande en el ejemplo con más error.'
+  - tipo: codigo
+    titulo: El descenso completo, con historial
+    texto: 'Datos con la característica ya estandarizada, una columna de unos para la ordenada, y 20 pasos. Guardamos la pérdida de cada paso en una lista.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      n = 100
+      x = rng.normal(0, 1, n)
+      y = 4 * x - 2 + rng.normal(0, 0.5, n)
+      X = np.column_stack([np.ones(n), x])     # forma (100, 2)
+
+      def perdida(w):
+          return np.mean((X @ w - y) ** 2)
+
+      def gradiente(w):
+          return 2 / n * X.T @ (X @ w - y)
+
+      w = np.zeros(2)
+      eta = 0.2
+      historial = []
+      for paso in range(20):
+          historial.append(perdida(w))
+          w = w - eta * gradiente(w)
+
+      print("w =", w.round(3))
+      print("pérdida: primeros pasos", np.round(historial[:4], 2), "último", round(historial[-1], 4))
+    consigna: 'La pérdida baja muy rápido al principio y después se aplana cerca de $0{,}25$ (la varianza del ruido, $0{,}5^2$). Los pesos llegan cerca de $(-2;\ 4)$, los que usamos para generar los datos.'
+  - tipo: codigo
+    titulo: Parar cuando el gradiente es casi cero
+    texto: 'En vez de un número fijo de pasos, repetimos mientras la norma del gradiente sea mayor que una tolerancia, con un tope por si diverge.'
+    codigo: |
+      import numpy as np
+
+      X = np.array([[1.0, -1.0], [1.0, 0.0], [1.0, 1.0], [1.0, 2.0]])
+      y = np.array([0.0, 1.0, 2.5, 3.5])
+      n = len(y)
+
+      w = np.zeros(2)
+      eta, tolerancia = 0.2, 1e-6
+      pasos = 0
+      g = 2 / n * X.T @ (X @ w - y)
+      while np.linalg.norm(g) > tolerancia and pasos < 200:
+          w = w - eta * g
+          g = 2 / n * X.T @ (X @ w - y)
+          pasos += 1
+
+      print("pasos:", pasos)
+      print("w:", w.round(4))
+      print("exacta:", np.linalg.lstsq(X, y, rcond=None)[0].round(4))
+    consigna: 'Hizo falta una cantidad moderada de pasos para llegar a la tolerancia, y el resultado coincide con la solución exacta de mínimos cuadrados. Probá `eta = 0.6`: no converge y el tope de 200 pasos evita un bucle infinito.'
+  - tipo: codigo
+    titulo: El error silencioso de las formas
+    texto: 'Si `y` tiene forma `(n, 1)` (una columna) y `X @ w` tiene forma `(n,)`, la resta **no da error**: NumPy «expande» las dos y arma una matriz de $n \times n$.'
+    codigo: |
+      import numpy as np
+
+      X = np.ones((4, 2))
+      w = np.zeros(2)
+      y = np.array([[1.0], [2.0], [3.0], [4.0]])    # forma (4, 1)
+
+      r = X @ w - y
+      print("X @ w:", (X @ w).shape, " y:", y.shape, " r:", r.shape)
+
+      y = y.ravel()                                 # forma (4,)
+      r = X @ w - y
+      print("arreglado:", r.shape)
+    consigna: 'Con `y` como columna, `r` queda de $4 \times 4$ y el gradiente sale mal, sin ningún aviso. Por eso conviene imprimir las formas al armar el código, o usar `y.ravel()` (o `y.reshape(-1)`) para dejar los vectores con forma `(n,)`.'
+  - tipo: codigo
+    titulo: Verificar el gradiente con diferencias finitas
+    texto: 'Cada componente del gradiente es una derivada parcial, y se puede aproximar con $\frac{L(\mathbf{w} + h\,\mathbf{e}_j) - L(\mathbf{w} - h\,\mathbf{e}_j)}{2h}$. Si coincide con nuestra fórmula, el código del gradiente está bien.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(1)
+      X = rng.normal(0, 1, (30, 3))
+      y = rng.normal(0, 1, 30)
+      n = len(y)
+
+      def perdida(w):
+          return np.mean((X @ w - y) ** 2)
+
+      def gradiente(w):
+          return 2 / n * X.T @ (X @ w - y)
+
+      w = np.array([0.5, -1.0, 2.0])
+      h = 1e-5
+      E = np.eye(3)                     # las filas son e_0, e_1, e_2
+      numerico = np.array([(perdida(w + h * e) - perdida(w - h * e)) / (2 * h) for e in E])
+      print("fórmula: ", gradiente(w).round(6))
+      print("numérico:", numerico.round(6))
+      print("iguales:", np.allclose(gradiente(w), numerico))
+    consigna: 'Coinciden hasta el sexto decimal. Probá cambiar el `2 / n` por `1 / n` en `gradiente`: la verificación da `False`. Esta prueba se usa siempre antes de confiar en un gradiente escrito a mano.'
+ejemplo_vida:
+  titulo: Una receta que se ajusta sola
+  texto: 'Es como ajustar una receta de pan probando: cada horneada medís cuánto te alejaste del pan ideal (la pérdida), mirás qué ingrediente tuvo la culpa (el gradiente) y corregís un poco (el paso). Anotar el resultado de cada horneada (el historial) te dice si vas mejorando o si estás corrigiendo de más.'
+  calculo: '\texttt{receta -= eta * culpa}'
+ejemplo_empresa:
+  titulo: El bucle de entrenamiento de cualquier biblioteca
+  texto: 'PyTorch, TensorFlow o scikit-learn hacen exactamente esto por dentro: calcular la pérdida, calcular el gradiente (en las redes, automáticamente), actualizar los pesos y registrar la pérdida. Saber escribirlo a mano te permite entender sus parámetros (`lr`, `max_iter`, `tol`) y diagnosticar cuando algo no anda.'
+  calculo: '\texttt{eta0} \to \eta \qquad \texttt{tol} \to \text{tolerancia}'
+errores_comunes:
+  - error: 'Recorrer los datos con un `for` para calcular el gradiente.'
+    correccion: '`X.T @ (X @ w - y)` hace la suma de todos los ejemplos en una sola operación, cientos de veces más rápido.'
+  - error: 'Mezclar vectores `(n,)` con columnas `(n, 1)`.'
+    correccion: 'La resta se expande a una matriz $n \times n$ sin avisar. Imprimí las formas o usá `.ravel()`.'
+  - error: 'Escribir un `while` sin tope de pasos.'
+    correccion: 'Si el método diverge, la norma del gradiente nunca baja de la tolerancia y el programa no termina. Siempre agregá `and pasos < maximo`.'
+  - error: 'Confiar en un gradiente escrito a mano sin verificarlo.'
+    correccion: 'Comparalo con diferencias finitas en un punto al azar usando `np.allclose`.'
+resumen:
+  - 'Pérdida: `np.mean((X @ w - y) ** 2)`; gradiente: `2 / n * X.T @ (X @ w - y)`.'
+  - 'El único bucle es el de los pasos; los datos se procesan con operaciones de matrices.'
+  - 'Guardá el historial de la pérdida para ver si baja, se estanca o diverge.'
+  - 'Pará cuando `np.linalg.norm(g)` sea chica, con un tope de pasos.'
+  - 'Verificá el gradiente con diferencias finitas centradas.'
+items_opcion_multiple:
+  - id: gn-01
+    pregunta: 'Si `X` tiene forma `(500, 8)`, ¿qué forma tiene `X.T @ (X @ w - y)`?'
+    opciones:
+      - {id: a, texto: '`(8,)`'}
+      - {id: b, texto: '`(500,)`', por_que: 'Esa es la forma de los residuos `X @ w - y`. Después se multiplica por `X.T`, de $8 \times 500$.'}
+      - {id: c, texto: '`(500, 8)`', por_que: 'Eso es `X`.'}
+      - {id: d, texto: '`(8, 8)`', por_que: 'Eso es `X.T @ X`.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(8 \times 500)$ por un vector de 500 da un vector de 8: una componente por peso.'
+  - id: gn-02
+    pregunta: 'El historial de la pérdida es `[3.1, 2.4, 2.9, 5.0, 11.7, 30.2]`. ¿Qué conviene cambiar?'
+    opciones:
+      - {id: a, texto: 'Bajar `eta`.'}
+      - {id: b, texto: 'Subir `eta`.', por_que: 'La pérdida crece: los pasos ya son demasiado grandes.'}
+      - {id: c, texto: 'Hacer más pasos.', por_que: 'Más pasos agrandarían la pérdida.'}
+      - {id: d, texto: 'Nada, ya convergió.', por_que: 'Convergencia sería una pérdida que baja y se estabiliza.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Una pérdida que crece cada vez más es la señal típica de divergencia por $\eta$ demasiado grande.'
+  - id: gn-03
+    pregunta: '`y` tiene forma `(100, 1)` y `X @ w` tiene forma `(100,)`. ¿Qué pasa con `X @ w - y`?'
+    opciones:
+      - {id: a, texto: 'Da una matriz de $100 \times 100$ sin ningún error.'}
+      - {id: b, texto: 'Da un error de formas.', por_que: 'Justamente lo peligroso es que NumPy no avisa.'}
+      - {id: c, texto: 'Da un vector `(100,)` correcto.', por_que: 'Las formas `(100,)` y `(100, 1)` se expanden entre sí.'}
+      - {id: d, texto: 'Da un número.', por_que: 'La resta es componente a componente.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es el error silencioso más común. Se arregla con `y.ravel()`.'
+  - id: gn-04
+    pregunta: '¿Para qué sirve comparar el gradiente con diferencias finitas?'
+    opciones:
+      - {id: a, texto: 'Para detectar errores en la fórmula o el código del gradiente.'}
+      - {id: b, texto: 'Para entrenar más rápido.', por_que: 'Las diferencias finitas son mucho más lentas: se usan solo para verificar.'}
+      - {id: c, texto: 'Para elegir `eta`.', por_que: 'No dicen nada sobre el tamaño del paso.'}
+      - {id: d, texto: 'Para reemplazar al gradiente en el entrenamiento.', por_que: 'Con muchos parámetros sería carísimo: dos evaluaciones de la pérdida por parámetro.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es una cuenta independiente: si coinciden, la fórmula está bien.'
+  - id: gn-05
+    pregunta: '¿Por qué el `while` del criterio de parada lleva además `pasos < 200`?'
+    opciones:
+      - {id: a, texto: 'Para que el programa termine aunque el método no converja.'}
+      - {id: b, texto: 'Porque NumPy no acepta más de 200 iteraciones.', por_que: 'No hay tal límite.'}
+      - {id: c, texto: 'Para que la tolerancia se cumpla.', por_que: 'El tope corta aunque no se cumpla.'}
+      - {id: d, texto: 'Para mejorar la precisión.', por_que: 'Cortar antes no mejora la precisión.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Si diverge, la norma del gradiente crece y sin tope el bucle no terminaría nunca.'
+ejercicios:
+  - id: gn-formas
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime cada línea?
+
+      ```python
+      import numpy as np
+
+      X = np.ones(([[n]], [[d]]))
+      w = np.zeros([[d]])
+      y = np.ones([[n]])
+      r = X @ w - y
+      g = 2 / [[n]] * X.T @ r
+      print(r.shape[0])
+      print(g.shape[0])
+      print(g[0])
+      ```
+    parametros:
+      n: {valores: [4, 5, 8, 10]}
+      d: {valores: [2, 3, 6]}
+    respuestas:
+      - {nombre: rn, etiqueta: 'Primera línea', expr: n, formato: entero}
+      - {nombre: gd, etiqueta: 'Segunda línea', expr: d, formato: entero}
+      - {nombre: g0, etiqueta: 'Tercera línea', expr: '-2'}
+    pistas:
+      - 'Con $\mathbf{w} = \mathbf{0}$, todos los residuos valen $0 - 1 = -1$.'
+      - '`X.T @ r` suma, para cada columna, los $[[n]]$ residuos multiplicados por 1.'
+    solucion:
+      - texto: '`r` tiene una componente por ejemplo: forma `([[n]],)`. `g` tiene una por peso: forma `([[d]],)`.'
+      - texto: 'Cada componente de `X.T @ r` es $[[n]] \cdot (-1) = [[= -n]]$, y por $\frac{2}{[[n]]}$ da $-2$.'
+    paso_clave: 'Residuos: uno por ejemplo. Gradiente: uno por peso.'
+  - id: gn-gradiente
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos componentes del gradiente.)
+
+      ```python
+      import numpy as np
+
+      X = np.array([ [1, [[a]]], [1, [[b]]] ])
+      y = np.array([[[y1]], [[y2]]])
+      w = np.zeros(2)
+      g = 2 / 2 * X.T @ (X @ w - y)
+      print(g[0])
+      print(g[1])
+      ```
+    parametros:
+      a: {min: 1, max: 4}
+      b: {min: 1, max: 4}
+      y1: {min: -3, max: 5}
+      y2: {min: -3, max: 5}
+    condicion: a != b
+    respuestas:
+      - {nombre: g0, etiqueta: 'g[0]', expr: -(y1 + y2)}
+      - {nombre: g1, etiqueta: 'g[1]', expr: -(a*y1 + b*y2)}
+    pistas:
+      - 'Con $\mathbf{w} = \mathbf{0}$ los residuos son $-\mathbf{y} = ([[= -y1]];\ [[= -y2]])$.'
+    solucion:
+      - texto: '`g[0]` usa la columna de unos: $1 \cdot ([[= -y1]]) + 1 \cdot ([[= -y2]]) = [[= -(y1 + y2)]]$.'
+      - texto: '`g[1]` usa la segunda columna: $[[a]] \cdot ([[= -y1]]) + [[b]] \cdot ([[= -y2]]) = [[= -(a*y1 + b*y2)]]$.'
+    paso_clave: 'Cada componente es una columna de $X$ por los residuos.'
+  - id: gn-iteraciones
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      x = [[x0]]
+      pasos = 0
+      while abs(x) >= 1:
+          x = x - 0.25 * 2 * x
+          pasos += 1
+      print(pasos)
+      ```
+    parametros:
+      x0: {valores: [6, 10, 40, 100, 1000]}
+    respuestas:
+      - {nombre: p, etiqueta: 'Lo que imprime', expr: ceil(ln(x0) / ln(2)), formato: entero}
+    pistas:
+      - 'Cada paso hace $x \leftarrow x - 0{,}5x = \frac{x}{2}$.'
+    solucion:
+      - texto: 'Cada vuelta divide $x$ por 2. Hay que contar cuántas veces dividir $[[x0]]$ por 2 hasta quedar debajo de 1.'
+      - texto: '$2^{[[= ceil(ln(x0) / ln(2)) - 1]]} = [[= 2**(ceil(ln(x0) / ln(2)) - 1)]] \leq [[x0]] < 2^{[[= ceil(ln(x0) / ln(2))]]} = [[= 2**ceil(ln(x0) / ln(2))]]$, así que hacen falta **[[= ceil(ln(x0) / ln(2))]]** pasos.'
+    paso_clave: 'Con factor $\frac{1}{2}$ por paso, los pasos crecen como el logaritmo de la distancia inicial.'
+  - id: gn-eta
+    ejecutar: true
+    enunciado: |
+      Este programa aplica 4 pasos de descenso a $f(x) = x^2$. ¿Qué imprime cada línea? (La segunda dice si $x$ se acercó al mínimo 0.)
+
+      ```python
+      x = 16
+      eta = [[k]] / 4
+      for paso in range(4):
+          x = x - eta * 2 * x
+      print(x)
+      print(abs(x) < 16)
+      ```
+    parametros:
+      k: {valores: [1, 3, 5, 6]}
+    derivados:
+      r: 1 - k/2
+      tipo: "'converge' if abs(r) < 1 else 'diverge'"
+      bajo: "'True' if abs(r) < 1 else 'False'"
+    respuestas:
+      - {nombre: x, etiqueta: 'Lo que imprime', expr: 16*r**4}
+      - {nombre: bajo, etiqueta: 'Segunda línea', expr: bajo, formato: opcion, opciones: ['True', 'False']}
+    pistas:
+      - 'Cada paso multiplica $x$ por $1 - 2\eta = 1 - \frac{[[k]]}{2} = [[r]]$.'
+    solucion:
+      - texto: 'Factor por paso: $1 - 2 \cdot \frac{[[k]]}{4} = [[r]]$.'
+      - texto: 'Después de 4 pasos: $16 \cdot ([[r]])^4 = [[= 16*r**4]]$. Como $|[[r]]| [[= "<" if abs(r) < 1 else ">"]] 1$, el método **[[tipo]]** y la segunda línea es `[[bajo]]`.'
+    paso_clave: 'Converge si y solo si $|1 - 2\eta| < 1$.'
+  - id: gn-diferencias
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      def f(w):
+          return w ** 3
+
+      w = [[w]]
+      h = 0.001
+      derivada = (f(w + h) - f(w - h)) / (2 * h)
+      print(round(derivada, 3))
+      ```
+    parametros:
+      w: {min: -4, max: 5}
+    condicion: w != 0
+    respuestas:
+      - {nombre: d, etiqueta: 'Lo que imprime', expr: 3*w**2}
+    pistas:
+      - 'Es una aproximación de $f''(w) = 3w^2$. El error de la diferencia centrada para $w^3$ es exactamente $h^2 = 0{,}000001$.'
+    solucion:
+      - texto: 'La diferencia centrada da $3w^2 + h^2 = [[= 3*w**2]] + 0{,}000001$.'
+      - texto: 'Redondeado a 3 decimales: $[[= 3*w**2]]$, la derivada exacta.'
+    paso_clave: 'La diferencia centrada aproxima la derivada con error del orden de $h^2$.'
+ejercicios_papel:
+  - id: gn-papel-paso
+    ejecutar: true
+    enunciado: |
+      En papel: hacé las cuentas de este programa y calculá lo que imprime.
+
+      ```python
+      import numpy as np
+
+      X = np.array([ [1, 1], [1, 2], [1, 3] ])
+      y = np.array([[[y1]], [[y2]], [[y3]]])
+      w = np.zeros(2)
+      eta = 0.15
+      g = 2 / 3 * X.T @ (X @ w - y)
+      w = w - eta * g
+      print(round(w[1], 4))
+      ```
+
+      1. Calculá los residuos `X @ w - y` (con `w` en cero).
+      2. Calculá `X.T @ r`: dos productos punto, uno por columna.
+      3. Multiplicá por $\frac{2}{3}$ y hacé el paso.
+    parametros:
+      y1: {min: 1, max: 4}
+      y2: {min: 2, max: 6}
+      y3: {min: 3, max: 9}
+    respuestas:
+      - {nombre: w1, etiqueta: 'w[1]', expr: (y1 + 2*y2 + 3*y3) / 10}
+    pistas:
+      - 'Con `w` en cero, `r` $= -\mathbf{y}$. La segunda fila de `X.T` es $(1, 2, 3)$.'
+    solucion:
+      - texto: 'Residuos: $\mathbf{r} = ([[= -y1]];\ [[= -y2]];\ [[= -y3]])$.'
+      - texto: 'Segunda componente de $X^T\mathbf{r}$: $1 \cdot ([[= -y1]]) + 2 \cdot ([[= -y2]]) + 3 \cdot ([[= -y3]]) = [[= -(y1 + 2*y2 + 3*y3)]]$.'
+      - texto: '$g_1 = \frac{2}{3} \cdot ([[= -(y1 + 2*y2 + 3*y3)]])$, y $w_1 = 0 - 0{,}15 \cdot g_1 = \frac{0{,}3}{3}\,([[= y1 + 2*y2 + 3*y3]]) = [[= (y1 + 2*y2 + 3*y3) / 10]]$.'
+    paso_clave: 'Con $\mathbf{w} = \mathbf{0}$, el primer paso es $\eta\,\frac{2}{n}X^T\mathbf{y}$.'

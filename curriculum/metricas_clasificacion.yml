@@ -1,0 +1,358 @@
+id: metricas_clasificacion
+titulo: Métricas de clasificación y curva ROC
+objetivos:
+  - Armar la matriz de confusión y calcular exactitud, precisión, exhaustividad, especificidad y F1.
+  - Entender por qué la exactitud engaña cuando una clase es rara.
+  - Ver cómo el umbral de decisión cambia la precisión y la exhaustividad en sentidos opuestos.
+  - Construir la curva ROC e interpretar el área bajo la curva (AUC).
+  - Calcular la precisión con el teorema de Bayes a partir de la prevalencia.
+intuicion: |
+  Un detector de fraude que dice «no es fraude» a **todas** las transacciones acierta el 99,9 % de las veces, si solo el 0,1 % son fraude. Una exactitud excelente… y un modelo que no sirve para nada. La exactitud sola no alcanza: hay que mirar **qué tipo** de errores comete el modelo.
+
+  Hay dos maneras de equivocarse: dar una **falsa alarma** (decir «fraude» cuando no lo es) o **dejar pasar** un caso real. Cada problema les da un costo distinto: en un test médico de screening, dejar pasar un enfermo es grave; en un filtro de spam, mandar a la papelera un correo importante es peor que dejar pasar un spam.
+
+  Casi todos los clasificadores dan un **puntaje** o una probabilidad, y vos elegís el **umbral** a partir del cual decís «positivo». Moverlo cambia el balance entre los dos errores. La curva ROC muestra todos los balances posibles de una vez.
+bloques:
+  - tipo: tabla
+    titulo: La matriz de confusión
+    columnas: ['', 'El modelo dice positivo', 'El modelo dice negativo']
+    filas:
+      - ['**Es positivo**', 'VP (verdadero positivo)', 'FN (falso negativo): «se le pasó»']
+      - ['**Es negativo**', 'FP (falso positivo): «falsa alarma»', 'VN (verdadero negativo)']
+    nota: '«Positivo» es la clase que buscamos (enfermo, fraude, spam), aunque no sea algo bueno. Todas las métricas salen de estos cuatro números.'
+  - tipo: formula
+    titulo: Precisión y exhaustividad
+    latex: '\ca{\text{precisión}} = \frac{VP}{VP + \cb{FP}} \qquad \cc{\text{exhaustividad}} = \frac{VP}{VP + \cd{FN}}'
+    lectura: '«precisión: de los que marqué como positivos, cuántos lo eran; exhaustividad: de los positivos que había, cuántos encontré».'
+    partes:
+      - {simbolo: '\text{precisión}', color: a, significado: 'Qué tan confiable es una alarma. En inglés, *precision*.'}
+      - {simbolo: 'FP', color: b, significado: 'Las falsas alarmas bajan la precisión.'}
+      - {simbolo: '\text{exhaustividad}', color: c, significado: 'Qué fracción de los positivos se detecta. También se llama **sensibilidad** o *recall*.'}
+      - {simbolo: 'FN', color: d, significado: 'Los casos que se escaparon bajan la exhaustividad.'}
+    cuando: 'siempre que la clase positiva sea rara o los dos errores cuesten distinto. La **especificidad** es la exhaustividad de la clase negativa: $\frac{VN}{VN + FP}$.'
+  - tipo: formula
+    titulo: F1, un solo número
+    latex: 'F_1 = \frac{2}{\frac{1}{\ca{P}} + \frac{1}{\cc{E}}} = \frac{2\,\ca{P}\,\cc{E}}{\ca{P} + \cc{E}}'
+    lectura: '«F1 es la media armónica de la precisión y la exhaustividad».'
+    partes:
+      - {simbolo: 'P', color: a, significado: 'La precisión.'}
+      - {simbolo: 'E', color: c, significado: 'La exhaustividad.'}
+    cuando: 'para resumir las dos en un número. La media armónica es baja si **cualquiera** de las dos es baja: con $P = 1$ y $E = 0{,}1$ da $0{,}18$, no $0{,}55$ como el promedio común.'
+  - tipo: datos
+    titulo: Mover el umbral
+    texto: 'Un clasificador ya entrenado sobre datos donde los positivos (naranjas) son pocos. Con el umbral $t$ decidís a partir de qué probabilidad el modelo dice «positivo»: la recta es $\hat{p} = t$. A la derecha, la curva ROC con el punto del umbral actual.'
+    datos:
+      grupos:
+        - {n: 60, mx: -0.6, my: -0.4, sx: 1.1, sy: 1.1, clase: 0}
+        - {n: 20, mx: 1, my: 0.8, sx: 1, sy: 1, clase: 1}
+      semilla: 8
+    clases: ['negativo', 'positivo']
+    parametros:
+      - {nombre: t, etiqueta: 't (umbral)', min: 0.05, max: 0.95, paso: 0.05, valor: 0.5}
+    modelo: {tipo: lineal, w: ['1.4', '1.1'], b: '-1.3', umbral: 't', probabilidad: false}
+    panel: true
+    formula: 'VP = [[vp]] \quad FP = [[fp]] \quad FN = [[fn]] \quad VN = [[vn]] \qquad \text{precisión} = [[precision|2]] \qquad \text{exhaustividad} = [[exhaustividad|2]] \qquad F_1 = [[f1|2]] \qquad \text{exactitud} = [[exactitud|2]]'
+    consigna: 'Bajá el umbral a 0,15: el modelo encuentra casi todos los positivos (exhaustividad alta) pero da muchas falsas alarmas (precisión baja). Subilo a 0,8: casi todas sus alarmas son ciertas, pero se le escapan muchos. El punto naranja recorre la curva ROC. El AUC no depende del umbral: mide qué tan bien **ordena** el modelo.'
+  - tipo: ejemplo_resuelto
+    titulo: El detector que nunca detecta
+    enunciado: 'Hay 10 000 transacciones y 50 son fraude. El modelo A dice «no es fraude» a todas. El modelo B marca 120, de las cuales 40 son fraude. Compará exactitud, precisión y exhaustividad.'
+    pasos:
+      - texto: 'Modelo A: no marca nada.'
+        formula: 'VP = 0 \quad FP = 0 \quad FN = 50 \quad VN = 9950 \qquad \text{exactitud} = \frac{9950}{10\,000} = 99{,}5\% \qquad \text{exhaustividad} = 0'
+        por_que: 'La precisión ni siquiera está definida ($\frac{0}{0}$): nunca dio una alarma.'
+      - texto: 'Modelo B: la matriz de confusión.'
+        formula: 'VP = 40 \quad FP = 80 \quad FN = 10 \quad VN = 9870'
+      - texto: 'Sus métricas.'
+        formula: '\text{exactitud} = \frac{40 + 9870}{10\,000} = 99{,}1\% \qquad \text{precisión} = \frac{40}{120} = 33\% \qquad \text{exhaustividad} = \frac{40}{50} = 80\%'
+      - texto: 'F1 de B.'
+        formula: 'F_1 = \frac{2 \cdot 0{,}333 \cdot 0{,}8}{0{,}333 + 0{,}8} \approx 0{,}47'
+    resultado: 'A tiene **más** exactitud que B, y sin embargo B es el único útil: detecta el 80 % de los fraudes, a cambio de revisar 120 transacciones (1 de cada 3 resulta fraude). Con clases desbalanceadas, la exactitud engaña.'
+  - tipo: formula
+    titulo: La curva ROC y el AUC
+    latex: '\ca{\text{TVP}} = \frac{VP}{VP + FN} \qquad \cb{\text{TFP}} = \frac{FP}{FP + VN} \qquad \text{AUC} = P\big(\text{puntaje}(\cc{\text{positivo}}) > \text{puntaje}(\cd{\text{negativo}})\big)'
+    lectura: '«la curva ROC grafica la tasa de verdaderos positivos contra la de falsos positivos para todos los umbrales; el área bajo la curva es la probabilidad de que un positivo al azar tenga más puntaje que un negativo al azar».'
+    partes:
+      - {simbolo: '\text{TVP}', color: a, significado: 'Tasa de verdaderos positivos: la exhaustividad. Eje vertical.'}
+      - {simbolo: '\text{TFP}', color: b, significado: 'Tasa de falsos positivos: qué fracción de los negativos dio falsa alarma ($1 - $ especificidad). Eje horizontal.'}
+      - {simbolo: '\text{positivo}', color: c, significado: 'Un ejemplo positivo elegido al azar.'}
+      - {simbolo: '\text{negativo}', color: d, significado: 'Un ejemplo negativo elegido al azar.'}
+    cuando: 'para comparar modelos sin elegir umbral. AUC $= 1$: ordena perfecto; AUC $= 0{,}5$: como tirar una moneda (la diagonal). Con clases muy desbalanceadas conviene mirar también la curva de precisión contra exhaustividad, porque la ROC puede verse optimista.'
+  - tipo: grafico
+    titulo: La precisión depende de cuán rara es la clase
+    texto: 'Un test con exhaustividad $s$ y especificidad $e$. Por el teorema de Bayes, su precisión cuando la prevalencia (la fracción de positivos) es $\pi$ vale $\frac{s\,\pi}{s\,\pi + (1 - e)(1 - \pi)}$.'
+    x: [0, 0.5]
+    y: [0, 1]
+    parametros:
+      - {nombre: s, etiqueta: 's (exhaustividad)', min: 0.5, max: 1, paso: 0.01, valor: 0.95}
+      - {nombre: es, etiqueta: 'e (especificidad)', min: 0.5, max: 0.999, paso: 0.001, valor: 0.95}
+      - {nombre: pr, etiqueta: 'π (prevalencia)', min: 0.001, max: 0.5, paso: 0.001, valor: 0.01}
+    funciones:
+      - {expr: 's*x/(s*x + (1 - es)*(1 - x))', etiqueta: 'precisión según la prevalencia'}
+    puntos:
+      - {x: 'pr', y: 's*pr/(s*pr + (1 - es)*(1 - pr))'}
+    formula: '\pi = [[pr|3]] \qquad \text{precisión} = \frac{[[s|2]] \cdot [[pr|3]]}{[[s|2]] \cdot [[pr|3]] + [[= 1 - es|3]] \cdot [[= 1 - pr|3]]} = [[= s*pr/(s*pr + (1 - es)*(1 - pr)) | 3]]'
+    consigna: 'Con un test que acierta el 95 % en las dos clases y una enfermedad que tiene el 1 % de la población, ¡solo 16 de cada 100 positivos están enfermos! Subí la especificidad a 0,999: la precisión salta a 0,9. Cuando la clase es rara, lo que manda es evitar falsas alarmas. Es la misma cuenta de la unidad de Bayes.'
+  - tipo: tabla
+    titulo: Qué métrica mirar
+    columnas: ['Situación', 'Métrica', 'Por qué']
+    filas:
+      - ['Clases balanceadas, errores de igual costo', 'exactitud', 'resume bien']
+      - ['Screening médico, fraude', 'exhaustividad (con un mínimo de precisión)', 'dejar pasar un caso es caro']
+      - ['Filtro de spam, recomendaciones', 'precisión', 'una falsa alarma molesta mucho']
+      - ['Comparar modelos sin elegir umbral', 'AUC', 'mide el orden, no el umbral']
+      - ['Hay que elegir un solo número y las clases están desbalanceadas', 'F1', 'castiga si precisión o exhaustividad son bajas']
+  - tipo: codigo
+    titulo: Métricas con NumPy
+    texto: 'La matriz de confusión con operaciones lógicas y el AUC contando pares, sin bucles.'
+    codigo: |
+      import numpy as np
+
+      y = np.array([1, 1, 1, 0, 0, 0, 0, 0, 1, 0])
+      p = np.array([0.9, 0.7, 0.4, 0.6, 0.2, 0.1, 0.3, 0.5, 0.8, 0.05])
+
+      def metricas(t):
+          pred = (p >= t).astype(int)
+          vp = np.sum((pred == 1) & (y == 1))
+          fp = np.sum((pred == 1) & (y == 0))
+          fn = np.sum((pred == 0) & (y == 1))
+          return vp / (vp + fp), vp / (vp + fn)
+
+      for t in [0.3, 0.5, 0.75]:
+          precision, exhaustividad = metricas(t)
+          print(f"umbral {t}: precisión {precision:.2f}, exhaustividad {exhaustividad:.2f}")
+
+      # AUC: fracción de pares (positivo, negativo) bien ordenados
+      positivos = p[y == 1]
+      negativos = p[y == 0]
+      pares = positivos[:, None] > negativos[None, :]
+      print("AUC =", pares.mean())
+    consigna: 'Al subir el umbral, la precisión sube y la exhaustividad baja. Para el AUC, `positivos[:, None] > negativos[None, :]` arma una tabla de 4 × 6 con todas las comparaciones (es *broadcasting*): el promedio de esa tabla es el AUC.'
+ejemplo_vida:
+  titulo: La alarma del auto
+  texto: 'Una alarma muy sensible suena con cualquier gato que pase: nunca se le escapa un robo (exhaustividad alta), pero de 100 veces que suena, 99 son falsas (precisión baja), y los vecinos dejan de prestarle atención. Una alarma poco sensible casi nunca da falsas alarmas, pero se le escapan robos. Ajustar la sensibilidad es mover el umbral.'
+  calculo: '\text{precisión} = \frac{1}{100} \qquad \text{exhaustividad} \approx 1'
+ejemplo_empresa:
+  titulo: Revisar transacciones sospechosas
+  texto: 'Un banco puede revisar a mano 200 transacciones por día. El modelo da una probabilidad de fraude a cada una de las 50 000 diarias. En vez de usar el umbral 0,5, el banco ordena por probabilidad y revisa las 200 primeras: el umbral lo fija la capacidad del equipo. Lo que importa entonces es la precisión entre esas 200 y cuántos fraudes del total quedan adentro.'
+  calculo: '\text{umbral} = \text{puntaje del puesto } 200 \qquad \text{precisión en las } 200 = \frac{VP}{200}'
+errores_comunes:
+  - error: 'Reportar solo la exactitud con clases desbalanceadas.'
+    correccion: 'Un modelo que siempre dice la clase mayoritaria tiene exactitud alta. Hay que mirar precisión y exhaustividad (o la matriz de confusión completa).'
+  - error: 'Confundir precisión con exhaustividad.'
+    correccion: 'Precisión: de mis alarmas, cuántas son ciertas (divide por lo que el modelo marcó). Exhaustividad: de los casos reales, cuántos encontré (divide por lo que de verdad hay).'
+  - error: 'Usar siempre el umbral 0,5.'
+    correccion: 'El umbral se elige según los costos de cada error y la capacidad de actuar. Se elige con datos de validación, no de prueba.'
+  - error: 'Creer que la precisión de un test es una propiedad del test.'
+    correccion: 'Depende de la prevalencia: el mismo test tiene precisión muy distinta en un hospital (muchos enfermos) que en la población general.'
+resumen:
+  - 'Matriz de confusión: VP, FP, FN, VN.'
+  - 'Precisión $= \frac{VP}{VP + FP}$; exhaustividad $= \frac{VP}{VP + FN}$; F1 es su media armónica.'
+  - 'Con clases desbalanceadas, la exactitud engaña.'
+  - 'Subir el umbral: más precisión, menos exhaustividad.'
+  - 'ROC: exhaustividad contra tasa de falsos positivos; AUC = probabilidad de ordenar bien un par positivo-negativo.'
+  - 'La precisión depende de la prevalencia (teorema de Bayes).'
+items_opcion_multiple:
+  - id: mc-01
+    pregunta: 'Un modelo marcó 50 correos como spam; 45 lo eran. En total había 90 correos spam. ¿Cuál es su precisión?'
+    opciones:
+      - {id: a, texto: '0,9'}
+      - {id: b, texto: '0,5', por_que: 'Eso es la exhaustividad: $\frac{45}{90}$.'}
+      - {id: c, texto: '0,45', por_que: 'Se divide por los 50 que marcó, no por 100.'}
+      - {id: d, texto: '0,55', por_que: 'No sale de ninguna de las fórmulas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{VP}{VP + FP} = \frac{45}{50} = 0{,}9$.'
+  - id: mc-02
+    pregunta: 'Si bajás el umbral de decisión, lo habitual es que'
+    opciones:
+      - {id: a, texto: 'suba la exhaustividad y baje la precisión'}
+      - {id: b, texto: 'suban las dos', por_que: 'Marcar más casos encuentra más positivos, pero también da más falsas alarmas.'}
+      - {id: c, texto: 'baje la exhaustividad', por_que: 'Con un umbral más bajo se marcan más casos: la exhaustividad no puede bajar.'}
+      - {id: d, texto: 'no cambie nada', por_que: 'El umbral define qué se marca como positivo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Se marcan más ejemplos: aparecen más VP y también más FP.'
+  - id: mc-03
+    pregunta: 'Un modelo tiene AUC = 0,5. ¿Qué significa?'
+    opciones:
+      - {id: a, texto: 'Ordena a positivos y negativos como si fuera al azar.'}
+      - {id: b, texto: 'Acierta la mitad de las veces con umbral 0,5.', por_que: 'El AUC no depende de ningún umbral.'}
+      - {id: c, texto: 'Es un modelo perfecto.', por_que: 'Perfecto es AUC = 1.'}
+      - {id: d, texto: 'Tiene precisión 0,5.', por_que: 'El AUC no es la precisión.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Un positivo al azar tiene más puntaje que un negativo al azar solo la mitad de las veces.'
+  - id: mc-04
+    pregunta: 'Para un test de screening de una enfermedad grave, ¿qué conviene priorizar?'
+    opciones:
+      - {id: a, texto: 'La exhaustividad: no dejar pasar enfermos.'}
+      - {id: b, texto: 'La exactitud.', por_que: 'Con una enfermedad rara, la exactitud es alta aunque no se detecte a nadie.'}
+      - {id: c, texto: 'La precisión.', por_que: 'Las falsas alarmas se resuelven con un segundo estudio; un enfermo no detectado, no.'}
+      - {id: d, texto: 'La especificidad.', por_que: 'Importa, pero el error más grave es el falso negativo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'En screening, un falso negativo es mucho más caro que un falso positivo, que se confirma con otro estudio.'
+  - id: mc-05
+    pregunta: 'Precisión 1 y exhaustividad 0,2. ¿Cuánto vale F1?'
+    opciones:
+      - {id: a, texto: '$\approx 0{,}33$'}
+      - {id: b, texto: '0,6', por_que: 'Ese es el promedio común; F1 es la media armónica.'}
+      - {id: c, texto: '0,2', por_que: 'La media armónica queda cerca del menor, pero no igual.'}
+      - {id: d, texto: '1', por_que: 'F1 solo es 1 si las dos son 1.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{2 \cdot 1 \cdot 0{,}2}{1 + 0{,}2} = \frac{0{,}4}{1{,}2} \approx 0{,}33$.'
+ejercicios:
+  - id: mc-confusion
+    enunciado: 'Un clasificador tuvo $VP = [[vp]]$, $FP = [[fp]]$, $FN = [[fn]]$ y $VN = [[vn]]$. Calculá exactitud, precisión, exhaustividad y F1.'
+    parametros:
+      vp: {min: 10, max: 60}
+      fp: {min: 2, max: 40}
+      fn: {min: 2, max: 40}
+      vn: {min: 50, max: 300}
+    derivados:
+      pr: vp / (vp + fp)
+      ex: vp / (vp + fn)
+    respuestas:
+      - {nombre: acc, etiqueta: 'exactitud', expr: (vp + vn) / (vp + fp + fn + vn)}
+      - {nombre: pr, etiqueta: 'precisión', expr: pr}
+      - {nombre: ex, etiqueta: 'exhaustividad', expr: ex}
+      - {nombre: f1, etiqueta: 'F1', expr: 2*pr*ex / (pr + ex)}
+    pistas:
+      - 'Exactitud: aciertos sobre el total. Precisión divide por lo que el modelo marcó ($VP + FP$); exhaustividad, por los positivos reales ($VP + FN$).'
+    solucion:
+      - formula: '\text{exactitud} = \frac{[[vp]] + [[vn]]}{[[= vp + fp + fn + vn]]} = [[= round((vp + vn)/(vp + fp + fn + vn), 4)]]'
+      - formula: '\text{precisión} = \frac{[[vp]]}{[[= vp + fp]]} = [[= round(pr, 4)]] \qquad \text{exhaustividad} = \frac{[[vp]]}{[[= vp + fn]]} = [[= round(ex, 4)]]'
+      - formula: 'F_1 = \frac{2 \cdot [[= round(pr, 4)]] \cdot [[= round(ex, 4)]]}{[[= round(pr, 4)]] + [[= round(ex, 4)]]} = [[= round(2*pr*ex/(pr + ex), 4)]]'
+    paso_clave: 'Todo sale de la matriz de confusión; lo que cambia es el denominador.'
+  - id: mc-paradoja
+    enunciado: 'En un conjunto de $[[n]]$ casos, el $[[q]]$ % son positivos. Un modelo dice «negativo» a todos. ¿Cuál es su exactitud y cuál su exhaustividad? Otro modelo marca $[[m]]$ casos y acierta $[[a]]$ de ellos: ¿cuál es su exhaustividad?'
+    parametros:
+      n: {valores: [1000, 2000, 5000, 10000]}
+      q: {valores: [1, 2, 5]}
+      f: {valores: [50, 60, 70, 80, 90]}
+      r: {valores: [2, 3, 4]}
+    derivados:
+      pos: n*q/100
+      a: pos*f/100
+      m: a*r
+    respuestas:
+      - {nombre: acc, etiqueta: 'exactitud del primero', expr: 1 - q/100}
+      - {nombre: ex1, etiqueta: 'exhaustividad del primero', expr: '0'}
+      - {nombre: ex2, etiqueta: 'exhaustividad del segundo', expr: f/100}
+    pistas:
+      - 'Hay $[[pos]]$ positivos. El primero acierta todos los negativos y ningún positivo.'
+    solucion:
+      - texto: 'Positivos: $[[n]] \cdot [[= q/100]] = [[pos]]$. El primer modelo acierta los $[[= n - pos]]$ negativos: exactitud $\frac{[[= n - pos]]}{[[n]]} = [[= 1 - q/100]]$, y no encuentra ningún positivo: exhaustividad 0.'
+      - texto: 'El segundo encuentra $[[a]]$ de los $[[pos]]$ positivos: exhaustividad $\frac{[[a]]}{[[pos]]} = [[= f/100]]$ (y precisión $\frac{[[a]]}{[[m]]} = [[= 1/r]]$).'
+    paso_clave: 'Con una clase rara, no detectar nada da exactitud alta.'
+  - id: mc-umbral
+    enunciado: 'Seis ejemplos tienen probabilidades y clases reales: $0{,}9\ (1)$, $0{,}8\ (0)$, $0{,}7\ (1)$, $0{,}55\ (1)$, $0{,}4\ (0)$, $0{,}2\ (0)$. Con umbral $t = [[= t/100 | 2]]$ (se predice positivo si $\hat{p} \ge t$), calculá VP, FP, la precisión y la exhaustividad.'
+    parametros:
+      t: {valores: [15, 30, 50, 60, 75, 85]}
+    derivados:
+      vp: (1 if t <= 90 else 0) + (1 if t <= 70 else 0) + (1 if t <= 55 else 0)
+      fp: (1 if t <= 80 else 0) + (1 if t <= 40 else 0) + (1 if t <= 20 else 0)
+    respuestas:
+      - {nombre: vp, etiqueta: 'VP', expr: vp, formato: entero}
+      - {nombre: fp, etiqueta: 'FP', expr: fp, formato: entero}
+      - {nombre: pr, etiqueta: 'precisión', expr: vp / (vp + fp)}
+      - {nombre: ex, etiqueta: 'exhaustividad', expr: vp / 3}
+    pistas:
+      - 'Marcá como positivos los que tienen $\hat{p} \ge [[= t/100 | 2]]$. Hay 3 positivos reales en total.'
+    solucion:
+      - texto: 'Con $t = [[= t/100 | 2]]$ se marcan $[[= vp + fp]]$ ejemplos: $[[vp]]$ son de clase 1 (VP) y $[[fp]]$ de clase 0 (FP).'
+      - formula: '\text{precisión} = \frac{[[vp]]}{[[= vp + fp]]} = [[= round(vp/(vp + fp), 4)]] \qquad \text{exhaustividad} = \frac{[[vp]]}{3} = [[= round(vp/3, 4)]]'
+    paso_clave: 'El umbral decide quiénes son «positivos» para el modelo.'
+  - id: mc-auc
+    enunciado: 'Los puntajes de los positivos son $0{,}9$, $[[= a/100 | 2]]$ y $0{,}4$; los de los negativos, $0{,}8$, $[[= c/100 | 2]]$ y $0{,}1$. Calculá el AUC como la fracción de pares (positivo, negativo) en que el positivo tiene más puntaje.'
+    parametros:
+      a: {valores: [30, 50, 60, 70]}
+      c: {valores: [20, 45, 65, 85]}
+    derivados:
+      bien: 5 + (1 if a > c else 0) + (1 if 40 > c else 0)
+    respuestas:
+      - {nombre: auc, etiqueta: 'AUC', expr: bien / 9}
+    pistas:
+      - 'Hay $3 \cdot 3 = 9$ pares. Compará cada positivo con cada negativo.'
+    solucion:
+      - texto: 'El $0{,}9$ le gana a los tres negativos: 3 pares.'
+      - texto: 'El $[[= a/100 | 2]]$ le gana a $[[= (1 if a > c else 0) + 1]]$ (no al $0{,}8$); el $0{,}4$ le gana a $[[= (1 if 40 > c else 0) + 1]]$.'
+      - formula: '\text{AUC} = \frac{[[bien]]}{9} = [[= round(bien/9, 4)]]'
+    paso_clave: 'El AUC es la probabilidad de que un positivo al azar tenga más puntaje que un negativo al azar.'
+  - id: mc-prevalencia
+    enunciado: 'Un test tiene exhaustividad $[[= s/100 | 2]]$ y especificidad $[[= e/100 | 2]]$. Se aplica en una población donde el $[[pv]]$ % tiene la enfermedad. ¿Qué fracción de los positivos del test está enferma (la precisión)?'
+    parametros:
+      s: {valores: [80, 90, 95, 99]}
+      e: {valores: [90, 95, 98, 99]}
+      pv: {valores: [1, 2, 5, 10, 20]}
+    respuestas:
+      - {nombre: pr, etiqueta: 'precisión', expr: (s/100*pv/100) / (s/100*pv/100 + (1 - e/100)*(1 - pv/100))}
+    pistas:
+      - 'Imaginá 10 000 personas: cuántas están enfermas, cuántas de ellas dan positivo, y cuántas sanas dan positivo (falsas alarmas).'
+    solucion:
+      - texto: 'De 10 000 personas, $[[= 100*pv]]$ están enfermas y dan positivo $[[= 100*pv*s/100]]$ (VP). De las $[[= 10000 - 100*pv]]$ sanas, dan positivo $[[= (10000 - 100*pv)*(100 - e)/100]]$ (FP).'
+      - formula: '\text{precisión} = \frac{[[= 100*pv*s/100]]}{[[= 100*pv*s/100]] + [[= (10000 - 100*pv)*(100 - e)/100]]} \approx [[= round((s/100*pv/100)/(s/100*pv/100 + (1 - e/100)*(1 - pv/100)), 4)]]'
+    paso_clave: 'Con una enfermedad rara, las falsas alarmas de los muchos sanos pueden superar a los enfermos detectados.'
+  - id: mc-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      y = np.array([[[y1]], [[y2]], [[y3]], [[y4]], [[y5]], [[y6]]])
+      pred = np.array([[[q1]], [[q2]], [[q3]], [[q4]], [[q5]], [[q6]]])
+      vp = np.sum((pred == 1) & (y == 1))
+      fp = np.sum((pred == 1) & (y == 0))
+      fn = np.sum((pred == 0) & (y == 1))
+      print(vp)
+      print(fp)
+      print(fn)
+      ```
+    parametros:
+      y1: {valores: [0, 1]}
+      y2: {valores: [0, 1]}
+      y3: {valores: [0, 1]}
+      y4: {valores: [0, 1]}
+      y5: {valores: [0, 1]}
+      y6: {valores: [0, 1]}
+      q1: {valores: [0, 1]}
+      q2: {valores: [0, 1]}
+      q3: {valores: [0, 1]}
+      q4: {valores: [0, 1]}
+      q5: {valores: [0, 1]}
+      q6: {valores: [0, 1]}
+    derivados:
+      vp: y1*q1 + y2*q2 + y3*q3 + y4*q4 + y5*q5 + y6*q6
+      fp: (1 - y1)*q1 + (1 - y2)*q2 + (1 - y3)*q3 + (1 - y4)*q4 + (1 - y5)*q5 + (1 - y6)*q6
+      fn: y1*(1 - q1) + y2*(1 - q2) + y3*(1 - q3) + y4*(1 - q4) + y5*(1 - q5) + y6*(1 - q6)
+    respuestas:
+      - {nombre: vp, etiqueta: 'Primera línea', expr: vp, formato: entero}
+      - {nombre: fp, etiqueta: 'Segunda línea', expr: fp, formato: entero}
+      - {nombre: fn, etiqueta: 'Tercera línea', expr: fn, formato: entero}
+    pistas:
+      - '`&` es el «y» elemento por elemento; `np.sum` cuenta los `True`.'
+    solucion:
+      - texto: 'Compará posición por posición: VP son las posiciones con `y` = 1 y `pred` = 1: $[[vp]]$.'
+      - texto: 'FP: `y` = 0 y `pred` = 1: $[[fp]]$. FN: `y` = 1 y `pred` = 0: $[[fn]]$.'
+    paso_clave: 'Cada celda de la matriz de confusión es un conteo de una condición doble.'
+ejercicios_papel:
+  - id: mc-papel-bayes
+    enunciado: |
+      Un test tiene exhaustividad $s$ y especificidad $e$, y la prevalencia de la enfermedad es $\pi$.
+
+      1. Usá el teorema de Bayes para mostrar que la precisión es $P(\text{enfermo} \mid +) = \frac{s\,\pi}{s\,\pi + (1 - e)(1 - \pi)}$.
+      2. Explicá qué pasa con la precisión cuando $\pi \to 0$.
+      3. Con $s = [[= s/100 | 2]]$, $e = [[= e/100 | 2]]$ y $\pi = [[= p/1000 | 3]]$, calculá la precisión.
+
+      Escribí la precisión.
+    parametros:
+      s: {valores: [90, 95, 99]}
+      e: {valores: [95, 99]}
+      p: {valores: [5, 10, 20, 50]}
+    respuestas:
+      - {nombre: pr, etiqueta: 'precisión', expr: (s/100*p/1000) / (s/100*p/1000 + (1 - e/100)*(1 - p/1000))}
+    pistas:
+      - '$P(+) = P(+ \mid \text{enfermo})\,P(\text{enfermo}) + P(+ \mid \text{sano})\,P(\text{sano})$.'
+    solucion:
+      - texto: '$P(+ \mid \text{enfermo}) = s$, $P(+ \mid \text{sano}) = 1 - e$. Bayes: $P(\text{enfermo} \mid +) = \frac{s\,\pi}{s\,\pi + (1 - e)(1 - \pi)}$.'
+      - texto: 'Si $\pi \to 0$, el numerador va a 0 y el denominador a $1 - e > 0$: la precisión tiende a 0, por bueno que sea el test.'
+      - texto: 'Con los datos: $\frac{[[= s/100]] \cdot [[= p/1000]]}{[[= s/100]] \cdot [[= p/1000]] + [[= 1 - e/100]] \cdot [[= 1 - p/1000]]} \approx [[= round((s/100*p/1000)/(s/100*p/1000 + (1 - e/100)*(1 - p/1000)), 4)]]$.'
+    paso_clave: 'La precisión es una probabilidad condicional que depende de la prevalencia.'

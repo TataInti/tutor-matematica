@@ -1,0 +1,310 @@
+id: distribuciones_conjuntas
+titulo: Distribuciones conjuntas, covarianza y correlación
+objetivos:
+  - Leer una distribución conjunta y obtener las marginales y las condicionales.
+  - Decidir si dos variables son independientes.
+  - Calcular e interpretar la covarianza y la correlación.
+  - Usar $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$ y la matriz de covarianza.
+intuicion: |
+  Hasta ahora miraste una variable por vez: la altura **o** el peso. Pero lo interesante suele ser cómo se mueven **juntas**: ¿las personas más altas tienden a pesar más? ¿Cuando sube la temperatura sube la venta de helados? La **distribución conjunta** describe dos (o más) variables a la vez.
+
+  En un gráfico de dispersión, cada punto es un par $(x, y)$. Si la nube está inclinada hacia arriba, las variables se mueven juntas; si está inclinada hacia abajo, una sube cuando la otra baja; si es redonda, no hay relación lineal. La **covarianza** y la **correlación** miden esa inclinación con un número.
+
+  En ML los datos casi siempre tienen muchas columnas que se relacionan entre sí. La matriz de covarianza resume todas esas relaciones de a pares, y es el punto de partida de PCA, de la normal multivariada y de muchos métodos para elegir variables.
+bloques:
+  - tipo: formula
+    titulo: Conjunta, marginal y condicional
+    latex: 'p_X(x) = \sum_y \ca{p(x, y)} \qquad p(y \mid x) = \frac{\ca{p(x, y)}}{\cb{p_X(x)}}'
+    lectura: '«la marginal suma la conjunta sobre la otra variable; la condicional divide la conjunta por la marginal».'
+    partes:
+      - {simbolo: 'p(x, y)', color: a, significado: 'La **conjunta**: $P(X = x \text{ y } Y = y)$. Todas suman 1.'}
+      - {simbolo: 'p_X(x)', color: b, significado: 'La **marginal** de $X$: la suma de la fila (o columna) de $x$. Se olvida de $Y$.'}
+      - {simbolo: 'p(y \mid x)', significado: 'La **condicional**: cómo se reparte $Y$ sabiendo que $X = x$.'}
+    cuando: 'con variables discretas en una tabla. Para continuas, las sumas pasan a integrales: $f_X(x) = \int f(x, y)\,dy$, y las probabilidades son volúmenes bajo $f(x, y)$, como en la unidad de integrales múltiples.'
+  - tipo: ejemplo_resuelto
+    titulo: Una tabla conjunta
+    enunciado: '$X$ = «llueve» (1) o no (0) e $Y$ = «llego tarde» (1) o no (0). La tabla da $P(X = x, Y = y)$: $p(0, 0) = 0{,}56$, $p(0, 1) = 0{,}14$, $p(1, 0) = 0{,}12$, $p(1, 1) = 0{,}18$.'
+    pasos:
+      - texto: Marginales (sumas de filas y columnas).
+        formula: 'P(X = 1) = 0{,}12 + 0{,}18 = 0{,}30 \qquad P(Y = 1) = 0{,}14 + 0{,}18 = 0{,}32'
+      - texto: Condicional.
+        formula: 'P(Y = 1 \mid X = 1) = \frac{0{,}18}{0{,}30} = 0{,}6 \qquad P(Y = 1 \mid X = 0) = \frac{0{,}14}{0{,}70} = 0{,}2'
+        por_que: 'Si llueve, llegás tarde el 60 % de las veces; si no llueve, el 20 %. La lluvia cambia la distribución de $Y$.'
+      - texto: '¿Independientes? Compararía $p(1, 1)$ con el producto de las marginales.'
+        formula: 'P(X = 1)\,P(Y = 1) = 0{,}30 \cdot 0{,}32 = 0{,}096 \neq 0{,}18'
+      - texto: Covarianza (con $X$, $Y$ de 0 y 1, $E[XY] = p(1, 1)$).
+        formula: '\operatorname{Cov}(X, Y) = E[XY] - E[X]E[Y] = 0{,}18 - 0{,}096 = 0{,}084'
+    resultado: 'No son independientes y la covarianza es positiva: la lluvia y la llegada tarde tienden a ir juntas.'
+  - tipo: formula
+    titulo: Independencia
+    latex: 'X, Y \text{ independientes} \iff \ca{p(x, y)} = \cb{p_X(x)\, p_Y(y)} \qquad \text{para todo } x, y'
+    lectura: '«son independientes si la conjunta es el producto de las marginales».'
+    partes:
+      - {simbolo: 'p(x, y)', color: a, significado: 'Lo que realmente pasa.'}
+      - {simbolo: 'p_X(x)\,p_Y(y)', color: b, significado: 'Lo que pasaría si saber una no dijera nada de la otra.'}
+    cuando: 'para chequear si saber $X$ cambia lo que esperás de $Y$. Con densidades: $f(x, y) = f_X(x)\,f_Y(y)$. Basta **una** celda donde no se cumpla para que no sean independientes.'
+  - tipo: formula
+    titulo: Covarianza y correlación
+    latex: '\operatorname{Cov}(X, Y) = E\big[(X - \mu_X)(Y - \mu_Y)\big] = E[XY] - \mu_X\mu_Y \qquad \ca{\rho} = \frac{\operatorname{Cov}(X, Y)}{\cb{\sigma_X\,\sigma_Y}}'
+    lectura: '«la covarianza promedia el producto de los desvíos; la correlación la divide por los desvíos estándar».'
+    partes:
+      - {simbolo: '(X - \mu_X)(Y - \mu_Y)', significado: 'Positivo cuando las dos están del mismo lado de su media (las dos arriba o las dos abajo); negativo cuando están de lados opuestos.'}
+      - {simbolo: '\rho', color: a, significado: 'La **correlación**: siempre entre $-1$ y $1$, sin unidades. $\pm 1$ = recta perfecta; 0 = sin relación lineal.'}
+      - {simbolo: '\sigma_X\sigma_Y', color: b, significado: 'Dividir por esto quita las unidades: la covarianza cambia si medís en cm o en m; la correlación no.'}
+    cuando: 'para medir relación **lineal**. Independientes implica $\operatorname{Cov} = 0$, pero no al revés: con $Y = X^2$ y $X$ simétrica, la covarianza es 0 aunque $Y$ depende totalmente de $X$.'
+  - tipo: campo
+    titulo: La nube según la correlación
+    texto: 'Doscientos pares $(x, y)$ al azar con correlación $\rho$. Las líneas grises marcan las medias; la recta es la de mínimos cuadrados.'
+    nube: {n: 200, rho: rho, sx: sx, sy: '1', recta: true}
+    x: [-4, 4]
+    y: [-4, 4]
+    parametros:
+      - {nombre: rho, etiqueta: 'ρ (correlación)', min: -1, max: 1, paso: 0.05, valor: 0.7}
+      - {nombre: sx, etiqueta: 'σ_X', min: 0.3, max: 2, paso: 0.1, valor: 1}
+    animar: rho
+    formula: '\widehat{\operatorname{Cov}} = [[cov|3]] \qquad \hat{\rho} = [[corr|3]] \qquad \text{pendiente} = [[pendiente|3]]'
+    consigna: 'Animá $\rho$: la nube pasa de inclinada hacia abajo a redonda y a inclinada hacia arriba. Con $\rho = \pm 1$ es una recta. Cambiá $\sigma_X$: la covarianza cambia pero la correlación no. Con «Otra muestra al azar» los valores estimados se mueven un poco alrededor del verdadero $\rho$.'
+  - tipo: formula
+    titulo: La varianza de una suma
+    latex: '\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + \ca{2\operatorname{Cov}(X, Y)}'
+    lectura: '«la varianza de la suma es la suma de las varianzas más dos veces la covarianza».'
+    partes:
+      - {simbolo: '2\operatorname{Cov}(X, Y)', color: a, significado: 'Si se mueven juntas, la suma varía más; si se compensan (covarianza negativa), varía menos.'}
+    cuando: 'para el riesgo de una cartera, errores que se suman, promedios. Si son independientes, la covarianza es 0 y se suman las varianzas (lo que usaste con normales). Para la resta: $\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) - 2\operatorname{Cov}(X, Y)$.'
+  - tipo: formula
+    titulo: La matriz de covarianza
+    latex: '\Sigma = \begin{pmatrix} \operatorname{Var}(X) & \ca{\operatorname{Cov}(X, Y)} \\ \ca{\operatorname{Cov}(X, Y)} & \operatorname{Var}(Y) \end{pmatrix}'
+    lectura: '«sigma: varianzas en la diagonal, covarianzas afuera».'
+    partes:
+      - {simbolo: '\Sigma', significado: 'Simétrica y semidefinida positiva. Con $d$ variables es de $d \times d$.'}
+      - {simbolo: '\operatorname{Cov}(X, Y)', color: a, significado: 'Aparece dos veces, porque $\operatorname{Cov}(X, Y) = \operatorname{Cov}(Y, X)$.'}
+    cuando: 'para resumir datos con varias columnas. Sus autovectores son las direcciones principales de la nube (PCA) y la varianza de cualquier combinación $\mathbf{w}^T\mathbf{x}$ es $\mathbf{w}^T\Sigma\mathbf{w}$.'
+  - tipo: codigo
+    titulo: Covarianza y correlación con NumPy
+    texto: '`np.cov` devuelve la matriz de covarianza (con $n - 1$ en el denominador) y `np.corrcoef` la de correlaciones.'
+    codigo: |
+      import numpy as np
+
+      temperatura = np.array([18, 22, 25, 27, 30, 33])
+      helados = np.array([110, 150, 170, 205, 230, 260])
+      paraguas = np.array([30, 26, 20, 18, 15, 10])
+
+      print("covarianza:\n", np.cov(temperatura, helados))
+      print("correlación temp–helados:", np.corrcoef(temperatura, helados)[0, 1].round(3))
+      print("correlación temp–paraguas:", np.corrcoef(temperatura, paraguas)[0, 1].round(3))
+
+      # sin relación lineal pero dependientes: y = x²
+      x = np.array([-3, -2, -1, 0, 1, 2, 3])
+      print("cov(x, x²):", np.cov(x, x**2)[0, 1])
+    consigna: 'Dividí `helados` por 10: la covarianza se divide por 10 y la correlación no cambia. La última línea da 0 aunque $x^2$ depende totalmente de $x$.'
+ejemplo_vida:
+  titulo: Correlación no es causalidad
+  texto: 'En las ciudades con más bomberos hay más incendios grandes. ¿Los bomberos causan incendios? No: las dos cosas dependen de una tercera, el tamaño de la ciudad. Una correlación alta solo dice que dos variables se mueven juntas, no por qué.'
+  calculo: '\rho(\text{bomberos}, \text{incendios}) \approx 0{,}9 \quad \text{pero ambos} \leftarrow \text{población}'
+ejemplo_empresa:
+  titulo: Diversificar una cartera
+  texto: 'Dos inversiones tienen rendimientos con desvío 10 % cada una. Repartiendo la plata mitad y mitad, el riesgo depende de la correlación. Con correlación negativa una compensa a la otra.'
+  calculo: '\operatorname{Var}\left(\tfrac{X + Y}{2}\right) = \tfrac{1}{4}(100 + 100 + 2 \cdot 100\rho) \qquad \sigma = 10\% \ (\rho = 1) \qquad \sigma = 7{,}1\% \ (\rho = 0) \qquad \sigma = 3{,}2\% \ (\rho = -0{,}8)'
+errores_comunes:
+  - error: 'Concluir independencia porque la covarianza es 0.'
+    correccion: 'Covarianza 0 solo dice que no hay relación **lineal**. La independencia exige que la conjunta sea el producto de las marginales en todas las celdas.'
+  - error: 'Interpretar el tamaño de la covarianza como fuerza de la relación.'
+    correccion: 'La covarianza depende de las unidades. Para comparar fuerza se usa la correlación, que está entre $-1$ y $1$.'
+  - error: 'Olvidar el término $2\operatorname{Cov}$ al sumar variables que no son independientes.'
+    correccion: 'Solo si son independientes (o incorreladas) la varianza de la suma es la suma de las varianzas.'
+  - error: 'Pensar que $\rho = 0{,}9$ significa que $X$ causa $Y$.'
+    correccion: 'Puede haber una tercera variable que cause las dos, o la causalidad puede ir al revés. Para hablar de causas hacen falta experimentos o supuestos extra.'
+resumen:
+  - 'Marginal: sumar la conjunta sobre la otra variable. Condicional: conjunta / marginal.'
+  - 'Independientes: $p(x, y) = p_X(x)\,p_Y(y)$ en todas las celdas.'
+  - '$\operatorname{Cov}(X, Y) = E[XY] - \mu_X\mu_Y$; $\rho = \operatorname{Cov}/(\sigma_X\sigma_Y) \in [-1, 1]$.'
+  - '$\operatorname{Var}(X \pm Y) = \operatorname{Var}X + \operatorname{Var}Y \pm 2\operatorname{Cov}(X, Y)$.'
+  - 'La matriz de covarianza es simétrica: varianzas en la diagonal, covarianzas afuera.'
+items_opcion_multiple:
+  - id: dc-01
+    pregunta: 'Si $X$ e $Y$ son independientes, entonces $\operatorname{Cov}(X, Y)$'
+    opciones:
+      - {id: a, texto: 'es 0'}
+      - {id: b, texto: 'es 1', por_que: 'Eso sería una relación lineal perfecta (en la correlación).'}
+      - {id: c, texto: 'puede ser cualquier número', por_que: 'Independencia implica $E[XY] = E[X]E[Y]$.'}
+      - {id: d, texto: 'es negativa', por_que: 'No hay ninguna tendencia.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con independencia, $E[XY] = E[X]E[Y]$, así que la covarianza se anula.'
+  - id: dc-02
+    pregunta: 'Si $\operatorname{Cov}(X, Y) = 0$, entonces $X$ e $Y$'
+    opciones:
+      - {id: a, texto: 'son independientes', por_que: 'No necesariamente: puede haber dependencia no lineal, como $Y = X^2$.'}
+      - {id: b, texto: 'no tienen relación lineal, pero pueden ser dependientes'}
+      - {id: c, texto: 'son iguales', por_que: 'Si fueran iguales, la covarianza sería la varianza.'}
+      - {id: d, texto: 'tienen correlación $-1$', por_que: 'Con covarianza 0 la correlación también es 0.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La covarianza solo detecta relaciones lineales.'
+  - id: dc-03
+    pregunta: 'Medís la altura en metros en vez de centímetros. La correlación entre altura y peso'
+    opciones:
+      - {id: a, texto: 'no cambia'}
+      - {id: b, texto: 'se divide por 100', por_que: 'Eso le pasa a la covarianza.'}
+      - {id: c, texto: 'se multiplica por 100', por_que: 'La correlación no tiene unidades.'}
+      - {id: d, texto: 'cambia de signo', por_que: 'Cambiar de escala (positiva) no cambia el sentido de la relación.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La covarianza y $\sigma_X$ se dividen por 100: el cociente queda igual.'
+  - id: dc-04
+    pregunta: '$\operatorname{Var}(X) = 4$, $\operatorname{Var}(Y) = 9$ y $\operatorname{Cov}(X, Y) = -3$. ¿Cuánto vale $\operatorname{Var}(X + Y)$?'
+    opciones:
+      - {id: a, texto: '7'}
+      - {id: b, texto: '13', por_que: 'Falta el término $2\operatorname{Cov}$.'}
+      - {id: c, texto: '10', por_que: 'Es $2 \cdot \operatorname{Cov}$, no $\operatorname{Cov}$.'}
+      - {id: d, texto: '19', por_que: 'La covarianza es negativa: resta.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$4 + 9 + 2 \cdot (-3) = 7$.'
+  - id: dc-05
+    pregunta: 'Una nube de puntos cae casi sobre una recta que baja. Su correlación está cerca de'
+    opciones:
+      - {id: a, texto: '$-1$'}
+      - {id: b, texto: '$0$', por_que: 'Con 0 la nube no tendría inclinación.'}
+      - {id: c, texto: '$1$', por_que: 'La recta baja: la relación es negativa.'}
+      - {id: d, texto: 'la pendiente de la recta', por_que: 'La correlación no depende de la pendiente, solo de qué tan cerca de una recta están los puntos (y del signo).'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Relación lineal casi perfecta y decreciente.'
+ejercicios:
+  - id: dc-marginal
+    enunciado: 'La tabla conjunta de $X$ e $Y$ (cada una vale 0 o 1) es $p(0, 0) = [[p00]]$, $p(0, 1) = [[p01]]$, $p(1, 0) = [[p10]]$, $p(1, 1) = [[p11]]$. Calculá $P(X = 1)$ y $P(Y = 1 \mid X = 1)$.'
+    parametros:
+      a: {min: 5, max: 40}
+      b: {min: 5, max: 40}
+      c: {min: 5, max: 40}
+    derivados:
+      p01: a / 100
+      p10: b / 100
+      p11: c / 100
+      p00: (100 - a - b - c) / 100
+    condicion: a + b + c <= 90
+    respuestas:
+      - {nombre: px, etiqueta: '$P(X = 1)$', expr: p10 + p11}
+      - {nombre: cond, etiqueta: '$P(Y = 1 \mid X = 1)$', expr: c / (b + c)}
+    pistas:
+      - '$P(X = 1) = p(1, 0) + p(1, 1)$.'
+    solucion:
+      - texto: Marginal.
+        formula: 'P(X = 1) = [[p10]] + [[p11]] = [[= p10 + p11]]'
+      - texto: Condicional.
+        formula: 'P(Y = 1 \mid X = 1) = \frac{[[p11]]}{[[= p10 + p11]]} = [[= round(c/(b + c), 4)]]'
+    paso_clave: 'Condicional = conjunta / marginal.'
+  - id: dc-covarianza
+    enunciado: 'Con la tabla $p(0, 0) = [[p00]]$, $p(0, 1) = [[p01]]$, $p(1, 0) = [[p10]]$, $p(1, 1) = [[p11]]$ (variables de 0 y 1), calculá $\operatorname{Cov}(X, Y)$. ¿Son independientes?'
+    parametros:
+      a: {min: 2, max: 8}
+      b: {min: 2, max: 8}
+      d: {valores: [-4, -2, 0, 3, 5]}
+    derivados:
+      px: a / 10
+      py: b / 10
+      p11: px*py + d/100
+      p10: px - p11
+      p01: py - p11
+      p00: 1 - p11 - p10 - p01
+      indep: "'sí' if d == 0 else 'no'"
+    condicion: p11 > 0 and p10 > 0 and p01 > 0 and p00 > 0
+    respuestas:
+      - {nombre: cov, etiqueta: '$\operatorname{Cov}(X, Y)$', expr: d / 100}
+      - {nombre: indep, etiqueta: '¿Son independientes?', expr: indep, formato: opcion, opciones: ['sí', 'no']}
+    pistas:
+      - '$E[X] = P(X = 1)$, $E[Y] = P(Y = 1)$ y $E[XY] = p(1, 1)$.'
+    solucion:
+      - texto: Marginales.
+        formula: 'E[X] = [[p10]] + [[p11]] = [[px]] \qquad E[Y] = [[p01]] + [[p11]] = [[py]]'
+      - texto: Covarianza.
+        formula: '\operatorname{Cov}(X, Y) = [[p11]] - [[px]] \cdot [[py]] = [[= d/100]]'
+      - texto: 'Con variables de 0 y 1, covarianza 0 equivale a independencia (la tabla queda determinada por las marginales). Respuesta: **[[indep]]**.'
+    paso_clave: '$\operatorname{Cov} = E[XY] - E[X]E[Y]$.'
+  - id: dc-correlacion
+    enunciado: '$\operatorname{Var}(X) = [[vx]]$, $\operatorname{Var}(Y) = [[vy]]$ y $\operatorname{Cov}(X, Y) = [[c]]$. Calculá la correlación, $\operatorname{Var}(X + Y)$ y $\operatorname{Var}(X - Y)$.'
+    parametros:
+      sx: {valores: [2, 3, 4, 5]}
+      sy: {valores: [2, 3, 4, 5, 10]}
+      r: {valores: [-0.8, -0.5, -0.25, 0.25, 0.5, 0.6, 0.8]}
+    derivados:
+      vx: sx**2
+      vy: sy**2
+      c: r*sx*sy
+    condicion: den(c) == 1
+    respuestas:
+      - {nombre: rho, etiqueta: '$\rho$', expr: r}
+      - {nombre: vsum, etiqueta: '$\operatorname{Var}(X + Y)$', expr: vx + vy + 2*c, formato: entero}
+      - {nombre: vres, etiqueta: '$\operatorname{Var}(X - Y)$', expr: vx + vy - 2*c, formato: entero}
+    pistas:
+      - '$\sigma_X = [[sx]]$ y $\sigma_Y = [[sy]]$.'
+    solucion:
+      - texto: Correlación.
+        formula: '\rho = \frac{[[c]]}{[[sx]] \cdot [[sy]]} = [[r]]'
+      - texto: Varianzas de la suma y la resta.
+        formula: '\operatorname{Var}(X + Y) = [[vx]] + [[vy]] + 2 \cdot ([[c]]) = [[= vx + vy + 2*c]] \qquad \operatorname{Var}(X - Y) = [[vx]] + [[vy]] - 2 \cdot ([[c]]) = [[= vx + vy - 2*c]]'
+    paso_clave: 'Correlación = covarianza / producto de desvíos.'
+  - id: dc-matriz
+    enunciado: 'La matriz de covarianza de $(X, Y)$ es $\Sigma = \begin{pmatrix} [[vx]] & [[c]] \\ [[c]] & [[vy]] \end{pmatrix}$. Calculá la varianza de $W = [[w1|coef]]X [[w2|scoef]]Y$ con $\mathbf{w}^T\Sigma\mathbf{w}$.'
+    parametros:
+      vx: {min: 1, max: 9}
+      vy: {min: 1, max: 9}
+      c: {min: -3, max: 3}
+      w1: {min: 1, max: 3}
+      w2: {valores: [-2, -1, 1, 2]}
+    condicion: c**2 < vx*vy
+    respuestas:
+      - {nombre: v, etiqueta: '$\operatorname{Var}(W)$', expr: w1**2*vx + w2**2*vy + 2*w1*w2*c, formato: entero}
+    pistas:
+      - '$\mathbf{w}^T\Sigma\mathbf{w} = w_1^2\operatorname{Var}(X) + w_2^2\operatorname{Var}(Y) + 2w_1w_2\operatorname{Cov}(X, Y)$.'
+    solucion:
+      - texto: 'Desarrollo el producto.'
+        formula: '\operatorname{Var}(W) = [[w1]]^2 \cdot [[vx]] + ([[w2]])^2 \cdot [[vy]] + 2 \cdot [[w1]] \cdot ([[w2]]) \cdot ([[c]]) = [[= w1**2*vx + w2**2*vy + 2*w1*w2*c]]'
+    paso_clave: 'La varianza de una combinación lineal es $\mathbf{w}^T\Sigma\mathbf{w}$.'
+  - id: dc-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      x = np.array([1, 2, 3])
+      y = np.array([[[a]], [[b]], [[c]]])
+      print(np.cov(x, y)[0, 1])
+      print(np.mean(x * y) - x.mean() * y.mean())
+      ```
+    parametros:
+      a: {min: -5, max: 9}
+      b: {min: -5, max: 9}
+      c: {min: -5, max: 9}
+    condicion: (c - a) % 6 == 0 and c != a
+    respuestas:
+      - {nombre: muestral, etiqueta: 'Primera línea', expr: (c - a) / 2}
+      - {nombre: poblacional, etiqueta: 'Segunda línea', expr: (c - a) / 3}
+    pistas:
+      - 'La media de `x` es 2, así que los desvíos de `x` son $-1$, $0$ y $1$.'
+      - '`np.cov` divide por $n - 1 = 2$; la segunda línea es el promedio, que divide por $n = 3$.'
+    solucion:
+      - texto: 'Suma de productos de desvíos: $(-1)(a - \bar{y}) + 0 + 1 \cdot (c - \bar{y}) = c - a = [[= c - a]]$ (la media de $y$ se cancela).'
+      - texto: '`np.cov` divide por 2: $[[= (c - a)/2]]$. La segunda línea divide por 3: $[[= (c - a)/3]]$.'
+    paso_clave: 'La covarianza muestral usa $n - 1$; $E[XY] - E[X]E[Y]$ con promedios usa $n$.'
+ejercicios_papel:
+  - id: dc-papel-densidad
+    enunciado: |
+      La densidad conjunta de $(X, Y)$ es $f(x, y) = k\,xy$ en el rectángulo $0 \leq x \leq [[a]]$, $0 \leq y \leq [[b]]$ (y 0 fuera).
+
+      1. Encontrá $k$ con $\iint f(x, y)\,dx\,dy = 1$.
+      2. Calculá la marginal $f_X(x) = \int_0^{[[b]]} f(x, y)\,dy$.
+      3. Verificá que $f(x, y) = f_X(x)\,f_Y(y)$: son independientes.
+      4. Sin calcular, decí cuánto vale $\operatorname{Cov}(X, Y)$.
+
+      ¿Cuánto vale $k$?
+    parametros:
+      a: {valores: [1, 2, 3]}
+      b: {valores: [1, 2, 3]}
+    respuestas:
+      - {nombre: k, etiqueta: '$k$', expr: 4 / (a**2 * b**2), formato: fraccion_irreducible}
+    pistas:
+      - '$\iint xy\,dx\,dy = \left(\int_0^{[[a]]} x\,dx\right)\left(\int_0^{[[b]]} y\,dy\right)$.'
+    solucion:
+      - texto: '$\int_0^{[[a]]} x\,dx = [[= a**2/2 | tfrac]]$ y $\int_0^{[[b]]} y\,dy = [[= b**2/2 | tfrac]]$, así que $k \cdot [[= a**2*b**2/4 | tfrac]] = 1$ y $k = [[= 4/(a**2*b**2) | tfrac]]$.'
+      - texto: '$f_X(x) = [[= 2/a**2 | tfrac]]\,x$ y $f_Y(y) = [[= 2/b**2 | tfrac]]\,y$: su producto es $f(x, y)$.'
+      - texto: 'Independientes, así que $\operatorname{Cov}(X, Y) = 0$.'
+    paso_clave: 'Si la densidad se separa en «algo de $x$» por «algo de $y$» en un rectángulo, son independientes.'

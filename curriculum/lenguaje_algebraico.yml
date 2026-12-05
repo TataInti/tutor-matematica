@@ -1,0 +1,255 @@
+id: lenguaje_algebraico
+titulo: Lenguaje algebraico
+objetivos:
+  - Entender qué significa una letra en una expresión («un número cualquiera» o «un número que todavía no sé»).
+  - Traducir frases a expresiones algebraicas y al revés.
+  - Calcular el valor numérico de una expresión, con cuidado con los signos y los paréntesis.
+  - Encontrar la fórmula de un patrón que crece siempre igual.
+intuicion: |
+  Imaginá que armás cuadraditos en fila con fósforos. Un cuadrado usa 4 fósforos, dos cuadrados pegados usan 7, tres usan 10. ¿Y cien cuadrados? No hace falta dibujarlos: cada cuadrado nuevo agrega **3** fósforos, y hay **1** de más al principio.
+
+  Si llamamos $n$ a la cantidad de cuadrados, la cuenta es siempre la misma:
+
+  $$F = 3n + 1$$
+
+  La letra $n$ no es un número misterioso: es un **lugar** donde va a ir cualquier número. La fórmula es una receta que funciona para todos los casos a la vez. Eso es el álgebra: escribir una cuenta una sola vez para no tener que hacerla mil veces.
+bloques:
+  - tipo: tabla
+    titulo: Diccionario castellano → álgebra
+    columnas: ['En palabras', 'En símbolos', 'Ojo']
+    filas:
+      - ['un número', '$x$', 'Puede ser cualquier letra: $n$, $a$, $t$…']
+      - ['el doble de un número', '$2x$', '$2x$ quiere decir $2 \cdot x$; el punto no se escribe.']
+      - ['la mitad de un número', '$\frac{x}{2}$', 'También $x : 2$.']
+      - ['un número aumentado en 5', '$x + 5$', '']
+      - ['el siguiente de un número entero', '$n + 1$', 'Y el anterior es $n - 1$.']
+      - ['el cuadrado de un número', '$x^2$', 'No es $2x$: $x^2 = x \cdot x$.']
+      - ['el doble de un número, aumentado en 5', '$2x + 5$', 'Primero el doble, después se suma.']
+      - ['el doble de la suma de un número y 5', '$2(x + 5)$', 'Primero la suma: van paréntesis.']
+      - ['un número par', '$2n$', 'Con $n$ entero.']
+      - ['un número impar', '$2n + 1$', 'Un par más uno.']
+  - tipo: grafico
+    titulo: La fórmula de los fósforos
+    x: [0, 21]
+    y: [0, 65]
+    funciones:
+      - {expr: '3*x + 1', etiqueta: 'F = 3n + 1', desde: '0'}
+    parametros:
+      - {nombre: n, etiqueta: 'n (cantidad de cuadrados)', min: 1, max: 20, paso: 1, valor: 3}
+    puntos:
+      - {x: '1', y: '4', etiqueta: '1 cuadrado: 4'}
+      - {x: n, y: '3*n + 1', etiqueta: '[[n]] cuadrados: [[= 3*n + 1]]'}
+    formula: 'F = 3 \cdot [[n]] + 1 = [[= 3*n]] + 1 = [[= 3*n + 1]] \text{ fósforos}'
+    consigna: 'Mové $n$. Cada cuadrado más suma 3 fósforos: los puntos quedan sobre una recta. ¿Cuántos hacen falta para 20 cuadrados?'
+  - tipo: formula
+    titulo: Partes de una expresión
+    latex: '\ca{3}\cb{n} \cc{+\, 1}'
+    lectura: «tres por ene, más uno».
+    partes:
+      - {simbolo: '\ca{3}', color: a, significado: 'El **coeficiente**: el número que multiplica a la letra. Acá, los fósforos que agrega cada cuadrado.'}
+      - {simbolo: '\cb{n}', color: b, significado: 'La **variable**: el lugar donde va el número que cambia (la cantidad de cuadrados).'}
+      - {simbolo: '\cc{+\, 1}', color: c, significado: 'El **término independiente**: lo que está siempre, aunque $n$ cambie.'}
+    cuando: 'cada vez que algo crece de a pasos iguales: fósforos, baldosas, precio con un costo fijo.'
+  - tipo: ejemplo_resuelto
+    titulo: Valor numérico con un número negativo
+    enunciado: 'Calculá $2x^2 - 3x + 1$ cuando $x = -2$.'
+    pasos:
+      - texto: Reemplazo la letra por el número, **siempre entre paréntesis**.
+        formula: '2 \cdot (-2)^2 - 3 \cdot (-2) + 1'
+        por_que: 'Sin paréntesis escribiríamos $-2^2$, que es $-4$ y no $4$.'
+      - texto: Resuelvo primero la potencia.
+        formula: '2 \cdot 4 - 3 \cdot (-2) + 1'
+      - texto: Después las multiplicaciones.
+        formula: '8 + 6 + 1'
+        por_que: 'Menos por menos da más: $-3 \cdot (-2) = +6$.'
+      - texto: Y al final las sumas.
+        formula: '15'
+    resultado: '$15$'
+  - tipo: ejemplo_resuelto
+    titulo: De palabras a símbolos (y al revés)
+    enunciado: 'Escribí «el triple de la diferencia entre un número y 4». Después leé en palabras $3x - 4$.'
+    pasos:
+      - texto: '«La diferencia entre un número y 4» es una resta: va junta, entre paréntesis.'
+        formula: '(x - 4)'
+      - texto: El triple de eso.
+        formula: '3(x - 4)'
+      - texto: 'En cambio, $3x - 4$ dice: primero el triple del número, y después le resto 4.'
+        formula: '3x - 4 \quad \text{«el triple de un número, disminuido en 4»}'
+        por_que: 'Con $x = 10$: $3(10 - 4) = 18$ pero $3 \cdot 10 - 4 = 26$. No son lo mismo.'
+    resultado: '$3(x - 4)$ y $3x - 4$ son expresiones distintas.'
+ejemplo_vida:
+  titulo: El plan del celular
+  texto: 'Un plan cuesta 9000 pesos por mes más 500 por cada GB extra. Si $g$ es la cantidad de GB extra, lo que pagás es $9000 + 500g$. Con 6 GB extra:'
+  calculo: '9000 + 500 \cdot 6 = 12\,000 \text{ pesos}'
+ejemplo_empresa:
+  titulo: El presupuesto del carpintero
+  texto: 'Un carpintero cobra 20 000 por la visita y 15 000 por cada metro de estante. Para $m$ metros, el presupuesto es $20\,000 + 15\,000m$. Para 3,5 m:'
+  calculo: '20\,000 + 15\,000 \cdot 3{,}5 = 72\,500 \text{ pesos}'
+errores_comunes:
+  - error: 'Con $x = 3$, calcular $2x$ como $23$.'
+    correccion: '$2x$ es $2 \cdot x$: con $x = 3$ da $2 \cdot 3 = 6$.'
+  - error: 'Con $x = -3$, calcular $x^2$ como $-3^2 = -9$.'
+    correccion: 'Al reemplazar, poné paréntesis: $(-3)^2 = (-3) \cdot (-3) = 9$.'
+  - error: 'Confundir $x^2$ con $2x$.'
+    correccion: '$x^2 = x \cdot x$ y $2x = x + x$. Con $x = 5$: $25$ contra $10$.'
+  - error: 'Escribir «el doble de la suma de un número y 5» como $2x + 5$.'
+    correccion: 'Si hay que duplicar la suma entera, la suma va entre paréntesis: $2(x + 5)$.'
+resumen:
+  - 'Una letra representa un número: cualquiera (en una fórmula) o uno que buscamos (en una ecuación).'
+  - '$2x$ es $2 \cdot x$, $x^2$ es $x \cdot x$.'
+  - 'Al reemplazar, el número va entre paréntesis, sobre todo si es negativo.'
+  - 'Un patrón que crece de a $a$ y arranca con $b$ de más tiene fórmula $an + b$.'
+items_opcion_multiple:
+  - id: la-01
+    pregunta: '«El siguiente del doble de un número» se escribe:'
+    opciones:
+      - {id: a, texto: '$2x + 1$'}
+      - {id: b, texto: '$2(x + 1)$', por_que: 'Eso es el doble del siguiente: primero sumás 1 y después duplicás.'}
+      - {id: c, texto: '$x^2 + 1$', por_que: '$x^2$ es el cuadrado, no el doble.'}
+      - {id: d, texto: '$2x - 1$', por_que: 'Restar 1 da el anterior, no el siguiente.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Primero el doble ($2x$) y después el siguiente (sumar 1).'
+  - id: la-02
+    pregunta: '¿Cuánto vale $5 - 2a$ si $a = -3$?'
+    opciones:
+      - {id: a, texto: '$-1$', por_que: 'Usaste $a = 3$. Con $-3$: $-2 \cdot (-3) = +6$.'}
+      - {id: b, texto: '$11$'}
+      - {id: c, texto: '$9$', por_que: 'Revisá: $5 - 2 \cdot (-3) = 5 + 6$.'}
+      - {id: d, texto: '$-6$', por_que: 'Te olvidaste del 5.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$5 - 2 \cdot (-3) = 5 + 6 = 11$.'
+  - id: la-03
+    pregunta: 'En un patrón hay 5 baldosas en la figura 1, 9 en la 2 y 13 en la 3. ¿Qué fórmula da la cantidad en la figura $n$?'
+    opciones:
+      - {id: a, texto: '$4n + 1$'}
+      - {id: b, texto: '$5n$', por_que: 'Con $n = 2$ daría 10, no 9.'}
+      - {id: c, texto: '$n + 4$', por_que: 'Crece de a 4, así que el 4 multiplica a $n$.'}
+      - {id: d, texto: '$4n + 5$', por_que: 'Con $n = 1$ daría 9. El término fijo se calcula como $5 - 4 = 1$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Crece de a 4 por figura: $4n$. Con $n = 1$ tiene que dar 5, así que falta $+1$.'
+  - id: la-04
+    pregunta: '¿Cuál de estas expresiones representa siempre un número impar (con $n$ entero)?'
+    opciones:
+      - {id: a, texto: '$2n$', por_que: 'Un múltiplo de 2 es par.'}
+      - {id: b, texto: '$n + 1$', por_que: 'Si $n = 1$, da 2, que es par.'}
+      - {id: c, texto: '$2n + 1$'}
+      - {id: d, texto: '$3n$', por_que: 'Si $n = 2$, da 6, que es par.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$2n$ siempre es par; sumarle 1 lo vuelve impar.'
+  - id: la-05
+    pregunta: 'Si $x = 4$, ¿cuánto vale $x^2 - 2x$?'
+    opciones:
+      - {id: a, texto: '$8$'}
+      - {id: b, texto: '$0$', por_que: 'Calculaste $x^2$ como $2x$: $4^2 = 16$, no $8$.'}
+      - {id: c, texto: '$24$', por_que: 'Hay que restar $2x$, no sumarlo.'}
+      - {id: d, texto: '$4$', por_que: 'Revisá: $16 - 8$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$4^2 - 2 \cdot 4 = 16 - 8 = 8$.'
+ejercicios:
+  - id: la-valor
+    enunciado: 'Calculá el valor de $[[a]]x [[b|signo]]$ cuando $x = [[x]]$.'
+    parametros:
+      a: {valores: [-5, -4, -3, -2, 2, 3, 4, 5, 6, 7]}
+      b: {valores: [-9, -7, -5, -3, -1, 1, 2, 4, 6, 8]}
+      x: {valores: [-6, -5, -4, -3, -2, -1, 2, 3, 4, 5]}
+    respuestas:
+      - {nombre: r, etiqueta: Valor, expr: a * x + b, formato: entero}
+    pistas:
+      - 'Reemplazá $x$ por $([[x]])$, con paréntesis.'
+      - 'Primero la multiplicación: $[[a]] \cdot ([[x]]) = [[= a * x]]$.'
+    solucion:
+      - texto: Reemplazo con paréntesis.
+        formula: '[[a]] \cdot ([[x]]) [[b|signo]]'
+      - texto: Multiplico y después sumo.
+        formula: '[[= a * x]] [[b|signo]] = [[= a * x + b]]'
+    paso_clave: Reemplazar con paréntesis y respetar el orden de las operaciones.
+  - id: la-cuadrado
+    enunciado: 'Calculá $x^2 [[b|signo]]x [[c|signo]]$ cuando $x = [[x]]$.'
+    parametros:
+      b: {valores: [-5, -4, -3, -2, 2, 3, 4, 5]}
+      c: {valores: [-6, -4, -1, 1, 3, 5, 7]}
+      x: {valores: [-4, -3, -2, -1, 2, 3, 4]}
+    respuestas:
+      - {nombre: r, etiqueta: Valor, expr: x ** 2 + b * x + c, formato: entero}
+    pistas:
+      - '$([[x]])^2 = [[= x ** 2]]$: un número al cuadrado nunca es negativo.'
+      - 'El término del medio: $[[b]] \cdot ([[x]]) = [[= b * x]]$.'
+    solucion:
+      - texto: Reemplazo con paréntesis.
+        formula: '([[x]])^2 [[b|signo]] \cdot ([[x]]) [[c|signo]]'
+      - texto: Potencia, después producto.
+        formula: '[[= x ** 2]] [[= b * x | signo]] [[c|signo]]'
+      - texto: Sumo.
+        formula: '[[= x ** 2 + b * x + c]]'
+    paso_clave: '$(-a)^2$ es positivo.'
+  - id: la-patron
+    enunciado: 'En un patrón de figuras hay [[f1]] puntitos en la figura 1, [[f2]] en la figura 2 y [[f3]] en la figura 3, y sigue creciendo igual. ¿Cuántos puntitos hay en la figura [[n]]?'
+    parametros:
+      a: {valores: [2, 3, 4, 5, 6]}
+      b: {valores: [-1, 0, 1, 2, 3, 4]}
+      n: {valores: [10, 12, 15, 20, 25, 30, 50, 100]}
+    derivados:
+      f1: a + b
+      f2: 2 * a + b
+      f3: 3 * a + b
+    condicion: f1 > 1
+    respuestas:
+      - {nombre: r, etiqueta: Puntitos, expr: a * n + b, formato: entero}
+    pistas:
+      - '¿De a cuánto crece de una figura a la siguiente?'
+      - 'Crece de a [[a]]: la fórmula empieza con $[[a]]n$. ¿Cuánto hay que sumar o restar para que la figura 1 dé [[f1]]?'
+    solucion:
+      - texto: 'Crece de a [[a]] por figura, entonces la fórmula es $[[a]]n + b$.'
+      - texto: Busco $b$ con la figura 1.
+        formula: '[[a]] \cdot 1 + b = [[f1]] \Rightarrow b = [[b]]'
+      - texto: Uso la fórmula con $n = [[n]]$.
+        formula: '[[a]] \cdot [[n]] [[b|signo]] = [[= a * n + b]]'
+    paso_clave: 'Lo que crece por paso multiplica a $n$; el resto es fijo.'
+  - id: la-traducir
+    enunciado: '¿Qué expresión corresponde a «[[= "el triple de un número, disminuido en 4" if c == 0 else ("el triple de la diferencia entre un número y 4" if c == 1 else ("el cuadrado del triple de un número" if c == 2 else "el triple del cuadrado de un número"))]]»?'
+    parametros:
+      c: {valores: [0, 1, 2, 3]}
+    respuestas:
+      - {nombre: r, etiqueta: Expresión, expr: "'3x − 4' if c == 0 else ('3(x − 4)' if c == 1 else ('(3x)²' if c == 2 else '3x²'))", formato: opcion, opciones: ['3x − 4', '3(x − 4)', '(3x)²', '3x²']}
+    pistas:
+      - '¿Qué se hace primero? Lo que se hace primero queda «adentro» (entre paréntesis si hace falta).'
+    solucion:
+      - texto: '[[= "Primero el triple (3x) y después le resto 4: 3x − 4." if c == 0 else ("Primero la diferencia (x − 4) y después el triple: 3(x − 4)." if c == 1 else ("Primero el triple (3x) y después lo elevo al cuadrado: (3x)²." if c == 2 else "Primero el cuadrado (x²) y después el triple: 3x²."))]]'
+    paso_clave: 'La operación que se hace primero va adentro.'
+  - id: la-perimetro
+    enunciado: 'Un rectángulo tiene base $x$ y altura $x + [[a]]$ (en cm). Escribí el perímetro con una expresión y calculalo para $x = [[x]]$.'
+    parametros:
+      a: {min: 1, max: 9}
+      x: {min: 2, max: 15}
+    respuestas:
+      - {nombre: r, etiqueta: Perímetro (cm), expr: 4 * x + 2 * a, formato: entero}
+    pistas:
+      - 'El perímetro es la suma de los cuatro lados: dos bases y dos alturas.'
+      - '$x + x + (x + [[a]]) + (x + [[a]]) = 4x + [[= 2*a]]$.'
+    solucion:
+      - texto: Sumo los cuatro lados.
+        formula: 'P = 2x + 2(x + [[a]]) = 4x + [[= 2*a]]'
+      - texto: Reemplazo $x = [[x]]$.
+        formula: '4 \cdot [[x]] + [[= 2*a]] = [[= 4*x + 2*a]] \text{ cm}'
+    paso_clave: Escribir la fórmula general antes de reemplazar.
+ejercicios_papel:
+  - id: la-papel-fosforos
+    enunciado: |
+      Con fósforos se arman triángulos en fila, pegados por un lado: 1 triángulo usa 3 fósforos, 2 triángulos usan 5, 3 triángulos usan 7.
+
+      1. Dibujá las figuras 1, 2, 3 y 4.
+      2. Completá una tabla con la cantidad de fósforos.
+      3. Escribí una fórmula para $n$ triángulos y explicá de dónde sale cada número.
+
+      ¿Cuántos fósforos hacen falta para [[n]] triángulos?
+    parametros:
+      n: {valores: [15, 20, 25, 40, 50, 100]}
+    respuestas:
+      - {nombre: r, etiqueta: Fósforos, expr: 2 * n + 1, formato: entero}
+    pistas:
+      - 'Cada triángulo nuevo agrega 2 fósforos.'
+    solucion:
+      - texto: 'Crece de a 2, y el primero tiene 1 de más: $F = 2n + 1$.'
+      - texto: Reemplazo.
+        formula: '2 \cdot [[n]] + 1 = [[= 2*n + 1]]'
+    paso_clave: 'Contar lo que agrega cada figura nueva.'

@@ -1,0 +1,382 @@
+id: python_basico
+titulo: 'Python: variables, funciones y bucles'
+objetivos:
+  - Leer un programa línea por línea y predecir qué hace.
+  - Usar variables, operaciones y `print` para hacer cuentas.
+  - Escribir funciones con `def` y `return`, como las funciones de matemática.
+  - Tomar decisiones con `if` y repetir con `for` y `while`.
+intuicion: |
+  Un programa es una **receta**: una lista de instrucciones que la computadora sigue **de a una, de arriba hacia abajo**, sin saltearse nada ni adivinar lo que quisiste decir.
+
+  Para aprender a programar, lo más importante no es escribir: es **leer** un programa y poder seguirlo con el dedo, anotando cuánto vale cada variable en cada momento. Por eso en esta unidad cada programa se puede ejecutar **paso a paso**: vas a ver qué línea viene, cómo cambian las variables (se pintan cuando cambian) y qué se imprime.
+
+  Todo lo que ya sabés de matemática sirve: una función de Python es como $f(x) = 2x + 1$, y un bucle que acumula es una sumatoria $\sum$. Python es el idioma en el que se escribe casi todo el Machine Learning, así que cada programa que leas acá es un paso en esa dirección.
+
+  Además, en cada programa podés tocar **«Editar y ejecutar»**: cambiás lo que quieras y lo corrés en tu navegador. Romperlo a propósito es una excelente forma de aprender.
+bloques:
+  - tipo: codigo
+    titulo: Variables, una caja con nombre
+    texto: 'Una **variable** es un nombre que guarda un valor. El `=` no es una igualdad de matemática: significa **«calculá lo de la derecha y guardalo en el nombre de la izquierda»**. Seguí el programa con «Siguiente».'
+    codigo: |
+      x = 3
+      y = x * 2 + 1
+      x = x + 10
+      print(x, y)
+    consigna: 'Fijate en la línea 3: `x = x + 10` no tiene sentido como ecuación, pero en Python significa «el nuevo `x` es el viejo `x` más 10». Y `y` **no** cambia cuando cambia `x`: se calculó antes.'
+  - tipo: tabla
+    titulo: Operaciones con números
+    columnas: ['Operación', 'En Python', 'Ejemplo', 'Resultado']
+    filas:
+      - ['Suma y resta', '`+` `-`', '`7 + 2`', '`9`']
+      - ['Multiplicación', '`*`', '`7 * 2`', '`14`']
+      - ['División', '`/`', '`7 / 2`', '`3.5` (siempre con decimales)']
+      - ['División entera', '`//`', '`7 // 2`', '`3` (cuántas veces entra)']
+      - ['Resto', '`%`', '`7 % 2`', '`1` (lo que sobra)']
+      - ['Potencia', '`**`', '`7 ** 2`', '`49` (¡no se usa `^`!)']
+    nota: 'Python usa **punto** decimal: `3.5`, no `3,5`. Y respeta la jerarquía de operaciones de siempre: primero potencias, después `*` y `/`, al final `+` y `-`. Ante la duda, paréntesis.'
+  - tipo: tabla
+    titulo: Tipos de datos
+    columnas: ['Tipo', 'Qué guarda', 'Ejemplos']
+    filas:
+      - ['`int`', 'números enteros', '`3`, `-12`, `0`']
+      - ['`float`', 'números con decimales', '`3.5`, `0.1`, `2.0`']
+      - ['`str`', 'texto (entre comillas)', '`"hola"`, `"3"`']
+      - ['`bool`', 'verdadero o falso', '`True`, `False`']
+    nota: '`"3"` es un texto, no un número: `"3" + "4"` da `"34"`. Para convertir: `int("3")`, `float("2.5")`, `str(7)`.'
+  - tipo: codigo
+    titulo: Funciones, igual que en matemática
+    texto: 'La función $f(x) = 2x + 1$ se escribe con `def`. Lo que está **adentro** de la función va con 4 espacios de sangría, y `return` dice qué valor devuelve.'
+    codigo: |
+      def f(x):
+          return 2 * x + 1
+
+      a = f(3)
+      b = f(a)
+      print(a, b)
+    consigna: 'Avanzá y mirá cómo el programa **salta adentro** de la función cuando se la llama, con su propia variable `x`, y vuelve con el resultado. Probá `f(f(f(0)))` en el editor.'
+  - tipo: ejemplo_resuelto
+    titulo: Seguir un programa a mano
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      def doble(n):
+          return 2 * n
+
+      a = 5
+      b = doble(a) - 3
+      a = doble(b)
+      print(a + b)
+      ```
+    pasos:
+      - texto: 'La línea `def` solo **define** la función: todavía no la ejecuta.'
+        por_que: 'Es como escribir la receta en un cuaderno: cocinar es otra cosa. La función corre cuando se la llama, con `doble(...)`.'
+      - texto: '`a = 5`. Anoto: `a` vale 5.'
+      - texto: '`doble(a)` es `doble(5)`, que devuelve 10. Le resto 3: `b` vale 7.'
+      - texto: '`doble(b)` es `doble(7)` = 14. Ahora `a` vale 14 (el 5 se pierde).'
+      - texto: '`print(a + b)` imprime $14 + 7 = 21$.'
+    resultado: 'Imprime `21`. El truco es llevar una tablita con el valor de cada variable y actualizarla en cada línea.'
+  - tipo: codigo
+    titulo: Decidir con if
+    texto: '`if` ejecuta un bloque solo si la condición es verdadera. `elif` («si no, si…») y `else` («si no») cubren los otros casos. **Se ejecuta un solo bloque**: el primero cuya condición se cumple.'
+    codigo: |
+      def calificar(nota):
+          if nota >= 8:
+              return "muy bien"
+          elif nota >= 4:
+              return "aprobado"
+          else:
+              return "a recuperar"
+
+      print(calificar(9))
+      print(calificar(4))
+      print(calificar(2.5))
+    consigna: 'Las comparaciones son `==` (igual; un solo `=` es asignar), `!=` (distinto), `<`, `<=`, `>`, `>=`. Se combinan con `and`, `or` y `not`.'
+  - tipo: codigo
+    titulo: Repetir con for, una sumatoria
+    texto: 'Este programa calcula $\sum_{k=1}^{5} k^2$. La variable `total` es un **acumulador**: empieza en 0 y en cada vuelta se le suma un término.'
+    codigo: |
+      total = 0
+      for k in range(1, 6):
+          total = total + k ** 2
+      print(total)
+    consigna: 'Mirá cómo `k` va tomando los valores 1, 2, 3, 4, 5 y `total` crece: 1, 5, 14, 30, 55. ¡Es la sumatoria de la unidad de sumatorias, ejecutada!'
+  - tipo: tabla
+    titulo: range, la fábrica de números
+    columnas: ['Escribís', 'Genera', 'Ojo']
+    filas:
+      - ['`range(5)`', '0, 1, 2, 3, 4', 'empieza en 0 y **no incluye** el 5']
+      - ['`range(1, 6)`', '1, 2, 3, 4, 5', 'el final nunca se incluye']
+      - ['`range(0, 10, 3)`', '0, 3, 6, 9', 'el tercer número es el paso']
+      - ['`range(5, 0, -1)`', '5, 4, 3, 2, 1', 'paso negativo: cuenta hacia atrás']
+    nota: '`range(a, b)` tiene $b - a$ números. Que el final no se incluya parece raro, pero evita muchos «+1» y «−1».'
+  - tipo: codigo
+    titulo: Repetir mientras se cumpla algo
+    texto: '`while` repite mientras la condición sea verdadera. Sirve cuando no sabés de antemano cuántas vueltas hacen falta. ¿Cuántas veces hay que duplicar 1 para superar 100?'
+    codigo: |
+      valor = 1
+      veces = 0
+      while valor <= 100:
+          valor = valor * 2
+          veces = veces + 1
+      print(veces, valor)
+    consigna: 'Da 7 duplicaciones ($2^7 = 128$). Es el logaritmo de la unidad de logaritmos, calculado probando. Si la condición nunca dejara de cumplirse, el programa no terminaría: en el editor lo corto a los 15 segundos.'
+  - tipo: codigo
+    titulo: Leer un error sin miedo
+    texto: 'Cuando algo sale mal, Python se detiene y dice **en qué línea** y **qué tipo de error** encontró. Este programa tiene una letra de menos.'
+    codigo: |
+      total = 0
+      for k in range(3):
+          total = total + k
+      print(totl)
+    muestra_error: true
+    consigna: 'Avanzá hasta el final: el error es `NameError` en la línea 4, porque `totl` no existe. Abrí el editor, corregilo y ejecutalo.'
+ejemplo_vida:
+  titulo: Cuánto ahorrás
+  texto: 'Si ahorrás 5000 pesos por mes y cada mes sumás 500 más que el anterior, un bucle te dice cuánto juntás en un año:'
+  calculo: '\texttt{for mes in range(12): total += 5000 + 500 * mes} \quad \Rightarrow \quad 93\,000 \text{ pesos}'
+ejemplo_empresa:
+  titulo: Una regla de negocio
+  texto: 'Una tienda online decide el costo de envío con un `if`: gratis desde 50 000 pesos, 3000 pesos si no. Esa regla escrita en Python se aplica a millones de pedidos sin cansarse.'
+  calculo: '\texttt{envio = 0 if total >= 50000 else 3000}'
+errores_comunes:
+  - error: 'Leer `x = x + 1` como una ecuación imposible.'
+    correccion: 'Es una **asignación**: calcula `x + 1` con el valor actual y lo guarda en `x`.'
+  - error: 'Usar `^` para potencias.'
+    correccion: 'En Python la potencia es `**`: `2 ** 3` da 8. (`2 ^ 3` da 1, porque `^` es otra operación.)'
+  - error: 'Olvidar los dos puntos o la sangría después de `def`, `if`, `for` o `while`.'
+    correccion: 'La línea termina en `:` y todo lo que va adentro lleva 4 espacios más. La sangría **es** la forma de decir qué está adentro.'
+  - error: 'Pensar que `range(1, 5)` incluye el 5.'
+    correccion: 'El final nunca se incluye: genera 1, 2, 3, 4.'
+  - error: 'Confundir `print` con `return`.'
+    correccion: '`print` muestra un valor en pantalla; `return` lo devuelve para que el programa lo siga usando. Una función sin `return` devuelve `None`.'
+resumen:
+  - 'Un programa se ejecuta de arriba hacia abajo, una línea por vez.'
+  - '`=` asigna; `==` compara. Operaciones: `+ - * / // % **`.'
+  - '`def f(x): return ...` define una función; se ejecuta cuando se la llama.'
+  - '`if / elif / else` decide; `for k in range(...)` repite un número fijo de veces; `while` repite mientras se cumpla una condición.'
+items_opcion_multiple:
+  - id: py-01
+    pregunta: 'Después de `x = 4` y `x = x * 3 - 2`, ¿cuánto vale `x`?'
+    opciones:
+      - {id: a, texto: '4', por_que: 'La segunda línea cambia `x`: usa el valor viejo para calcular el nuevo.'}
+      - {id: b, texto: '10'}
+      - {id: c, texto: '12', por_que: 'Faltó restar 2.'}
+      - {id: d, texto: 'Da error porque x no puede ser igual a 3x − 2', por_que: '`=` no es una ecuación: es una asignación.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$4 \cdot 3 - 2 = 10$, y ese valor se guarda en `x`.'
+  - id: py-02
+    pregunta: '¿Qué valores toma `k` en `for k in range(2, 6):`?'
+    opciones:
+      - {id: a, texto: '2, 3, 4, 5'}
+      - {id: b, texto: '2, 3, 4, 5, 6', por_que: 'El final de `range` nunca se incluye.'}
+      - {id: c, texto: '0, 1, 2, 3, 4, 5', por_que: 'Cuando hay dos números, el primero es el comienzo.'}
+      - {id: d, texto: '2 y 6', por_que: '`range` genera todos los números del medio.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Empieza en 2 y termina antes de 6.'
+  - id: py-03
+    pregunta: '¿Cuánto da `17 // 5` y cuánto `17 % 5`?'
+    opciones:
+      - {id: a, texto: '3.4 y 0', por_que: 'Eso es `17 / 5`. `//` da solo la parte entera.'}
+      - {id: b, texto: '3 y 2'}
+      - {id: c, texto: '2 y 3', por_que: 'Están al revés: `//` es cuántas veces entra, `%` lo que sobra.'}
+      - {id: d, texto: '85 y 12', por_que: 'No son multiplicación ni resta.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$17 = 3 \cdot 5 + 2$: entra 3 veces y sobran 2.'
+  - id: py-04
+    pregunta: 'Una función que hace `print(x * 2)` pero no tiene `return`, ¿qué devuelve?'
+    opciones:
+      - {id: a, texto: 'El doble de x', por_que: 'Lo muestra en pantalla, pero no lo devuelve.'}
+      - {id: b, texto: '`None` (nada)'}
+      - {id: c, texto: 'Da error', por_que: 'Es válido; solo que no devuelve un valor útil.'}
+      - {id: d, texto: 'El texto impreso', por_que: '`print` no devuelve lo que imprime.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Sin `return`, la función devuelve `None`. Si querés usar el resultado, hace falta `return`.'
+  - id: py-05
+    pregunta: '¿Cuál de estas líneas calcula $3^4$?'
+    opciones:
+      - {id: a, texto: '`3 ^ 4`', por_que: 'En Python `^` no es potencia.'}
+      - {id: b, texto: '`3 ** 4`'}
+      - {id: c, texto: '`3 * 4`', por_que: 'Eso es multiplicar.'}
+      - {id: d, texto: '`pow 3, 4`', por_que: 'Existe `pow(3, 4)`, con paréntesis; así como está es un error.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La potencia se escribe con `**`.'
+ejercicios:
+  - id: pb-asignacion
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      x = [[a]]
+      y = x * [[b]]
+      x = y - x
+      print(x)
+      ```
+    parametros:
+      a: {min: 2, max: 9}
+      b: {min: 2, max: 6}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: a * b - a, formato: entero}
+    pistas:
+      - 'Llevá una tablita: después de cada línea, ¿cuánto valen `x` e `y`?'
+      - 'En la tercera línea, `x` todavía vale [[a]] del lado derecho.'
+    solucion:
+      - texto: '`x` vale [[a]].'
+      - texto: '`y` vale $[[a]] \cdot [[b]] = [[= a*b]]$.'
+      - texto: 'El nuevo `x` es $[[= a*b]] - [[a]] = [[= a*b - a]]$.'
+    paso_clave: 'Del lado derecho del `=` se usan los valores actuales.'
+  - id: pb-division
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime cada línea?
+
+      ```python
+      print([[n]] // [[d]])
+      print([[n]] % [[d]])
+      ```
+    parametros:
+      d: {min: 3, max: 9}
+      q: {min: 2, max: 12}
+      r: {min: 1, max: 8}
+    derivados:
+      n: d * q + r
+    condicion: r < d
+    respuestas:
+      - {nombre: q, etiqueta: 'Primera línea', expr: q, formato: entero}
+      - {nombre: r, etiqueta: 'Segunda línea', expr: r, formato: entero}
+    pistas:
+      - '`//` es cuántas veces entra [[d]] en [[n]]; `%` es lo que sobra.'
+    solucion:
+      - texto: 'Divido: $[[n]] = [[q]] \cdot [[d]] + [[r]]$.'
+      - texto: 'Entra [[q]] veces y sobran [[r]].'
+    paso_clave: '`n // d` es el cociente y `n % d` el resto.'
+  - id: pb-funcion
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      def f(x):
+          return [[m]] * x [[c|signo]]
+
+      print(f(f([[x0]])))
+      ```
+    parametros:
+      m: {valores: [-3, -2, 2, 3, 4]}
+      c: {min: -5, max: 5, excluir: [0]}
+      x0: {min: -3, max: 4}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: m * (m * x0 + c) + c, formato: entero}
+    pistas:
+      - 'Primero se calcula lo de adentro: `f([[x0]])`.'
+      - '`f([[x0]])` vale [[= m*x0 + c]]. Ahora aplicale `f` a ese número.'
+    solucion:
+      - texto: 'Adentro: $f([[x0]]) = [[m]] \cdot ([[x0]]) [[c|signo]] = [[= m*x0 + c]]$.'
+      - texto: 'Afuera: $f([[= m*x0 + c]]) = [[m]] \cdot ([[= m*x0 + c]]) [[c|signo]] = [[= m*(m*x0 + c) + c]]$.'
+    paso_clave: 'Igual que la composición $f(f(x))$: de adentro hacia afuera.'
+  - id: pb-acumulador
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      total = 0
+      for k in range([[a]], [[b]]):
+          total = total + [[c]] * k
+      print(total)
+      ```
+    parametros:
+      a: {min: 0, max: 4}
+      n: {min: 3, max: 6}
+      c: {min: 2, max: 5}
+    derivados:
+      b: a + n
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: c * (a + b - 1) * n / 2, formato: entero}
+    pistas:
+      - '`range([[a]], [[b]])` genera los números desde [[a]] hasta [[= b - 1]] (el [[b]] no entra).'
+      - 'Es la sumatoria $\sum_{k=[[a]]}^{[[= b - 1]]} [[c]]k$.'
+    solucion:
+      - texto: '`k` toma los valores [[a]], …, [[= b - 1]]: son [[n]] números que suman $[[= (a + b - 1) * n / 2]]$.'
+      - texto: 'Cada uno se multiplica por [[c]]: $[[c]] \cdot [[= (a + b - 1) * n / 2]] = [[= c * (a + b - 1) * n / 2]]$.'
+    paso_clave: 'Un acumulador en un `for` es una sumatoria.'
+  - id: pb-condicional
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      def g(x):
+          if x > [[t]]:
+              return x - [[t]]
+          elif x == [[t]]:
+              return 0
+          else:
+              return 2 * x
+
+      print(g([[v]]))
+      ```
+    parametros:
+      t: {min: 1, max: 6}
+      v: {min: -3, max: 10}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: '(v - t) if v > t else (0 if v == t else 2 * v)', formato: entero}
+    pistas:
+      - '¿[[v]] es mayor, igual o menor que [[t]]?'
+    solucion:
+      - texto: 'Comparo [[v]] con [[t]] y entro en el único bloque que corresponde.'
+      - texto: 'Resultado: [[= (v - t) if v > t else (0 if v == t else 2 * v)]].'
+    paso_clave: 'Se ejecuta el primer bloque cuya condición es verdadera.'
+  - id: pb-while
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      valor = 1
+      veces = 0
+      while valor < [[L]]:
+          valor = valor * [[b]]
+          veces = veces + 1
+      print(veces)
+      ```
+    parametros:
+      b: {valores: [2, 3, 10]}
+      L: {valores: [20, 50, 90, 300, 700, 5000]}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: 'ceil(log(L, b))', formato: entero}
+    pistas:
+      - 'Anotá `valor` en cada vuelta: 1, [[b]], [[= b**2]], …'
+      - 'El bucle para cuando `valor` llega a [[L]] o más.'
+    solucion:
+      - texto: 'Las potencias de [[b]] son 1, [[b]], [[= b**2]], [[= b**3]], …'
+      - texto: 'La primera que no es menor que [[L]] es $[[b]]^{[[= ceil(log(L, b))]]} = [[= b**ceil(log(L, b))]]$: hicieron falta [[= ceil(log(L, b))]] vueltas.'
+    paso_clave: '`while` repite hasta que la condición deja de cumplirse.'
+ejercicios_papel:
+  - id: pb-papel-seguimiento
+    ejecutar: true
+    enunciado: |
+      En papel, armá una **tabla de seguimiento**: una columna por variable (`a`, `b`, `i`) y una fila por cada vuelta del bucle.
+
+      ```python
+      a = 0
+      b = 1
+      for i in range([[n]]):
+          a, b = b, a + b
+      print(a)
+      ```
+
+      (`a, b = b, a + b` calcula primero los dos valores de la derecha y después los guarda a la vez.)
+
+      ¿Qué imprime? Escribí el número.
+    parametros:
+      n: {min: 5, max: 10}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: 'round(((1 + sqrt(5)) / 2)**n / sqrt(5))', formato: entero}
+    pistas:
+      - 'Las primeras filas: (a, b) = (0, 1) → (1, 1) → (1, 2) → (2, 3) → …'
+    solucion:
+      - texto: 'Cada vuelta, `a` pasa a valer lo que valía `b`, y `b` la suma de los dos anteriores.'
+      - texto: 'Son los números de Fibonacci: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55… Después de [[n]] vueltas, `a` vale [[= round(((1 + sqrt(5)) / 2)**n / sqrt(5))]].'
+    paso_clave: 'La tabla de seguimiento: una fila por vuelta, una columna por variable.'

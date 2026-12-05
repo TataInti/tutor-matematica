@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import json
 import re
-import unicodedata
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping
 
+from app.expresiones import Value
+from app.respuestas import mostrar_esperado, verificar
 
-DEFAULT_NUMERIC_TOLERANCE = Decimal("0.000000001")
 ALLOWED_CONFIDENCE = {"alta", "baja", "ilegible"}
 REQUIRED_READING_FIELDS = {
     "legible",
@@ -30,6 +29,7 @@ class VisionReading:
     resultado: str | None
     confianza: str
     motivo_si_ilegible: str | None
+    comentario: str | None = None
 
 
 @dataclass(frozen=True)
@@ -39,6 +39,19 @@ class GradeOutcome:
     esperado: str
     leido: str | None
     motivo: str | None = None
+    observacion: str | None = None
+    comentario: str | None = None
+
+
+def _strip_code_fence(text: str) -> str:
+    """Muchos modelos envuelven el JSON en ```json ... ```; lo sacamos."""
+    match = re.search(r"```(?:json)?\s*(.*?)```", text, flags=re.DOTALL)
+    if match:
+        return match.group(1).strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start != -1 and end > start and not text.strip().startswith("{"):
+        return text[start : end + 1]
+    return text
 
 
 def parse_vision_response(payload: str | bytes | Mapping[str, Any]) -> VisionReading:
@@ -49,6 +62,7 @@ def parse_vision_response(payload: str | bytes | Mapping[str, Any]) -> VisionRea
             raise VisionReadError("La lectura de visión no está codificada en UTF-8.") from exc
 
     if isinstance(payload, str):
+        payload = _strip_code_fence(payload)
         try:
             payload = json.loads(payload)
         except json.JSONDecodeError as exc:
@@ -81,61 +95,26 @@ def parse_vision_response(payload: str | bytes | Mapping[str, Any]) -> VisionRea
     if legible and confidence == "alta" and not result_text:
         raise VisionReadError("La lectura de confianza alta no incluye un resultado.")
 
+    comment = payload.get("comentario")
     return VisionReading(
         legible=legible,
         transcripcion=transcription,
         resultado=result_text,
         confianza=confidence,
         motivo_si_ilegible=reason,
+        comentario=comment.strip() if isinstance(comment, str) and comment.strip() else None,
     )
 
 
-def _decimal(value: Any) -> Decimal | None:
-    if isinstance(value, bool) or value is None:
-        return None
-    text = unicodedata.normalize("NFKC", str(value)).strip()
-    text = re.sub(r"\s+", "", text).replace("−", "-")
-    if not text:
-        return None
-
-    if text.count("/") == 1:
-        numerator_text, denominator_text = text.split("/", 1)
-        numerator = _decimal(numerator_text)
-        denominator = _decimal(denominator_text)
-        if numerator is None or denominator in (None, Decimal(0)):
-            return None
-        return numerator / denominator
-    if "/" in text:
-        return None
-
-    if "," in text:
-        if "." in text or text.count(",") != 1:
-            return None
-        text = text.replace(",", ".")
-    try:
-        return Decimal(text)
-    except InvalidOperation:
-        return None
+def results_match(actual: str | int | float, expected: Value | str) -> bool:
+    """Compara un resultado leído con el esperado usando las reglas de respuestas.py."""
+    return verificar(str(actual), expected).correcto
 
 
-def results_match(
-    actual: str | int | float,
-    expected: str | int | float,
-    tolerance: Decimal = DEFAULT_NUMERIC_TOLERANCE,
-) -> bool:
-    actual_number = _decimal(actual)
-    expected_number = _decimal(expected)
-    if actual_number is not None and expected_number is not None:
-        return abs(actual_number - expected_number) <= tolerance
-
-    normalize = lambda value: re.sub(
-        r"\s+", "", unicodedata.normalize("NFKC", str(value)).casefold()
-    )
-    return normalize(actual) == normalize(expected)
-
-
-def grade_reading(expected: str | int | float, reading: VisionReading) -> GradeOutcome:
-    expected_text = str(expected)
+def grade_reading(
+    expected: Value | str, reading: VisionReading, formato: str = "numero"
+) -> GradeOutcome:
+    expected_text = expected if isinstance(expected, str) else mostrar_esperado(expected, formato)
     if not reading.legible or reading.confianza != "alta":
         return GradeOutcome(
             calificado=False,
@@ -143,19 +122,25 @@ def grade_reading(expected: str | int | float, reading: VisionReading) -> GradeO
             esperado=expected_text,
             leido=reading.resultado,
             motivo=reading.motivo_si_ilegible or "La lectura no tiene confianza alta.",
+            comentario=reading.comentario,
         )
 
     if reading.resultado is None:
         raise VisionReadError("La lectura de confianza alta no incluye un resultado.")
+    verdict = verificar(reading.resultado, expected, formato)
     return GradeOutcome(
         calificado=True,
-        correcto=results_match(reading.resultado, expected),
+        correcto=verdict.correcto,
         esperado=expected_text,
         leido=reading.resultado,
+        observacion=verdict.observacion,
+        comentario=reading.comentario,
     )
 
 
 def grade_vision_response(
-    expected: str | int | float, payload: str | bytes | Mapping[str, Any]
+    expected: Value | str,
+    payload: str | bytes | Mapping[str, Any],
+    formato: str = "numero",
 ) -> GradeOutcome:
-    return grade_reading(expected, parse_vision_response(payload))
+    return grade_reading(expected, parse_vision_response(payload), formato)

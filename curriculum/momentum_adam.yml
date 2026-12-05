@@ -1,0 +1,302 @@
+id: momentum_adam
+titulo: Momentum y Adam
+objetivos:
+  - Entender el momentum como una «bola con inercia» y calcular sus pasos a mano.
+  - Entender el promedio móvil exponencial y su corrección de sesgo.
+  - Entender cómo Adam adapta el tamaño del paso a cada parámetro.
+  - Elegir entre descenso común, momentum y Adam.
+intuicion: |
+  El descenso por gradiente es como alguien que baja la montaña **sin memoria**: en cada paso mira solo la pendiente de ese punto. En un valle angosto y largo eso produce zigzag: las paredes empujan de un lado al otro y el avance hacia el fondo es lentísimo.
+
+  El **momentum** le agrega memoria: en vez de una persona, pensá en una bola que rueda. La bola acumula velocidad en la dirección en la que la pendiente empuja siempre igual (a lo largo del valle) y los empujones que cambian de signo (de pared a pared) se cancelan entre sí.
+
+  **Adam** va más allá: para cada parámetro lleva la cuenta de cuán grandes suelen ser sus gradientes y **divide** por eso. Los parámetros con gradientes enormes dan pasos moderados; los de gradientes chiquitos, pasos más largos. Es el optimizador más usado para entrenar redes neuronales porque funciona razonablemente bien sin ajustar mucho.
+bloques:
+  - tipo: formula
+    titulo: Momentum
+    latex: '\ca{\mathbf{v}_{t+1}} = \cb{\beta}\,\mathbf{v}_t + \nabla f(\mathbf{w}_t) \qquad \mathbf{w}_{t+1} = \mathbf{w}_t - \eta\,\ca{\mathbf{v}_{t+1}}'
+    lectura: '«la velocidad nueva es beta por la velocidad anterior más el gradiente; el paso se da con la velocidad».'
+    partes:
+      - {simbolo: '\mathbf{v}', color: a, significado: 'La «velocidad»: una suma de los gradientes pasados, donde los más viejos pesan menos. Empieza en $\mathbf{0}$.'}
+      - {simbolo: '\beta', color: b, significado: 'Cuánto se conserva de la velocidad anterior. Lo típico es $0{,}9$. Con $\beta = 0$ es el descenso común.'}
+    cuando: 'cuando el descenso hace zigzag o avanza lento. Si el gradiente es siempre el mismo $\mathbf{g}$, la velocidad tiende a $\frac{\mathbf{g}}{1 - \beta}$: con $\beta = 0{,}9$ el paso efectivo es **10 veces** más grande en esa dirección.'
+  - tipo: ejemplo_resuelto
+    titulo: Dos pasos con y sin momentum
+    enunciado: 'Minimizá $f(x) = x^2$ desde $x_0 = 4$ con $\eta = 0{,}1$. Compará el descenso común con momentum $\beta = 0{,}5$.'
+    pasos:
+      - texto: 'Descenso común: $f''(x) = 2x$, cada paso multiplica $x$ por $1 - 0{,}2 = 0{,}8$.'
+        formula: 'x_1 = 4 - 0{,}1 \cdot 8 = 3{,}2 \qquad x_2 = 3{,}2 - 0{,}1 \cdot 6{,}4 = 2{,}56'
+      - texto: 'Momentum, primer paso: la velocidad empieza en 0, así que el primer paso es igual.'
+        formula: 'v_1 = 0{,}5 \cdot 0 + 8 = 8 \qquad x_1 = 4 - 0{,}1 \cdot 8 = 3{,}2'
+      - texto: 'Segundo paso: la velocidad recuerda la mitad del empujón anterior.'
+        formula: 'v_2 = 0{,}5 \cdot 8 + 6{,}4 = 10{,}4 \qquad x_2 = 3{,}2 - 0{,}1 \cdot 10{,}4 = 2{,}16'
+        por_que: 'El gradiente anterior apuntaba en la misma dirección, así que se suma: el paso crece de $0{,}8$ a $1{,}04$. Si hubiera cambiado de signo, se habría restado.'
+  - tipo: grafico
+    titulo: El promedio móvil exponencial
+    texto: 'Momentum y Adam promedian los gradientes pasados con pesos que decaen: el gradiente de hace $k$ pasos pesa $(1 - \beta)\,\beta^k$.'
+    x: [0, 60]
+    y: [0, 0.5]
+    parametros:
+      - {nombre: b, etiqueta: 'β', min: 0.5, max: 0.98, paso: 0.01, valor: 0.9}
+    funciones:
+      - {expr: '(1 - b)*b^x', etiqueta: 'peso del gradiente de hace k pasos'}
+    formula: '\begin{gathered} \text{memoria} \approx \frac{1}{1 - \beta} = [[= round(1/(1 - b), 1)]] \text{ pasos} \\[2pt] \text{los últimos 10 pasos pesan } 1 - \beta^{10} = [[= round(1 - b^10, 3)]] \end{gathered}'
+    consigna: 'Con $\beta = 0{,}9$, el promedio «recuerda» unos 10 pasos. Con $\beta = 0{,}98$, unos 50: más suave, pero tarda más en reaccionar a los cambios.'
+  - tipo: formula
+    titulo: Adam
+    latex: '\begin{aligned} \ca{\mathbf{m}_t} &= \beta_1\,\mathbf{m}_{t-1} + (1 - \beta_1)\,\mathbf{g}_t \qquad \cb{\mathbf{s}_t} = \beta_2\,\mathbf{s}_{t-1} + (1 - \beta_2)\,\mathbf{g}_t^2 \\ \hat{\mathbf{m}}_t &= \frac{\mathbf{m}_t}{\cc{1 - \beta_1^t}} \qquad \hat{\mathbf{s}}_t = \frac{\mathbf{s}_t}{\cc{1 - \beta_2^t}} \qquad \mathbf{w}_t = \mathbf{w}_{t-1} - \eta\,\frac{\hat{\mathbf{m}}_t}{\cd{\sqrt{\hat{\mathbf{s}}_t} + \varepsilon}} \end{aligned}'
+    lectura: '«promediamos los gradientes y sus cuadrados, corregimos el arranque en cero, y damos un paso del promedio dividido por la raíz del promedio de cuadrados».'
+    partes:
+      - {simbolo: '\mathbf{m}_t', color: a, significado: 'Promedio móvil de los gradientes (como el momentum). Típico: $\beta_1 = 0{,}9$.'}
+      - {simbolo: '\mathbf{s}_t', color: b, significado: 'Promedio móvil de los gradientes **al cuadrado**, coordenada por coordenada: mide el tamaño típico. Típico: $\beta_2 = 0{,}999$.'}
+      - {simbolo: '1 - \beta^t', color: c, significado: 'Corrección de sesgo: como $\mathbf{m}$ y $\mathbf{s}$ arrancan en 0, al principio quedan demasiado chicos; dividir por $1 - \beta^t$ lo compensa.'}
+      - {simbolo: '\sqrt{\hat{\mathbf{s}}_t} + \varepsilon', color: d, significado: 'Dividir por el tamaño típico hace que cada parámetro dé pasos de tamaño parecido, del orden de $\eta$. $\varepsilon = 10^{-8}$ evita dividir por cero.'}
+    cuando: 'es el optimizador por defecto en deep learning, con $\eta = 0{,}001$. Las operaciones con vectores son **coordenada por coordenada**.'
+  - tipo: campo
+    titulo: Tres optimizadores en el mismo valle
+    texto: 'La función $f(x, y) = x^2 + 10\,y^2$, desde el mismo punto y con 30 pasos cada uno. El descenso común y el momentum usan el mismo $\eta$.'
+    expr: 'x^2 + 10*y^2'
+    x: [-3, 3]
+    y: [-2, 2]
+    niveles: 14
+    parametros:
+      - {nombre: eta, etiqueta: 'η (común y momentum)', min: 0.005, max: 0.09, paso: 0.005, valor: 0.02}
+      - {nombre: beta, etiqueta: 'β (momentum)', min: 0, max: 0.98, paso: 0.02, valor: 0.8}
+      - {nombre: ea, etiqueta: 'η (Adam)', min: 0.05, max: 0.5, paso: 0.05, valor: 0.3}
+    descenso:
+      - {inicio: ['-2.8', '1.2'], eta: 'eta', pasos: 30, etiqueta: 'descenso común'}
+      - {inicio: ['-2.8', '1.2'], eta: 'eta', pasos: 30, metodo: momentum, beta: 'beta', etiqueta: 'momentum'}
+      - {inicio: ['-2.8', '1.2'], eta: 'ea', pasos: 30, metodo: adam, beta: '0.9', etiqueta: 'Adam'}
+    formula: '\begin{gathered} \text{después de 30 pasos:} \\[2pt] f_{\text{común}} = [[ff|3]] \qquad f_{\text{momentum}} = [[ff2|3]] \qquad f_{\text{Adam}} = [[ff3|3]] \end{gathered}'
+    consigna: 'Con $\eta = 0{,}02$ el descenso común apenas avanza en $x$ (la dirección plana). El momentum, con el mismo $\eta$, acumula velocidad y llega mucho más cerca. Subí $\beta$ a $0{,}96$: la bola se pasa y da vueltas antes de frenar. Con $\beta = 0$ los dos caminos coinciden. Adam arranca en diagonal porque da pasos de tamaño parecido en $x$ y en $y$.'
+  - tipo: tabla
+    titulo: Qué resuelve cada uno
+    columnas: ['Método', 'Idea', 'Hiperparámetros típicos']
+    filas:
+      - ['Descenso (o SGD)', 'paso proporcional al gradiente', '$\eta$']
+      - ['Momentum', 'acumula velocidad, cancela el zigzag', '$\eta$, $\beta = 0{,}9$']
+      - ['RMSProp', 'divide por el tamaño típico del gradiente de cada parámetro', '$\eta$, $\beta_2 = 0{,}9$ a $0{,}999$']
+      - ['Adam', 'momentum + RMSProp + corrección de sesgo', '$\eta = 0{,}001$, $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$']
+  - tipo: codigo
+    titulo: Adam desde cero
+    texto: 'Adam y el descenso común sobre $f(x, y) = x^2 + 10y^2$, todo con vectores de NumPy.'
+    codigo: |
+      import numpy as np
+
+      def gradiente(w):
+          return np.array([2 * w[0], 20 * w[1]])
+
+      w_gd = np.array([-2.8, 1.2])
+      w = w_gd.copy()
+      m, s = np.zeros(2), np.zeros(2)
+      b1, b2, eta = 0.9, 0.999, 0.3
+
+      for t in range(1, 21):
+          w_gd = w_gd - 0.02 * gradiente(w_gd)
+          g = gradiente(w)
+          m = b1 * m + (1 - b1) * g
+          s = b2 * s + (1 - b2) * g**2
+          m_hat, s_hat = m / (1 - b1**t), s / (1 - b2**t)
+          w = w - eta * m_hat / (np.sqrt(s_hat) + 1e-8)
+          if t % 5 == 0:
+              print(t, "común:", w_gd.round(3), " Adam:", w.round(3))
+    consigna: 'Mirá el primer paso de Adam: mueve **las dos** coordenadas $0{,}3$, aunque el gradiente en $y$ sea 10 veces más grande que en $x$. Eso es dividir por $\sqrt{\hat{s}}$.'
+ejemplo_vida:
+  titulo: Un carrito de supermercado
+  texto: 'Empujás un carrito por un pasillo con el piso desparejo. Los baches lo desvían a izquierda y derecha, pero como el carrito tiene inercia, esos empujones se compensan y sigue avanzando derecho. Un carrito sin inercia (descenso común) iría rebotando de góndola en góndola.'
+  calculo: 'v_{\text{nueva}} = 0{,}9 \cdot v_{\text{anterior}} + \text{empujón}'
+ejemplo_empresa:
+  titulo: Entrenar un modelo de lenguaje
+  texto: 'Los modelos de lenguaje tienen miles de millones de parámetros: algunos (como los de palabras raras) reciben gradientes pocas veces y chiquitos; otros, todo el tiempo. Un único $\eta$ no sirve para todos. Adam (o su variante AdamW) ajusta el paso de cada parámetro por separado, y por eso es el estándar para entrenarlos.'
+  calculo: '\text{paso}_j \approx \eta \cdot \frac{\hat{m}_j}{\sqrt{\hat{s}_j}}'
+errores_comunes:
+  - error: 'Pensar que más $\beta$ siempre es mejor.'
+    correccion: 'Con $\beta$ cerca de 1 la bola tiene tanta inercia que se pasa del mínimo y oscila. $0{,}9$ es un buen punto de partida.'
+  - error: 'Olvidar la corrección de sesgo en Adam.'
+    correccion: 'Sin ella, en los primeros pasos $\mathbf{m}$ y $\mathbf{s}$ son casi cero y los pasos quedan mal escalados.'
+  - error: 'Usar el mismo $\eta$ para Adam que para SGD.'
+    correccion: 'En Adam, $\eta$ es aproximadamente el tamaño del paso de cada parámetro; los valores típicos son distintos (por ejemplo $0{,}001$ para Adam y $0{,}1$ para SGD con momentum).'
+  - error: 'Creer que $\mathbf{g}^2$ en Adam es el producto escalar.'
+    correccion: 'Es el cuadrado de cada coordenada: el resultado es un vector.'
+resumen:
+  - 'Momentum: $\mathbf{v} \leftarrow \beta\mathbf{v} + \nabla f$, $\mathbf{w} \leftarrow \mathbf{w} - \eta\mathbf{v}$. Acumula lo constante y cancela el zigzag.'
+  - 'Un promedio móvil con $\beta$ recuerda unos $\frac{1}{1 - \beta}$ pasos.'
+  - 'Adam divide el promedio de gradientes por la raíz del promedio de sus cuadrados: pasos de tamaño parecido en cada parámetro.'
+  - 'La corrección $1 - \beta^t$ compensa que los promedios arrancan en cero.'
+  - 'Valores típicos: $\beta = 0{,}9$; en Adam $\eta = 0{,}001$, $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$.'
+items_opcion_multiple:
+  - id: ad-01
+    pregunta: '¿Por qué el momentum reduce el zigzag en un valle angosto?'
+    opciones:
+      - {id: a, texto: 'Porque los gradientes que cambian de signo se cancelan en la velocidad y los que se repiten se suman.'}
+      - {id: b, texto: 'Porque achica $\eta$ automáticamente.', por_que: '$\eta$ queda fijo; lo que cambia es la dirección acumulada.'}
+      - {id: c, texto: 'Porque calcula el hessiano.', por_que: 'Solo usa gradientes.'}
+      - {id: d, texto: 'Porque ignora el gradiente.', por_que: 'Lo usa en cada paso, sumado a la velocidad.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El promedio de empujones alternados es casi cero; el de empujones iguales crece.'
+  - id: ad-02
+    pregunta: 'Con $\beta = 0{,}9$ y un gradiente constante $g$, ¿a qué valor tiende la velocidad del momentum?'
+    opciones:
+      - {id: a, texto: '$10\,g$'}
+      - {id: b, texto: '$0{,}9\,g$', por_que: 'La velocidad se acumula: $v = 0{,}9v + g$ en el equilibrio.'}
+      - {id: c, texto: '$g$', por_que: 'Eso sería sin memoria.'}
+      - {id: d, texto: 'crece sin límite', por_que: 'Se estabiliza porque $\beta < 1$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'En el equilibrio $v = 0{,}9v + g$, o sea $v = \frac{g}{0{,}1} = 10g$.'
+  - id: ad-03
+    pregunta: 'En el primer paso de Adam (con $\varepsilon$ despreciable), ¿cuánto se mueve cada parámetro?'
+    opciones:
+      - {id: a, texto: 'Exactamente $\eta$, en la dirección opuesta al signo de su gradiente.'}
+      - {id: b, texto: '$\eta$ por su gradiente.', por_que: 'Adam divide por $\sqrt{\hat{s}} = |g|$.'}
+      - {id: c, texto: '$\eta \cdot (1 - \beta_1)$.', por_que: 'La corrección de sesgo compensa ese factor.'}
+      - {id: d, texto: 'Nada: $\mathbf{m}$ arranca en cero.', por_que: 'Después de la primera actualización $\mathbf{m}$ ya no es cero.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\hat{m}_1 = g$ y $\hat{s}_1 = g^2$, así que el paso es $\eta\,\frac{g}{|g|} = \eta\,\operatorname{signo}(g)$.'
+  - id: ad-04
+    pregunta: '¿Para qué sirve dividir por $1 - \beta_1^t$ en Adam?'
+    opciones:
+      - {id: a, texto: 'Para compensar que el promedio arranca en cero y al principio subestima.'}
+      - {id: b, texto: 'Para que $\eta$ baje con el tiempo.', por_que: 'La corrección tiende a 1 y deja de actuar.'}
+      - {id: c, texto: 'Para evitar dividir por cero.', por_que: 'Eso lo hace $\varepsilon$.'}
+      - {id: d, texto: 'Para normalizar el gradiente a norma 1.', por_que: 'No tiene que ver con la norma.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con $\mathbf{m}_0 = \mathbf{0}$, $\mathbf{m}_1 = (1 - \beta_1)\,\mathbf{g}_1$, que es 10 veces más chico que $\mathbf{g}_1$ si $\beta_1 = 0{,}9$.'
+  - id: ad-05
+    pregunta: 'Un parámetro recibe gradientes del orden de $1000$ y otro del orden de $0{,}001$. Con Adam,'
+    opciones:
+      - {id: a, texto: 'los dos dan pasos de tamaño parecido, del orden de $\eta$'}
+      - {id: b, texto: 'el primero da pasos un millón de veces más grandes', por_que: 'Eso pasaría con SGD. Adam divide por el tamaño típico.'}
+      - {id: c, texto: 'el segundo no se mueve', por_que: 'Dividir por un número chico agranda su paso.'}
+      - {id: d, texto: 'el método diverge', por_que: 'Justamente Adam maneja bien escalas distintas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El cociente $\frac{\hat{m}}{\sqrt{\hat{s}}}$ no depende de la escala del gradiente.'
+ejercicios:
+  - id: ad-momentum
+    enunciado: 'Minimizá $f(x) = x^2$ con momentum: $v_{t+1} = \beta v_t + f''(x_t)$, $x_{t+1} = x_t - \eta v_{t+1}$, con $x_0 = [[x0]]$, $v_0 = 0$, $\eta = 0{,}1$ y $\beta = [[b]]$. Calculá $v_1$, $x_1$, $v_2$ y $x_2$.'
+    parametros:
+      x0: {valores: [2, 4, 5, 10]}
+      b: {valores: [0.5, 0.9]}
+    derivados:
+      v1: 2*x0
+      x1: x0 - v1/10
+      v2: b*v1 + 2*x1
+      x2: x1 - v2/10
+    respuestas:
+      - {nombre: v1, etiqueta: '$v_1$', expr: v1}
+      - {nombre: x1, etiqueta: '$x_1$', expr: x1}
+      - {nombre: v2, etiqueta: '$v_2$', expr: v2}
+      - {nombre: x2, etiqueta: '$x_2$', expr: x2}
+    pistas:
+      - "$f'(x) = 2x$. El primer paso es igual al descenso común porque $v_0 = 0$."
+    solucion:
+      - texto: 'Primer paso.'
+        formula: 'v_1 = [[b]] \cdot 0 + 2 \cdot [[x0]] = [[v1]] \qquad x_1 = [[x0]] - 0{,}1 \cdot [[v1]] = [[x1]]'
+      - texto: 'Segundo paso: la velocidad suma lo que quedaba del anterior.'
+        formula: 'v_2 = [[b]] \cdot [[v1]] + 2 \cdot [[x1]] = [[v2]] \qquad x_2 = [[x1]] - 0{,}1 \cdot [[v2]] = [[x2]]'
+      - texto: 'Sin momentum habría sido $x_2 = [[= x0*(64/100)]]$: el momentum avanzó más.'
+    paso_clave: 'Primero se actualiza la velocidad; después, la posición con la velocidad nueva.'
+  - id: ad-terminal
+    enunciado: 'En una zona donde el gradiente es constante, $g = [[g]]$, se usa momentum con $\beta = [[b]]$ y $\eta = [[eta]]$. ¿A qué valor tiende la velocidad? ¿Y el tamaño del paso $\eta\,v$?'
+    parametros:
+      g: {valores: [0.5, 1, 2, 4]}
+      b: {valores: [0.5, 0.8, 0.9, 0.95]}
+      eta: {valores: [0.01, 0.1]}
+    respuestas:
+      - {nombre: v, etiqueta: 'velocidad límite', expr: g / (1 - b)}
+      - {nombre: paso, etiqueta: 'paso límite', expr: eta*g / (1 - b)}
+    pistas:
+      - 'En el límite la velocidad no cambia: $v = \beta v + g$.'
+    solucion:
+      - texto: 'Despejamos de $v = \beta v + g$.'
+        formula: 'v\,(1 - \beta) = g \;\Rightarrow\; v = \frac{[[g]]}{1 - [[b]]} = [[= g/(1 - b)]]'
+      - texto: 'El paso es $\eta\,v = [[eta]] \cdot [[= g/(1 - b)]] = [[= eta*g/(1 - b)]]$: $[[= 1/(1 - b)]]$ veces el del descenso común.'
+    paso_clave: 'El momentum multiplica el paso por $\frac{1}{1 - \beta}$ donde la pendiente es pareja.'
+  - id: ad-promedio
+    enunciado: 'Los gradientes de los tres primeros pasos son $g_1 = [[g1]]$, $g_2 = [[g2]]$ y $g_3 = [[g3]]$. Con $m_0 = 0$ y $\beta_1 = 0{,}5$, calculá $m_3$ (con $m_t = 0{,}5\,m_{t-1} + 0{,}5\,g_t$) y el valor corregido $\hat{m}_3 = \frac{m_3}{1 - 0{,}5^3}$.'
+    parametros:
+      g1: {valores: [2, 4, 6, 8]}
+      g2: {valores: [2, 4, 6, 8]}
+      g3: {valores: [2, 4, 6, 8]}
+    derivados:
+      m1: g1/2
+      m2: m1/2 + g2/2
+      m3: m2/2 + g3/2
+    respuestas:
+      - {nombre: m3, etiqueta: '$m_3$', expr: m3}
+      - {nombre: mh, etiqueta: '$\hat{m}_3$', expr: m3 / (1 - (1/8))}
+    pistas:
+      - 'Calculá $m_1$, después $m_2$, después $m_3$. La corrección divide por $1 - \frac{1}{8} = \frac{7}{8}$.'
+    solucion:
+      - texto: 'Promedio móvil paso a paso.'
+        formula: 'm_1 = 0{,}5 \cdot [[g1]] = [[m1]] \qquad m_2 = 0{,}5 \cdot [[m1]] + 0{,}5 \cdot [[g2]] = [[m2]] \qquad m_3 = 0{,}5 \cdot [[m2]] + 0{,}5 \cdot [[g3]] = [[m3]]'
+      - texto: 'Corrección de sesgo.'
+        formula: '\hat{m}_3 = \frac{[[m3]]}{0{,}875} = [[= round(m3 * 8 / 7, 4)]]'
+      - texto: 'Sin corregir, $m_3$ es un promedio ponderado con pesos $\frac{1}{8}, \frac{1}{4}, \frac{1}{2}$ que suman solo $\frac{7}{8}$: por eso subestima.'
+    paso_clave: 'Los pesos del promedio móvil suman $1 - \beta^t$; dividir por eso lo corrige.'
+  - id: ad-adam
+    enunciado: 'Primer paso de Adam para un parámetro con $w_0 = [[w]]$, gradiente $g_1 = [[g]]$, $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$, $\eta = [[eta]]$ y $\varepsilon$ despreciable. Calculá $m_1$, $\hat{m}_1$ y $w_1$.'
+    parametros:
+      w: {min: -3, max: 3}
+      g: {valores: [-50, -4, -1, 2, 30, 200]}
+      eta: {valores: [0.01, 0.1]}
+    derivados:
+      sg: 1 if g > 0 else -1
+    respuestas:
+      - {nombre: m1, etiqueta: '$m_1$', expr: g / 10}
+      - {nombre: mh, etiqueta: '$\hat{m}_1$', expr: g}
+      - {nombre: w1, etiqueta: '$w_1$', expr: w - eta*sg}
+    pistas:
+      - '$m_1 = 0{,}1\,g_1$ y $1 - \beta_1^1 = 0{,}1$. Lo mismo con $s$: $\hat{s}_1 = g_1^2$.'
+    solucion:
+      - texto: 'Promedios y corrección.'
+        formula: 'm_1 = 0{,}1 \cdot ([[g]]) = [[= g/10]] \qquad \hat{m}_1 = \frac{[[= g/10]]}{0{,}1} = [[g]] \qquad \hat{s}_1 = ([[g]])^2 = [[= g**2]]'
+      - texto: 'Paso.'
+        formula: 'w_1 = [[w]] - [[eta]] \cdot \frac{[[g]]}{\sqrt{[[= g**2]]}} = [[w]] - [[eta]] \cdot ([[sg]]) = [[= w - eta*sg]]'
+      - texto: 'El paso midió exactamente $\eta = [[eta]]$, aunque el gradiente valga $[[g]]$: en el primer paso Adam solo usa el **signo**.'
+    paso_clave: '$\frac{\hat{m}_1}{\sqrt{\hat{s}_1}} = \frac{g}{|g|}$.'
+  - id: ad-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Es momentum con $\beta = 0{,}5$ y $\eta = 0{,}1$ sobre $f(x) = x^2$.)
+
+      ```python
+      x = [[x0]]
+      v = 0
+      for paso in range(2):
+          v = v / 2 + 2 * x
+          x = x - v / 10
+      print(round(x, 4))
+      ```
+    parametros:
+      x0: {valores: [4, 10, 20, 50]}
+    respuestas:
+      - {nombre: x, etiqueta: 'Lo que imprime', expr: x0*(54/100)}
+    pistas:
+      - 'Primer paso: $v = 2 \cdot [[x0]]$ y $x = [[x0]] - \frac{v}{10}$.'
+    solucion:
+      - texto: 'Paso 1: $v = [[= 2*x0]]$, $x = [[x0]] - [[= x0/5]] = [[= x0*(8/10)]]$.'
+      - texto: 'Paso 2: $v = \frac{[[= 2*x0]]}{2} + 2 \cdot [[= x0*(8/10)]] = [[= x0 + x0*(16/10)]]$, $x = [[= x0*(8/10)]] - [[= (x0 + x0*(16/10))/10]] = [[= x0*(54/100)]]$.'
+    paso_clave: 'Seguir el orden: primero $v$, después $x$ con el $v$ nuevo.'
+ejercicios_papel:
+  - id: ad-papel-sesgo
+    enunciado: |
+      Un promedio móvil arranca en $m_0 = 0$ y cumple $m_t = \beta\,m_{t-1} + (1 - \beta)\,g_t$.
+
+      1. Desarrollá $m_1$, $m_2$ y $m_3$ y mostrá que $m_t = (1 - \beta)\sum_{k=1}^{t} \beta^{t-k}\,g_k$.
+      2. Si todos los gradientes valen lo mismo, $g_k = g$, mostrá (con la suma geométrica) que $m_t = (1 - \beta^t)\,g$.
+      3. Explicá por qué dividir por $1 - \beta^t$ corrige el sesgo.
+      4. Con $\beta = [[b]]$ y $t = [[t]]$, ¿qué fracción de $g$ vale $m_t$ sin corregir?
+
+      Escribí $1 - \beta^t$ con cuatro decimales.
+    parametros:
+      b: {valores: [0.9, 0.99]}
+      t: {valores: [3, 5, 10, 20]}
+    respuestas:
+      - {nombre: f, etiqueta: '$1 - \beta^t$', expr: 1 - b**t}
+    pistas:
+      - '$(1 - \beta)(1 + \beta + \dots + \beta^{t-1}) = 1 - \beta^t$.'
+    solucion:
+      - texto: '$m_1 = (1 - \beta)g_1$; $m_2 = \beta(1 - \beta)g_1 + (1 - \beta)g_2$; en general cada gradiente se multiplica por $\beta$ una vez por cada paso que pasa.'
+      - texto: 'Con $g_k = g$: $m_t = (1 - \beta)(1 + \beta + \dots + \beta^{t-1})\,g = (1 - \beta^t)\,g$.'
+      - texto: 'Con $\beta = [[b]]$ y $t = [[t]]$: $1 - [[b]]^{[[t]]} \approx [[= round(1 - b**t, 4)]]$. Sin corregir, $m_t$ solo llega a esa fracción de $g$; dividiendo por ese número se recupera $g$.'
+    paso_clave: 'Los pesos de un promedio móvil que arranca en cero suman $1 - \beta^t$, no 1.'

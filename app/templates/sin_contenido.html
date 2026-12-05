@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}{{ unidad_mapa.nombre }}{% endblock %}
+{% block contenido %}
+  {% set unidad = None %}
+  {% include "_cabecera.html" %}
+  <section class="bloque">
+    <h2>Esta unidad todavía no tiene lecciones</h2>
+    <p>El tema ya está en el mapa, pero falta escribir su teoría y sus ejercicios. Mientras tanto, si ya lo sabés (por ejemplo, de la facultad o de un curso), marcalo como dominado para seguir avanzando por el mapa.</p>
+    {% if requisitos %}
+      <p>Se apoya en:
+        {% for r in requisitos %}<a href="/unidad/{{ r.unidad.id }}">{{ r.unidad.nombre }}</a>{% if r.dominada %} ✓{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}.
+      </p>
+    {% endif %}
+    {% if siguientes %}
+      <p>Abre el camino hacia: {% for s in siguientes %}<a href="/unidad/{{ s.id }}">{{ s.nombre }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    {% endif %}
+    <form method="post" action="/unidad/{{ unidad_mapa.id }}/marcar">
+      {% if estado.dominada %}
+        <input type="hidden" name="accion" value="desmarcar">
+        <button type="submit" class="boton-secundario">Ya no la quiero marcar como dominada</button>
+      {% else %}
+        <input type="hidden" name="accion" value="marcar">
+        <button type="submit" class="boton">Ya lo sé: marcar como dominada</button>
+      {% endif %}
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,212 @@
+id: logaritmos
+titulo: Logaritmos
+objetivos:
+  - Entender el logaritmo como la pregunta «¿a qué exponente hay que elevar la base?».
+  - Calcular logaritmos sencillos sin calculadora.
+  - Usar las propiedades (producto, cociente, potencia) y el cambio de base.
+  - Resolver ecuaciones exponenciales como «¿cuánto tarda en duplicarse?».
+intuicion: |
+  El logaritmo es una **pregunta**:
+
+  $$\log_2 8 = \;?\quad\text{significa}\quad 2^{\,?} = 8$$
+
+  La respuesta es 3, porque $2^3 = 8$. El logaritmo **devuelve el exponente**.
+
+  Así como la resta deshace la suma y la raíz deshace la potencia, el logaritmo **deshace la exponencial**. Sirve para despejar $t$ cuando está arriba, en el exponente: «¿en cuántos años se duplica mi dinero?».
+
+  Más adelante, en la parte de inteligencia artificial, vas a ver logaritmos todo el tiempo: por ejemplo, la forma más común de medir cuánto se equivoca un programa que clasifica (¿es un gato o un perro?) es un logaritmo.
+bloques:
+  - tipo: formula
+    titulo: La definición
+    latex: '\log_{\cb{b}} \ca{N} = \cc{x} \iff \cb{b}^{\cc{x}} = \ca{N}'
+    lectura: «el logaritmo en base b de N es x si y solo si b a la x da N».
+    partes:
+      - {simbolo: 'b', color: b, significado: 'La **base**: positiva y distinta de 1. Si no se escribe, es 10. Si se escribe $\ln$, la base es $e$.'}
+      - {simbolo: 'N', color: a, significado: 'El número del que tomo el logaritmo. Tiene que ser positivo: ninguna potencia de una base positiva da 0 o negativo.'}
+      - {simbolo: 'x', color: c, significado: 'La respuesta: el exponente.'}
+    cuando: 'siempre que la incógnita esté en el exponente.'
+  - tipo: grafico
+    titulo: El logaritmo es la exponencial reflejada
+    texto: 'La curva del logaritmo es la de la exponencial vista en un espejo diagonal (la recta $y = x$): intercambia entradas y salidas.'
+    x: [-4, 8]
+    y: [-4, 8]
+    parametros:
+      - {nombre: b, etiqueta: 'b', min: 1.2, max: 5, paso: 0.1, valor: 2}
+    animar: b
+    recorrer: true
+    funciones:
+      - {expr: 'log(x, b)', etiqueta: 'y = \log_b x'}
+      - {expr: 'b^x', etiqueta: 'y = b^x'}
+      - {expr: 'x', etiqueta: 'y = x'}
+    puntos:
+      - {x: 'b', y: '1', etiqueta: '(b; 1)'}
+      - {x: '1', y: '0', etiqueta: '(1; 0)'}
+    formula: '\log_{[[b]]} x \quad\text{y}\quad [[b]]^x'
+    consigna: 'Todas las curvas de logaritmo pasan por $(1;\ 0)$ porque $b^0 = 1$. Y por $(b;\ 1)$ porque $b^1 = b$. Animá la base y comprobalo.'
+  - tipo: tabla
+    titulo: Logaritmos que se calculan de cabeza
+    columnas: ['Pregunta', 'Porque', 'Respuesta']
+    filas:
+      - ['$\log_2 32$', '$2^5 = 32$', '5']
+      - ['$\log_{10} 1000$', '$10^3 = 1000$', '3']
+      - ['$\log_3 \frac{1}{9}$', '$3^{-2} = \frac{1}{9}$', '-2']
+      - ['$\log_5 1$', '$5^0 = 1$', '0']
+      - ['$\log_4 2$', '$4^{1/2} = 2$', '$\frac{1}{2}$']
+      - ['$\ln e$', '$e^1 = e$', '1']
+  - tipo: tabla
+    titulo: Propiedades
+    texto: 'Salen de las propiedades de las potencias: como los logaritmos son exponentes, **multiplicar** números se convierte en **sumar** logaritmos.'
+    columnas: ['Propiedad', 'Regla', 'Ejemplo']
+    filas:
+      - ['Producto', '$\log_b (MN) = \log_b M + \log_b N$', '$\log_2 (8 \cdot 4) = 3 + 2 = 5$']
+      - ['Cociente', '$\log_b \frac{M}{N} = \log_b M - \log_b N$', '$\log_{10} \frac{1000}{10} = 3 - 1 = 2$']
+      - ['Potencia', '$\log_b M^k = k \log_b M$', '$\log_2 8^5 = 5 \cdot 3 = 15$']
+      - ['Cambio de base', '$\log_b N = \frac{\ln N}{\ln b}$', '$\log_2 10 = \frac{\ln 10}{\ln 2} \approx 3{,}32$']
+  - tipo: ejemplo_resuelto
+    titulo: ¿Cuánto tarda en duplicarse?
+    enunciado: 'Un capital crece 6 % por año. ¿En cuántos años se duplica?'
+    pasos:
+      - texto: 'Planteo: después de $t$ años el capital se multiplicó por $1{,}06^t$. Quiero que sea 2.'
+        formula: '1{,}06^t = 2'
+      - texto: 'La incógnita está en el exponente. Tomo logaritmo en los dos lados.'
+        formula: '\ln(1{,}06^t) = \ln 2'
+        por_que: 'Si dos números son iguales, sus logaritmos también. Y el logaritmo baja el exponente.'
+      - texto: 'Uso la propiedad de la potencia: el exponente baja multiplicando.'
+        formula: 't \cdot \ln 1{,}06 = \ln 2'
+      - texto: Despejo y calculo.
+        formula: 't = \frac{\ln 2}{\ln 1{,}06} \approx \frac{0{,}6931}{0{,}0583} \approx 11{,}9'
+    resultado: 'Casi 12 años.'
+ejemplo_vida:
+  titulo: La escala de los terremotos
+  texto: 'La escala de Richter es logarítmica: cada punto más significa 10 veces más amplitud. Un sismo de 7 tiene $10^{7-5} = 100$ veces más amplitud que uno de 5.'
+  calculo: '\log_{10} 100 = 2'
+ejemplo_empresa:
+  titulo: Bits para guardar información
+  texto: 'Para distinguir entre $N$ opciones distintas hacen falta $\log_2 N$ bits (redondeado hacia arriba). Para 1000 productos:'
+  calculo: '\log_2 1000 \approx 9{,}97 \;\Rightarrow\; 10 \text{ bits}'
+errores_comunes:
+  - error: 'Pensar que $\log(M + N) = \log M + \log N$.'
+    correccion: 'La propiedad es para el **producto**: $\log(MN) = \log M + \log N$. El logaritmo de una suma no se separa.'
+  - error: 'Calcular $\log_2 8 = 4$ («8 dividido 2»).'
+    correccion: 'El logaritmo busca un exponente: $2^3 = 8$, así que $\log_2 8 = 3$.'
+  - error: 'Tomar el logaritmo de 0 o de un negativo.'
+    correccion: 'No existe: ninguna potencia de una base positiva da 0 o negativo.'
+resumen:
+  - '$\log_b N = x$ significa $b^x = N$: el logaritmo devuelve el exponente.'
+  - '$\log_b 1 = 0$ y $\log_b b = 1$.'
+  - 'Producto → suma; cociente → resta; potencia → multiplica.'
+  - 'Para despejar un exponente: tomar logaritmo en los dos lados.'
+items_opcion_multiple:
+  - id: lo-01
+    pregunta: '¿Cuánto es $\log_3 81$?'
+    opciones:
+      - {id: a, texto: '27', por_que: 'Dividiste 81 por 3. El logaritmo pregunta por un exponente.'}
+      - {id: b, texto: '4'}
+      - {id: c, texto: '3', por_que: '$3^3 = 27$, no 81.'}
+      - {id: d, texto: '9', por_que: '$\sqrt{81} = 9$, pero el logaritmo busca el exponente de 3.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$3^4 = 81$.'
+  - id: lo-02
+    pregunta: '$\log_2 (16 \cdot 8)$ es igual a'
+    opciones:
+      - {id: a, texto: '$4 \cdot 3 = 12$', por_que: 'El logaritmo de un producto es la **suma** de los logaritmos.'}
+      - {id: b, texto: '$4 + 3 = 7$'}
+      - {id: c, texto: '24', por_que: 'Sumaste 16 y 8 dentro del logaritmo.'}
+      - {id: d, texto: '128', por_que: '128 es $16 \cdot 8$; el logaritmo es el exponente: $2^7 = 128$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\log_2 16 = 4$ y $\log_2 8 = 3$; sumando, 7. En efecto $2^7 = 128$.'
+  - id: lo-03
+    pregunta: '¿Cuánto vale $\log_{10} 0{,}01$?'
+    opciones:
+      - {id: a, texto: '-2'}
+      - {id: b, texto: '2', por_que: '$10^2 = 100$. Para 0,01 el exponente es negativo.'}
+      - {id: c, texto: '0,02', por_que: 'El logaritmo busca el exponente de 10.'}
+      - {id: d, texto: 'No existe', por_que: '0,01 es positivo, así que tiene logaritmo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$10^{-2} = \frac{1}{100} = 0{,}01$.'
+  - id: lo-04
+    pregunta: 'Para despejar $t$ en $3^t = 20$ conviene'
+    opciones:
+      - {id: a, texto: 'dividir por 3', por_que: '$\frac{3^t}{3} = 3^{t-1}$: la $t$ sigue arriba.'}
+      - {id: b, texto: 'sacar raíz cúbica', por_que: 'Eso sirve para $t^3$, no para $3^t$.'}
+      - {id: c, texto: 'tomar logaritmo en los dos lados'}
+      - {id: d, texto: 'restar 3', por_que: 'El 3 no está sumando.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$t = \log_3 20 = \frac{\ln 20}{\ln 3} \approx 2{,}73$.'
+ejercicios:
+  - id: lo-calcular
+    enunciado: 'Calculá $\log_{[[b]]} [[n|tfrac]]$.'
+    parametros:
+      b: {valores: [2, 3, 4, 5, 10]}
+      k: {min: -3, max: 5}
+    derivados:
+      n: b**k
+    condicion: n <= 100000
+    respuestas:
+      - {nombre: x, etiqueta: Resultado, expr: k, formato: entero}
+    pistas:
+      - 'Preguntate: ¿a qué número hay que elevar [[b]] para obtener $[[n|tfrac]]$?'
+      - 'Probá: $[[b]]^1 = [[b]]$, $[[b]]^2 = [[= b**2]]$, $[[b]]^{-1} = [[= 1 / b | tfrac]]$…'
+    solucion:
+      - texto: 'Busco $x$ tal que $[[b]]^x = [[n|tfrac]]$.'
+        formula: '[[b]]^{[[k]]} = [[n|tfrac]]'
+      - texto: 'Por eso $\log_{[[b]]} [[n|tfrac]] = [[k]]$.'
+    paso_clave: 'Convertir el logaritmo en la pregunta por un exponente.'
+  - id: lo-propiedades
+    enunciado: 'Sabiendo que $\log_{[[b]]} M = [[p]]$ y $\log_{[[b]]} N = [[q]]$, calculá $\log_{[[b]]} \left(\frac{M^{[[k]]}}{N}\right)$.'
+    parametros:
+      b: {valores: [2, 3, 10]}
+      p: {min: -4, max: 6, excluir: [0]}
+      q: {min: -4, max: 6, excluir: [0]}
+      k: {min: 2, max: 4}
+    respuestas:
+      - {nombre: r, etiqueta: Resultado, expr: k * p - q}
+    pistas:
+      - 'El cociente se separa en una resta.'
+      - '$\log M^{[[k]]} - \log N$, y la potencia baja multiplicando.'
+    solucion:
+      - texto: Separo el cociente.
+        formula: '\log_{[[b]]} \frac{M^{[[k]]}}{N} = \log_{[[b]]} M^{[[k]]} - \log_{[[b]]} N'
+      - texto: Bajo el exponente.
+        formula: '= [[k]] \cdot \log_{[[b]]} M - \log_{[[b]]} N = [[k]] \cdot ([[p]]) - ([[q]]) = [[= k * p - q]]'
+    paso_clave: 'Cociente → resta; potencia → multiplica.'
+  - id: lo-duplicar
+    enunciado: 'Un capital crece [[p]] % por año. ¿Cuántos años tarda en multiplicarse por [[f]]? (Redondeá a dos decimales.)'
+    parametros:
+      p: {valores: [2, 3, 4, 5, 6, 8, 10, 12]}
+      f: {valores: [2, 3, 4]}
+    respuestas:
+      - {nombre: t, etiqueta: Años, expr: ln(f) / ln(1 + p / 100)}
+    pistas:
+      - 'Planteá $[[= 1 + p / 100]]^t = [[f]]$.'
+      - 'Tomá logaritmo natural: $t \cdot \ln [[= 1 + p / 100]] = \ln [[f]]$.'
+    solucion:
+      - texto: Planteo.
+        formula: '[[= 1 + p / 100]]^t = [[f]]'
+      - texto: Tomo logaritmo y bajo el exponente.
+        formula: 't \cdot \ln [[= 1 + p / 100]] = \ln [[f]]'
+      - texto: Despejo.
+        formula: 't = \frac{\ln [[f]]}{\ln [[= 1 + p / 100]]} \approx \frac{[[= ln(f) | 4]]}{[[= ln(1 + p / 100) | 4]]} \approx [[= ln(f) / ln(1 + p / 100) | 2]]'
+    paso_clave: 'Tomar logaritmo en los dos lados para bajar el exponente.'
+ejercicios_papel:
+  - id: lo-papel-triplicar
+    enunciado: |
+      Una colonia de bacterias crece [[p]] % por hora.
+
+      1. Escribí la cantidad después de $t$ horas si empieza con $C$ bacterias.
+      2. Planteá la ecuación para saber cuándo se triplica. ¿Importa cuánto vale $C$?
+      3. Resolvela con logaritmos.
+
+      Escribí la cantidad de horas, con dos decimales.
+    parametros:
+      p: {valores: [10, 15, 20, 25, 30, 50]}
+    respuestas:
+      - {nombre: t, etiqueta: Horas, expr: ln(3) / ln(1 + p / 100)}
+    pistas:
+      - '$C \cdot [[= 1 + p / 100]]^t = 3C$. Dividí por $C$.'
+    solucion:
+      - texto: 'Modelo: $C \cdot [[= 1 + p / 100]]^t$. Planteo $C \cdot [[= 1 + p / 100]]^t = 3C$; al dividir por $C$, el valor inicial no importa.'
+        formula: '[[= 1 + p / 100]]^t = 3'
+      - texto: Tomo logaritmo.
+        formula: 't = \frac{\ln 3}{\ln [[= 1 + p / 100]]} \approx [[= ln(3) / ln(1 + p / 100) | 2]]'
+    paso_clave: 'El tiempo para multiplicarse por un factor no depende de la cantidad inicial.'

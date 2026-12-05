@@ -1,0 +1,276 @@
+id: medida
+titulo: Medida, perímetro, área y volumen
+objetivos:
+  - Pasar de una unidad a otra en longitud, superficie, volumen y capacidad.
+  - Calcular perímetros y áreas de rectángulos, triángulos, paralelogramos, trapecios y círculos.
+  - Entender de dónde salen las fórmulas de área (cortar y reacomodar).
+  - Calcular volúmenes de prismas y cilindros, y pasarlos a litros.
+intuicion: |
+  El **perímetro** es cuánto alambre necesitás para cercar un terreno: se mide en metros. El **área** es cuánto pasto hay que plantar adentro: se mide en metros **cuadrados** (cuántos cuadraditos de 1 m de lado entran). El **volumen** es cuánta agua entra en una pileta: se mide en metros **cúbicos** (cuántos cubitos de 1 m de lado entran).
+
+  Casi todas las fórmulas de área salen de una sola: la del rectángulo, base por altura. Un paralelogramo se corta y se acomoda como un rectángulo; un triángulo es medio paralelogramo; un trapecio son dos triángulos. No hay que memorizar una lista: hay que saber cortar.
+bloques:
+  - tipo: tabla
+    titulo: Unidades y equivalencias
+    columnas: ['Magnitud', 'Unidad base', 'Escalones', 'Ejemplo']
+    filas:
+      - ['Longitud', 'metro (m)', 'km → hm → dam → m → dm → cm → mm: cada escalón $\times 10$', '$2{,}5 \text{ m} = 250 \text{ cm}$']
+      - ['Superficie', 'metro cuadrado (m²)', 'cada escalón $\times 100$ (es $10 \times 10$)', '$1 \text{ m}^2 = 10\,000 \text{ cm}^2$']
+      - ['Volumen', 'metro cúbico (m³)', 'cada escalón $\times 1000$ (es $10 \times 10 \times 10$)', '$1 \text{ m}^3 = 1\,000\,000 \text{ cm}^3$']
+      - ['Capacidad', 'litro (L)', 'kL → hL → daL → L → dL → cL → mL: $\times 10$', '$1 \text{ L} = 1000 \text{ mL}$']
+      - ['Volumen ↔ capacidad', '', '$1 \text{ dm}^3 = 1 \text{ L}$ y $1 \text{ cm}^3 = 1 \text{ mL}$', 'una caja de $10 \times 10 \times 10$ cm tiene 1 litro']
+    nota: 'Para pasar a una unidad **más chica** se multiplica (hay más unidades chiquitas); para pasar a una **más grande** se divide.'
+  - tipo: geometria
+    titulo: Del paralelogramo al rectángulo
+    texto: 'Al inclinar el paralelogramo, el área no cambia: el triángulo que sobra de un lado es el que falta del otro. Por eso el área es **base por altura** (la altura es perpendicular a la base, no el lado inclinado).'
+    x: [-1, 14]
+    y: [-1, 7]
+    parametros:
+      - {nombre: b, etiqueta: 'base', min: 2, max: 8, paso: 1, valor: 6}
+      - {nombre: h, etiqueta: 'altura', min: 1, max: 6, paso: 1, valor: 4}
+      - {nombre: s, etiqueta: 'inclinación', min: 0, max: 5, paso: 0.5, valor: 2}
+    puntos:
+      - {id: A, x: '0', y: '0'}
+      - {id: B, x: b, y: '0'}
+      - {id: C, x: 'b + s', y: h}
+      - {id: D, x: s, y: h}
+      - {id: H, x: s, y: '0', oculto: true}
+    figuras:
+      - {tipo: poligono, vertices: [A, B, C, D], color: a}
+      - {tipo: segmento, de: D, a: H, punteado: true, color: c, medida: true}
+      - {tipo: segmento, de: A, a: C, punteado: true, color: b}
+    formula: 'A = b \cdot h = [[b]] \cdot [[h]] = \ca{[[= b*h]]} \qquad \text{triángulo } ABC: \frac{[[b]] \cdot [[h]]}{2} = \cb{[[= b*h/2]]}'
+    explicacion: 'El lado inclinado mide [[= round(d_AD, 2)]], pero eso no importa para el área. La diagonal $AC$ parte al paralelogramo en dos triángulos iguales: por eso el triángulo es base por altura **dividido 2**.'
+    consigna: 'Mové la inclinación con base y altura fijas: el área no cambia. Contá cuadraditos para comprobar.'
+  - tipo: tabla
+    titulo: Fórmulas de área y perímetro
+    columnas: ['Figura', 'Área', 'Perímetro', 'De dónde sale']
+    filas:
+      - ['Rectángulo', '$b \cdot h$', '$2b + 2h$', 'Filas de cuadraditos.']
+      - ['Cuadrado', '$\ell^2$', '$4\ell$', 'Rectángulo con lados iguales.']
+      - ['Paralelogramo', '$b \cdot h$', 'suma de los lados', 'Cortar un triángulo y pasarlo al otro lado.']
+      - ['Triángulo', '$\frac{b \cdot h}{2}$', 'suma de los lados', 'La mitad de un paralelogramo.']
+      - ['Rombo', '$\frac{D \cdot d}{2}$', '$4\ell$', 'La mitad del rectángulo que forman sus diagonales.']
+      - ['Trapecio', '$\frac{(B + b) \cdot h}{2}$', 'suma de los lados', 'Dos trapecios iguales forman un paralelogramo.']
+      - ['Círculo', '$\pi r^2$', '$2 \pi r$ (longitud de la circunferencia)', 'Cortado en porciones finitas, se acomoda como un rectángulo de $\pi r$ por $r$.']
+  - tipo: geometria
+    titulo: El círculo y el número π
+    texto: 'En cualquier circunferencia, el contorno dividido el diámetro da siempre el mismo número: $\pi \approx 3{,}14$. Por eso el contorno es $\pi \cdot d = 2 \pi r$.'
+    x: [-6, 6]
+    y: [-5.5, 5.5]
+    parametros:
+      - {nombre: r, etiqueta: 'radio', min: 0.5, max: 5, paso: 0.5, valor: 3}
+    puntos:
+      - {id: O, x: '0', y: '0'}
+      - {id: P, x: r, y: '0', etiqueta: ''}
+    figuras:
+      - {tipo: circulo, centro: O, pasa: P, color: a}
+      - {tipo: segmento, de: O, a: P, color: b, medida: true}
+    formula: 'L = 2 \pi \cdot [[r]] \approx \ca{[[= round(2*pi*r, 2)]]} \qquad A = \pi \cdot [[r]]^2 \approx \cb{[[= round(pi*r^2, 2)]]}'
+    explicacion: 'Si duplicás el radio, el contorno se duplica, pero el área se multiplica por 4 (porque el radio está al cuadrado).'
+    consigna: 'Probá $r = 1$, $r = 2$ y $r = 4$. ¿Cuántas veces más grande es el área cada vez?'
+  - tipo: formula
+    titulo: Volumen de prismas y cilindros
+    latex: 'V = \ca{A_{\text{base}}} \cdot \cb{h}'
+    lectura: «el volumen es el área de la base por la altura».
+    partes:
+      - {simbolo: '\ca{A_{\text{base}}}', color: a, significado: 'Cuántos cubitos entran en el piso (una capa). En una caja, largo por ancho; en un cilindro, $\pi r^2$.'}
+      - {simbolo: '\cb{h}', color: b, significado: 'Cuántas capas se apilan.'}
+    cuando: 'cajas, piletas, tanques, latas. Para pasar a litros: $1 \text{ dm}^3 = 1 \text{ L}$.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Cuántos litros entran en la pileta?
+    enunciado: 'Una pileta de lona mide 3 m de largo, 2 m de ancho y se llena hasta 0,6 m de altura. ¿Cuántos litros de agua lleva?'
+    pasos:
+      - texto: Volumen en m³.
+        formula: '3 \cdot 2 \cdot 0{,}6 = 3{,}6 \text{ m}^3'
+      - texto: 'Paso a dm³: cada escalón de volumen es $\times 1000$.'
+        formula: '3{,}6 \text{ m}^3 = 3600 \text{ dm}^3'
+      - texto: 'Como $1 \text{ dm}^3 = 1$ L:'
+        formula: '3600 \text{ L}'
+    resultado: '3600 litros.'
+ejemplo_vida:
+  titulo: Pintar una pared
+  texto: 'Una pared de 4 m por 2,5 m tiene una ventana de 1,2 m por 1 m. Si un litro de pintura cubre 10 m², ¿cuánta pintura hace falta? Primero el área a pintar:'
+  calculo: '4 \cdot 2{,}5 - 1{,}2 \cdot 1 = 8{,}8 \text{ m}^2 \Rightarrow 0{,}88 \text{ L}'
+ejemplo_empresa:
+  titulo: El precio del terreno
+  texto: 'Un terreno rectangular de 12 m por 30 m se vende a 150 dólares el m². El alambrado cuesta 8 dólares el metro.'
+  calculo: '12 \cdot 30 \cdot 150 = 54\,000 \qquad (2 \cdot 12 + 2 \cdot 30) \cdot 8 = 672'
+errores_comunes:
+  - error: 'Pasar $1 \text{ m}^2$ a $100 \text{ cm}^2$.'
+    correccion: 'Un cuadrado de 1 m de lado tiene 100 cm por 100 cm: $10\,000 \text{ cm}^2$.'
+  - error: 'Usar el lado inclinado como altura del paralelogramo o del triángulo.'
+    correccion: 'La altura es la distancia perpendicular a la base (la línea punteada).'
+  - error: 'Confundir $2\pi r$ con $\pi r^2$.'
+    correccion: 'El contorno es una longitud (sin cuadrado); el área es una superficie (con $r^2$). Con $r = 10$: 62,8 contra 314.'
+  - error: 'Multiplicar medidas en unidades distintas (metros por centímetros).'
+    correccion: 'Primero pasá todo a la misma unidad.'
+resumen:
+  - 'Longitud $\times 10$, superficie $\times 100$, volumen $\times 1000$ por escalón.'
+  - '$1 \text{ dm}^3 = 1 \text{ L}$, $1 \text{ cm}^3 = 1 \text{ mL}$.'
+  - 'Rectángulo y paralelogramo $b \cdot h$; triángulo $\frac{b \cdot h}{2}$; trapecio $\frac{(B + b)h}{2}$.'
+  - 'Círculo: $L = 2\pi r$, $A = \pi r^2$.'
+  - 'Prisma y cilindro: área de la base por altura.'
+items_opcion_multiple:
+  - id: me-01
+    pregunta: '¿Cuántos cm² son $3 \text{ m}^2$?'
+    opciones:
+      - {id: a, texto: '300', por_que: 'Eso sería si un m² tuviera 100 cm²; tiene 10 000.'}
+      - {id: b, texto: '30 000'}
+      - {id: c, texto: '3000', por_que: 'Los escalones de superficie son de a 100: de m² a cm² hay dos escalones.'}
+      - {id: d, texto: '0,03', por_que: 'Para ir a una unidad más chica se multiplica.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$3 \cdot 10\,000 = 30\,000 \text{ cm}^2$.'
+  - id: me-02
+    pregunta: 'Un triángulo tiene base 10 cm y altura 7 cm. ¿Cuál es su área?'
+    opciones:
+      - {id: a, texto: '70 cm²', por_que: 'Esa es el área del rectángulo; el triángulo es la mitad.'}
+      - {id: b, texto: '35 cm²'}
+      - {id: c, texto: '17 cm²', por_que: 'Sumaste en vez de multiplicar.'}
+      - {id: d, texto: '34 cm', por_que: 'El área se mide en cm², y no es el perímetro.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{10 \cdot 7}{2} = 35$.'
+  - id: me-03
+    pregunta: 'Una caja de 20 cm × 10 cm × 5 cm, ¿cuántos litros tiene?'
+    opciones:
+      - {id: a, texto: '1 L'}
+      - {id: b, texto: '1000 L', por_que: '1000 cm³ es 1 dm³, que es 1 litro.'}
+      - {id: c, texto: '10 L', por_que: 'Revisá el paso de cm³ a dm³: se divide por 1000.'}
+      - {id: d, texto: '35 L', por_que: 'Sumaste las medidas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$20 \cdot 10 \cdot 5 = 1000 \text{ cm}^3 = 1 \text{ dm}^3 = 1$ L.'
+  - id: me-04
+    pregunta: 'Si duplicás el radio de un círculo, el área:'
+    opciones:
+      - {id: a, texto: 'se duplica', por_que: 'Eso pasa con el contorno. El área tiene $r^2$.'}
+      - {id: b, texto: 'se multiplica por 4'}
+      - {id: c, texto: 'queda igual', por_que: 'Un círculo más grande tiene más superficie.'}
+      - {id: d, texto: 'se multiplica por π', por_que: 'π está en las dos; lo que cambia es $r^2$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\pi (2r)^2 = 4 \pi r^2$.'
+  - id: me-05
+    pregunta: 'Un trapecio tiene bases de 8 cm y 4 cm y altura 5 cm. ¿Cuál es su área?'
+    opciones:
+      - {id: a, texto: '30 cm²'}
+      - {id: b, texto: '60 cm²', por_que: 'Falta dividir por 2.'}
+      - {id: c, texto: '160 cm²', por_que: 'Multiplicaste las tres medidas.'}
+      - {id: d, texto: '17 cm²', por_que: 'Sumaste las medidas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{(8 + 4) \cdot 5}{2} = 30$.'
+ejercicios:
+  - id: me-longitud
+    enunciado: '¿Cuántos [[= "centímetros" if c == 0 else "metros"]] son [[x]] [[= "m" if c == 0 else "km"]]?'
+    parametros:
+      x: {valores: [0.4, 0.75, 1.2, 2.5, 3.08, 4.6, 12.3]}
+      c: {valores: [0, 1]}
+    respuestas:
+      - {nombre: r, etiqueta: '[[= "Centímetros" if c == 0 else "Metros"]]', expr: 'x * 100 if c == 0 else x * 1000'}
+    pistas:
+      - '[[= "Un metro tiene 100 centímetros." if c == 0 else "Un kilómetro tiene 1000 metros."]]'
+    solucion:
+      - texto: Paso a una unidad más chica, multiplico.
+        formula: '[[x]] \cdot [[= 100 if c == 0 else 1000]] = [[= x * 100 if c == 0 else x * 1000]]'
+    paso_clave: 'Unidad más chica: multiplicar.'
+  - id: me-superficie
+    enunciado: 'Un patio rectangular mide [[a]] m por [[b]] m. ¿Cuál es su área en m²? ¿Y en cm²?'
+    parametros:
+      a: {valores: [2, 3, 4, 5, 6, 8]}
+      b: {valores: [1.5, 2, 2.5, 3, 4.5, 7]}
+    respuestas:
+      - {nombre: m2, etiqueta: 'Área (m²)', expr: a * b}
+      - {nombre: cm2, etiqueta: 'Área (cm²)', expr: a * b * 10000}
+    pistas:
+      - 'Primero base por altura.'
+      - 'Un m² tiene $100 \cdot 100 = 10\,000$ cm².'
+    solucion:
+      - texto: Área.
+        formula: '[[a]] \cdot [[b]] = [[= a*b]] \text{ m}^2'
+      - texto: A cm².
+        formula: '[[= a*b]] \cdot 10\,000 = [[= a*b*10000]] \text{ cm}^2'
+    paso_clave: 'Superficie: escalones de 100.'
+  - id: me-figura
+    enunciado: 'Calculá el área de un [[= "triángulo de base " if c == 0 else ("paralelogramo de base " if c == 1 else "trapecio de bases ")]][[b]] cm[[= "" if c < 2 else " y "]][[= "" if c < 2 else B]][[= "" if c < 2 else " cm"]], con altura [[h]] cm.'
+    parametros:
+      c: {valores: [0, 1, 2]}
+      b: {valores: [4, 5, 6, 7, 8, 9, 10, 12]}
+      B: {valores: [11, 13, 14, 15, 16]}
+      h: {valores: [3, 4, 5, 6, 7, 8]}
+    respuestas:
+      - {nombre: r, etiqueta: 'Área (cm²)', expr: 'b * h / 2 if c == 0 else (b * h if c == 1 else (B + b) * h / 2)'}
+    pistas:
+      - '[[= "El triángulo es la mitad de un paralelogramo." if c == 0 else ("Base por altura." if c == 1 else "Sumá las bases, multiplicá por la altura y dividí por 2.")]]'
+    solucion:
+      - texto: Uso la fórmula.
+        formula: '[[= "\\frac{" if c != 1 else ""]][[= "(" if c == 2 else ""]][[= B if c == 2 else b]][[= " + " if c == 2 else ""]][[= b if c == 2 else ""]][[= ")" if c == 2 else ""]] \cdot [[h]][[= "}{2}" if c != 1 else ""]] = [[= b * h / 2 if c == 0 else (b * h if c == 1 else (B + b) * h / 2)]] \text{ cm}^2'
+    paso_clave: 'Todo sale de base por altura.'
+  - id: me-circulo
+    enunciado: 'Una pizza tiene [[d]] cm de diámetro. Usando $\pi \approx 3{,}14$, ¿cuánto mide su borde y cuál es su área?'
+    parametros:
+      d: {valores: [20, 24, 30, 32, 36, 40]}
+    respuestas:
+      - {nombre: L, etiqueta: 'Borde (cm)', expr: 3.14 * d}
+      - {nombre: A, etiqueta: 'Área (cm²)', expr: 3.14 * (d / 2) ** 2}
+    pistas:
+      - 'El radio es la mitad del diámetro: [[= d/2]] cm.'
+      - 'Borde: $\pi \cdot d$. Área: $\pi \cdot r^2$.'
+    solucion:
+      - texto: Borde.
+        formula: '3{,}14 \cdot [[d]] = [[= 3.14 * d]] \text{ cm}'
+      - texto: Área, con $r = [[= d/2]]$.
+        formula: '3{,}14 \cdot [[= d/2]]^2 = 3{,}14 \cdot [[= (d/2)**2]] = [[= 3.14 * (d/2)**2]] \text{ cm}^2'
+    paso_clave: 'Contorno con $d$, área con $r^2$.'
+  - id: me-caja
+    enunciado: 'Un tanque con forma de caja mide [[a]] dm de largo, [[b]] dm de ancho y [[h]] dm de alto. ¿Cuántos litros le entran?'
+    parametros:
+      a: {valores: [2, 3, 4, 5, 8, 10]}
+      b: {valores: [3, 4, 6, 8]}
+      h: {valores: [5, 6, 8, 10, 12]}
+    respuestas:
+      - {nombre: r, etiqueta: Litros, expr: a * b * h, formato: entero}
+    pistas:
+      - 'Volumen = largo por ancho por alto. En dm³ ya está en litros.'
+    solucion:
+      - texto: Volumen.
+        formula: '[[a]] \cdot [[b]] \cdot [[h]] = [[= a*b*h]] \text{ dm}^3'
+      - texto: 'Como $1 \text{ dm}^3 = 1$ L, son [[= a*b*h]] litros.'
+    paso_clave: '$1 \text{ dm}^3 = 1$ L.'
+  - id: me-cilindro
+    enunciado: 'Un tanque cilíndrico tiene [[r]] dm de radio y [[h]] dm de altura. Usando $\pi \approx 3{,}14$, ¿cuántos litros le entran?'
+    parametros:
+      r: {valores: [2, 3, 4, 5]}
+      h: {valores: [5, 6, 8, 10, 12]}
+    respuestas:
+      - {nombre: v, etiqueta: Litros, expr: 3.14 * r ** 2 * h}
+    pistas:
+      - 'La base es un círculo: $\pi r^2$.'
+      - 'Después multiplicá por la altura.'
+    solucion:
+      - texto: Área de la base.
+        formula: '3{,}14 \cdot [[r]]^2 = 3{,}14 \cdot [[= r**2]] = [[= 3.14 * r**2]] \text{ dm}^2'
+      - texto: Por la altura.
+        formula: '[[= 3.14 * r**2]] \cdot [[h]] = [[= 3.14 * r**2 * h]] \text{ dm}^3 = [[= 3.14 * r**2 * h]] \text{ L}'
+    paso_clave: 'Cilindro: $\pi r^2 \cdot h$.'
+ejercicios_papel:
+  - id: me-papel-casa
+    enunciado: |
+      Dibujá el plano de una habitación rectangular de [[a]] m por [[b]] m, con una puerta de 0,8 m de ancho.
+
+      1. ¿Cuántos metros de zócalo hacen falta (el perímetro, sin la puerta)?
+      2. ¿Cuántas baldosas cuadradas de 50 cm de lado hacen falta para el piso?
+      3. Si el techo está a 2,6 m, ¿cuántos m³ de aire hay en la habitación?
+
+      ¿Cuántas baldosas hacen falta?
+    parametros:
+      a: {valores: [3, 4, 5]}
+      b: {valores: [2.5, 3, 3.5, 4]}
+    respuestas:
+      - {nombre: r, etiqueta: Baldosas, expr: a * b * 4, formato: entero}
+    pistas:
+      - 'Una baldosa de 0,5 m por 0,5 m tiene 0,25 m². ¿Cuántas entran en 1 m²?'
+    solucion:
+      - texto: Área del piso.
+        formula: '[[a]] \cdot [[b]] = [[= a*b]] \text{ m}^2'
+      - texto: Entran 4 baldosas por m².
+        formula: '[[= a*b]] \cdot 4 = [[= a*b*4]] \text{ baldosas}'
+      - texto: 'Zócalo: $2 \cdot [[a]] + 2 \cdot [[b]] - 0{,}8 = [[= 2*a + 2*b - 0.8]]$ m. Aire: $[[= a*b]] \cdot 2{,}6 = [[= a*b*2.6]]$ m³.'
+    paso_clave: 'Perímetro, área y volumen son preguntas distintas.'

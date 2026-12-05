@@ -1,0 +1,239 @@
+id: ecuacion_cuadratica
+titulo: Ecuación cuadrática
+objetivos:
+  - Reconocer una ecuación cuadrática $ax^2 + bx + c = 0$ e identificar $a$, $b$ y $c$.
+  - Usar la fórmula resolvente entendiendo cada parte.
+  - Usar el discriminante para saber cuántas soluciones hay antes de calcularlas.
+  - Resolver casos incompletos sin fórmula.
+intuicion: |
+  En una ecuación cuadrática la $x$ aparece **al cuadrado**. Por eso puede tener **dos** soluciones: $x^2 = 9$ se cumple con $x = 3$ y también con $x = -3$.
+
+  Gráficamente, $y = ax^2 + bx + c$ es una **parábola** (una curva en forma de U). Resolver $ax^2 + bx + c = 0$ es buscar **dónde la parábola toca el eje x**: puede cortarlo en dos puntos, tocarlo en uno o no tocarlo nunca.
+bloques:
+  - tipo: grafico
+    titulo: Las soluciones son los cortes con el eje x
+    x: [-8, 8]
+    y: [-10, 10]
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -3, max: 3, paso: 0.5, valor: 1}
+      - {nombre: b, etiqueta: 'b', min: -6, max: 6, paso: 1, valor: -2}
+      - {nombre: c, etiqueta: 'c', min: -8, max: 8, paso: 1, valor: -3}
+    animar: c
+    recorrer: true
+    funciones:
+      - {expr: 'a*x^2 + b*x + c', etiqueta: 'y = ax^2 + bx + c'}
+    puntos:
+      - {x: '(-b + sqrt(b^2 - 4*a*c))/(2*a)', y: '0', etiqueta: 'x = [[= (-b + sqrt(b^2 - 4*a*c))/(2*a)]]'}
+      - {x: '(-b - sqrt(b^2 - 4*a*c))/(2*a)', y: '0', etiqueta: 'x = [[= (-b - sqrt(b^2 - 4*a*c))/(2*a)]]'}
+    formula: '[[a|coef]]x^2 [[b|scoef]]x [[c|signo]] = 0 \qquad \Delta = b^2 - 4ac = [[= b^2 - 4*a*c]]'
+    consigna: 'Animá $c$: la parábola sube y baja. Mirá qué pasa con los cortes cuando $\Delta$ (el discriminante) se vuelve negativo.'
+  - tipo: formula
+    titulo: La fórmula resolvente, parte por parte
+    latex: 'x = \frac{\ca{-b} \pm \cb{\sqrt{b^2 - 4ac}}}{\cc{2a}}'
+    lectura: «x es igual a menos b, más o menos la raíz de b cuadrado menos cuatro a c, todo sobre dos a».
+    partes:
+      - {simbolo: '-b', color: a, significado: 'El opuesto de $b$. Junto con el $2a$ de abajo marca el centro de la parábola, $x = \frac{-b}{2a}$.'}
+      - {simbolo: '\pm', significado: 'Más **o** menos: hacé la cuenta dos veces, una sumando y otra restando. Así salen las dos soluciones, una a cada lado del centro.'}
+      - {simbolo: '\sqrt{b^2 - 4ac}', color: b, significado: 'Cuánto se alejan las soluciones del centro. Lo de adentro se llama **discriminante** ($\Delta$).'}
+      - {simbolo: '2a', color: c, significado: 'Divide todo. Por eso $a$ no puede ser 0: sin $x^2$ no sería cuadrática.'}
+    cuando: 'cuando la ecuación está igualada a 0 y no se puede resolver más fácil (factorizando o despejando).'
+  - tipo: tabla
+    titulo: El discriminante te avisa cuántas soluciones hay
+    columnas: ['$\Delta = b^2 - 4ac$', 'Soluciones reales', 'La parábola…']
+    filas:
+      - ['$\Delta > 0$', 'dos distintas', 'corta el eje x en dos puntos']
+      - ['$\Delta = 0$', 'una (doble)', 'toca el eje x en un solo punto']
+      - ['$\Delta < 0$', 'ninguna', 'no toca el eje x']
+    nota: 'La raíz cuadrada de un número negativo no existe en los números reales: por eso con $\Delta < 0$ no hay solución.'
+  - tipo: ejemplo_resuelto
+    titulo: 'Resolver $x^2 - 2x - 3 = 0$'
+    enunciado: 'Encontrá las soluciones de $x^2 - 2x - 3 = 0$.'
+    pasos:
+      - texto: 'Identifico los coeficientes. Cuidado con los signos: van incluidos.'
+        formula: 'a = 1, \quad b = -2, \quad c = -3'
+      - texto: Calculo primero el discriminante.
+        formula: '\Delta = (-2)^2 - 4 \cdot 1 \cdot (-3) = 4 + 12 = 16'
+        por_que: 'Si $\Delta$ fuera negativo ya sabría que no hay solución y no seguiría. Además separar la cuenta evita errores de signo.'
+      - texto: Reemplazo en la fórmula.
+        formula: 'x = \frac{-(-2) \pm \sqrt{16}}{2 \cdot 1} = \frac{2 \pm 4}{2}'
+      - texto: Hago las dos cuentas, con + y con −.
+        formula: 'x_1 = \frac{2 + 4}{2} = 3 \qquad x_2 = \frac{2 - 4}{2} = -1'
+      - texto: 'Verifico $x = 3$: $9 - 6 - 3 = 0$ ✓. Verifico $x = -1$: $1 + 2 - 3 = 0$ ✓.'
+    resultado: '$x_1 = 3$, $x_2 = -1$'
+  - tipo: ejemplo_resuelto
+    titulo: Casos incompletos (sin fórmula)
+    enunciado: 'Resolvé $x^2 - 25 = 0$ y $x^2 - 5x = 0$.'
+    pasos:
+      - texto: 'Sin término en $x$ ($b = 0$): despejo $x^2$ y saco raíz, **con los dos signos**.'
+        formula: 'x^2 = 25 \quad\Longrightarrow\quad x = 5 \text{ o } x = -5'
+      - texto: 'Sin término independiente ($c = 0$): saco $x$ factor común.'
+        formula: 'x(x - 5) = 0'
+      - texto: 'Un producto da 0 solo si alguno de los factores es 0.'
+        formula: 'x = 0 \quad\text{o}\quad x - 5 = 0 \;\Rightarrow\; x = 5'
+        por_que: 'Si $p \cdot q = 0$, alguno de los dos tiene que ser 0: no hay otra forma de que una multiplicación dé cero.'
+    resultado: 'Primera: $x = \pm 5$. Segunda: $x = 0$ o $x = 5$.'
+ejemplo_vida:
+  titulo: Un terreno rectangular
+  texto: 'Un terreno mide 3 metros más de largo que de ancho y tiene 40 m² de superficie. Si el ancho es $x$: $x(x + 3) = 40$, o sea $x^2 + 3x - 40 = 0$.'
+  calculo: 'x = \frac{-3 \pm \sqrt{9 + 160}}{2} = \frac{-3 \pm 13}{2} \;\Rightarrow\; x = 5 \text{ (el ancho no puede ser } -8)'
+ejemplo_empresa:
+  titulo: Precio que da cierta ganancia
+  texto: 'La ganancia según el precio $p$ es $G(p) = -p^2 + 60p - 500$ (en miles). ¿Para qué precios la ganancia es 0? Resolvemos $-p^2 + 60p - 500 = 0$.'
+  calculo: 'p = \frac{-60 \pm \sqrt{3600 - 2000}}{-2} = \frac{-60 \pm 40}{-2} \;\Rightarrow\; p = 10 \text{ o } p = 50'
+errores_comunes:
+  - error: 'Olvidar el signo de $b$ o de $c$ al reemplazar.'
+    correccion: 'En $x^2 - 2x - 3$, $b = -2$ y $c = -3$. Reemplazá siempre entre paréntesis: $(-2)^2$, $4 \cdot 1 \cdot (-3)$.'
+  - error: 'De $x^2 = 25$ sacar solo $x = 5$.'
+    correccion: 'También $(-5)^2 = 25$. Al sacar raíz en una ecuación aparecen las dos: $x = \pm 5$.'
+  - error: 'Dividir por $x$ en $x^2 = 5x$ y perder la solución $x = 0$.'
+    correccion: 'No dividas por algo que puede ser 0. Pasá todo a un lado y sacá factor común: $x(x - 5) = 0$.'
+  - error: 'Dividir solo la raíz por $2a$ y no el $-b$.'
+    correccion: 'La barra de fracción abarca todo el numerador: $\frac{-b \pm \sqrt{\Delta}}{2a}$.'
+resumen:
+  - 'Forma general: $ax^2 + bx + c = 0$ con $a \neq 0$.'
+  - 'Resolvente: $x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$.'
+  - 'Discriminante $\Delta = b^2 - 4ac$: positivo, dos soluciones; cero, una; negativo, ninguna.'
+  - 'Las soluciones son los puntos donde la parábola corta el eje x.'
+  - 'Si falta $b$ o $c$, se resuelve más rápido despejando o sacando factor común.'
+items_opcion_multiple:
+  - id: ec-01
+    pregunta: 'En $2x^2 - 7x + 3 = 0$, ¿cuánto valen $a$, $b$ y $c$?'
+    opciones:
+      - {id: a, texto: '$a = 2$, $b = 7$, $c = 3$', por_que: 'El signo forma parte del coeficiente: $b = -7$.'}
+      - {id: b, texto: '$a = 2$, $b = -7$, $c = 3$'}
+      - {id: c, texto: '$a = 2$, $b = -7x$, $c = 3$', por_que: 'El coeficiente es solo el número, sin la $x$.'}
+      - {id: d, texto: '$a = 3$, $b = -7$, $c = 2$', por_que: '$a$ es el que acompaña a $x^2$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$a$ acompaña a $x^2$, $b$ acompaña a $x$ (con su signo) y $c$ es el número solo.'
+  - id: ec-02
+    pregunta: 'Si $\Delta = b^2 - 4ac$ es negativo, la ecuación'
+    opciones:
+      - {id: a, texto: 'tiene dos soluciones', por_que: 'Eso pasa con $\Delta > 0$.'}
+      - {id: b, texto: 'tiene una solución', por_que: 'Eso pasa con $\Delta = 0$.'}
+      - {id: c, texto: 'no tiene soluciones reales'}
+      - {id: d, texto: 'tiene soluciones negativas', por_que: 'El signo de $\Delta$ no dice si las soluciones son negativas: dice cuántas hay.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'No existe la raíz cuadrada real de un número negativo: la parábola no toca el eje x.'
+  - id: ec-03
+    pregunta: '¿Cuáles son las soluciones de $x^2 = 49$?'
+    opciones:
+      - {id: a, texto: '$x = 7$', por_que: 'Falta una: $(-7)^2$ también es 49.'}
+      - {id: b, texto: '$x = 7$ y $x = -7$'}
+      - {id: c, texto: '$x = 24{,}5$', por_que: 'Dividiste por 2. Para deshacer un cuadrado se saca raíz cuadrada.'}
+      - {id: d, texto: 'No tiene solución', por_que: '49 es positivo, así que tiene raíz.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$7^2 = 49$ y $(-7)^2 = 49$.'
+  - id: ec-04
+    pregunta: '¿Cuáles son las soluciones de $x^2 - 6x = 0$?'
+    opciones:
+      - {id: a, texto: '$x = 6$', por_que: 'Si dividiste por $x$, perdiste la solución $x = 0$.'}
+      - {id: b, texto: '$x = 0$ y $x = 6$'}
+      - {id: c, texto: '$x = \pm\sqrt{6}$', por_que: 'Eso resolvería $x^2 = 6$, pero acá hay un $6x$, no un 6.'}
+      - {id: d, texto: '$x = 0$ y $x = -6$', por_que: 'Revisá: $x - 6 = 0$ da $x = 6$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Factor común: $x(x - 6) = 0$, así que $x = 0$ o $x = 6$.'
+  - id: ec-05
+    pregunta: 'Para $x^2 + 4x + 4 = 0$, el discriminante vale'
+    opciones:
+      - {id: a, texto: '0'}
+      - {id: b, texto: '32', por_que: 'Sumaste $16 + 16$. Es $16 - 16$.'}
+      - {id: c, texto: '-16', por_que: 'Revisá $b^2 = 4^2 = 16$.'}
+      - {id: d, texto: '8', por_que: 'Revisá: $b^2 - 4ac = 16 - 4 \cdot 1 \cdot 4$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\Delta = 16 - 16 = 0$: hay una sola solución, $x = -2$.'
+ejercicios:
+  - id: ec-resolvente
+    enunciado: 'Resolvé $[[a|coef]]x^2 [[b|scoef]]x [[c|signo]] = 0$. Escribí las dos soluciones (en cualquier orden).'
+    parametros:
+      a: {valores: [1, 1, 1, 2, -1]}
+      r1: {min: -7, max: 7}
+      r2: {min: -7, max: 7}
+    condicion: r1 < r2 and b != 0 and c != 0
+    derivados:
+      b: -a * (r1 + r2)
+      c: a * r1 * r2
+    sin_orden: true
+    respuestas:
+      - {nombre: x1, etiqueta: '$x_1$', expr: r1}
+      - {nombre: x2, etiqueta: '$x_2$', expr: r2}
+    pistas:
+      - 'Identificá $a = [[a]]$, $b = [[b]]$, $c = [[c]]$ y calculá primero $\Delta = b^2 - 4ac$.'
+      - '$\Delta = [[= b**2 - 4*a*c]]$ y $\sqrt{\Delta} = [[= sqrt(b**2 - 4*a*c)]]$.'
+      - 'Ahora calculá $\frac{[[= -b]] \pm [[= sqrt(b**2 - 4*a*c)]]}{[[= 2*a]]}$ una vez con + y otra con −.'
+    solucion:
+      - texto: Identifico los coeficientes.
+        formula: 'a = [[a]], \quad b = [[b]], \quad c = [[c]]'
+      - texto: Calculo el discriminante.
+        formula: '\Delta = ([[b]])^2 - 4 \cdot ([[a]]) \cdot ([[c]]) = [[= b**2 - 4*a*c]]'
+      - texto: Reemplazo en la resolvente.
+        formula: 'x = \frac{[[= -b]] \pm \sqrt{[[= b**2 - 4*a*c]]}}{[[= 2*a]]} = \frac{[[= -b]] \pm [[= sqrt(b**2 - 4*a*c)]]}{[[= 2*a]]}'
+      - texto: Hago las dos cuentas.
+        formula: 'x = \frac{[[= -b + sqrt(b**2 - 4*a*c)]]}{[[= 2*a]]} = [[= (-b + sqrt(b**2 - 4*a*c)) / (2*a)]] \qquad x = \frac{[[= -b - sqrt(b**2 - 4*a*c)]]}{[[= 2*a]]} = [[= (-b - sqrt(b**2 - 4*a*c)) / (2*a)]]'
+    paso_clave: 'Calcular el discriminante con los signos correctos y hacer la cuenta con + y con −.'
+  - id: ec-discriminante
+    enunciado: 'Para $[[a|coef]]x^2 [[b|scoef]]x [[c|signo]] = 0$, calculá el discriminante y decí cuántas soluciones reales tiene.'
+    parametros:
+      a: {valores: [1, 2, 3, -1, -2]}
+      b: {min: -8, max: 8, excluir: [0]}
+      c: {min: -9, max: 9, excluir: [0]}
+    respuestas:
+      - {nombre: d, etiqueta: '$\Delta$', expr: b**2 - 4*a*c, formato: entero}
+      - nombre: n
+        etiqueta: Cantidad de soluciones
+        expr: "'2' if b**2 - 4*a*c > 0 else '1' if b**2 - 4*a*c == 0 else '0'"
+        formato: opcion
+        opciones: ['0', '1', '2']
+    pistas:
+      - '$\Delta = b^2 - 4ac$ con $a = [[a]]$, $b = [[b]]$, $c = [[c]]$. Reemplazá con paréntesis.'
+      - '$b^2 = [[= b**2]]$ y $4ac = [[= 4*a*c]]$.'
+    solucion:
+      - texto: Reemplazo.
+        formula: '\Delta = ([[b]])^2 - 4 \cdot ([[a]]) \cdot ([[c]]) = [[= b**2]] [[= -4*a*c | signo]] = [[= b**2 - 4*a*c]]'
+      - texto: '[[= "Es positivo: hay dos soluciones." if b**2 - 4*a*c > 0 else "Es cero: hay una sola solución." if b**2 - 4*a*c == 0 else "Es negativo: no hay soluciones reales."]]'
+    paso_clave: 'El signo del discriminante dice cuántas soluciones hay.'
+  - id: ec-incompleta
+    enunciado: 'Resolvé $[[a|coef]]x^2 [[b|scoef]]x = 0$. Escribí las dos soluciones (en cualquier orden).'
+    parametros:
+      a: {valores: [1, 2, 3, -1]}
+      r: {min: -9, max: 9, excluir: [0]}
+    derivados:
+      b: -a * r
+    sin_orden: true
+    respuestas:
+      - {nombre: x1, etiqueta: '$x_1$', expr: '0'}
+      - {nombre: x2, etiqueta: '$x_2$', expr: r}
+    pistas:
+      - 'No hace falta la resolvente: sacá $x$ factor común.'
+      - '$x([[a|coef]]x [[b|signo]]) = 0$. ¿Cuándo un producto da cero?'
+    solucion:
+      - texto: Saco factor común $x$.
+        formula: 'x([[a|coef]]x [[b|signo]]) = 0'
+      - texto: Un producto da 0 si alguno de los factores es 0.
+        formula: 'x = 0 \quad\text{o}\quad [[a|coef]]x [[b|signo]] = 0 \;\Rightarrow\; x = [[r]]'
+    paso_clave: 'Factor común y «producto igual a cero».'
+ejercicios_papel:
+  - id: ec-papel-rectangulo
+    enunciado: |
+      Un rectángulo tiene [[d]] cm más de largo que de ancho, y su área es [[s]] cm².
+
+      1. Llamá $x$ al ancho y escribí el largo en función de $x$.
+      2. Planteá la ecuación del área y llevala a la forma $ax^2 + bx + c = 0$.
+      3. Resolvela y explicá por qué una de las soluciones no sirve.
+
+      Escribí el ancho del rectángulo.
+    parametros:
+      w: {min: 2, max: 15}
+      d: {min: 1, max: 9}
+    derivados:
+      s: w * (w + d)
+    respuestas:
+      - {nombre: w, etiqueta: Ancho en cm, expr: w}
+    pistas:
+      - 'El área es ancho por largo: $x(x + [[d]]) = [[s]]$.'
+    solucion:
+      - texto: Planteo y ordeno.
+        formula: 'x(x + [[d]]) = [[s]] \quad\Longrightarrow\quad x^2 + [[d]]x - [[s]] = 0'
+      - texto: Resolvente.
+        formula: 'x = \frac{-[[d]] \pm \sqrt{[[= d**2]] + [[= 4*s]]}}{2} = \frac{-[[d]] \pm [[= sqrt(d**2 + 4*s)]]}{2}'
+      - texto: 'Salen $x = [[w]]$ y $x = [[= -w - d]]$. Un ancho no puede ser negativo, así que el ancho es [[w]] cm.'
+    paso_clave: 'Plantear el área como producto y descartar la solución negativa.'

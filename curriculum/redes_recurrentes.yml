@@ -1,0 +1,328 @@
+id: redes_recurrentes
+titulo: Redes recurrentes y secuencias
+objetivos:
+  - Escribir la recurrencia de una red recurrente y calcular a mano el estado oculto paso a paso.
+  - Entender el desenrollado en el tiempo y la retropropagación a través del tiempo.
+  - Explicar por qué el gradiente se desvanece o explota en secuencias largas.
+  - Calcular una actualización de la celda de una LSTM con sus compuertas.
+  - Contar los parámetros de una capa recurrente y de una LSTM.
+intuicion: |
+  Muchos datos vienen en **secuencia**: las palabras de una frase, las ventas de cada día, las notas de una melodía. El orden importa, y el largo varía. Una red densa espera un vector de tamaño fijo y no tiene noción de «antes» y «después».
+
+  Una **red recurrente** (RNN) lee la secuencia de a un elemento y lleva un **estado oculto** $\mathbf{h}_t$: un vector que resume lo que vio hasta ahora, como una memoria. En cada paso combina el estado anterior con la entrada nueva:
+
+  $$\mathbf{h}_t = \tanh(W_h\,\mathbf{h}_{t-1} + W_x\,\mathbf{x}_t + \mathbf{b})$$
+
+  Lo clave: **los mismos pesos** $W_h$ y $W_x$ en todos los pasos. Es la misma idea que los pesos compartidos de la convolución, pero en el tiempo. Así la red procesa secuencias de cualquier largo con una cantidad fija de parámetros.
+
+  Para entrenarla se **desenrolla**: una secuencia de 50 pasos se ve como una red de 50 capas que comparten pesos, y se le aplica retropropagación (*a través del tiempo*). Y ahí aparece el problema de siempre: el gradiente que llega al principio de la secuencia es un producto de 50 factores, y se desvanece (o explota). En la práctica, una RNN simple «se olvida» de lo que pasó hace más de 10 o 20 pasos.
+
+  La **LSTM** resuelve esto con una idea ingeniosa: una **celda** de memoria que se actualiza **sumando**, controlada por **compuertas** (números entre 0 y 1) que deciden qué olvidar, qué escribir y qué mostrar. Si la compuerta de olvido vale 1, la memoria pasa intacta, y el gradiente también. Las LSTM dominaron el procesamiento de texto y voz hasta la llegada de los transformers.
+bloques:
+  - tipo: formula
+    titulo: La recurrencia
+    latex: '\cc{\mathbf{h}_t} = \tanh\big(\ca{W_h}\,\cc{\mathbf{h}_{t-1}} + \cb{W_x}\,\mathbf{x}_t + \mathbf{b}\big) \qquad \hat{\mathbf{y}}_t = W_y\,\cc{\mathbf{h}_t}'
+    lectura: '«el estado en el tiempo t es la tangente hiperbólica de W h por el estado anterior, más W x por la entrada actual, más el sesgo; la salida se calcula a partir del estado».'
+    partes:
+      - {simbolo: '\mathbf{h}_t', color: c, significado: 'El estado oculto: la memoria de la red después de leer $\mathbf{x}_1, \ldots, \mathbf{x}_t$. Arranca en $\mathbf{h}_0 = \mathbf{0}$.'}
+      - {simbolo: 'W_h', color: a, significado: 'Pesos de estado a estado ($n_h \times n_h$): cómo se transforma la memoria de un paso al siguiente.'}
+      - {simbolo: 'W_x', color: b, significado: 'Pesos de entrada a estado ($n_h \times d$): cómo entra la información nueva.'}
+      - {simbolo: 'W_y', significado: 'Pesos de salida: se usan en cada paso (para etiquetar cada palabra) o solo al final (para clasificar la frase entera).'}
+    cuando: 'para cualquier secuencia. Los mismos $W_h$, $W_x$ y $\mathbf{b}$ se usan en todos los pasos: una capa recurrente con $n_h$ neuronas y entradas de dimensión $d$ tiene $n_h(n_h + d + 1)$ parámetros, sin importar el largo de la secuencia.'
+  - tipo: ejemplo_resuelto
+    titulo: Una red recurrente de un número, a mano
+    enunciado: 'Una RNN con estado escalar usa $h_t = \operatorname{ReLU}(0{,}5\,h_{t-1} + x_t - 1)$ y $h_0 = 0$. Procesá la secuencia $x = (3,\ 1,\ 4)$ y calculá la salida final $\hat{y} = 2\,h_3$.'
+    pasos:
+      - texto: 'Paso 1: el estado anterior es 0.'
+        formula: 'h_1 = \operatorname{ReLU}(0{,}5 \cdot 0 + 3 - 1) = 2'
+      - texto: 'Paso 2: la red recuerda $h_1 = 2$ y lo mezcla con la entrada nueva.'
+        formula: 'h_2 = \operatorname{ReLU}(0{,}5 \cdot 2 + 1 - 1) = 1'
+      - texto: 'Paso 3:'
+        formula: 'h_3 = \operatorname{ReLU}(0{,}5 \cdot 1 + 4 - 1) = 3{,}5'
+        por_que: 'El 3 del principio todavía influye en $h_3$, pero multiplicado por $0{,}5 \cdot 0{,}5$: cada paso lo atenúa.'
+      - texto: 'La salida:'
+        formula: '\hat{y} = 2 \cdot 3{,}5 = 7'
+    resultado: '$\hat{y} = 7$. Si cambiamos la primera entrada de 3 a 5, $h_1 = 4$, $h_2 = 2$, $h_3 = 4$ e $\hat{y} = 8$: un cambio de 2 al principio movió la salida solo 1. Es la memoria que se va desvaneciendo: $\frac{\partial h_3}{\partial x_1} = 0{,}5^2 = 0{,}25$ (mientras las ReLU estén encendidas), y $\frac{\partial \hat{y}}{\partial x_1} = 2 \cdot 0{,}25 = 0{,}5$.'
+  - tipo: grafico
+    titulo: Cuánto se recuerda después de $t$ pasos
+    texto: 'En una RNN simple, la influencia de la primera entrada se multiplica en cada paso por algo como $w \cdot \tanh''$, con $\tanh'' \le 1$. En una LSTM, la celda se multiplica por la compuerta de olvido $f$.'
+    x: [0, 50]
+    y: [0, 1.2]
+    parametros:
+      - {nombre: w, etiqueta: 'w \cdot \tanh'' (factor de la RNN)', min: 0.1, max: 1, paso: 0.01, valor: 0.7}
+      - {nombre: f, etiqueta: 'f (compuerta de olvido de la LSTM)', min: 0.5, max: 1, paso: 0.005, valor: 0.97}
+    funciones:
+      - {expr: 'w^x', etiqueta: 'RNN simple'}
+      - {expr: 'f^x', etiqueta: 'celda de una LSTM'}
+    formula: '\text{después de 20 pasos: RNN } [[= w^20 | 4]] \qquad \text{LSTM } [[= f^20 | 4]]'
+    consigna: 'Con un factor de $0{,}7$, después de 20 pasos queda $0{,}0008$: la RNN olvidó por completo el principio de la frase. Con una compuerta de olvido de $0{,}97$ queda más de la mitad. Y como la LSTM **aprende** $f$ para cada dato, puede elegir recordar algo durante 100 pasos (con $f$ casi 1) o borrarlo de golpe (con $f$ cerca de 0) cuando ya no sirve, por ejemplo al terminar una oración.'
+  - tipo: codigo
+    titulo: Retropropagación a través del tiempo, medida
+    texto: 'Una RNN con 8 neuronas tanh recorre 30 pasos. Calculamos cuánto cambia $\mathbf{h}_t$ si cambia $\mathbf{h}_0$: es el producto de las derivadas de cada paso, el mismo factor que multiplica al gradiente al volver. Probamos cuatro escalas para $W_h$.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      d, h, T = 3, 8, 30                       # entrada, estado oculto, largo
+      X = rng.normal(0, 1, size=(T, d))       # una secuencia de 30 vectores
+
+      for escala in (0.5, 1.0, 2.0, 4.0):
+          Wx = rng.normal(0, 1 / np.sqrt(d), size=(h, d))
+          Wh = rng.normal(0, escala / np.sqrt(h), size=(h, h))
+          estado = np.zeros(h)
+          J = np.eye(h)                        # derivada de h_t respecto de h_0
+          normas = []
+          for t in range(T):
+              estado = np.tanh(Wh @ estado + Wx @ X[t])
+              J = (np.diag(1 - estado ** 2) @ Wh) @ J
+              if t + 1 in (1, 10, 30):
+                  normas.append(f"{np.linalg.norm(J):.2e}")
+          print(f"escala de W_h {escala}: |dh_t/dh_0| en t = 1, 10, 30 ->", ", ".join(normas))
+      print("forma del último estado:", estado.shape)
+    consigna: 'Con escala $0{,}5$ la influencia cae a $10^{-15}$ en 30 pasos: el gradiente desde el final no llega al principio. Con escalas grandes crece al principio (riesgo de explosión), pero las tanh se saturan, $1 - h^2$ se acerca a 0 y al final también se apaga. Por eso las RNN simples tienen memoria corta, y por eso se inventaron las LSTM.'
+  - tipo: formula
+    titulo: La celda de una LSTM
+    latex: '\cc{\mathbf{c}_t} = \ca{\mathbf{f}_t} \odot \cc{\mathbf{c}_{t-1}} + \cb{\mathbf{i}_t} \odot \mathbf{g}_t \qquad \mathbf{h}_t = \cd{\mathbf{o}_t} \odot \tanh(\cc{\mathbf{c}_t})'
+    lectura: '«la celda nueva es la compuerta de olvido por la celda vieja, más la compuerta de entrada por el candidato; la salida es la compuerta de salida por la tangente de la celda».'
+    partes:
+      - {simbolo: '\mathbf{c}_t', color: c, significado: 'La **celda**: la memoria de largo plazo. Se actualiza sumando, no multiplicando por una matriz.'}
+      - {simbolo: '\mathbf{f}_t', color: a, significado: 'Compuerta de **olvido**, $\sigma(\ldots) \in (0, 1)$: cuánto de la memoria vieja se conserva.'}
+      - {simbolo: '\mathbf{i}_t', color: b, significado: 'Compuerta de **entrada**: cuánto del candidato nuevo se escribe.'}
+      - {simbolo: '\mathbf{g}_t', significado: 'El candidato a escribir, $\tanh(\ldots)$, calculado con la entrada y el estado anterior.'}
+      - {simbolo: '\mathbf{o}_t', color: d, significado: 'Compuerta de **salida**: qué parte de la memoria se muestra en $\mathbf{h}_t$.'}
+    cuando: 'cuando la secuencia tiene dependencias largas. Cada compuerta es una capa densa con sigmoide sobre $(\mathbf{h}_{t-1}, \mathbf{x}_t)$: por eso una LSTM tiene 4 veces los parámetros de una RNN simple. La GRU es una variante con 2 compuertas y 3 veces los parámetros.'
+  - tipo: tabla
+    titulo: Arquitecturas para secuencias
+    columnas: ['', 'RNN simple', 'LSTM / GRU', 'Transformer (más adelante)']
+    filas:
+      - ['Memoria', 'Un estado que se reescribe en cada paso', 'Una celda que se actualiza sumando, con compuertas', 'Mira toda la secuencia a la vez (atención)']
+      - ['Dependencias largas', 'Malas: el gradiente se desvanece', 'Buenas hasta cientos de pasos', 'Muy buenas: cualquier par de posiciones conectado en un paso']
+      - ['Parámetros por capa', '$n_h(n_h + d + 1)$', '$4 n_h(n_h + d + 1)$ (LSTM)', 'Depende del tamaño del modelo']
+      - ['Paralelismo', 'Ninguno: paso a paso', 'Ninguno: paso a paso', 'Total: todas las posiciones a la vez']
+      - ['Usos típicos hoy', 'Didácticos, señales simples', 'Series de tiempo, dispositivos chicos', 'Texto, traducción, voz, casi todo']
+    nota: 'La imposibilidad de paralelizar en el tiempo fue la gran limitación práctica de las RNN: con una GPU se quieren hacer miles de cuentas a la vez, y una RNN tiene que esperar el paso $t - 1$ para calcular el $t$.'
+  - tipo: codigo
+    titulo: La RNN del ejemplo, paso a paso
+    texto: 'El ejemplo resuelto en Python. Seguí cómo cambia `h` en cada vuelta del bucle.'
+    codigo: |
+      def relu(z):
+          return max(0, z)
+
+      x = [3, 1, 4]
+      h = 0
+      for t in range(len(x)):
+          h = relu(0.5 * h + x[t] - 1)
+          print("paso", t + 1, "-> h =", h)
+      print("salida:", 2 * h)
+    consigna: 'El bucle es la recurrencia: `h` se reescribe en cada paso usando el valor anterior. Cambiá `x` por `[5, 1, 4]` y fijate que la salida pasa de 7 a 8: el primer elemento sí influye, pero atenuado. Probá una secuencia más larga, `[5, 1, 1, 1, 1, 1, 4]`: el 5 del principio ya casi no cambia nada.'
+ejemplo_vida:
+  titulo: Leer una novela
+  texto: 'Al leer una novela no empezás de cero en cada oración: llevás en la cabeza un resumen de lo que pasó (el estado oculto), y cada oración nueva lo actualiza. Si un personaje aparece en el capítulo 1 y vuelve en el 20, una buena lectora se acuerda de él; una memoria que se diluye un poco en cada página, no. La LSTM es como tomar notas: algunas cosas las anotás y quedan (compuerta de olvido cerca de 1) aunque pasen muchas páginas; otras las tachás cuando ya no importan.'
+  calculo: '0{,}9^{200} \approx 7 \cdot 10^{-10} \qquad 0{,}999^{200} \approx 0{,}82'
+ejemplo_empresa:
+  titulo: Predecir la demanda de energía
+  texto: 'Una distribuidora eléctrica predice el consumo de la próxima hora con las últimas 168 horas (una semana) de mediciones y temperatura. Una RNN simple aprendía bien el patrón del día anterior, pero no el semanal (los lunes se consume distinto que los domingos): esa dependencia está 168 pasos atrás y el gradiente no llegaba. Con una LSTM de 64 neuronas el error bajó un 18 %. Tiene $4 \cdot 64 \cdot (64 + 2 + 1) = 17\,152$ parámetros en la capa recurrente, y se entrena en minutos.'
+  calculo: '4 \cdot n_h (n_h + d + 1) = 4 \cdot 64 \cdot (64 + 2 + 1) = 17\,152'
+errores_comunes:
+  - error: 'Pensar que cada paso de la secuencia tiene sus propios pesos.'
+    correccion: 'Los mismos $W_h$, $W_x$ y $\mathbf{b}$ se usan en todos los pasos; por eso la RNN acepta secuencias de cualquier largo.'
+  - error: 'Olvidar el término $W_h\,\mathbf{h}_{t-1}$ y tratar cada paso como independiente.'
+    correccion: 'Sin él no hay memoria: sería una red densa aplicada a cada elemento por separado.'
+  - error: 'Creer que las compuertas de una LSTM son 0 o 1.'
+    correccion: 'Son sigmoides: valores continuos entre 0 y 1, que se aprenden y cambian con cada entrada.'
+  - error: 'Contar los parámetros de una LSTM como los de una RNN simple.'
+    correccion: 'Son cuatro capas densas (tres compuertas y el candidato): $4\,n_h(n_h + d + 1)$.'
+  - error: 'Pensar que el gradiente que se desvanece es un problema de la tasa de aprendizaje.'
+    correccion: 'Es estructural: un producto de muchos factores menores que 1. Se ataca con la arquitectura (LSTM, conexiones residuales, atención).'
+resumen:
+  - 'Una RNN lee la secuencia de a un elemento y lleva un estado oculto: $\mathbf{h}_t = \tanh(W_h \mathbf{h}_{t-1} + W_x \mathbf{x}_t + \mathbf{b})$.'
+  - 'Los pesos se comparten en el tiempo: $n_h(n_h + d + 1)$ parámetros sin importar el largo.'
+  - 'Se entrena desenrollándola y aplicando retropropagación a través del tiempo.'
+  - 'El gradiente hacia el principio es un producto de muchos factores: se desvanece o explota. La memoria de una RNN simple es corta.'
+  - 'La LSTM suma en una celda controlada por compuertas de olvido, entrada y salida: $\mathbf{c}_t = \mathbf{f} \odot \mathbf{c}_{t-1} + \mathbf{i} \odot \mathbf{g}$.'
+  - 'Las RNN procesan paso a paso y no se paralelizan; los transformers resolvieron eso con atención.'
+items_opcion_multiple:
+  - id: rr-01
+    pregunta: 'Una capa recurrente tiene un estado de 32 neuronas y entradas de 10 dimensiones. ¿Cuántos parámetros tiene (sin la capa de salida)?'
+    opciones:
+      - {id: a, texto: '$32 \cdot (32 + 10 + 1) = 1376$'}
+      - {id: b, texto: '$32 \cdot (10 + 1) = 352$', por_que: 'Falta $W_h$, de $32 \times 32$.'}
+      - {id: c, texto: 'Depende del largo de la secuencia.', por_que: 'Los pesos se comparten en todos los pasos.'}
+      - {id: d, texto: '$4 \cdot 1376 = 5504$', por_que: 'Esa sería una LSTM.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$W_h$: $32 \cdot 32 = 1024$; $W_x$: $32 \cdot 10 = 320$; $\mathbf{b}$: 32. Total 1376.'
+  - id: rr-02
+    pregunta: '¿Por qué una RNN simple tiene dificultades para aprender dependencias de 100 pasos?'
+    opciones:
+      - {id: a, texto: 'Porque el gradiente que vuelve 100 pasos es un producto de 100 factores, y se desvanece (o explota).'}
+      - {id: b, texto: 'Porque solo puede procesar secuencias de hasta 10 elementos.', por_que: 'Procesa cualquier largo; el problema es aprender relaciones lejanas.'}
+      - {id: c, texto: 'Porque usa pesos distintos en cada paso.', por_que: 'Usa los mismos.'}
+      - {id: d, texto: 'Porque no tiene estado oculto.', por_que: 'Lo tiene: es justamente lo que la define.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es el mismo problema de las redes profundas: desenrollada, la RNN es una red de 100 capas.'
+  - id: rr-03
+    pregunta: 'En una LSTM, la compuerta de olvido vale $f = 1$ y la de entrada $i = 0$ en un paso. ¿Qué pasa con la celda?'
+    opciones:
+      - {id: a, texto: 'Queda exactamente igual: $\mathbf{c}_t = \mathbf{c}_{t-1}$.'}
+      - {id: b, texto: 'Se borra.', por_que: 'Se borraría con $f = 0$.'}
+      - {id: c, texto: 'Se reemplaza por el candidato $\mathbf{g}_t$.', por_que: 'Eso sería con $f = 0$ e $i = 1$.'}
+      - {id: d, texto: 'Se duplica.', por_que: '$\mathbf{c}_t = 1 \cdot \mathbf{c}_{t-1} + 0 \cdot \mathbf{g}_t$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La memoria pasa intacta, y la derivada $\partial \mathbf{c}_t / \partial \mathbf{c}_{t-1} = f = 1$: el gradiente también pasa sin achicarse.'
+  - id: rr-04
+    pregunta: 'Para clasificar el sentimiento de una reseña (positiva o negativa) con una RNN, ¿qué estado se usa normalmente para la decisión?'
+    opciones:
+      - {id: a, texto: 'El último, $\mathbf{h}_T$, que resume toda la reseña.'}
+      - {id: b, texto: 'El primero, $\mathbf{h}_1$.', por_que: 'Solo vio la primera palabra.'}
+      - {id: c, texto: 'Se clasifica cada palabra por separado.', por_que: 'Eso es otra tarea (etiquetar cada palabra); acá hay una sola etiqueta por reseña.'}
+      - {id: d, texto: 'El estado inicial $\mathbf{h}_0$.', por_que: 'Es un vector de ceros, no vio nada.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es una tarea de «secuencia a uno»: se lee todo y se decide con el estado final (o con un promedio de todos los estados).'
+  - id: rr-05
+    pregunta: '¿Cuál es la principal desventaja práctica de las RNN frente a los transformers?'
+    opciones:
+      - {id: a, texto: 'No se pueden paralelizar en el tiempo: el paso $t$ necesita el resultado del $t - 1$.'}
+      - {id: b, texto: 'Tienen demasiados parámetros.', por_que: 'Suelen tener menos; el problema es la velocidad y la memoria corta.'}
+      - {id: c, texto: 'No se pueden entrenar con retropropagación.', por_que: 'Se entrenan con retropropagación a través del tiempo.'}
+      - {id: d, texto: 'Solo aceptan números enteros.', por_que: 'Aceptan vectores reales, como cualquier red.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los transformers procesan todas las posiciones a la vez con atención, y eso aprovecha las GPU.'
+ejercicios:
+  - id: rr-pasos
+    enunciado: 'Una RNN escalar usa $h_t = \operatorname{ReLU}([[= w/2]]\,h_{t-1} + [[u]]\,x_t [[b|signo]])$ con $h_0 = 0$. Procesá la secuencia $x = ([[x1]],\ [[x2]],\ [[x3]])$: calculá $h_1$, $h_2$ y $h_3$.'
+    parametros:
+      w: {valores: [1, 2, 3]}
+      u: {valores: [1, 2]}
+      b: {min: -2, max: 1}
+      x1: {min: -1, max: 4}
+      x2: {min: -1, max: 4}
+      x3: {min: -1, max: 4}
+    condicion: b != 0 and u*x1 + b > 0
+    derivados:
+      h1: max(0, u*x1 + b)
+      h2: max(0, w/2*max(0, u*x1 + b) + u*x2 + b)
+      h3: max(0, w/2*max(0, w/2*max(0, u*x1 + b) + u*x2 + b) + u*x3 + b)
+    respuestas:
+      - {nombre: h1, etiqueta: '$h_1$', expr: h1}
+      - {nombre: h2, etiqueta: '$h_2$', expr: h2}
+      - {nombre: h3, etiqueta: '$h_3$', expr: h3}
+    pistas:
+      - 'En cada paso usá el $h$ que acabás de calcular. Si lo de adentro da negativo, la ReLU lo deja en 0.'
+    solucion:
+      - formula: 'h_1 = \operatorname{ReLU}([[= w/2]] \cdot 0 + [[u]] \cdot ([[x1]]) [[b|signo]]) = [[h1]]'
+      - formula: 'h_2 = \operatorname{ReLU}([[= w/2]] \cdot [[h1]] + [[u]] \cdot ([[x2]]) [[b|signo]]) = [[h2]]'
+      - formula: 'h_3 = \operatorname{ReLU}([[= w/2]] \cdot [[h2]] + [[u]] \cdot ([[x3]]) [[b|signo]]) = [[h3]]'
+    paso_clave: 'El estado de cada paso entra en el siguiente: es la memoria.'
+  - id: rr-parametros
+    enunciado: 'Una capa recurrente tiene un estado de $n_h = [[h]]$ neuronas y recibe vectores de dimensión $d = [[d]]$. ¿Cuántos parámetros tiene si es una RNN simple? ¿Y si es una LSTM?'
+    parametros:
+      h: {valores: [16, 32, 64, 128, 256]}
+      d: {valores: [1, 10, 50, 100, 300]}
+    respuestas:
+      - {nombre: r, etiqueta: 'RNN simple', expr: h*(h + d + 1), formato: entero}
+      - {nombre: l, etiqueta: 'LSTM', expr: 4*h*(h + d + 1), formato: entero}
+    pistas:
+      - '$W_h$ es $n_h \times n_h$, $W_x$ es $n_h \times d$ y hay $n_h$ sesgos. La LSTM tiene cuatro juegos.'
+    solucion:
+      - formula: '[[h]] \cdot ([[h]] + [[d]] + 1) = [[h]] \cdot [[= h + d + 1]] = [[= h*(h + d + 1)]] \qquad 4 \cdot [[= h*(h + d + 1)]] = [[= 4*h*(h + d + 1)]]'
+    paso_clave: 'Los parámetros no dependen del largo de la secuencia.'
+  - id: rr-tiempo
+    enunciado: 'En una RNN **lineal** escalar, $h_t = w\,h_{t-1} + x_t$, la derivada del estado final respecto del inicial es $\frac{\partial h_T}{\partial h_0} = w^{T}$. Calculala para $T = [[T]]$ con $w = [[= a/10]]$ y con $w = [[= c/10]]$. (Redondeá a 4 decimales.)'
+    parametros:
+      T: {valores: [5, 10, 20]}
+      a: {valores: [8, 9]}
+      c: {valores: [11, 12]}
+    respuestas:
+      - {nombre: p, etiqueta: 'con $w = [[= a/10]]$', expr: 'round(exp(T*ln(a/10)), 4)'}
+      - {nombre: q, etiqueta: 'con $w = [[= c/10]]$', expr: 'round(exp(T*ln(c/10)), 4)'}
+    pistas:
+      - 'Cada paso multiplica por $w$: después de $T$ pasos, $w^T$.'
+    solucion:
+      - formula: '[[= a/10]]^{[[T]]} \approx [[= round(exp(T*ln(a/10)), 4)]] \qquad [[= c/10]]^{[[T]]} \approx [[= round(exp(T*ln(c/10)), 4)]]'
+      - texto: 'Un factor apenas menor que 1 hace que el pasado lejano casi no influya (se desvanece); uno apenas mayor que 1 hace que crezca sin control (explota).'
+    paso_clave: 'El gradiente a través del tiempo es una potencia del factor de cada paso.'
+  - id: rr-lstm
+    enunciado: 'En un paso de una LSTM con una sola neurona: la celda anterior es $c_{t-1} = [[c0]]$, las compuertas valen $f = [[= f/10]]$, $i = [[= i/10]]$, $o = [[= o/10]]$, y el candidato es $g = [[= g/10]]$. Calculá la celda nueva $c_t$ y la salida $h_t = o \tanh(c_t)$. (Redondeá $h_t$ a 4 decimales.)'
+    parametros:
+      c0: {min: -2, max: 3}
+      f: {valores: [1, 5, 9, 10]}
+      i: {valores: [0, 2, 5, 8]}
+      o: {valores: [5, 8, 10]}
+      g: {valores: [-8, -5, 5, 9]}
+    condicion: abs(f/10*c0 + i/10*g/10) >= 0.1
+    derivados:
+      c: f/10*c0 + i/10*g/10
+    respuestas:
+      - {nombre: c, etiqueta: '$c_t$', expr: c}
+      - {nombre: h, etiqueta: '$h_t$', expr: 'round(o/10*(exp(2*c) - 1)/(exp(2*c) + 1), 4)'}
+    pistas:
+      - '$c_t = f\,c_{t-1} + i\,g$.'
+    solucion:
+      - formula: 'c_t = [[= f/10]] \cdot ([[c0]]) + [[= i/10]] \cdot ([[= g/10]]) = [[= f/10*c0]] [[= i/10*g/10|signo]] = [[c]]'
+      - formula: 'h_t = [[= o/10]] \cdot \tanh([[c]]) \approx [[= o/10]] \cdot ([[= round((exp(2*c) - 1)/(exp(2*c) + 1), 4)]]) \approx [[= round(o/10*(exp(2*c) - 1)/(exp(2*c) + 1), 4)]]'
+    paso_clave: 'La celda se actualiza sumando: olvido por memoria vieja más entrada por candidato.'
+  - id: rr-olvido
+    enunciado: 'La compuerta de olvido de una LSTM vale $f = [[= p/1000]]$ en todos los pasos (y no se escribe nada nuevo). ¿Después de cuántos pasos la celda queda por debajo de la mitad de su valor inicial?'
+    parametros:
+      p: {valores: [500, 800, 900, 950, 990, 999]}
+    respuestas:
+      - {nombre: n, etiqueta: 'pasos', expr: 'floor(ln(1/2)/ln(p/1000)) + 1', formato: entero}
+    pistas:
+      - 'Buscás el menor $n$ con $f^n < \frac{1}{2}$: $n > \frac{\ln 0{,}5}{\ln f}$.'
+    solucion:
+      - formula: 'n > \frac{\ln 0{,}5}{\ln [[= p/1000]]} \approx [[= round(ln(1/2)/ln(p/1000), 3)]] \Rightarrow n = [[= floor(ln(1/2)/ln(p/1000)) + 1]]'
+    paso_clave: 'Una compuerta de olvido muy cercana a 1 da una memoria muy larga.'
+  - id: rr-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Una RNN escalar que «cuenta» con memoria.)
+
+      ```python
+      x = [[[a]], [[b]], [[c]], [[d]]]
+      h = 0
+      maximo = 0
+      for xt in x:
+          h = max(0, h + xt - [[u]])
+          maximo = max(maximo, h)
+      print(h)
+      print(maximo)
+      ```
+    parametros:
+      a: {min: 0, max: 5}
+      b: {min: 0, max: 5}
+      c: {min: 0, max: 5}
+      d: {min: 0, max: 5}
+      u: {valores: [1, 2]}
+    derivados:
+      h1: max(0, a - u)
+      h2: max(0, max(0, a - u) + b - u)
+      h3: max(0, max(0, max(0, a - u) + b - u) + c - u)
+      h4: max(0, max(0, max(0, max(0, a - u) + b - u) + c - u) + d - u)
+    respuestas:
+      - {nombre: h, etiqueta: 'Primera línea', expr: h4}
+      - {nombre: m, etiqueta: 'Segunda línea', expr: 'max(h1, h2, h3, h4)'}
+    pistas:
+      - 'En cada vuelta, `h` suma la entrada, resta [[u]] y no baja de 0.'
+    solucion:
+      - formula: 'h_1 = [[h1]] \qquad h_2 = [[h2]] \qquad h_3 = [[h3]] \qquad h_4 = [[h4]]'
+      - texto: 'Se imprime el último estado, [[h4]], y el máximo, [[= max(h1, h2, h3, h4)]].'
+    paso_clave: 'El estado acumula la historia: cada paso depende del anterior.'
+ejercicios_papel:
+  - id: rr-papel
+    enunciado: |
+      En papel. Una RNN escalar con tanh, $h_t = \tanh(w\,h_{t-1} + u\,x_t)$, recorrió 3 pasos y sus estados fueron $h_1 = \frac{1}{2}$, $h_2 = \frac{1}{3}$ y $h_3 = \frac{1}{4}$. El peso recurrente es $w = [[w]]$.
+
+      1. Mostrá que $\frac{\partial h_t}{\partial h_{t-1}} = w\,(1 - h_t^2)$.
+      2. Usá la regla de la cadena para escribir $\frac{\partial h_3}{\partial h_0}$ como un producto de tres factores.
+      3. Calculalo como fracción.
+    parametros:
+      w: {valores: [1, 2, 3]}
+    respuestas:
+      - {nombre: d, etiqueta: '$\partial h_3 / \partial h_0$', expr: w**3*(1 - 1/4)*(1 - 1/9)*(1 - 1/16)}
+    pistas:
+      - '$\tanh''(z) = 1 - \tanh^2(z)$, y $\tanh(z) = h_t$.'
+    solucion:
+      - formula: '\frac{\partial h_t}{\partial h_{t-1}} = \tanh''(w h_{t-1} + u x_t) \cdot w = (1 - h_t^2)\,w'
+      - formula: '\frac{\partial h_3}{\partial h_0} = w(1 - h_3^2) \cdot w(1 - h_2^2) \cdot w(1 - h_1^2) = [[= w**3]] \cdot \frac{15}{16} \cdot \frac{8}{9} \cdot \frac{3}{4} = [[= w**3*(1 - 1/4)*(1 - 1/9)*(1 - 1/16)]]'
+    paso_clave: 'Desenrollada, la RNN es una cadena: la derivada es un producto de un factor por paso.'

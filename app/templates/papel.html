@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block titulo %}En papel · {{ unidad.titulo }}{% endblock %}
+{% block contenido %}
+  {% include "_cabecera.html" %}
+
+  <section class="bloque">
+    <h2>Resolvelo a mano</h2>
+    <p>Escribir el procedimiento en una hoja ayuda a fijar el método. Hacé el ejercicio completo, paso por paso, y después
+      {% if vision %}sacale una foto: el tutor lee tu resultado y te comenta el procedimiento.{% else %}escribí tu resultado final para corregirlo.{% endif %}
+    </p>
+  </section>
+
+  {% for inst in instancias %}
+    {% set r = resultado if resultado and resultado.ejercicio_id == inst.ejercicio_id else None %}
+    <section class="bloque ejercicio" id="papel-{{ inst.ejercicio_id }}">
+      <p class="etiqueta">Ejercicio {{ loop.index }}</p>
+      <div class="enunciado">{{ inst.enunciado | md }}</div>
+
+      {% if r %}
+        {% if r.error %}<p class="aviso">{{ r.error }}</p>{% endif %}
+        {% if r.lectura %}
+          <div class="lectura-foto">
+            <p><span class="etiqueta">Leí en tu hoja</span> {{ r.lectura.leido or "—" }}</p>
+            {% if not r.lectura.calificado %}<p class="observacion">{{ r.lectura.motivo }} Probá con otra foto, con buena luz y la hoja derecha, o escribí el resultado.</p>{% endif %}
+            {% if r.lectura.comentario %}<p><span class="etiqueta">Sobre tu procedimiento</span> {{ r.lectura.comentario | md_inline }}</p>{% endif %}
+          </div>
+        {% endif %}
+        {% if r.correcto is defined %}
+          <div class="resultado {{ 'resultado-bien' if r.correcto else 'resultado-revisar' }}" aria-live="polite">
+            <h3>{{ "¡Correcto!" if r.correcto else "Todavía no" }}</h3>
+            {% if r.observacion %}<p class="observacion">{{ r.observacion }}</p>{% endif %}
+          </div>
+        {% endif %}
+        {% if r.error_ia %}<p class="aviso">{{ r.error_ia }}</p>{% endif %}
+        {{ m.ayuda_ia_bloque(r.ayuda) }}
+        {% if r.paso_clave %}<p class="paso-clave"><span class="etiqueta">La clave</span> {{ r.paso_clave | md_inline }}</p>{% endif %}
+      {% endif %}
+
+      <form method="post" action="/unidad/{{ unidad_mapa.id }}/papel/{{ inst.ejercicio_id }}#papel-{{ inst.ejercicio_id }}" enctype="multipart/form-data" class="form-papel">
+        <input type="hidden" name="semilla" value="{{ inst.semilla }}">
+        {% if vision %}
+          <label class="subir-foto">
+            <span>Foto de tu hoja (JPEG o PNG, hasta 8 MB)</span>
+            <input type="file" name="foto" accept="image/jpeg,image/png" capture="environment">
+          </label>
+          <p class="sutil">o, si preferís,</p>
+        {% endif %}
+        <label for="resp-{{ inst.ejercicio_id }}">Escribí tu resultado final</label>
+        <input id="resp-{{ inst.ejercicio_id }}" type="text" name="respuesta" inputmode="decimal" autocomplete="off">
+        <div class="acciones">
+          <button type="submit" name="accion" value="corregir" class="boton">Corregir</button>
+          <button type="submit" name="accion" value="solucion" class="boton-secundario">Ver la solución</button>
+          <a class="boton-terciario" href="/unidad/{{ unidad_mapa.id }}/papel?otro={{ inst.ejercicio_id }}#papel-{{ inst.ejercicio_id }}">Otros números</a>
+        </div>
+      </form>
+
+      {% if r and (r.mostrar_solucion or r.correcto) %}
+        {{ m.solucion(inst, revelar=not r.correcto) }}
+      {% endif %}
+    </section>
+  {% endfor %}
+{% endblock %}

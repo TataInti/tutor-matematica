@@ -1,0 +1,333 @@
+id: regla_cadena_multivariable
+titulo: Regla de la cadena multivariable
+objetivos:
+  - Derivar una función compuesta cuando hay varias variables intermedias.
+  - Sumar las contribuciones de todos los caminos que llevan de una variable a otra.
+  - Escribir la regla de la cadena como producto de jacobianos.
+  - Calcular a mano los gradientes de una red neuronal mínima (retropropagación).
+intuicion: |
+  En una variable, la regla de la cadena dice que los ritmos se **multiplican**: si $y$ cambia el triple que $u$, y $u$ cambia el doble que $x$, entonces $y$ cambia seis veces lo que cambia $x$.
+
+  Con varias variables aparece algo nuevo: **puede haber varios caminos**. Si la temperatura $z$ que sentís depende de tu posición $(x, y)$, y tu posición depende del tiempo $t$, el tiempo influye en $z$ por dos caminos: a través de $x$ y a través de $y$. La regla es:
+
+  > **multiplicá a lo largo de cada camino y sumá los caminos.**
+
+  Esto es exactamente lo que hace una red neuronal para aprender. El error depende de la salida, la salida de la capa anterior, y así hasta los parámetros de la primera capa. La **retropropagación** recorre esa cadena hacia atrás, multiplicando derivadas en cada paso. Escrito con matrices, es multiplicar jacobianos.
+bloques:
+  - tipo: formula
+    titulo: Una variable intermedia por cada camino
+    latex: '\frac{dz}{dt} = \ca{\frac{\partial z}{\partial x} \frac{dx}{dt}} + \cb{\frac{\partial z}{\partial y} \frac{dy}{dt}}'
+    lectura: '«la derivada de z respecto de t es la suma de lo que llega por x más lo que llega por y».'
+    partes:
+      - {simbolo: '\frac{\partial z}{\partial x} \frac{dx}{dt}', color: a, significado: 'Camino por $x$: cuánto cambia $x$ con $t$, por cuánto cambia $z$ con $x$.'}
+      - {simbolo: '\frac{\partial z}{\partial y} \frac{dy}{dt}', color: b, significado: 'Camino por $y$, igual.'}
+    cuando: 'cuando $z = f(x, y)$ y a la vez $x$ e $y$ dependen de $t$. En forma compacta: $\frac{dz}{dt} = \nabla f \cdot \mathbf{r}''(t)$, el gradiente por la velocidad.'
+  - tipo: campo
+    titulo: Caminar por un mapa
+    texto: 'Un punto recorre la elipse $x = 2\cos t$, $y = \sin t$ sobre el mapa de $f(x, y) = xy$. La flecha azul es $\nabla f$. El ritmo al que cambia $z = f$ mientras caminás es el gradiente por la velocidad.'
+    expr: 'x*y'
+    x: [-2.6, 2.6]
+    y: [-2.6, 2.6]
+    restriccion: 'x^2/4 + y^2 - 1'
+    niveles: 14
+    parametros:
+      - {nombre: t, etiqueta: 't (tiempo)', min: 0, max: 6.28, paso: 0.02, valor: 0.3}
+    animar: t
+    punto: {x: '2*cos(t)', y: 'sin(t)'}
+    gradiente: {escala: 0.5}
+    formula: '\frac{dz}{dt} = \ca{\underbrace{[[fx|2]]}_{f_x} \cdot \underbrace{([[= -2*sin(t)|2]])}_{x''(t)}} + \cb{\underbrace{[[fy|2]]}_{f_y} \cdot \underbrace{([[= cos(t)|2]])}_{y''(t)}} = [[= fx*(-2*sin(t)) + fy*cos(t) | 2]]'
+    consigna: 'Animá $t$. Cuando el camino cruza las curvas de nivel en la dirección del gradiente, $z$ cambia rápido; cuando el camino corre paralelo a una curva de nivel, $\frac{dz}{dt} \approx 0$. (La elipse violeta es el camino completo.)'
+  - tipo: grafico
+    titulo: Lo mismo, como función del tiempo
+    texto: 'Sobre ese camino, $z(t) = f(2\cos t, \sin t) = 2\cos t \sin t = \sin(2t)$. Su derivada común da el mismo número que la regla de la cadena.'
+    x: [0, 6.28]
+    y: [-1.5, 1.5]
+    parametros:
+      - {nombre: t, etiqueta: 't (tiempo)', min: 0, max: 6.28, paso: 0.02, valor: 0.3}
+    animar: t
+    funciones:
+      - {expr: 'sin(2*x)', etiqueta: 'z(t) = sin(2t)'}
+    tangente: {funcion: 0, en: 't'}
+    formula: 'z''([[t]]) = 2\cos(2 \cdot [[t]]) = [[pendiente|2]]'
+    consigna: 'Elegí el mismo $t$ en los dos gráficos: la pendiente de acá coincide con el $\frac{dz}{dt}$ de arriba.'
+  - tipo: ejemplo_resuelto
+    titulo: Por la regla y por sustitución
+    enunciado: 'Si $z = x^2 + y^2$, con $x = 1 + t$ e $y = 2t$, calculá $\frac{dz}{dt}$ en $t = 1$.'
+    pasos:
+      - texto: Las piezas.
+        formula: '\frac{\partial z}{\partial x} = 2x \quad \frac{\partial z}{\partial y} = 2y \quad \frac{dx}{dt} = 1 \quad \frac{dy}{dt} = 2'
+      - texto: 'En $t = 1$: $x = 2$ e $y = 2$.'
+      - texto: Multiplico en cada camino y sumo.
+        formula: '\frac{dz}{dt} = \ca{2 \cdot 2 \cdot 1} + \cb{2 \cdot 2 \cdot 2} = 4 + 8 = 12'
+      - texto: 'Verifico reemplazando: $z(t) = (1 + t)^2 + 4t^2$.'
+        formula: 'z''(t) = 2(1 + t) + 8t \quad \Rightarrow \quad z''(1) = 4 + 8 = 12'
+        por_que: 'Los dos métodos tienen que coincidir. La regla de la cadena sirve cuando sustituir es difícil, o cuando solo conocés los números en un punto.'
+    resultado: '$\frac{dz}{dt}(1) = 12$.'
+  - tipo: formula
+    titulo: La forma general
+    latex: '\frac{\partial z}{\partial \cc{s}} = \sum_{i} \frac{\partial z}{\partial \cd{u_i}} \, \frac{\partial \cd{u_i}}{\partial \cc{s}}'
+    lectura: '«para derivar z respecto de s, sumá sobre todas las variables intermedias».'
+    partes:
+      - {simbolo: 's', color: c, significado: 'La variable respecto de la que derivás (puede haber otras, que quedan fijas).'}
+      - {simbolo: 'u_i', color: d, significado: 'Las variables intermedias: todo lo que depende de $s$ y de lo que depende $z$.'}
+    cuando: 'en cualquier composición. Si algún $u_i$ no depende de $s$, ese camino aporta 0.'
+  - tipo: formula
+    titulo: Con matrices, multiplicar jacobianos
+    latex: 'J_{\ca{f} \circ \cb{g}}(p) = J_{\ca{f}}\big(\cb{g}(p)\big) \; J_{\cb{g}}(p)'
+    lectura: '«el jacobiano de la composición es el producto de los jacobianos».'
+    partes:
+      - {simbolo: 'g', color: b, significado: 'La primera función que se aplica. Su jacobiano va a la **derecha**.'}
+      - {simbolo: 'f', color: a, significado: 'La segunda. Su jacobiano se evalúa donde cayó $g(p)$, y va a la izquierda.'}
+    cuando: 'para encadenar capas. Si $g: \mathbb{R}^n \to \mathbb{R}^k$ y $f: \mathbb{R}^k \to \mathbb{R}^m$, los tamaños son $(m \times k)(k \times n) = m \times n$: el producto de matrices hace todas las sumas de caminos de una vez.'
+  - tipo: ejemplo_resuelto
+    titulo: Retropropagación en una red mínima
+    enunciado: 'Una red con dos parámetros: $h = w_1 x$, $\hat{y} = w_2 h$ y error $L = (\hat{y} - y)^2$. Con $x = 2$, $y = 1$, $w_1 = 3$ y $w_2 = -1$, calculá $\frac{\partial L}{\partial w_1}$ y $\frac{\partial L}{\partial w_2}$.'
+    pasos:
+      - texto: '**Hacia adelante**: calculo y guardo cada valor.'
+        formula: 'h = 3 \cdot 2 = 6 \qquad \hat{y} = -1 \cdot 6 = -6 \qquad L = (-6 - 1)^2 = 49'
+      - texto: '**Hacia atrás**, empezando por el final.'
+        formula: '\frac{\partial L}{\partial \hat{y}} = 2(\hat{y} - y) = 2(-7) = -14'
+      - texto: 'Un paso atrás: $\hat{y} = w_2 h$.'
+        formula: '\frac{\partial L}{\partial w_2} = \frac{\partial L}{\partial \hat{y}} \cdot h = -14 \cdot 6 = -84 \qquad \frac{\partial L}{\partial h} = \frac{\partial L}{\partial \hat{y}} \cdot w_2 = -14 \cdot (-1) = 14'
+        por_que: '$\frac{\partial \hat{y}}{\partial w_2} = h$ y $\frac{\partial \hat{y}}{\partial h} = w_2$.'
+      - texto: 'Otro paso atrás: $h = w_1 x$.'
+        formula: '\frac{\partial L}{\partial w_1} = \frac{\partial L}{\partial h} \cdot x = 14 \cdot 2 = 28'
+        por_que: 'Cada derivada se calcula una sola vez y se reutiliza: por eso la retropropagación es rápida incluso con millones de parámetros.'
+    resultado: '$\frac{\partial L}{\partial w_1} = 28$ y $\frac{\partial L}{\partial w_2} = -84$. Para bajar el error conviene achicar $w_1$ y agrandar $w_2$.'
+  - tipo: codigo
+    titulo: La misma red, en Python
+    texto: 'Hacia adelante se guardan los valores intermedios; hacia atrás se multiplican derivadas. Al final se verifica con una derivada numérica.'
+    codigo: |
+      x, y = 2, 1
+      w1, w2 = 3, -1
+
+      # hacia adelante
+      h = w1 * x
+      y_hat = w2 * h
+      L = (y_hat - y) ** 2
+
+      # hacia atrás
+      dL_dyhat = 2 * (y_hat - y)
+      dL_dw2 = dL_dyhat * h
+      dL_dh = dL_dyhat * w2
+      dL_dw1 = dL_dh * x
+      print("gradientes:", dL_dw1, dL_dw2)
+
+      # verificación numérica de dL/dw1
+      eps = 1e-6
+      L_mas = (w2 * ((w1 + eps) * x) - y) ** 2
+      print("numérica:", round((L_mas - L) / eps, 3))
+    consigna: 'Seguí el paso a paso y fijate que, hacia atrás, cada línea usa un valor guardado hacia adelante.'
+ejemplo_vida:
+  titulo: Un globo que se infla
+  texto: 'El volumen de un globo cilíndrico es $V = \pi r^2 h$. Si el radio crece 0,1 cm/s y la altura 0,3 cm/s, cuando $r = 5$ y $h = 20$ el volumen crece por dos caminos: por el radio y por la altura.'
+  calculo: '\frac{dV}{dt} = \underbrace{2\pi r h \cdot 0{,}1}_{\text{por el radio}} + \underbrace{\pi r^2 \cdot 0{,}3}_{\text{por la altura}} = 20\pi + 7{,}5\pi \approx 86{,}4 \text{ cm}^3/\text{s}'
+ejemplo_empresa:
+  titulo: El efecto del dólar en el margen
+  texto: 'El margen $M = I - C$ depende del ingreso y del costo, y los dos dependen del tipo de cambio $d$: $\frac{dI}{dd} = 120$ (exportaciones) y $\frac{dC}{dd} = 80$ (insumos importados). El efecto total suma los dos caminos, con sus signos.'
+  calculo: '\frac{dM}{dd} = \frac{\partial M}{\partial I}\frac{dI}{dd} + \frac{\partial M}{\partial C}\frac{dC}{dd} = 1 \cdot 120 + (-1) \cdot 80 = 40'
+errores_comunes:
+  - error: 'Tomar un solo camino y olvidar los otros.'
+    correccion: 'Si $t$ influye en $z$ por $x$ **y** por $y$, hay que sumar las dos contribuciones.'
+  - error: 'Evaluar las derivadas exteriores en el punto equivocado.'
+    correccion: '$\frac{\partial z}{\partial x}$ se evalúa donde están $x$ e $y$ en ese momento, es decir, en $g(p)$, no en $p$.'
+  - error: 'Multiplicar los jacobianos en el orden equivocado.'
+    correccion: 'El de la última función va a la izquierda: $J_f \, J_g$. Si los tamaños no encajan, el orden está mal.'
+  - error: 'En la retropropagación, recalcular todo desde cero para cada parámetro.'
+    correccion: 'Se guardan los valores de la pasada hacia adelante y cada derivada intermedia se usa para todos los parámetros que están antes.'
+resumen:
+  - 'Multiplicar a lo largo de cada camino y sumar los caminos.'
+  - '$\frac{dz}{dt} = \nabla f \cdot \mathbf{r}''(t)$.'
+  - 'Con matrices: $J_{f \circ g} = J_f(g(p)) \, J_g(p)$.'
+  - 'Retropropagación: hacia adelante se guardan valores, hacia atrás se multiplican derivadas.'
+items_opcion_multiple:
+  - id: rm-01
+    pregunta: 'Si $z = f(x, y)$, $x = x(t)$ e $y = y(t)$, ¿cuál es $\frac{dz}{dt}$?'
+    opciones:
+      - {id: a, texto: '$\frac{\partial f}{\partial x} \frac{dx}{dt} + \frac{\partial f}{\partial y} \frac{dy}{dt}$'}
+      - {id: b, texto: '$\frac{\partial f}{\partial x} \frac{dx}{dt} \cdot \frac{\partial f}{\partial y} \frac{dy}{dt}$', por_que: 'Los caminos se **suman**; se multiplica solo dentro de cada camino.'}
+      - {id: c, texto: '$\frac{\partial f}{\partial x} + \frac{\partial f}{\partial y}$', por_que: 'Faltan los ritmos $\frac{dx}{dt}$ y $\frac{dy}{dt}$.'}
+      - {id: d, texto: '$\frac{dx}{dt} + \frac{dy}{dt}$', por_que: 'Falta cuánto le importa cada variable a $f$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Dos caminos: por $x$ y por $y$.'
+  - id: rm-02
+    pregunta: 'Si $g: \mathbb{R}^3 \to \mathbb{R}^4$ y $f: \mathbb{R}^4 \to \mathbb{R}^2$, el jacobiano de $f \circ g$ es de tamaño'
+    opciones:
+      - {id: a, texto: '$2 \times 3$'}
+      - {id: b, texto: '$3 \times 2$', por_que: 'Filas = salidas finales (2), columnas = entradas iniciales (3).'}
+      - {id: c, texto: '$4 \times 4$', por_que: 'La dimensión intermedia (4) se «cancela» en el producto.'}
+      - {id: d, texto: '$2 \times 4$', por_que: 'Ese es solo $J_f$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(2 \times 4)(4 \times 3) = 2 \times 3$.'
+  - id: rm-03
+    pregunta: 'Caminás por un mapa de $f$ y en este instante tu velocidad es perpendicular a $\nabla f$. Entonces $\frac{df}{dt}$'
+    opciones:
+      - {id: a, texto: 'es máxima', por_que: 'Sería máxima si fueras en la dirección de $\nabla f$.'}
+      - {id: b, texto: 'vale 0: vas por una curva de nivel'}
+      - {id: c, texto: 'es negativa', por_que: 'Sería negativa si fueras en contra del gradiente.'}
+      - {id: d, texto: 'no se puede saber', por_que: 'Se puede: es el producto punto, que da 0 entre perpendiculares.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{df}{dt} = \nabla f \cdot \mathbf{r}'' = 0$.'
+  - id: rm-04
+    pregunta: 'En $h = w_1 x$, $\hat{y} = w_2 h$, si $\frac{\partial L}{\partial \hat{y}} = 4$, ¿cuánto vale $\frac{\partial L}{\partial h}$?'
+    opciones:
+      - {id: a, texto: '$4 w_2$'}
+      - {id: b, texto: '$4 h$', por_que: 'Eso es $\frac{\partial L}{\partial w_2}$.'}
+      - {id: c, texto: '$4 x$', por_que: 'La $x$ aparece un paso más atrás, al derivar respecto de $w_1$.'}
+      - {id: d, texto: '4', por_que: 'Falta multiplicar por $\frac{\partial \hat{y}}{\partial h} = w_2$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{\partial L}{\partial h} = \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial h} = 4 w_2$.'
+  - id: rm-05
+    pregunta: '¿Por qué la retropropagación va de la salida hacia la entrada?'
+    opciones:
+      - {id: a, texto: 'Porque así cada derivada intermedia se calcula una vez y se reutiliza para todos los parámetros anteriores'}
+      - {id: b, texto: 'Porque hacia adelante no se puede derivar', por_que: 'Se puede, pero habría que repetir cuentas por cada parámetro.'}
+      - {id: c, texto: 'Porque el error está al final y no hay otra forma', por_que: 'Matemáticamente da lo mismo; es una cuestión de eficiencia.'}
+      - {id: d, texto: 'Porque las derivadas cambian de signo', por_que: 'El orden no cambia los signos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con una sola salida (el error) y muchos parámetros, ir hacia atrás es lo más barato.'
+ejercicios:
+  - id: rm-tiempo
+    enunciado: 'Si $z = [[a|coef]]x^2 [[b|scoef]]y$, con $x = t [[c|signo]]$ e $y = [[d|coef]]t^2$, calculá $\frac{dz}{dt}$ en $t = [[t]]$ usando la regla de la cadena.'
+    parametros:
+      a: {valores: [-2, -1, 1, 2, 3]}
+      b: {min: -4, max: 4, excluir: [0]}
+      c: {min: -3, max: 3, excluir: [0]}
+      d: {valores: [-2, -1, 1, 2]}
+      t: {min: -2, max: 3}
+    derivados:
+      x: t + c
+      y: d*t**2
+    respuestas:
+      - {nombre: r, etiqueta: '$dz/dt$', expr: 2*a*x*1 + b*2*d*t, formato: entero}
+    pistas:
+      - '$\frac{\partial z}{\partial x} = [[= 2*a|coef]]x$, $\frac{\partial z}{\partial y} = [[b]]$, $\frac{dx}{dt} = 1$, $\frac{dy}{dt} = [[= 2*d|coef]]t$.'
+      - 'En $t = [[t]]$, $x = [[x]]$.'
+    solucion:
+      - texto: 'En $t = [[t]]$: $x = [[x]]$.'
+      - texto: Sumo los dos caminos.
+        formula: '\frac{dz}{dt} = \underbrace{[[= 2*a]] \cdot ([[x]]) \cdot 1}_{\text{por } x} + \underbrace{([[b]]) \cdot [[= 2*d]] \cdot ([[t]])}_{\text{por } y} = [[= 2*a*x]] + ([[= 2*b*d*t]]) = [[= 2*a*x + 2*b*d*t]]'
+    paso_clave: 'Un producto por camino, y la suma de los caminos.'
+  - id: rm-dos
+    enunciado: 'Si $z = xy$, con $x = s + [[k|coef]]t$ e $y = s - t$, calculá $\frac{\partial z}{\partial s}$ y $\frac{\partial z}{\partial t}$ en $(s, t) = ([[s]], [[t]])$.'
+    parametros:
+      k: {min: 1, max: 3}
+      s: {min: -3, max: 3}
+      t: {min: -3, max: 3}
+    derivados:
+      x: s + k*t
+      y: s - t
+    respuestas:
+      - {nombre: zs, etiqueta: '$\partial z / \partial s$', expr: y*1 + x*1, formato: entero}
+      - {nombre: zt, etiqueta: '$\partial z / \partial t$', expr: y*k + x*(-1), formato: entero}
+    pistas:
+      - '$\frac{\partial z}{\partial x} = y$ y $\frac{\partial z}{\partial y} = x$.'
+      - '$\frac{\partial x}{\partial s} = 1$, $\frac{\partial x}{\partial t} = [[k]]$, $\frac{\partial y}{\partial s} = 1$, $\frac{\partial y}{\partial t} = -1$.'
+    solucion:
+      - texto: 'En el punto: $x = [[x]]$, $y = [[y]]$.'
+      - texto: Respecto de $s$.
+        formula: '\frac{\partial z}{\partial s} = y \cdot 1 + x \cdot 1 = [[y]] + ([[x]]) = [[= x + y]]'
+      - texto: Respecto de $t$.
+        formula: '\frac{\partial z}{\partial t} = y \cdot [[k]] + x \cdot (-1) = [[= k*y]] - ([[x]]) = [[= k*y - x]]'
+    paso_clave: 'Para cada variable de afuera, los mismos dos caminos con distintos factores.'
+  - id: rm-red
+    enunciado: 'En la red $h = w_1 x$, $\hat{y} = w_2 h$, $L = (\hat{y} - y)^2$, con $x = [[x]]$, $y = [[y]]$, $w_1 = [[w1]]$ y $w_2 = [[w2]]$, calculá $\frac{\partial L}{\partial w_1}$ y $\frac{\partial L}{\partial w_2}$.'
+    parametros:
+      x: {min: 1, max: 3}
+      y: {min: -3, max: 3}
+      w1: {min: -2, max: 3, excluir: [0]}
+      w2: {min: -2, max: 2, excluir: [0]}
+    derivados:
+      h: w1*x
+      yh: w2*h
+      g: 2*(yh - y)
+    condicion: yh != y
+    respuestas:
+      - {nombre: d1, etiqueta: '$\partial L / \partial w_1$', expr: g*w2*x, formato: entero}
+      - {nombre: d2, etiqueta: '$\partial L / \partial w_2$', expr: g*h, formato: entero}
+    pistas:
+      - 'Hacia adelante: $h = [[h]]$, $\hat{y} = [[yh]]$.'
+      - 'Hacia atrás: $\frac{\partial L}{\partial \hat{y}} = 2(\hat{y} - y) = [[g]]$.'
+    solucion:
+      - texto: Hacia adelante.
+        formula: 'h = [[w1]] \cdot [[x]] = [[h]] \qquad \hat{y} = [[w2]] \cdot [[h]] = [[yh]]'
+      - texto: Hacia atrás.
+        formula: '\frac{\partial L}{\partial \hat{y}} = 2([[yh]] - ([[y]])) = [[g]]'
+      - texto: Para $w_2$ multiplico por $h$; para llegar a $w_1$ multiplico por $w_2$ y por $x$.
+        formula: '\frac{\partial L}{\partial w_2} = [[g]] \cdot [[h]] = [[= g*h]] \qquad \frac{\partial L}{\partial w_1} = [[g]] \cdot ([[w2]]) \cdot [[x]] = [[= g*w2*x]]'
+    paso_clave: 'Guardar los valores de ida y multiplicar derivadas de vuelta.'
+  - id: rm-matrices
+    enunciado: 'Si $J_g(p) = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$ y $J_f(g(p)) = \begin{pmatrix} [[e]] & [[f]] \end{pmatrix}$ (una sola salida), calculá el gradiente de $f \circ g$ en $p$ (la fila $J_f \, J_g$).'
+    parametros:
+      a: {min: -3, max: 3}
+      b: {min: -3, max: 3}
+      c: {min: -3, max: 3}
+      d: {min: -3, max: 3}
+      e: {min: -3, max: 3, excluir: [0]}
+      f: {min: -3, max: 3, excluir: [0]}
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera componente', expr: e*a + f*c, formato: entero}
+      - {nombre: r2, etiqueta: 'Segunda componente', expr: e*b + f*d, formato: entero}
+    pistas:
+      - 'Fila por columnas: la primera componente es la fila $([[e]], [[f]])$ por la primera columna de $J_g$.'
+    solucion:
+      - texto: Producto de matrices.
+        formula: '\begin{pmatrix} [[e]] & [[f]] \end{pmatrix} \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix} = \begin{pmatrix} [[e]] \cdot ([[a]]) + ([[f]]) \cdot ([[c]]) & [[e]] \cdot ([[b]]) + ([[f]]) \cdot ([[d]]) \end{pmatrix} = \begin{pmatrix} [[= e*a + f*c]] & [[= e*b + f*d]] \end{pmatrix}'
+    paso_clave: 'El de la última función va a la izquierda; $(1 \times 2)(2 \times 2) = 1 \times 2$.'
+  - id: rm-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas, en orden.)
+
+      ```python
+      x, y = [[x]], [[y]]
+      w1, w2 = [[w1]], [[w2]]
+      h = w1 * x
+      y_hat = w2 * h
+      g = 2 * (y_hat - y)
+      print(g * h)
+      print(g * w2 * x)
+      ```
+    parametros:
+      x: {min: 1, max: 3}
+      y: {min: -3, max: 3}
+      w1: {min: -2, max: 3, excluir: [0]}
+      w2: {min: -2, max: 2, excluir: [0]}
+    derivados:
+      h: w1*x
+      yh: w2*h
+      g: 2*(yh - y)
+    respuestas:
+      - {nombre: d2, etiqueta: 'Primera línea ($\partial L / \partial w_2$)', expr: g*h, formato: entero}
+      - {nombre: d1, etiqueta: 'Segunda línea ($\partial L / \partial w_1$)', expr: g*w2*x, formato: entero}
+    pistas:
+      - '`h` = [[h]], `y_hat` = [[yh]], `g` = [[g]].'
+    solucion:
+      - texto: 'Hacia adelante: $h = [[h]]$, $\hat{y} = [[yh]]$. Hacia atrás: $g = [[g]]$.'
+      - texto: 'Primera línea: $[[g]] \cdot ([[h]]) = [[= g*h]]$. Segunda: $[[g]] \cdot ([[w2]]) \cdot [[x]] = [[= g*w2*x]]$.'
+    paso_clave: 'El programa es la retropropagación escrita línea por línea.'
+ejercicios_papel:
+  - id: rm-papel-cilindro
+    enunciado: |
+      Un tanque cilíndrico se deforma con el calor: su radio crece a [[vr]] cm/min y su altura a [[vh]] cm/min. El volumen es $V = \pi r^2 h$.
+
+      1. Calculá $\frac{\partial V}{\partial r}$ y $\frac{\partial V}{\partial h}$.
+      2. Dibujá el diagrama de dependencias ($t \to r, h \to V$) y escribí la regla de la cadena.
+      3. Calculá $\frac{dV}{dt}$ cuando $r = [[r]]$ cm y $h = [[hh]]$ cm.
+      4. ¿Qué camino aporta más: el del radio o el de la altura?
+
+      Escribí $\frac{dV}{dt}$ en cm³/min (podés usar $\pi \approx 3{,}1416$).
+    parametros:
+      vr: {valores: [0.1, 0.2]}
+      vh: {valores: [0.1, 0.3, 0.5]}
+      r: {valores: [2, 3, 5]}
+      hh: {valores: [10, 20]}
+    respuestas:
+      - {nombre: v, etiqueta: '$dV/dt$', expr: pi*(2*r*hh*vr + r**2*vh)}
+    pistas:
+      - '$\frac{\partial V}{\partial r} = 2\pi r h$ y $\frac{\partial V}{\partial h} = \pi r^2$.'
+    solucion:
+      - texto: '$\frac{dV}{dt} = 2\pi r h \cdot [[vr]] + \pi r^2 \cdot [[vh]]$.'
+      - texto: 'Con los datos: $\pi([[= 2*r*hh*vr]] + [[= r**2*vh]]) = [[= pi*(2*r*hh*vr + r**2*vh) | 2]]$ cm³/min.'
+      - texto: 'Aporta más el camino con el término mayor.'
+    paso_clave: 'Cada camino es (cuánto le importa a $V$) × (qué tan rápido cambia).'

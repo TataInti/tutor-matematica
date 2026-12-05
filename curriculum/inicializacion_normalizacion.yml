@@ -1,0 +1,322 @@
+id: inicializacion_normalizacion
+titulo: Inicialización y normalización de capas
+objetivos:
+  - Entender por qué los pesos iniciales no pueden ser todos iguales ni de cualquier tamaño.
+  - Calcular la varianza de una preactivación y deducir las inicializaciones de Xavier y de He.
+  - Reconocer señales y gradientes que se desvanecen o explotan a lo largo de las capas.
+  - Calcular la normalización por lotes (batch norm) y por capa (layer norm), con sus parámetros $\gamma$ y $\beta$.
+intuicion: |
+  Antes de entrenar, los pesos tienen que empezar en algún lado. Parece un detalle, pero una mala elección puede hacer que la red no aprenda nada.
+
+  **Primero: no pueden ser todos iguales.** Si todas las neuronas de una capa empiezan con los mismos pesos, calculan lo mismo, reciben el mismo gradiente y siguen iguales para siempre: diez neuronas que se comportan como una. Por eso se inicializan **al azar**: eso «rompe la simetría».
+
+  **Segundo: el tamaño importa.** Cada capa multiplica su entrada por una matriz. Si los pesos son un poco chicos, la señal se achica en cada capa y después de veinte capas no queda nada; si son un poco grandes, crece sin control. Lo mismo pasa con los gradientes al volver. La idea de **Xavier** y de **He** es elegir el tamaño justo para que la varianza de la señal se mantenga igual capa tras capa.
+
+  **Tercero: mantenerlo durante el entrenamiento.** Aun con buena inicialización, al entrenar las distribuciones de cada capa se van corriendo. La **normalización** corrige eso sobre la marcha: en cada capa, resta la media y divide por el desvío, de modo que la siguiente capa recibe siempre números de tamaño razonable. Después, dos parámetros aprendibles ($\gamma$ y $\beta$) le devuelven a la red la libertad de elegir la escala que prefiera. Con normalización, las redes entrenan más rápido, toleran tasas de aprendizaje más altas y dependen menos de la inicialización. Los transformers usan normalización por capa en cada bloque.
+bloques:
+  - tipo: formula
+    titulo: Cómo crece la varianza en una capa
+    latex: '\operatorname{Var}(z) = \ca{n_{\text{ent}}} \cdot \cb{\operatorname{Var}(w)} \cdot \cc{\operatorname{Var}(x)}'
+    lectura: '«la varianza de la preactivación es la cantidad de entradas por la varianza de los pesos por la varianza de las entradas».'
+    partes:
+      - {simbolo: 'n_{\text{ent}}', color: a, significado: 'Cuántas entradas suma cada neurona: $z = \sum_{i=1}^{n} w_i x_i$. Cada término aporta su varianza.'}
+      - {simbolo: '\operatorname{Var}(w)', color: b, significado: 'La varianza con la que se sortean los pesos. Es lo único que elegimos.'}
+      - {simbolo: '\operatorname{Var}(x)', color: c, significado: 'La varianza de las entradas (o de las salidas de la capa anterior).'}
+    cuando: 'suponiendo pesos y entradas independientes y de media 0. Para que $\operatorname{Var}(z) = \operatorname{Var}(x)$ hace falta $n \cdot \operatorname{Var}(w) = 1$: es la inicialización de **Xavier** (o Glorot), $\operatorname{Var}(w) = \frac{1}{n_{\text{ent}}}$, buena para tanh. Con ReLU, la mitad de las salidas son 0 y la varianza se reduce a la mitad; para compensar se duplica: inicialización de **He**, $\operatorname{Var}(w) = \frac{2}{n_{\text{ent}}}$.'
+  - tipo: grafico
+    titulo: La señal a lo largo de las capas
+    texto: 'En una red ReLU con $n$ neuronas por capa y pesos de desvío $s$, cada capa multiplica el desvío de la señal por $g = s\sqrt{n/2}$. La curva muestra el desvío después de $L$ capas, $g^{L}$ (empezando en 1).'
+    x: [0, 30]
+    y: [0, 3]
+    parametros:
+      - {nombre: n, etiqueta: 'n (neuronas por capa)', min: 16, max: 1024, paso: 16, valor: 256}
+      - {nombre: s, etiqueta: 's (desvío de los pesos)', min: 0.01, max: 0.2, paso: 0.001, valor: 0.1}
+    funciones:
+      - {expr: '(s*sqrt(n/2))^x', etiqueta: 'desvío de la señal'}
+      - {expr: '1', etiqueta: 'ideal'}
+    formula: 'g = s\sqrt{n/2} = [[= s*sqrt(n/2) | 3]] \qquad g^{10} = [[= (s*sqrt(n/2))^10 | 4]] \qquad g^{30} = [[= (s*sqrt(n/2))^30 | 4]] \qquad \text{He: } s = \sqrt{2/n} = [[= sqrt(2/n) | 4]]'
+    consigna: 'Con $n = 256$ y $s = 0{,}1$, cada capa multiplica por $1{,}13$: después de 30 capas la señal es 40 veces más grande. Bajá $s$ a $0{,}05$: ahora se apaga. Buscá el valor que deja $g = 1$ (la recta horizontal): coincide con la fórmula de He. Fijate que el $s$ correcto depende de $n$: por eso las capas anchas necesitan pesos más chicos.'
+  - tipo: codigo
+    titulo: Veinte capas ReLU con tres inicializaciones
+    texto: 'Una red de 20 capas de 256 neuronas, sin entrenar. Medimos el desvío de las activaciones en las capas 1, 5, 10 y 20.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      n = 256
+      X = rng.normal(0, 1, size=(500, n))
+
+      for nombre, desvio in [("0,01", 0.01), ("He", np.sqrt(2 / n)), ("0,15", 0.15)]:
+          h = X
+          stds = []
+          for capa in range(1, 21):
+              W = rng.normal(0, desvio, size=(n, n))
+              h = np.maximum(0, h @ W)
+              if capa in (1, 5, 10, 20):
+                  stds.append(f"{h.std():.3g}")
+          print(f"pesos con desvío {nombre:>5}: capas 1, 5, 10, 20 ->", ", ".join(stds))
+    consigna: 'Con desvío 0,01 la señal llega a la capa 20 como $10^{-19}$: prácticamente cero. Con 0,15 llega a 20 000. Con He ($\sqrt{2/256} \approx 0{,}088$) se mantiene cerca de 1 en todas las capas. Los gradientes que vuelven por la retropropagación sufren lo mismo, por eso una mala inicialización impide entrenar.'
+  - tipo: datos
+    titulo: Entrenar con distintas escalas iniciales
+    texto: 'Una red de dos capas ocultas de 8 neuronas tanh sobre dos lunas, con descenso por gradiente común. El deslizador multiplica la inicialización estándar (Xavier): 1 es la recomendada.'
+    datos: {forma: lunas, n: 200, ruido: 0.15, semilla: 3}
+    parametros:
+      - {nombre: c, etiqueta: 'c (escala inicial)', min: 0.01, max: 6, paso: 0.01, valor: 1}
+    modelo: {tipo: red, ocultas: '8', capas: '2', activacion: tanh, optimizador: gd, tasa: '0.3', escala_inicial: 'c', pasos: '1500', pasos_por_cuadro: '10'}
+    panel: true
+    formula: '\text{paso } [[paso]] \qquad \text{pérdida} = [[perdida|3]] \qquad \text{exactitud} = [[exactitud|3]]'
+    consigna: 'Con $c = 1$ la red llega al 100 % sin problemas. Con $c = 0{,}01$ la pérdida se queda clavada en $0{,}693 = \ln 2$ (la de adivinar 50 y 50) durante cientos de pasos: la señal y los gradientes son casi nulos. Y cuando por fin arranca, se queda en una frontera casi recta, cerca del 89 %: con pesos chicos, tanh trabaja en su zona lineal y la red entera se comporta como un modelo lineal. Con $c = 0{,}1$ pasa lo mismo, pero más rápido. Con $c = 6$ la pérdida inicial es enorme (entre 2 y 4): las neuronas están saturadas y la red está muy segura de respuestas al azar. En este problema chico igual se recupera, aunque tarda más; en redes profundas, los dos extremos son mucho más graves.'
+  - tipo: formula
+    titulo: Normalización
+    latex: '\cb{\hat{x}_i} = \frac{x_i - \ca{\mu}}{\sqrt{\ca{\sigma^2} + \varepsilon}} \qquad y_i = \cc{\gamma}\,\cb{\hat{x}_i} + \cc{\beta}'
+    lectura: '«x sombrero es x menos la media, dividido por la raíz de la varianza más épsilon; la salida es gama por x sombrero más beta».'
+    partes:
+      - {simbolo: '\mu,\ \sigma^2', color: a, significado: 'Media y varianza. En **batch norm** se calculan para cada neurona sobre los ejemplos del lote; en **layer norm**, para cada ejemplo sobre las neuronas de la capa.'}
+      - {simbolo: '\hat{x}_i', color: b, significado: 'El valor normalizado: media 0 y desvío 1.'}
+      - {simbolo: '\gamma,\ \beta', color: c, significado: 'Escala y corrimiento **aprendibles**. Si a la red le conviene, puede deshacer la normalización ($\gamma = \sigma$, $\beta = \mu$).'}
+      - {simbolo: '\varepsilon', significado: 'Un número chico ($10^{-5}$) para no dividir por cero.'}
+    cuando: 'entre la capa lineal y la activación (batch norm, típico en redes convolucionales) o al entrar a cada subcapa de un transformer (layer norm).'
+  - tipo: tabla
+    titulo: Batch norm y layer norm
+    columnas: ['', 'Batch norm', 'Layer norm']
+    filas:
+      - ['Media y varianza sobre...', 'los ejemplos del lote, para cada neurona', 'las neuronas de la capa, para cada ejemplo']
+      - ['¿Depende del tamaño del lote?', 'Sí: con lotes chicos, las estadísticas son ruidosas', 'No: cada ejemplo se normaliza solo']
+      - ['Al predecir', 'Usa medias y varianzas guardadas durante el entrenamiento (promedios móviles)', 'Hace exactamente la misma cuenta que al entrenar']
+      - ['Dónde se usa', 'Redes convolucionales para imágenes', 'Transformers y redes recurrentes']
+      - ['Parámetros aprendibles', '$\gamma$ y $\beta$, uno por neurona', '$\gamma$ y $\beta$, uno por neurona']
+    nota: 'Con datos en una matriz de $\text{lote} \times \text{neuronas}$: batch norm normaliza cada **columna**; layer norm, cada **fila**.'
+  - tipo: ejemplo_resuelto
+    titulo: Normalizar una capa a mano
+    enunciado: 'Una capa produce, para un ejemplo, las salidas $\mathbf{x} = (1,\ 3,\ 3,\ 9)$. Aplicá layer norm (ignorando $\varepsilon$) con $\gamma = 2$ y $\beta = 0{,}5$.'
+    pasos:
+      - texto: 'La media de los cuatro valores:'
+        formula: '\mu = \frac{1 + 3 + 3 + 9}{4} = 4'
+      - texto: 'La varianza (promedio de los desvíos al cuadrado) y el desvío:'
+        formula: '\sigma^2 = \frac{(-3)^2 + (-1)^2 + (-1)^2 + 5^2}{4} = \frac{36}{4} = 9 \qquad \sigma = 3'
+      - texto: 'Normalizamos cada valor:'
+        formula: '\hat{\mathbf{x}} = \left(\frac{-3}{3},\ \frac{-1}{3},\ \frac{-1}{3},\ \frac{5}{3}\right) \approx (-1,\ -0{,}333,\ -0{,}333,\ 1{,}667)'
+        por_que: 'Ahora tienen media 0 y desvío 1, sin importar la escala original.'
+      - texto: 'Escalamos y corremos:'
+        formula: '\mathbf{y} = 2\,\hat{\mathbf{x}} + 0{,}5 \approx (-1{,}5,\ -0{,}167,\ -0{,}167,\ 3{,}833)'
+    resultado: 'Si la capa hubiera dado $(10,\ 30,\ 30,\ 90)$ (todo multiplicado por 10), el resultado sería **el mismo**: la normalización hace a la red insensible a la escala de lo que llega. La media de $\mathbf{y}$ es $\beta = 0{,}5$ y su desvío es $\gamma = 2$.'
+  - tipo: codigo
+    titulo: Layer norm con NumPy
+    texto: 'El ejemplo anterior en código, con el $\varepsilon$ incluido.'
+    codigo: |
+      import numpy as np
+
+      x = np.array([1.0, 3.0, 3.0, 9.0])
+      mu = x.mean()
+      sigma = x.std()
+      xn = (x - mu) / np.sqrt(sigma ** 2 + 1e-5)
+      gamma, beta = 2.0, 0.5
+      print("media:", mu, " desvío:", sigma)
+      print("normalizado:", xn.round(3))
+      print("salida:", (gamma * xn + beta).round(3))
+    consigna: '`x.std()` de NumPy divide por $n$ (no por $n - 1$), igual que la normalización. Con un lote `X` de forma $(\text{ejemplos}, \text{neuronas})$, layer norm usa `X.mean(axis=1, keepdims=True)` y batch norm `X.mean(axis=0)`.'
+ejemplo_vida:
+  titulo: Un coro bien equilibrado
+  texto: 'En un coro de veinte filas donde cada fila repite lo que escucha de la anterior, si cada una canta un poco más fuerte, la última grita; si cada una canta un poco más bajo, la última no se oye. El director elige el volumen justo para que el sonido se mantenga (la inicialización). Y durante el concierto, cada tanto, pide «todos al mismo volumen» y deja que cada sección ajuste su matiz (la normalización con $\gamma$ y $\beta$).'
+  calculo: '1{,}1^{20} \approx 6{,}7 \qquad 0{,}9^{20} \approx 0{,}12 \qquad 1^{20} = 1'
+ejemplo_empresa:
+  titulo: Duplicar la tasa de aprendizaje gracias a la normalización
+  texto: 'Un equipo entrenaba un clasificador de imágenes de productos con una red de 30 capas. Con tasa $0{,}1$ la pérdida se volvía infinita en la primera hora; con $0{,}01$ entrenaba, pero tardaba tres días. Agregaron batch norm después de cada capa convolucional y cambiaron a inicialización de He: con tasa $0{,}1$ el entrenamiento fue estable y terminó en un día, con mejor exactitud final. Al poner el modelo en producción tuvieron un susto: predecía mal con lotes de un solo ejemplo. Se habían olvidado de pasar el modelo a «modo inferencia», donde batch norm usa las estadísticas guardadas en vez de las del lote.'
+  calculo: '\text{He con } n = 3 \cdot 3 \cdot 64 = 576: \quad s = \sqrt{2/576} \approx 0{,}059'
+errores_comunes:
+  - error: 'Inicializar todos los pesos en cero.'
+    correccion: 'Todas las neuronas de la capa quedan iguales para siempre. Los sesgos sí pueden empezar en 0, pero los pesos se sortean.'
+  - error: 'Usar el mismo desvío para todas las capas, sin importar su tamaño.'
+    correccion: 'El desvío correcto depende de $n_{\text{ent}}$: $\sqrt{1/n}$ (Xavier) o $\sqrt{2/n}$ (He).'
+  - error: 'Usar Xavier con ReLU en redes profundas.'
+    correccion: 'ReLU anula la mitad de las salidas; sin el factor 2 de He, la señal se va achicando capa tras capa.'
+  - error: 'Olvidar que batch norm se comporta distinto al entrenar y al predecir.'
+    correccion: 'Al predecir usa los promedios móviles guardados. En PyTorch hay que llamar a `model.eval()`.'
+  - error: 'Pensar que la normalización quita información porque «todo queda con media 0 y desvío 1».'
+    correccion: 'Se conservan las diferencias relativas, y $\gamma$ y $\beta$ permiten recuperar cualquier escala que la red necesite.'
+resumen:
+  - 'Los pesos se inicializan al azar para romper la simetría entre neuronas.'
+  - '$\operatorname{Var}(z) = n \cdot \operatorname{Var}(w) \cdot \operatorname{Var}(x)$: cada capa multiplica la varianza por $n\operatorname{Var}(w)$.'
+  - 'Xavier: $\operatorname{Var}(w) = 1/n_{\text{ent}}$ (tanh). He: $\operatorname{Var}(w) = 2/n_{\text{ent}}$ (ReLU).'
+  - 'Con pesos chicos la señal se desvanece; con grandes, explota. El efecto es exponencial en la cantidad de capas.'
+  - 'Normalización: $\hat{x} = (x - \mu)/\sqrt{\sigma^2 + \varepsilon}$, y después $y = \gamma\hat{x} + \beta$.'
+  - 'Batch norm normaliza cada neurona sobre el lote; layer norm, cada ejemplo sobre sus neuronas.'
+items_opcion_multiple:
+  - id: iz-01
+    pregunta: '¿Qué pasa si todos los pesos de una capa oculta empiezan con el mismo valor?'
+    opciones:
+      - {id: a, texto: 'Todas las neuronas calculan lo mismo y reciben el mismo gradiente: siguen iguales durante todo el entrenamiento.'}
+      - {id: b, texto: 'Nada: el entrenamiento las diferencia enseguida.', por_que: 'Si son idénticas, sus gradientes también lo son; nada las separa.'}
+      - {id: c, texto: 'La red explota.', por_que: 'El problema no es el tamaño sino la simetría.'}
+      - {id: d, texto: 'Solo es un problema si el valor es 0.', por_que: 'Cualquier valor repetido produce la misma simetría.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Por eso se sortean los pesos al azar: el azar «rompe la simetría».'
+  - id: iz-02
+    pregunta: 'Una capa ReLU tiene 512 entradas. ¿Qué desvío estándar recomienda la inicialización de He para sus pesos?'
+    opciones:
+      - {id: a, texto: '$\sqrt{2/512} = 0{,}0625$'}
+      - {id: b, texto: '$2/512 \approx 0{,}0039$', por_que: 'Esa es la varianza; el desvío es su raíz.'}
+      - {id: c, texto: '$\sqrt{1/512} \approx 0{,}044$', por_que: 'Esa es la de Xavier, pensada para tanh.'}
+      - {id: d, texto: '$1$', por_que: 'Con desvío 1 y 512 entradas, la varianza se multiplicaría por 256 en cada capa.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'He: $\operatorname{Var}(w) = 2/n$, así que $s = \sqrt{2/512} = \sqrt{1/256} = 1/16$.'
+  - id: iz-03
+    pregunta: 'En una red de 50 capas, cada capa multiplica el desvío de la señal por $0{,}9$. ¿Qué pasa con la señal en la última capa?'
+    opciones:
+      - {id: a, texto: 'Se reduce a alrededor del 0,5 % de la original: $0{,}9^{50} \approx 0{,}005$.'}
+      - {id: b, texto: 'Se reduce un 10 %.', por_que: 'El 10 % se pierde en cada capa, y se acumula multiplicando.'}
+      - {id: c, texto: 'Se reduce a la mitad.', por_que: '$0{,}9^{50}$ es mucho más chico que $0{,}5$.'}
+      - {id: d, texto: 'Queda igual, porque la activación la corrige.', por_que: 'ReLU o tanh no reescalan la señal.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los efectos se multiplican capa tras capa: por eso el factor tiene que estar muy cerca de 1.'
+  - id: iz-04
+    pregunta: 'Un transformer procesa frases de a una (lote de tamaño 1) al generar texto. ¿Qué normalización conviene?'
+    opciones:
+      - {id: a, texto: 'Layer norm: normaliza cada ejemplo por separado y no depende del lote.'}
+      - {id: b, texto: 'Batch norm: es la más usada en imágenes.', por_que: 'Con lote de 1 no hay estadísticas del lote, y en secuencias de largo variable funciona mal.'}
+      - {id: c, texto: 'Ninguna, porque normalizar empeora los transformers.', por_que: 'Los transformers usan layer norm en cada bloque.'}
+      - {id: d, texto: 'Dividir todo por 100.', por_que: 'Eso no centra ni adapta la escala a cada ejemplo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Layer norm calcula media y varianza sobre las neuronas de cada posición, así que funciona igual con cualquier tamaño de lote.'
+  - id: iz-05
+    pregunta: '¿Para qué sirven $\gamma$ y $\beta$ en la normalización?'
+    opciones:
+      - {id: a, texto: 'Permiten que la red elija la escala y el centro que le convengan después de normalizar; se aprenden como cualquier peso.'}
+      - {id: b, texto: 'Evitan dividir por cero.', por_que: 'Eso lo hace $\varepsilon$.'}
+      - {id: c, texto: 'Son la media y la varianza del lote.', por_que: 'Esas son $\mu$ y $\sigma^2$, que se calculan; $\gamma$ y $\beta$ se aprenden.'}
+      - {id: d, texto: 'Se fijan en $\gamma = 1$, $\beta = 0$ y no cambian.', por_que: 'Empiezan así, pero se entrenan.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Sin ellos la capa estaría obligada a producir media 0 y desvío 1, lo que puede limitar lo que representa.'
+ejercicios:
+  - id: iz-desvios
+    enunciado: 'Una capa tiene $n_{\text{ent}} = [[n]]$ entradas. ¿Qué desvío estándar usarías para sortear sus pesos con la inicialización de Xavier (tanh) y con la de He (ReLU)? (Redondeá a 4 decimales.)'
+    parametros:
+      n: {valores: [16, 32, 50, 64, 100, 128, 200, 256, 512]}
+    respuestas:
+      - {nombre: x, etiqueta: 'Xavier', expr: 'round(sqrt(1/n), 4)'}
+      - {nombre: h, etiqueta: 'He', expr: 'round(sqrt(2/n), 4)'}
+    pistas:
+      - 'Xavier: $\operatorname{Var}(w) = 1/n$. He: $\operatorname{Var}(w) = 2/n$. El desvío es la raíz de la varianza.'
+    solucion:
+      - formula: 's_{\text{Xavier}} = \sqrt{\frac{1}{[[n]]}} \approx [[= round(sqrt(1/n), 4)]] \qquad s_{\text{He}} = \sqrt{\frac{2}{[[n]]}} \approx [[= round(sqrt(2/n), 4)]]'
+    paso_clave: 'El desvío se achica como $1/\sqrt{n}$: más entradas, pesos más chicos.'
+  - id: iz-varianza
+    enunciado: 'Una neurona suma $n = [[n]]$ entradas independientes de media 0 y varianza $[[vx]]$, con pesos de media 0 y desvío $[[= d/100]]$. ¿Cuál es la varianza de su preactivación $z$? ¿Y cuál sería después de [[L]] capas iguales, si la varianza de la entrada se multiplicara siempre por el mismo factor?'
+    parametros:
+      n: {valores: [100, 200, 400]}
+      vx: {valores: [1, 2, 4]}
+      d: {valores: [5, 10, 15]}
+      L: {valores: [3, 5]}
+    derivados:
+      f: n*(d/100)**2
+    respuestas:
+      - {nombre: v, etiqueta: '$\operatorname{Var}(z)$', expr: n*(d/100)**2*vx}
+      - {nombre: vL, etiqueta: 'después de [[L]] capas', expr: (n*(d/100)**2)**L*vx}
+    pistas:
+      - '$\operatorname{Var}(z) = n \cdot \operatorname{Var}(w) \cdot \operatorname{Var}(x)$, con $\operatorname{Var}(w) = s^2$.'
+      - 'Cada capa multiplica por el mismo factor $n \cdot s^2$.'
+    solucion:
+      - formula: 'n \cdot s^2 = [[n]] \cdot [[= d/100]]^2 = [[f]] \qquad \operatorname{Var}(z) = [[f]] \cdot [[vx]] = [[= f*vx]]'
+      - formula: '\text{después de } [[L]] \text{ capas: } [[f]]^{[[L]]} \cdot [[vx]] = [[= f**L*vx]]'
+      - texto: '[[= "El factor es 1: la varianza se conserva." if f == 1 else ("El factor es mayor que 1: la señal crece capa tras capa." if f > 1 else "El factor es menor que 1: la señal se achica capa tras capa.")]]'
+    paso_clave: 'El factor por capa es $n \cdot \operatorname{Var}(w)$; tiene que ser cercano a 1.'
+  - id: iz-explota
+    enunciado: 'En una red ReLU, cada capa multiplica el desvío de la señal por $g = [[= gg/100]]$. Si la señal entra con desvío 1, ¿a partir de cuántas capas el desvío supera $[[M]]$?'
+    parametros:
+      gg: {valores: [110, 120, 150, 200]}
+      M: {valores: [100, 1000, 1000000]}
+    respuestas:
+      - {nombre: L, etiqueta: 'capas', expr: 'floor(ln(M)/ln(gg/100)) + 1', formato: entero}
+    pistas:
+      - 'Buscás el menor $L$ con $g^{L} > [[M]]$: $L > \frac{\ln [[M]]}{\ln g}$.'
+    solucion:
+      - formula: 'L > \frac{\ln [[M]]}{\ln [[= gg/100]]} \approx [[= round(ln(M)/ln(gg/100), 3)]] \Rightarrow L = [[= floor(ln(M)/ln(gg/100)) + 1]]'
+    paso_clave: 'Un factor apenas mayor que 1 alcanza para explotar con suficientes capas.'
+  - id: iz-layernorm
+    enunciado: 'Aplicá layer norm (ignorando $\varepsilon$) a $\mathbf{x} = ([[= m - k*q]],\ [[= m - k*(8 - q)]],\ [[= m + k*(8 - q)]],\ [[= m + k*q]])$ con $\gamma = [[g]]$ y $\beta = [[b]]$. Calculá la media, el desvío, $\hat{x}_1$ e $y_1$.'
+    parametros:
+      m: {min: -3, max: 6}
+      k: {valores: [1, 2, 3]}
+      q: {valores: [1, 7]}
+      g: {valores: [1, 2, 3, 5]}
+      b: {min: -2, max: 2}
+    respuestas:
+      - {nombre: mu, etiqueta: '$\mu$', expr: m}
+      - {nombre: s, etiqueta: '$\sigma$', expr: 5*k}
+      - {nombre: x1, etiqueta: '$\hat{x}_1$', expr: -q/5}
+      - {nombre: y1, etiqueta: '$y_1$', expr: -g*q/5 + b}
+    pistas:
+      - 'Los desvíos respecto de la media son $\pm [[= k*q]]$ y $\pm [[= k*(8 - q)]]$.'
+      - '$\sigma^2 = \frac{2 \cdot [[= k*q]]^2 + 2 \cdot [[= k*(8 - q)]]^2}{4}$.'
+    solucion:
+      - formula: '\mu = [[m]] \qquad \sigma^2 = \frac{2 \cdot [[= (k*q)**2]] + 2 \cdot [[= (k*(8 - q))**2]]}{4} = [[= 25*k*k]] \qquad \sigma = [[= 5*k]]'
+      - formula: '\hat{x}_1 = \frac{[[= -k*q]]}{[[= 5*k]]} = [[= -q/5]] \qquad y_1 = [[g]] \cdot ([[= -q/5]]) [[b|signo]] = [[= -g*q/5 + b]]'
+    paso_clave: 'Restar la media, dividir por el desvío, escalar por $\gamma$ y correr por $\beta$.'
+  - id: iz-inferencia
+    enunciado: 'Una neurona con batch norm guardó, durante el entrenamiento, la media $\mu = [[mu]]$ y la varianza $\sigma^2 = [[= s*s]]$. Sus parámetros aprendidos son $\gamma = [[g]]$ y $\beta = [[b]]$. Al predecir, llega el valor $x = [[x]]$. ¿Cuánto vale la salida? (Ignorá $\varepsilon$.)'
+    parametros:
+      mu: {min: -3, max: 5}
+      s: {valores: [2, 3, 4, 5]}
+      g: {valores: [1, 2, 3]}
+      b: {min: -2, max: 2}
+      x: {min: -6, max: 10}
+    condicion: mu != 0 and b != 0
+    respuestas:
+      - {nombre: y, etiqueta: '$y$', expr: g*(x - mu)/s + b}
+    pistas:
+      - 'Al predecir se usan las estadísticas guardadas, no las del lote.'
+    solucion:
+      - formula: '\hat{x} = \frac{[[x]] [[= -mu|signo]]}{\sqrt{[[= s*s]]}} = \frac{[[= x - mu]]}{[[s]]} = [[= (x - mu)/s]] \qquad y = [[g]] \cdot [[= (x - mu)/s]] [[b|signo]] = [[= g*(x - mu)/s + b]]'
+    paso_clave: 'En inferencia, batch norm es una cuenta fija con la media y la varianza guardadas.'
+  - id: iz-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Batch norm normaliza cada **columna**; layer norm, cada **fila**.)
+
+      ```python
+      import numpy as np
+
+      fila1 = [[[a]], [[b]]]
+      fila2 = [[[c]], [[d]]]
+      X = np.array([fila1, fila2], dtype=float)
+      bn = (X - X.mean(axis=0)) / X.std(axis=0)
+      ln = (X - X.mean(axis=1, keepdims=True)) / X.std(axis=1, keepdims=True)
+      print(bn[0, 0])
+      print(ln[0, 0])
+      ```
+    parametros:
+      a: {min: -3, max: 5}
+      b: {min: -3, max: 5}
+      c: {min: -3, max: 5}
+      d: {min: -3, max: 5}
+    condicion: a != b and a != c and b != d
+    respuestas:
+      - {nombre: bn, etiqueta: 'Primera línea', expr: '-1 if a < c else 1', formato: entero}
+      - {nombre: ln, etiqueta: 'Segunda línea', expr: '-1 if a < b else 1', formato: entero}
+    pistas:
+      - 'Con solo dos valores, uno queda en $-1$ y el otro en $+1$ después de normalizar: el menor en $-1$.'
+    solucion:
+      - texto: 'Batch norm compara `X[0, 0]` (que vale [[a]]) con el otro valor de su columna, [[c]]: como es [[= "el menor" if a < c else "el mayor"]], queda en [[= -1 if a < c else 1]].'
+      - texto: 'Layer norm lo compara con el otro valor de su fila, [[b]]: como es [[= "el menor" if a < b else "el mayor"]], queda en [[= -1 if a < b else 1]].'
+      - formula: '\text{dos valores } u < v: \quad \mu = \tfrac{u + v}{2}, \quad \sigma = \tfrac{v - u}{2} \quad \Rightarrow \quad \hat{u} = -1, \ \hat{v} = 1'
+    paso_clave: '`axis=0` recorre las filas (estadística por columna); `axis=1`, las columnas (por fila).'
+ejercicios_papel:
+  - id: iz-papel
+    enunciado: |
+      En papel. Sea $z = \sum_{i=1}^{n} w_i x_i$, con todos los $w_i$ y $x_i$ independientes, de media 0, $\operatorname{Var}(w_i) = v$ y $\operatorname{Var}(x_i) = 1$.
+
+      1. Mostrá que $\operatorname{Var}(w_i x_i) = v$ (usá $\operatorname{Var}(wx) = E[w^2]E[x^2]$ cuando son independientes y de media 0).
+      2. Deducí que $\operatorname{Var}(z) = n v$.
+      3. Si después se aplica ReLU y $z$ es simétrica alrededor de 0, $E[\operatorname{ReLU}(z)^2] = \frac{1}{2}\operatorname{Var}(z)$. ¿Qué $v$ hace que $E[\operatorname{ReLU}(z)^2] = 1$ con $n = [[n]]$?
+    parametros:
+      n: {valores: [8, 16, 32, 50, 64, 100]}
+    respuestas:
+      - {nombre: v, etiqueta: '$v$', expr: 2/n}
+    pistas:
+      - 'La varianza de una suma de independientes es la suma de las varianzas.'
+      - '$\frac{1}{2} \cdot n v = 1$.'
+    solucion:
+      - formula: '\operatorname{Var}(w_i x_i) = E[w_i^2]\,E[x_i^2] = v \cdot 1 = v \qquad \operatorname{Var}(z) = \sum_{i=1}^{n} v = n v'
+      - formula: '\tfrac{1}{2} \cdot [[n]]\,v = 1 \Rightarrow v = \frac{2}{[[n]]} = [[= 2/n]]'
+    paso_clave: 'Es la deducción de la inicialización de He: $\operatorname{Var}(w) = 2/n$.'

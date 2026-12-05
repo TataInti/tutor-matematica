@@ -1,0 +1,265 @@
+id: producto_matricial
+titulo: Producto de matrices
+objetivos:
+  - Multiplicar matrices calculando cada elemento como «fila por columna».
+  - Saber cuándo se pueden multiplicar dos matrices y qué tamaño tiene el resultado.
+  - Entender que $AB$ en general no es igual a $BA$.
+  - Interpretar el producto como «aplicar una transformación después de otra».
+intuicion: |
+  Multiplicar matrices parece una regla rara la primera vez. Tiene una razón muy concreta: **$AB$ es la matriz que hace lo mismo que aplicar primero $B$ y después $A$**.
+
+  La cuenta es siempre la misma: el elemento de la fila $i$ y la columna $j$ del resultado es el **producto punto** de la fila $i$ de $A$ con la columna $j$ de $B$. Fila por columna, una y otra vez.
+
+  En una red neuronal, cada capa multiplica por una matriz; el producto de matrices es lo que combina capas y lo que permite procesar miles de datos de una sola vez. Las GPUs existen, en buena parte, para hacer esta cuenta muy rápido.
+bloques:
+  - tipo: formula
+    titulo: Fila por columna
+    latex: '(AB)_{\ca{i}\cb{j}} = \ca{\text{fila } i \text{ de } A} \cdot \cb{\text{columna } j \text{ de } B} = \sum_{k} a_{\ca{i}k} \, b_{k\cb{j}}'
+    lectura: «el elemento i j de A B es la fila i de A punto la columna j de B».
+    partes:
+      - {simbolo: 'i', color: a, significado: 'La fila del resultado sale de la fila $i$ de $A$.'}
+      - {simbolo: 'j', color: b, significado: 'La columna del resultado sale de la columna $j$ de $B$.'}
+      - {simbolo: '\sum_k', significado: 'Se recorre la fila y la columna a la vez, multiplicando y sumando: es un producto punto.'}
+    cuando: 'para calcular cualquier elemento de un producto de matrices.'
+  - tipo: ejemplo_resuelto
+    titulo: Un producto de 2 × 2
+    enunciado: 'Calculá $AB$ con $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$ y $B = \begin{pmatrix} 5 & 0 \\ -1 & 2 \end{pmatrix}$.'
+    pasos:
+      - texto: 'Lugar (1,1): fila 1 de $A$ por columna 1 de $B$.'
+        formula: '(1;\ 2) \cdot (5;\ -1) = 5 - 2 = 3'
+      - texto: 'Lugar (1,2): fila 1 por columna 2.'
+        formula: '(1;\ 2) \cdot (0;\ 2) = 0 + 4 = 4'
+      - texto: 'Lugar (2,1): fila 2 por columna 1.'
+        formula: '(3;\ 4) \cdot (5;\ -1) = 15 - 4 = 11'
+      - texto: 'Lugar (2,2): fila 2 por columna 2.'
+        formula: '(3;\ 4) \cdot (0;\ 2) = 0 + 8 = 8'
+      - texto: Armo la matriz.
+        formula: 'AB = \begin{pmatrix} 3 & 4 \\ 11 & 8 \end{pmatrix}'
+    resultado: '$AB = \begin{pmatrix} 3 & 4 \\ 11 & 8 \end{pmatrix}$.'
+  - tipo: formula
+    titulo: Cuándo se puede multiplicar
+    latex: '\underset{\ca{m} \times \cc{n}}{A} \cdot \underset{\cc{n} \times \cb{p}}{B} = \underset{\ca{m} \times \cb{p}}{AB}'
+    lectura: «las del medio tienen que coincidir; las de afuera dan el tamaño».
+    partes:
+      - {simbolo: 'n', color: c, significado: 'Columnas de $A$ = filas de $B$. Si no coinciden, el producto no existe (las filas y columnas tendrían distinto largo).'}
+      - {simbolo: 'm', color: a, significado: 'El resultado tiene tantas filas como $A$.'}
+      - {simbolo: 'p', color: b, significado: 'Y tantas columnas como $B$.'}
+    cuando: 'antes de multiplicar, siempre: evita cuentas imposibles y te dice el tamaño del resultado.'
+  - tipo: tabla
+    titulo: Ejemplos de tamaños
+    columnas: ['$A$', '$B$', '¿$AB$?', '¿$BA$?']
+    filas:
+      - ['$2 \times 3$', '$3 \times 4$', '$2 \times 4$', 'no existe ($4 \ne 2$)']
+      - ['$3 \times 2$', '$2 \times 3$', '$3 \times 3$', '$2 \times 2$']
+      - ['$1 \times 5$ (fila)', '$5 \times 1$ (columna)', '$1 \times 1$: un número (¡el producto punto!)', '$5 \times 5$']
+      - ['$1000 \times 5$ (datos)', '$5 \times 1$ (pesos)', '$1000 \times 1$: una predicción por dato', 'no existe']
+  - tipo: vectores
+    titulo: Dos transformaciones seguidas
+    modo: transformacion
+    matriz: [[0, -2], [2, 0]]
+    texto: 'Esta matriz es el producto de «agrandar al doble» $\begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}$ por «rotar 90°» $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$. Hace las dos cosas a la vez.'
+    consigna: 'Tocá «Ver la transformación»: el cuadrado gira y crece. Cambiá $b$ a 0 y mirá qué pasa cuando la composición ya no es una rotación.'
+  - tipo: formula
+    titulo: El orden importa
+    latex: 'AB \ne BA \quad \text{(en general)} \qquad AI = IA = A \qquad (AB)^T = B^T A^T'
+    lectura: «el producto de matrices no conmuta».
+    partes:
+      - {simbolo: 'AB \ne BA', significado: 'Rotar y después espejar no es lo mismo que espejar y después rotar. A veces $BA$ ni siquiera existe.'}
+      - {simbolo: 'I', significado: 'La identidad es el «1»: multiplicar por ella no cambia nada.'}
+      - {simbolo: '(AB)^T = B^T A^T', significado: 'Al trasponer un producto, el orden se da vuelta (como sacarse los zapatos y las medias: al revés de como te los pusiste).'}
+    cuando: 'siempre que reordenes un producto: con matrices no se puede.'
+  - tipo: ejemplo_resuelto
+    titulo: Verificar que no conmuta
+    enunciado: 'Con $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ y $B = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$, compará $AB$ con $BA$.'
+    pasos:
+      - texto: Calculo $AB$.
+        formula: 'AB = \begin{pmatrix} 1 + 1 & 0 + 1 \\ 0 + 1 & 0 + 1 \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}'
+      - texto: Calculo $BA$.
+        formula: 'BA = \begin{pmatrix} 1 + 0 & 1 + 0 \\ 1 + 0 & 1 + 1 \end{pmatrix} = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}'
+      - texto: Son distintas.
+    resultado: '$AB \ne BA$.'
+ejemplo_vida:
+  titulo: Ingredientes y precios
+  texto: 'Una panadería hace 2 productos con harina y manteca (kg por docena). Multiplicando por los precios de 2 proveedores, obtiene el costo de cada producto con cada proveedor.'
+  calculo: '\begin{pmatrix} 2 & 1 \\ 1 & 0{,}5 \end{pmatrix} \begin{pmatrix} 800 & 900 \\ 5000 & 4500 \end{pmatrix} = \begin{pmatrix} 6600 & 6300 \\ 3300 & 3150 \end{pmatrix}'
+ejemplo_empresa:
+  titulo: Dos capas de una red
+  texto: 'Si una capa lineal multiplica por $W_1$ y la siguiente por $W_2$, sin nada en el medio, las dos juntas equivalen a una sola matriz $W_2 W_1$. Por eso las redes necesitan funciones no lineales entre capas.'
+  calculo: 'W_2 (W_1 x) = (W_2 W_1) x'
+errores_comunes:
+  - error: 'Multiplicar elemento a elemento: $(AB)_{ij} = a_{ij} b_{ij}$.'
+    correccion: 'Es fila por columna. El producto elemento a elemento existe, pero es otra operación (se llama de Hadamard).'
+  - error: 'Suponer que $AB = BA$.'
+    correccion: 'Casi nunca pasa. Respetá el orden en que aparecen.'
+  - error: 'Multiplicar matrices de tamaños incompatibles.'
+    correccion: 'Chequeá antes: columnas de la primera = filas de la segunda.'
+resumen:
+  - '$(AB)_{ij}$ = fila $i$ de $A$ · columna $j$ de $B$.'
+  - '$(m \times n)(n \times p) = m \times p$; las del medio tienen que coincidir.'
+  - '$AB \ne BA$ en general; $(AB)^T = B^T A^T$.'
+  - '$AB$ = aplicar $B$ y después $A$.'
+items_opcion_multiple:
+  - id: pm-01
+    pregunta: 'Si $A$ es $3 \times 2$ y $B$ es $2 \times 4$, el producto $AB$ es'
+    opciones:
+      - {id: a, texto: '$3 \times 4$'}
+      - {id: b, texto: '$2 \times 2$', por_que: 'Las del medio desaparecen; quedan las de afuera.'}
+      - {id: c, texto: 'no existe', por_que: 'Sí existe: las del medio coinciden (2 y 2).'}
+      - {id: d, texto: '$4 \times 3$', por_que: 'El orden es filas de $A$ por columnas de $B$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(3 \times 2)(2 \times 4) = 3 \times 4$.'
+  - id: pm-02
+    pregunta: '¿Cuánto vale el elemento $(1,1)$ de $\begin{pmatrix} 2 & 3 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 4 & 1 \\ 5 & 2 \end{pmatrix}$?'
+    opciones:
+      - {id: a, texto: '8', por_que: 'Eso es $2 \cdot 4$: elemento a elemento. Falta $3 \cdot 5$.'}
+      - {id: b, texto: '23'}
+      - {id: c, texto: '11', por_que: 'Usaste la fila 1 de la segunda matriz en vez de la columna 1.'}
+      - {id: d, texto: '14', por_que: 'Revisá: $2 \cdot 4 + 3 \cdot 5$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$(2;\ 3) \cdot (4;\ 5) = 8 + 15 = 23$.'
+  - id: pm-03
+    pregunta: 'Para matrices cuadradas $A$ y $B$ cualesquiera, ¿qué es siempre cierto?'
+    opciones:
+      - {id: a, texto: '$AB = BA$', por_que: 'El producto de matrices no conmuta en general.'}
+      - {id: b, texto: '$(AB)^T = A^T B^T$', por_que: 'Al trasponer se invierte el orden.'}
+      - {id: c, texto: '$(AB)^T = B^T A^T$'}
+      - {id: d, texto: '$AB = 0$ implica $A = 0$ o $B = 0$', por_que: 'Hay matrices no nulas cuyo producto da cero.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Al trasponer un producto, el orden se invierte.'
+  - id: pm-04
+    pregunta: '$AB$ aplicado a un vector $x$ equivale a'
+    opciones:
+      - {id: a, texto: 'aplicar $A$ y después $B$', por_que: '$ABx = A(Bx)$: primero actúa $B$, que es la que está más cerca de $x$.'}
+      - {id: b, texto: 'aplicar $B$ y después $A$'}
+      - {id: c, texto: 'aplicar $A$ y $B$ por separado y sumar', por_que: 'Eso sería $(A + B)x$.'}
+      - {id: d, texto: 'depende de $x$', por_que: 'La composición es siempre la misma.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$(AB)x = A(Bx)$.'
+ejercicios:
+  - id: pm-dos-por-dos
+    enunciado: 'Calculá $AB$ con $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$ y $B = \begin{pmatrix} [[e]] & [[f]] \\ [[g]] & [[h]] \end{pmatrix}$.'
+    parametros:
+      a: {min: -4, max: 4}
+      b: {min: -4, max: 4}
+      c: {min: -4, max: 4}
+      d: {min: -4, max: 4}
+      e: {min: -4, max: 4}
+      f: {min: -4, max: 4}
+      g: {min: -4, max: 4}
+      h: {min: -4, max: 4}
+    respuestas:
+      - {nombre: r11, etiqueta: 'Fila 1, columna 1', expr: a * e + b * g}
+      - {nombre: r12, etiqueta: 'Fila 1, columna 2', expr: a * f + b * h}
+      - {nombre: r21, etiqueta: 'Fila 2, columna 1', expr: c * e + d * g}
+      - {nombre: r22, etiqueta: 'Fila 2, columna 2', expr: c * f + d * h}
+    pistas:
+      - 'Cada lugar es fila de $A$ por columna de $B$.'
+      - 'El lugar (1,1) es $[[a]] \cdot ([[e]]) + [[b]] \cdot ([[g]])$.'
+    solucion:
+      - texto: Fila 1 por cada columna.
+        formula: '[[a]] \cdot ([[e]]) + [[b]] \cdot ([[g]]) = [[= a*e + b*g]] \qquad [[a]] \cdot ([[f]]) + [[b]] \cdot ([[h]]) = [[= a*f + b*h]]'
+      - texto: Fila 2 por cada columna.
+        formula: '[[c]] \cdot ([[e]]) + [[d]] \cdot ([[g]]) = [[= c*e + d*g]] \qquad [[c]] \cdot ([[f]]) + [[d]] \cdot ([[h]]) = [[= c*f + d*h]]'
+      - texto: Resultado.
+        formula: 'AB = \begin{pmatrix} [[= a*e + b*g]] & [[= a*f + b*h]] \\ [[= c*e + d*g]] & [[= c*f + d*h]] \end{pmatrix}'
+    paso_clave: 'Fila por columna, cuatro veces.'
+  - id: pm-tamano
+    enunciado: '$A$ es de $[[m]] \times [[n]]$ y $B$ es de $[[n]] \times [[p]]$. ¿Cuántas filas y cuántas columnas tiene $AB$? ¿Cuántos productos de números hay que hacer para calcular **un** elemento de $AB$?'
+    parametros:
+      m: {min: 1, max: 9}
+      n: {min: 2, max: 9}
+      p: {min: 1, max: 9}
+    condicion: m != p
+    respuestas:
+      - {nombre: f, etiqueta: Filas, expr: m, formato: entero}
+      - {nombre: c, etiqueta: Columnas, expr: p, formato: entero}
+      - {nombre: k, etiqueta: 'Productos por elemento', expr: n, formato: entero}
+    pistas:
+      - 'Las del medio se «cancelan»; las de afuera dan el tamaño.'
+      - 'Un elemento es una fila de $A$ (que tiene [[n]] números) por una columna de $B$.'
+    solucion:
+      - texto: Tamaño.
+        formula: '([[m]] \times [[n]])([[n]] \times [[p]]) = [[m]] \times [[p]]'
+      - texto: 'Cada elemento es un producto punto de vectores de [[n]] componentes: [[n]] productos (y [[= n - 1]] sumas).'
+    paso_clave: 'El tamaño interno es el largo de cada producto punto.'
+  - id: pm-elemento
+    enunciado: |
+      $$A = \begin{pmatrix} [[a1]] & [[a2]] & [[a3]] \\ [[a4]] & [[a5]] & [[a6]] \end{pmatrix} \qquad B = \begin{pmatrix} [[b1]] & [[b2]] \\ [[b3]] & [[b4]] \\ [[b5]] & [[b6]] \end{pmatrix}$$
+
+      ¿Cuánto vale el elemento de la fila [[i]] y la columna [[j]] de $AB$?
+    parametros:
+      a1: {min: -3, max: 4}
+      a2: {min: -3, max: 4}
+      a3: {min: -3, max: 4}
+      a4: {min: -3, max: 4}
+      a5: {min: -3, max: 4}
+      a6: {min: -3, max: 4}
+      b1: {min: -3, max: 4}
+      b2: {min: -3, max: 4}
+      b3: {min: -3, max: 4}
+      b4: {min: -3, max: 4}
+      b5: {min: -3, max: 4}
+      b6: {min: -3, max: 4}
+      i: {min: 1, max: 2}
+      j: {min: 1, max: 2}
+    derivados:
+      f1: a1 if i == 1 else a4
+      f2: a2 if i == 1 else a5
+      f3: a3 if i == 1 else a6
+      c1: b1 if j == 1 else b2
+      c2: b3 if j == 1 else b4
+      c3: b5 if j == 1 else b6
+    respuestas:
+      - {nombre: r, etiqueta: '$(AB)_{[[i]][[j]]}$', expr: f1 * c1 + f2 * c2 + f3 * c3, formato: entero}
+    pistas:
+      - 'Fila [[i]] de $A$: $([[f1]];\ [[f2]];\ [[f3]])$. Columna [[j]] de $B$: $([[c1]];\ [[c2]];\ [[c3]])$.'
+    solucion:
+      - texto: Producto punto de la fila [[i]] de $A$ con la columna [[j]] de $B$.
+        formula: '[[f1]] \cdot ([[c1]]) + [[f2]] \cdot ([[c2]]) + [[f3]] \cdot ([[c3]]) = [[= f1*c1 + f2*c2 + f3*c3]]'
+    paso_clave: 'Un solo elemento = una fila por una columna.'
+  - id: pm-orden
+    enunciado: 'Con $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$ y $B = \begin{pmatrix} [[e]] & [[f]] \\ [[g]] & [[h]] \end{pmatrix}$, calculá el elemento (1,1) de $AB$ y el elemento (1,1) de $BA$.'
+    parametros:
+      a: {min: -4, max: 4}
+      b: {min: -4, max: 4, excluir: [0]}
+      c: {min: -4, max: 4, excluir: [0]}
+      d: {min: -4, max: 4}
+      e: {min: -4, max: 4}
+      f: {min: -4, max: 4, excluir: [0]}
+      g: {min: -4, max: 4, excluir: [0]}
+      h: {min: -4, max: 4}
+    condicion: b * g != f * c
+    respuestas:
+      - {nombre: x, etiqueta: '$(AB)_{11}$', expr: a * e + b * g}
+      - {nombre: y, etiqueta: '$(BA)_{11}$', expr: e * a + f * c}
+    pistas:
+      - '$(AB)_{11}$: fila 1 de $A$ por columna 1 de $B$.'
+      - '$(BA)_{11}$: fila 1 de $B$ por columna 1 de $A$.'
+    solucion:
+      - texto: $AB$.
+        formula: '(AB)_{11} = [[a]] \cdot ([[e]]) + [[b]] \cdot ([[g]]) = [[= a*e + b*g]]'
+      - texto: $BA$.
+        formula: '(BA)_{11} = [[e]] \cdot ([[a]]) + [[f]] \cdot ([[c]]) = [[= e*a + f*c]]'
+      - texto: 'Son distintos: el orden importa.'
+    paso_clave: 'Cambiar el orden cambia qué filas y columnas se combinan.'
+ejercicios_papel:
+  - id: pm-papel-composicion
+    enunciado: |
+      Sea $R = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ (rota 90°) y $E = \begin{pmatrix} [[k]] & 0 \\ 0 & 1 \end{pmatrix}$ (estira el eje x).
+
+      1. Calculá $ER$ y $RE$.
+      2. Aplicá cada una al vector $(1;\ 1)$ y dibujá los resultados.
+      3. ¿Cuál corresponde a «primero rotar y después estirar»?
+
+      Escribí la primera componente de $ER \cdot (1;\ 1)$.
+    parametros:
+      k: {valores: [2, 3, -2, -3]}
+    respuestas:
+      - {nombre: r, etiqueta: 'Primera componente', expr: -k, formato: entero}
+    pistas:
+      - '$ER$ aplica primero $R$ y después $E$.'
+    solucion:
+      - texto: '$ER = \begin{pmatrix} 0 & [[= -k]] \\ 1 & 0 \end{pmatrix}$ y $RE = \begin{pmatrix} 0 & -1 \\ [[k]] & 0 \end{pmatrix}$.'
+      - texto: '$ER (1;\ 1) = ([[= -k]];\ 1)$ y $RE (1;\ 1) = (-1;\ [[k]])$.'
+      - texto: '«Primero rotar y después estirar» es $ER$: la de la derecha actúa primero.'
+    paso_clave: 'En $ER$, la matriz de la derecha ($R$) actúa primero.'

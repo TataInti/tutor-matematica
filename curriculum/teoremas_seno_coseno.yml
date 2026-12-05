@@ -1,0 +1,250 @@
+id: teoremas_seno_coseno
+titulo: Teoremas del seno y del coseno
+objetivos:
+  - Usar el teorema del seno cuando se conocen dos ángulos y un lado, o dos lados y el ángulo opuesto a uno de ellos.
+  - Usar el teorema del coseno cuando se conocen dos lados y el ángulo entre ellos, o los tres lados.
+  - Calcular el área de cualquier triángulo con $\frac{1}{2}ab\,\text{sen}\,C$.
+  - Elegir qué teorema conviene según los datos.
+intuicion: |
+  Seno, coseno y tangente como «opuesto sobre hipotenusa» solo funcionan si hay un ángulo recto. Pero los terrenos, los techos y los mapas están llenos de triángulos que no son rectángulos.
+
+  Dos teoremas resuelven **cualquier** triángulo:
+
+  - El del **seno** dice que en todo triángulo cada lado es proporcional al seno del ángulo de enfrente: el lado más largo está frente al ángulo más grande, y en una proporción exacta.
+  - El del **coseno** es un Pitágoras «corregido»: si el ángulo no es recto, a $a^2 + b^2$ hay que restarle (o sumarle) un poquito.
+
+  Convención: el lado $a$ está enfrente del vértice $A$, el $b$ enfrente de $B$ y el $c$ enfrente de $C$.
+bloques:
+  - tipo: geometria
+    titulo: Comprobá el teorema del seno con cualquier triángulo
+    x: [-1, 11]
+    y: [-1, 7]
+    parametros:
+      - {nombre: ax, etiqueta: 'A x', min: 0, max: 10, paso: 0.5, valor: 1}
+      - {nombre: ay, etiqueta: 'A y', min: 0, max: 6, paso: 0.5, valor: 0.5}
+      - {nombre: bx, etiqueta: 'B x', min: 0, max: 10, paso: 0.5, valor: 9.5}
+      - {nombre: by, etiqueta: 'B y', min: 0, max: 6, paso: 0.5, valor: 1}
+      - {nombre: cx, etiqueta: 'C x', min: 0, max: 10, paso: 0.5, valor: 3.5}
+      - {nombre: cy, etiqueta: 'C y', min: 0, max: 6, paso: 0.5, valor: 5.5}
+    puntos:
+      - {id: A, x: ax, y: ay}
+      - {id: B, x: bx, y: by}
+      - {id: C, x: cx, y: cy}
+    figuras:
+      - {tipo: poligono, vertices: [A, B, C], color: a}
+      - {tipo: angulo, vertices: [B, A, C], color: a}
+      - {tipo: angulo, vertices: [C, B, A], color: b}
+      - {tipo: angulo, vertices: [A, C, B], color: c}
+    formula: '\frac{\ca{a}}{\text{sen}\,\ca{A}} = \frac{[[= round(d_BC, 2)]]}{\text{sen}\,[[= round(ang_BAC, 1)]]°} \approx [[= round(d_BC / sin(ang_BAC*pi/180), 2)]] \qquad \frac{\cb{b}}{\text{sen}\,\cb{B}} \approx [[= round(d_CA / sin(ang_CBA*pi/180), 2)]] \qquad \frac{\cc{c}}{\text{sen}\,\cc{C}} \approx [[= round(d_AB / sin(ang_ACB*pi/180), 2)]]'
+    explicacion: 'Los tres cocientes dan **lo mismo**. Ese número es el diámetro de la circunferencia que pasa por los tres vértices.'
+    consigna: 'Arrastrá los vértices: armá un triángulo obtuso, uno casi chato, uno equilátero. Los tres cocientes siempre coinciden.'
+  - tipo: formula
+    titulo: Teorema del seno
+    latex: '\frac{\ca{a}}{\text{sen}\,\ca{A}} = \frac{\cb{b}}{\text{sen}\,\cb{B}} = \frac{\cc{c}}{\text{sen}\,\cc{C}}'
+    lectura: «cada lado dividido por el seno del ángulo opuesto da siempre lo mismo».
+    partes:
+      - {simbolo: '\ca{a},\ \ca{A}', color: a, significado: 'Un lado y el ángulo que tiene enfrente: siempre van juntos.'}
+      - {simbolo: '\cb{b},\ \cb{B}', color: b, significado: 'Otro par lado–ángulo opuesto.'}
+      - {simbolo: '\cc{c},\ \cc{C}', color: c, significado: 'El tercer par.'}
+    cuando: 'Conviene cuando conocés un par completo (un lado y su ángulo opuesto) y un dato más: otro ángulo o otro lado.'
+  - tipo: formula
+    titulo: Teorema del coseno
+    latex: '\cc{c}^2 = \ca{a}^2 + \cb{b}^2 - 2\ca{a}\cb{b}\cos\cc{C}'
+    lectura: «c al cuadrado es a al cuadrado más b al cuadrado menos dos a b coseno de C».
+    partes:
+      - {simbolo: '\cc{c},\ \cc{C}', color: c, significado: 'El lado que buscás y el ángulo que tiene enfrente (el que está entre $a$ y $b$).'}
+      - {simbolo: '\ca{a}^2 + \cb{b}^2', color: a, significado: 'La parte de Pitágoras.'}
+      - {simbolo: '-2ab\cos C', color: b, significado: 'La corrección: con $C = 90°$ vale 0 y queda Pitágoras; con $C$ obtuso, $\cos C < 0$ y $c$ sale más largo.'}
+    cuando: 'Conviene cuando conocés dos lados y el ángulo **entre** ellos, o los tres lados (para sacar un ángulo).'
+  - tipo: tabla
+    titulo: ¿Qué teorema uso?
+    columnas: ['Datos', 'Abreviatura', 'Teorema', 'Para qué']
+    filas:
+      - ['dos ángulos y un lado', 'ALA o AAL', 'seno', 'el tercer ángulo sale de la suma 180°; los lados, del seno']
+      - ['dos lados y el ángulo opuesto a uno', 'LLA', 'seno', 'el otro ángulo (¡ojo!: a veces hay dos triángulos posibles)']
+      - ['dos lados y el ángulo entre ellos', 'LAL', 'coseno', 'el tercer lado']
+      - ['los tres lados', 'LLL', 'coseno', 'cualquier ángulo, despejando $\cos C$']
+    nota: 'Área de cualquier triángulo: $\frac{1}{2}\,a\,b\,\text{sen}\,C$ (dos lados y el ángulo entre ellos). Con $C = 90°$ es la conocida $\frac{\text{base} \cdot \text{altura}}{2}$.'
+  - tipo: ejemplo_resuelto
+    titulo: La distancia a través del lago
+    enunciado: 'Desde un punto $C$ se ve la casa $A$ a 300 m y el muelle $B$ a 400 m, y el ángulo entre las dos visuales es de 70°. ¿Qué distancia hay entre $A$ y $B$?'
+    pasos:
+      - texto: 'Tengo dos lados y el ángulo entre ellos (LAL): teorema del coseno.'
+        formula: 'c^2 = 300^2 + 400^2 - 2 \cdot 300 \cdot 400 \cdot \cos 70°'
+      - formula: 'c^2 \approx 90\,000 + 160\,000 - 240\,000 \cdot 0{,}342 \approx 167\,920'
+      - formula: 'c \approx \sqrt{167\,920} \approx 409{,}8'
+        por_que: 'Si el ángulo fuera recto daría 500 (Pitágoras). Como 70° es menor que 90°, $A$ y $B$ quedan más cerca.'
+    resultado: 'Unos 410 m.'
+ejemplo_vida:
+  titulo: El techo a dos aguas
+  texto: 'Un techo tiene una base de 8 m y las dos aguas forman 30° con la horizontal. El ángulo de arriba es $180° - 30° - 30° = 120°$. Por el teorema del seno, cada agua mide:'
+  calculo: '\frac{x}{\text{sen}\,30°} = \frac{8}{\text{sen}\,120°} \Rightarrow x = \frac{8 \cdot 0{,}5}{0{,}866} \approx 4{,}62\ \text{m}'
+ejemplo_empresa:
+  titulo: Ubicar un celular con antenas
+  texto: 'Con la distancia entre dos antenas y los ángulos desde los que cada una recibe la señal de un teléfono, las empresas calculan dónde está el aparato. Es el método de **triangulación**, y es puro teorema del seno.'
+  calculo: '\frac{d_1}{\text{sen}\,\beta} = \frac{D}{\text{sen}(180° - \alpha - \beta)}'
+errores_comunes:
+  - error: 'Usar el ángulo equivocado en el teorema del coseno.'
+    correccion: 'El ángulo es el que está **entre** los dos lados conocidos, que es el que queda enfrente del lado buscado.'
+  - error: 'Calcular $c^2 = a^2 + b^2 - 2ab\cos C$ y olvidarse de sacar la raíz.'
+    correccion: 'Lo que da la cuenta es $c^2$; el lado es su raíz cuadrada.'
+  - error: 'Hacer $(a^2 + b^2 - 2ab)\cos C$.'
+    correccion: 'El coseno multiplica solo al $2ab$: primero se calcula $2ab\cos C$ y después se resta.'
+  - error: 'Usar el teorema del seno con un lado y un ángulo que no son opuestos.'
+    correccion: 'Cada fracción junta un lado con el ángulo que tiene **enfrente**.'
+resumen:
+  - 'Seno: $\frac{a}{\text{sen}\,A} = \frac{b}{\text{sen}\,B} = \frac{c}{\text{sen}\,C}$. Sirve con ALA, AAL y LLA.'
+  - 'Coseno: $c^2 = a^2 + b^2 - 2ab\cos C$. Sirve con LAL y LLL.'
+  - 'Si $C = 90°$, el teorema del coseno es Pitágoras.'
+  - 'Área: $\frac{1}{2}ab\,\text{sen}\,C$.'
+items_opcion_multiple:
+  - id: tsc-01
+    pregunta: 'De un triángulo se conocen dos lados y el ángulo comprendido entre ellos. ¿Qué conviene usar para el tercer lado?'
+    opciones:
+      - {id: a, texto: 'El teorema del seno', por_que: 'No tenés ningún par lado–ángulo opuesto completo.'}
+      - {id: b, texto: 'El teorema del coseno'}
+      - {id: c, texto: 'Pitágoras', por_que: 'Solo vale si el ángulo es recto.'}
+      - {id: d, texto: 'La tangente', por_que: 'La tangente como cociente necesita un triángulo rectángulo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'LAL: $c^2 = a^2 + b^2 - 2ab\cos C$.'
+  - id: tsc-02
+    pregunta: 'En el teorema del coseno, ¿qué pasa si $C = 90°$?'
+    opciones:
+      - {id: a, texto: 'Queda el teorema de Pitágoras'}
+      - {id: b, texto: 'No se puede usar', por_que: 'Se puede: $\cos 90° = 0$ y el último término desaparece.'}
+      - {id: c, texto: 'Queda $c = a + b$', por_que: 'Queda $c^2 = a^2 + b^2$, que no es lo mismo.'}
+      - {id: d, texto: '$c$ da negativo', por_que: 'Un lado nunca es negativo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\cos 90° = 0$, así que $c^2 = a^2 + b^2$.'
+  - id: tsc-03
+    pregunta: 'En un triángulo, $A = 30°$, $a = 5$ y $B = 90°$. ¿Cuánto mide $b$?'
+    opciones:
+      - {id: a, texto: '10'}
+      - {id: b, texto: '2,5', por_que: 'Está dado vuelta: $b = \frac{a \cdot \text{sen}\,B}{\text{sen}\,A}$.'}
+      - {id: c, texto: '$5\sqrt{3}$', por_que: 'Ese sería el otro cateto, $c$.'}
+      - {id: d, texto: '15', por_que: 'No es proporcional a los ángulos, sino a sus senos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{b}{\text{sen}\,90°} = \frac{5}{\text{sen}\,30°} = \frac{5}{0{,}5} = 10$.'
+  - id: tsc-04
+    pregunta: '¿Cuál es el área de un triángulo con lados 6 y 10 que forman un ángulo de 30°?'
+    opciones:
+      - {id: a, texto: '30', por_que: 'Falta multiplicar por $\text{sen}\,30° = 0{,}5$.'}
+      - {id: b, texto: '15'}
+      - {id: c, texto: '60', por_que: 'Te faltan el $\frac{1}{2}$ y el seno.'}
+      - {id: d, texto: '25,98', por_que: 'Usaste $\cos 30°$ en vez de $\text{sen}\,30°$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{1}{2} \cdot 6 \cdot 10 \cdot 0{,}5 = 15$.'
+  - id: tsc-05
+    pregunta: 'Un triángulo tiene lados 7, 8 y 13. ¿Cómo es el ángulo opuesto al lado 13?'
+    opciones:
+      - {id: a, texto: 'Agudo', por_que: '$13^2 = 169$ es mayor que $7^2 + 8^2 = 113$: el coseno sale negativo.'}
+      - {id: b, texto: 'Recto', por_que: 'Sería recto si $169 = 113$.'}
+      - {id: c, texto: 'Obtuso'}
+      - {id: d, texto: 'No existe ese triángulo', por_que: '$7 + 8 = 15 > 13$: sí existe.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$\cos C = \frac{49 + 64 - 169}{2 \cdot 7 \cdot 8} = -0{,}5$: $C = 120°$.'
+ejercicios:
+  - id: tsc-seno-lado
+    enunciado: 'En un triángulo, $\hat{A} = [[A]]°$, $\hat{B} = [[B]]°$ y el lado $a$ (opuesto a $A$) mide [[a]] cm. ¿Cuánto mide el lado $b$? (Redondeá a dos decimales.)'
+    parametros:
+      A: {valores: [30, 40, 45, 50, 60, 75]}
+      B: {valores: [35, 55, 65, 70, 80, 100]}
+      a: {valores: [5, 8, 10, 12, 15]}
+    condicion: A + B < 170 and A != B
+    respuestas:
+      - {nombre: b, etiqueta: 'b (cm)', expr: a * sin(B * pi / 180) / sin(A * pi / 180)}
+    pistas:
+      - 'Tenés el par completo $a$ y $A$, y el ángulo opuesto a $b$: teorema del seno.'
+    solucion:
+      - formula: '\frac{b}{\text{sen}\,[[B]]°} = \frac{[[a]]}{\text{sen}\,[[A]]°} \Rightarrow b = \frac{[[a]] \cdot [[= sin(B * pi / 180) | 4]]}{[[= sin(A * pi / 180) | 4]]} \approx [[= a * sin(B * pi / 180) / sin(A * pi / 180) | 2]]'
+    paso_clave: 'Cada lado con su ángulo opuesto.'
+  - id: tsc-seno-angulo
+    enunciado: 'En un triángulo, $a = [[a]]$ cm, $b = [[b]]$ cm y $\hat{A} = [[A]]°$. ¿Cuánto mide el ángulo $\hat{B}$, en grados? (Es agudo. Redondeá a dos decimales.)'
+    parametros:
+      a: {valores: [10, 12, 15, 20]}
+      b: {valores: [6, 7, 8, 9]}
+      A: {valores: [40, 50, 60, 70, 80, 100, 110]}
+    respuestas:
+      - {nombre: B, etiqueta: 'B (°)', expr: asin(b * sin(A * pi / 180) / a) * 180 / pi}
+    pistas:
+      - 'Teorema del seno: despejá $\text{sen}\,B$ y usá $\text{sen}^{-1}$.'
+    solucion:
+      - formula: '\text{sen}\,B = \frac{[[b]] \cdot \text{sen}\,[[A]]°}{[[a]]} \approx [[= b * sin(A * pi / 180) / a | 4]] \Rightarrow B \approx [[= asin(b * sin(A * pi / 180) / a) * 180 / pi | 2]]°'
+    paso_clave: 'Despejar el seno y usar la inversa.'
+  - id: tsc-coseno-lado
+    enunciado: 'Dos lados de un triángulo miden [[a]] cm y [[b]] cm, y el ángulo entre ellos es de [[C]]°. ¿Cuánto mide el tercer lado? (Redondeá a dos decimales.)'
+    parametros:
+      a: {valores: [4, 5, 6, 8, 10]}
+      b: {valores: [3, 7, 9, 12]}
+      C: {valores: [35, 50, 60, 75, 100, 120, 135]}
+    respuestas:
+      - {nombre: c, etiqueta: 'c (cm)', expr: sqrt(a * a + b * b - 2 * a * b * cos(C * pi / 180))}
+    pistas:
+      - 'LAL: teorema del coseno. No te olvides de la raíz al final.'
+    solucion:
+      - formula: 'c^2 = [[a]]^2 + [[b]]^2 - 2 \cdot [[a]] \cdot [[b]] \cdot \cos [[C]]° \approx [[= a * a + b * b]] - [[= 2 * a * b]] \cdot ([[= cos(C * pi / 180) | 4]]) \approx [[= a * a + b * b - 2 * a * b * cos(C * pi / 180) | 2]]'
+      - formula: 'c \approx \sqrt{[[= a * a + b * b - 2 * a * b * cos(C * pi / 180) | 2]]} \approx [[= sqrt(a * a + b * b - 2 * a * b * cos(C * pi / 180)) | 2]]'
+    paso_clave: 'Coseno del ángulo comprendido y raíz.'
+  - id: tsc-coseno-angulo
+    enunciado: 'Un triángulo tiene lados $a = [[a]]$, $b = [[b]]$ y $c = [[c]]$. ¿Cuánto mide el ángulo $\hat{C}$ (opuesto a $c$), en grados? (Redondeá a dos decimales.)'
+    parametros:
+      a: {valores: [5, 6, 7, 8]}
+      b: {valores: [6, 9, 10, 11]}
+      c: {valores: [4, 7, 9, 12, 14]}
+    condicion: c < a + b and a < b + c and b < a + c
+    respuestas:
+      - {nombre: C, etiqueta: 'C (°)', expr: acos((a * a + b * b - c * c) / (2 * a * b)) * 180 / pi}
+    pistas:
+      - 'Teorema del coseno al revés: despejá $\cos C$.'
+      - '$\cos C = \frac{a^2 + b^2 - c^2}{2ab}$.'
+    solucion:
+      - formula: '\cos C = \frac{[[= a * a]] + [[= b * b]] - [[= c * c]]}{2 \cdot [[a]] \cdot [[b]]} = \frac{[[= a * a + b * b - c * c]]}{[[= 2 * a * b]]} \approx [[= (a * a + b * b - c * c) / (2 * a * b) | 4]]'
+      - formula: 'C = \cos^{-1}([[= (a * a + b * b - c * c) / (2 * a * b) | 4]]) \approx [[= acos((a * a + b * b - c * c) / (2 * a * b)) * 180 / pi | 2]]°'
+      - texto: '[[= "El coseno es negativo: el ángulo es obtuso." if a * a + b * b < c * c else "El coseno es positivo: el ángulo es agudo."]]'
+    paso_clave: 'Despejar $\cos C$ con los tres lados.'
+  - id: tsc-area
+    enunciado: 'Un terreno triangular tiene dos lados de [[a]] m y [[b]] m que forman un ángulo de [[C]]°. ¿Cuál es su área en m²? (Redondeá a dos decimales.)'
+    parametros:
+      a: {valores: [20, 25, 30, 40, 50]}
+      b: {valores: [15, 18, 24, 35]}
+      C: {valores: [40, 55, 70, 100, 125]}
+    respuestas:
+      - {nombre: s, etiqueta: 'Área (m²)', expr: a * b * sin(C * pi / 180) / 2}
+    pistas:
+      - 'Área $= \frac{1}{2}ab\,\text{sen}\,C$.'
+    solucion:
+      - formula: 'S = \frac{1}{2} \cdot [[a]] \cdot [[b]] \cdot \text{sen}\,[[C]]° \approx [[= a * b / 2]] \cdot [[= sin(C * pi / 180) | 4]] \approx [[= a * b * sin(C * pi / 180) / 2 | 2]]'
+    paso_clave: 'Medio producto de dos lados por el seno del ángulo entre ellos.'
+  - id: tsc-cual
+    enunciado: 'De un triángulo se conocen [[= "dos ángulos y un lado" if q == 0 else ("los tres lados" if q == 1 else ("dos lados y el ángulo comprendido entre ellos" if q == 2 else "dos lados y el ángulo opuesto a uno de ellos"))]]. ¿Qué teorema conviene usar primero?'
+    parametros:
+      q: {valores: [0, 1, 2, 3]}
+    respuestas:
+      - {nombre: t, etiqueta: 'Teorema', expr: "'seno' if q == 0 or q == 3 else 'coseno'", formato: opcion, opciones: ['seno', 'coseno']}
+    pistas:
+      - '¿Tenés un par completo lado–ángulo opuesto? Entonces, seno. Si no, coseno.'
+    solucion:
+      - texto: '[[= "Hay un par lado–ángulo opuesto completo (o se completa con la suma 180°): teorema del seno." if q == 0 or q == 3 else "No hay ningún par lado–ángulo opuesto completo: teorema del coseno."]]'
+    paso_clave: 'Par completo → seno; si no → coseno.'
+ejercicios_papel:
+  - id: tsc-papel-plaza
+    enunciado: |
+      Elegí una plaza, un patio o una cancha y tres puntos que formen un triángulo (por ejemplo, dos árboles y un banco).
+
+      1. Medí con pasos dos lados y, con un transportador grande o tu goniómetro, el ángulo entre ellos.
+      2. Calculá el tercer lado con el teorema del coseno.
+      3. Medí el tercer lado con pasos y compará. ¿Cuánto error hubo?
+      4. Calculá el área del triángulo.
+
+      Para practicar con números: si los lados miden [[a]] m y [[b]] m y el ángulo entre ellos es [[C]]°, ¿cuánto mide el tercer lado? (Redondeá a dos decimales.)
+    parametros:
+      a: {valores: [12, 15, 20, 25]}
+      b: {valores: [10, 18, 22]}
+      C: {valores: [45, 60, 80, 110]}
+    respuestas:
+      - {nombre: c, etiqueta: 'Tercer lado (m)', expr: sqrt(a * a + b * b - 2 * a * b * cos(C * pi / 180))}
+    pistas:
+      - '$c^2 = a^2 + b^2 - 2ab\cos C$.'
+    solucion:
+      - formula: 'c = \sqrt{[[a]]^2 + [[b]]^2 - 2 \cdot [[a]] \cdot [[b]] \cos [[C]]°} \approx [[= sqrt(a * a + b * b - 2 * a * b * cos(C * pi / 180)) | 2]]'
+    paso_clave: 'LAL con el teorema del coseno.'

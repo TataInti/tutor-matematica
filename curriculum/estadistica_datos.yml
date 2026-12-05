@@ -1,0 +1,247 @@
+id: estadistica_datos
+titulo: Datos, tablas de frecuencias y gráficos
+objetivos:
+  - Distinguir población, muestra y variable, y los tipos de variables.
+  - Armar una tabla de frecuencias absolutas, relativas, porcentuales y acumuladas.
+  - Leer y construir gráficos de barras, circulares e histogramas.
+  - Elegir el gráfico adecuado y detectar gráficos engañosos.
+intuicion: |
+  Imaginá que querés saber cuál es el deporte favorito de tu escuela. No hace falta preguntarle a los 600 alumnos: podés preguntarle a 50 elegidos al azar. Los 600 son la **población**; los 50, la **muestra**; y lo que preguntás (el deporte favorito) es la **variable**.
+
+  Con 50 respuestas sueltas no se entiende nada. Hay que **contar**: cuántos eligieron fútbol, cuántos vóley... Eso es una tabla de frecuencias. Y después, un gráfico, para que se entienda de un vistazo.
+
+  La estadística es eso: pasar de un montón de datos desordenados a algo que se pueda mirar y entender (y no dejarse engañar por gráficos tramposos).
+bloques:
+  - tipo: tabla
+    titulo: Tipos de variables
+    columnas: ['Tipo', 'Qué toma', 'Ejemplos', 'Gráfico típico']
+    filas:
+      - ['Cualitativa', 'cualidades (palabras)', 'deporte favorito, color de ojos, barrio', 'barras o circular']
+      - ['Cuantitativa discreta', 'números que se cuentan (sin decimales)', 'cantidad de hermanos, goles en un partido', 'barras']
+      - ['Cuantitativa continua', 'números que se miden (puede haber decimales)', 'altura, peso, tiempo en llegar a la escuela', 'histograma (por intervalos)']
+  - tipo: formula
+    titulo: Las frecuencias
+    latex: '\ca{f_i} \qquad \cb{fr_i} = \frac{\ca{f_i}}{\cc{n}} \qquad \% = \cb{fr_i} \cdot 100'
+    lectura: «frecuencia absoluta; frecuencia relativa igual a la absoluta dividido el total; porcentaje».
+    partes:
+      - {simbolo: '\ca{f_i}', color: a, significado: '**Frecuencia absoluta**: cuántas veces aparece cada valor (contar).'}
+      - {simbolo: '\cc{n}', color: c, significado: 'El total de datos. La suma de todas las $f_i$ da $n$.'}
+      - {simbolo: '\cb{fr_i}', color: b, significado: '**Frecuencia relativa**: qué parte del total es (un número entre 0 y 1). Todas suman 1.'}
+      - {simbolo: '\%', color: d, significado: '**Porcentaje**: la relativa por 100. Todos suman 100 %.'}
+    cuando: 'la **frecuencia acumulada** suma las frecuencias hasta ese valor: «cuántos tienen 2 hermanos **o menos**».'
+  - tipo: tabla
+    titulo: Ejemplo de tabla de frecuencias
+    texto: 'Se preguntó a 40 chicos cuántos hermanos tienen.'
+    columnas: ['Hermanos', '$f_i$', '$fr_i$', '%', 'Acumulada']
+    filas:
+      - ['0', '6', '0,15', '15 %', '6']
+      - ['1', '14', '0,35', '35 %', '20']
+      - ['2', '12', '0,30', '30 %', '32']
+      - ['3', '6', '0,15', '15 %', '38']
+      - ['4 o más', '2', '0,05', '5 %', '40']
+      - ['Total', '40', '1', '100 %', '']
+    nota: 'Leé la acumulada: 32 de los 40 chicos tienen 2 hermanos o menos.'
+  - tipo: estadistica
+    titulo: Barras o torta (circular)
+    modo: barras
+    categorias: ['Fútbol', 'Vóley', 'Básquet', 'Hockey', 'Natación']
+    frecuencias: [fu, '9', '6', ho, '4']
+    porcentajes: true
+    parametros:
+      - {nombre: fu, etiqueta: 'votos a fútbol', min: 0, max: 30, paso: 1, valor: 15}
+      - {nombre: ho, etiqueta: 'votos a hockey', min: 0, max: 20, paso: 1, valor: 6}
+    formula: 'n = [[total]] \qquad \text{Fútbol: } \frac{[[f0]]}{[[total]]} \approx [[= round(porc0, 1)]] \% \qquad \text{Hockey: } \frac{[[f3]]}{[[total]]} \approx [[= round(porc3, 1)]] \%'
+    explicacion: 'En el gráfico circular, cada porción ocupa el mismo porcentaje del círculo: un 25 % es un cuarto de la torta (90°).'
+    consigna: 'Cambiá los votos y mirá cómo cambian los porcentajes de **todos**, aunque los otros votos no cambien: el total cambió. Probá el botón para pasar a gráfico circular.'
+  - tipo: estadistica
+    titulo: Histograma (para variables continuas)
+    texto: 'Tiempos (en minutos) que tardan 30 chicos en llegar a la escuela. Como es una variable continua, se agrupan en intervalos.'
+    modo: histograma
+    datos: [4, 6, 7, 8, 8, 9, 10, 11, 12, 12, 13, 13, 14, 15, 15, 15, 16, 17, 18, 18, 19, 20, 22, 23, 25, 26, 28, 31, 35, 42]
+    x: [0, 45]
+    ancho: w
+    desde: '0'
+    unidad: min
+    parametros:
+      - {nombre: w, etiqueta: 'ancho del intervalo', min: 2, max: 15, paso: 1, valor: 5}
+    formula: '\text{intervalos de } [[ancho]] \text{ min} \qquad [[clases]] \text{ barras} \qquad n = [[n]]'
+    explicacion: 'Cada barra cuenta los datos de un intervalo (por ejemplo, de 10 a 15 minutos). Las barras van pegadas porque los intervalos no tienen huecos entre sí.'
+    consigna: 'Probá intervalos muy chicos (2) y muy grandes (15). Con muy chicos no se ve la forma; con muy grandes se pierde el detalle.'
+  - tipo: ejemplo_resuelto
+    titulo: Un gráfico engañoso
+    enunciado: 'Un diario muestra las ventas de dos marcas con barras de 980 y 1020 unidades, pero el eje vertical empieza en 950. La barra de la segunda marca parece el doble de alta. ¿Es cierto que vende el doble?'
+    pasos:
+      - texto: Miro dónde empieza el eje.
+        formula: '980 - 950 = 30 \qquad 1020 - 950 = 70'
+        por_que: 'Las barras dibujadas miden 30 y 70: por eso una parece más del doble.'
+      - texto: Comparo los valores reales.
+        formula: '\frac{1020}{980} \approx 1{,}04'
+      - texto: 'Vende solo un 4 % más. Las barras deberían empezar en 0.'
+    resultado: 'No: la diferencia real es de un 4 %.'
+ejemplo_vida:
+  titulo: Las encuestas antes de una elección
+  texto: 'Una encuesta pregunta a 1200 personas (muestra) para estimar qué votarían millones (población). Si 420 eligen al candidato A:'
+  calculo: '\frac{420}{1200} = 0{,}35 = 35 \%'
+ejemplo_empresa:
+  titulo: El talle que más se vende
+  texto: 'Una tienda de ropa anota los talles vendidos en un mes. La tabla de frecuencias le dice cuántas remeras de cada talle comprar. Si de 250 remeras vendidas 85 fueron talle M:'
+  calculo: '\frac{85}{250} = 34 \% \text{ del próximo pedido en talle M}'
+errores_comunes:
+  - error: 'Que los porcentajes no sumen 100 % y no revisarlo.'
+    correccion: 'Siempre sumá la columna: frecuencias relativas dan 1 y porcentajes dan 100 % (o casi, por redondeo).'
+  - error: 'Usar un histograma para una variable cualitativa.'
+    correccion: 'Para categorías (deportes, colores) van barras separadas o torta. El histograma es para intervalos de números.'
+  - error: 'Sacar conclusiones de una muestra que no representa a la población (preguntar solo en el club de fútbol cuál es el deporte favorito).'
+    correccion: 'La muestra tiene que elegirse al azar entre toda la población.'
+resumen:
+  - 'Población: todos; muestra: los que se estudian; variable: lo que se mide.'
+  - 'Cualitativa (palabras) o cuantitativa (números): discreta (se cuenta) o continua (se mide).'
+  - '$fr = \frac{f}{n}$; porcentaje $= fr \cdot 100$; la acumulada suma hasta ese valor.'
+  - 'Barras y torta para categorías; histograma para continuas. Ojo con los ejes que no empiezan en 0.'
+items_opcion_multiple:
+  - id: ed-01
+    pregunta: '¿Qué tipo de variable es «la altura de los alumnos»?'
+    opciones:
+      - {id: a, texto: 'Cualitativa', por_que: 'La altura es un número, no una cualidad.'}
+      - {id: b, texto: 'Cuantitativa discreta', por_que: 'La altura se mide y puede tener decimales: 1,53 m.'}
+      - {id: c, texto: 'Cuantitativa continua'}
+      - {id: d, texto: 'No es una variable', por_que: 'Es algo que cambia de alumno a alumno: es una variable.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Se mide y puede tomar cualquier valor en un intervalo.'
+  - id: ed-02
+    pregunta: 'En una encuesta a 80 personas, 24 eligieron la opción A. ¿Qué porcentaje es?'
+    opciones:
+      - {id: a, texto: '24 %', por_que: 'Eso sería si hubiera 100 personas.'}
+      - {id: b, texto: '30 %'}
+      - {id: c, texto: '0,3 %', por_que: '0,3 es la frecuencia relativa; falta multiplicar por 100.'}
+      - {id: d, texto: '56 %', por_que: 'Eso es lo que no eligió A ($80 - 24 = 56$ personas, que son el 70 %).'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{24}{80} = 0{,}3 = 30 \%$.'
+  - id: ed-03
+    pregunta: 'En un gráfico circular, una categoría tiene el 25 %. ¿Qué ángulo ocupa su porción?'
+    opciones:
+      - {id: a, texto: '25°', por_que: 'El círculo tiene 360°, no 100.'}
+      - {id: b, texto: '90°'}
+      - {id: c, texto: '45°', por_que: 'Eso es un octavo (12,5 %).'}
+      - {id: d, texto: '180°', por_que: 'Eso es la mitad.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$0{,}25 \cdot 360° = 90°$.'
+  - id: ed-04
+    pregunta: 'Se quiere saber cuántas horas por día usan el celular los chicos de una ciudad, y se pregunta a 300 chicos elegidos al azar. ¿Qué es la muestra?'
+    opciones:
+      - {id: a, texto: 'Los 300 chicos encuestados'}
+      - {id: b, texto: 'Todos los chicos de la ciudad', por_que: 'Esa es la población.'}
+      - {id: c, texto: 'Las horas de uso del celular', por_que: 'Esa es la variable.'}
+      - {id: d, texto: 'El promedio de horas', por_que: 'Eso es un resultado que se calcula.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La muestra es la parte de la población que se estudia.'
+  - id: ed-05
+    pregunta: 'En una tabla, las frecuencias acumuladas son 5, 12, 20, 25. ¿Cuál es la frecuencia absoluta del tercer valor?'
+    opciones:
+      - {id: a, texto: '20', por_que: 'Esa es la acumulada: incluye a los valores anteriores.'}
+      - {id: b, texto: '8'}
+      - {id: c, texto: '12', por_que: 'Esa es la acumulada del segundo.'}
+      - {id: d, texto: '25', por_que: 'Ese es el total.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$20 - 12 = 8$.'
+ejercicios:
+  - id: ed-porcentaje
+    enunciado: 'En una encuesta a [[n]] personas, [[f]] eligieron la opción «sí». ¿Cuál es la frecuencia relativa y qué porcentaje es?'
+    parametros:
+      n: {valores: [20, 25, 40, 50, 80, 200, 250]}
+      p: {valores: [10, 15, 20, 30, 35, 40, 45, 60, 64, 75]}
+    derivados:
+      f: n * p / 100
+    condicion: f == floor(f)
+    respuestas:
+      - {nombre: fr, etiqueta: Frecuencia relativa, expr: p / 100}
+      - {nombre: pc, etiqueta: 'Porcentaje', expr: p}
+    pistas:
+      - 'Relativa: la parte dividido el total.'
+    solucion:
+      - texto: Relativa.
+        formula: '\frac{[[f]]}{[[n]]} = [[= p / 100]]'
+      - texto: Porcentaje.
+        formula: '[[= p / 100]] \cdot 100 = [[p]] \%'
+    paso_clave: 'Dividir por el total.'
+  - id: ed-faltante
+    enunciado: 'En una tabla de frecuencias sobre [[n]] datos, las frecuencias absolutas son [[a]], [[b]], [[c]] y una que falta. ¿Cuánto vale la que falta, y cuál es su porcentaje?'
+    parametros:
+      n: {valores: [20, 25, 40, 50]}
+      a: {min: 2, max: 12}
+      b: {min: 2, max: 12}
+      c: {min: 1, max: 10}
+    condicion: n - a - b - c >= 1 and (n - a - b - c) * 100 / n == floor((n - a - b - c) * 100 / n)
+    respuestas:
+      - {nombre: f, etiqueta: Frecuencia que falta, expr: n - a - b - c, formato: entero}
+      - {nombre: pc, etiqueta: Porcentaje, expr: (n - a - b - c) * 100 / n}
+    pistas:
+      - 'Todas las frecuencias absolutas suman el total.'
+    solucion:
+      - texto: Resto del total.
+        formula: '[[n]] - [[a]] - [[b]] - [[c]] = [[= n - a - b - c]]'
+      - texto: Porcentaje.
+        formula: '\frac{[[= n - a - b - c]]}{[[n]]} \cdot 100 = [[= (n - a - b - c) * 100 / n]] \%'
+    paso_clave: 'La suma de las $f_i$ es $n$.'
+  - id: ed-circular
+    enunciado: 'En un gráfico circular, una categoría representa el [[p]] % del total. ¿Cuántos grados ocupa su porción?'
+    parametros:
+      p: {valores: [5, 10, 12.5, 15, 20, 25, 30, 35, 40, 45, 60, 75]}
+    respuestas:
+      - {nombre: g, etiqueta: Grados, expr: p * 360 / 100}
+    pistas:
+      - 'El círculo completo (100 %) son 360°.'
+    solucion:
+      - texto: Proporción del círculo.
+        formula: '\frac{[[p]]}{100} \cdot 360° = [[= p * 360 / 100]]°'
+    paso_clave: '100 % ↔ 360°.'
+  - id: ed-acumulada
+    enunciado: 'Se preguntó a [[n]] chicos cuántas mascotas tienen: [[f0]] tienen 0, [[f1]] tienen 1, [[f2]] tienen 2 y el resto tiene 3 o más. ¿Cuántos tienen 2 mascotas o menos? ¿Qué porcentaje es?'
+    parametros:
+      n: {valores: [20, 40, 50]}
+      f0: {min: 2, max: 10}
+      f1: {min: 4, max: 15}
+      f2: {min: 2, max: 10}
+    condicion: n - f0 - f1 - f2 >= 1 and (f0 + f1 + f2) * 100 / n == floor((f0 + f1 + f2) * 100 / n)
+    respuestas:
+      - {nombre: ac, etiqueta: Dos o menos, expr: f0 + f1 + f2, formato: entero}
+      - {nombre: pc, etiqueta: Porcentaje, expr: (f0 + f1 + f2) * 100 / n}
+    pistas:
+      - '«2 o menos» incluye a los de 0, 1 y 2: es la frecuencia acumulada.'
+    solucion:
+      - texto: Acumulada hasta 2.
+        formula: '[[f0]] + [[f1]] + [[f2]] = [[= f0 + f1 + f2]]'
+      - texto: Porcentaje.
+        formula: '\frac{[[= f0 + f1 + f2]]}{[[n]]} \cdot 100 = [[= (f0 + f1 + f2) * 100 / n]] \%'
+    paso_clave: 'Acumulada: sumar hasta el valor.'
+  - id: ed-tipo
+    enunciado: '¿Qué tipo de variable es «[[= "la cantidad de goles en un partido" if c == 0 else ("el color favorito" if c == 1 else ("el peso de un recién nacido" if c == 2 else ("la cantidad de hermanos" if c == 3 else ("el tiempo de una carrera" if c == 4 else "el medio de transporte para ir a la escuela"))))]]»?'
+    parametros:
+      c: {valores: [0, 1, 2, 3, 4, 5]}
+    respuestas:
+      - {nombre: r, etiqueta: Tipo, expr: "'cuantitativa discreta' if c == 0 or c == 3 else ('cualitativa' if c == 1 or c == 5 else 'cuantitativa continua')", formato: opcion, opciones: ['cualitativa', 'cuantitativa discreta', 'cuantitativa continua']}
+    pistas:
+      - '¿Es una palabra o un número? Si es un número, ¿se cuenta o se mide?'
+    solucion:
+      - texto: '[[= "Es un número que se cuenta (no hay medio gol): discreta." if c == 0 or c == 3 else ("Toma palabras, no números: cualitativa." if c == 1 or c == 5 else "Es un número que se mide y puede tener decimales: continua.")]]'
+    paso_clave: 'Contar → discreta; medir → continua.'
+ejercicios_papel:
+  - id: ed-papel-encuesta
+    enunciado: |
+      Hacé una encuesta a 20 personas (familia, amigos, compañeros) sobre su comida favorita entre 4 o 5 opciones.
+
+      1. Anotá las respuestas y armá la tabla con $f_i$, $fr_i$, % y ángulo para el gráfico circular.
+      2. Dibujá un gráfico de barras y uno circular (con transportador).
+      3. Escribí dos conclusiones.
+
+      Para practicar: si [[f]] de las 20 personas eligieron pizza, ¿cuántos grados ocupa la pizza en el gráfico circular?
+    parametros:
+      f: {valores: [3, 4, 5, 6, 7, 8, 9]}
+    respuestas:
+      - {nombre: g, etiqueta: Grados, expr: f * 360 / 20}
+    pistas:
+      - 'Cada persona es $\frac{360°}{20} = 18°$.'
+    solucion:
+      - texto: Ángulo.
+        formula: '\frac{[[f]]}{20} \cdot 360° = [[f]] \cdot 18° = [[= f * 18]]°'
+    paso_clave: 'Proporción del total por 360°.'

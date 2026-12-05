@@ -1,0 +1,252 @@
+id: funciones_polinomicas
+titulo: Funciones polinómicas
+objetivos:
+  - Saber qué hace el gráfico en los extremos según el grado y el signo del coeficiente principal.
+  - Leer en la forma factorizada las raíces, su multiplicidad y la ordenada al origen.
+  - Armar la tabla de signos y encontrar dónde la función es positiva o negativa.
+  - Hacer un bosquejo del gráfico sin calcular cien puntos.
+intuicion: |
+  Ya conocés la recta (grado 1) y la parábola (grado 2). Las funciones polinómicas de grado 3, 4, 5… son sus primas: curvas **suaves**, sin saltos ni agujeros, que suben y bajan algunas veces.
+
+  Para dibujarlas no hace falta una tabla enorme. Alcanza con cuatro datos:
+
+  1. **Para dónde se van** en los extremos (lo decide el término de mayor grado).
+  2. **Dónde cortan el eje $x$** (las raíces).
+  3. **Si cruzan o rebotan** en cada raíz (la multiplicidad).
+  4. **Dónde cortan el eje $y$** (la ordenada al origen, $f(0)$).
+bloques:
+  - tipo: grafico
+    titulo: 'Los extremos: grado par o impar'
+    x: [-3, 3]
+    y: [-8, 8]
+    funciones:
+      - {expr: 'a*x^n', etiqueta: 'f(x) = a x^n'}
+    parametros:
+      - {nombre: n, etiqueta: 'n (grado)', min: 1, max: 6, paso: 1, valor: 3}
+      - {nombre: a, etiqueta: 'a (coeficiente principal)', min: -2, max: 2, paso: 0.5, valor: 1}
+    formula: 'f(x) = [[= a | coef]]x^{[[n]]}'
+    consigna: 'Con grado **par**, los dos extremos van para el mismo lado (como la parábola). Con grado **impar**, van para lados opuestos (como la recta). El signo de $a$ los da vuelta.'
+  - tipo: tabla
+    titulo: Qué pasa en los extremos
+    columnas: ['', '$a > 0$', '$a < 0$']
+    filas:
+      - ['Grado par', 'sube a la izquierda y a la derecha ↖ ↗', 'baja a la izquierda y a la derecha ↙ ↘']
+      - ['Grado impar', 'baja a la izquierda y sube a la derecha ↙ ↗', 'sube a la izquierda y baja a la derecha ↖ ↘']
+    nota: 'Lejos del origen manda el término de mayor grado: en $x^3 - 100x$, para $x = 1000$ el $x^3$ vale mil millones y el $100x$ apenas cien mil.'
+  - tipo: grafico
+    titulo: 'Raíces que cruzan y raíces que rebotan'
+    x: [-4, 4]
+    y: [-10, 10]
+    funciones:
+      - {expr: '(x - r)^m*(x - s)', etiqueta: 'f(x)'}
+    parametros:
+      - {nombre: r, etiqueta: 'r', min: -3, max: 3, paso: 0.5, valor: -1}
+      - {nombre: m, etiqueta: 'm (multiplicidad de r)', min: 1, max: 4, paso: 1, valor: 2}
+      - {nombre: s, etiqueta: 's', min: -3, max: 3, paso: 0.5, valor: 2}
+    puntos:
+      - {x: r, y: '0', etiqueta: 'r'}
+      - {x: s, y: '0', etiqueta: 's'}
+      - {x: '0', y: '(0 - r)^m*(0 - s)', etiqueta: 'f(0)'}
+    formula: 'f(x) = (x [[= -r | signo]])^{[[m]]}\,(x [[= -s | signo]]) \qquad f(0) = [[= (0 - r)^m*(0 - s)]]'
+    consigna: 'Cambiá la multiplicidad $m$. Con $m$ **impar**, el gráfico **cruza** el eje en $r$ (cambia de signo). Con $m$ **par**, **rebota** (no cambia de signo). Cuanto más grande es $m$, más «aplastado» pasa por la raíz.'
+  - tipo: ejemplo_resuelto
+    titulo: 'Análisis completo de $f(x) = (x + 2)(x - 1)(x - 3)$'
+    enunciado: 'Encontrá raíces, ordenada al origen, signos y comportamiento en los extremos, y hacé un bosquejo.'
+    pasos:
+      - texto: 'Raíces: cada factor se anula en un punto. Las tres tienen multiplicidad 1: el gráfico cruza en las tres.'
+        formula: 'x_1 = -2 \qquad x_2 = 1 \qquad x_3 = 3'
+      - texto: 'Ordenada al origen: reemplazo $x = 0$.'
+        formula: 'f(0) = 2 \cdot (-1) \cdot (-3) = 6'
+      - texto: 'Extremos: al multiplicar los tres $x$ queda $x^3$. Grado impar y $a = 1 > 0$: baja a la izquierda y sube a la derecha.'
+      - texto: 'Signos: las raíces parten la recta en cuatro intervalos. Pruebo un número en cada uno.'
+        formula: '\begin{array}{c|cccc} x & (-\infty;\,-2) & (-2;\,1) & (1;\,3) & (3;\,+\infty) \\ \hline \text{prueba} & f(-3) = -24 & f(0) = 6 & f(2) = -4 & f(4) = 18 \\ \text{signo} & - & + & - & + \end{array}'
+        por_que: 'Entre dos raíces seguidas la función no puede cambiar de signo: para hacerlo tendría que pasar por 0, y ahí habría otra raíz.'
+    resultado: 'Positiva en $(-2;\ 1) \cup (3;\ +\infty)$; negativa en $(-\infty;\ -2) \cup (1;\ 3)$. Sube, cruza en $-2$, pasa por $(0;\ 6)$, baja y cruza en 1, vuelve a subir y cruza en 3.'
+  - tipo: grafico
+    titulo: 'Comprobalo: el gráfico del ejemplo'
+    x: [-4, 5]
+    y: [-30, 30]
+    funciones:
+      - {expr: '(x + 2)*(x - 1)*(x - 3)', etiqueta: 'f(x) = (x + 2)(x - 1)(x - 3)'}
+    parametros:
+      - {nombre: c, etiqueta: 'x', min: -3.5, max: 4.5, paso: 0.25, valor: 2}
+    puntos:
+      - {x: c, y: '(c + 2)*(c - 1)*(c - 3)', etiqueta: 'P'}
+    formula: 'f([[c]]) = [[= (c + 2)*(c - 1)*(c - 3)]]'
+    consigna: 'Recorré la curva con el deslizador y confirmá la tabla de signos.'
+ejemplo_vida:
+  titulo: La montaña rusa
+  texto: 'Los diseñadores de montañas rusas unen tramos con funciones polinómicas porque no tienen saltos ni esquinas: un carrito que va por una curva así no recibe golpes bruscos. Un tramo podría ser:'
+  calculo: 'h(x) = 0{,}01\,x^3 - 0{,}3\,x^2 + 2x + 20'
+ejemplo_empresa:
+  titulo: Ganancia según el precio
+  texto: 'Una empresa estima su ganancia (en millones) según cuántos miles de unidades produce. El polinomio dice que con muy poco o con demasiado se pierde plata, y la tabla de signos muestra el tramo rentable: $G > 0$ cuando $x$ está entre 2 y 10.'
+  calculo: 'G(x) = -(x - 2)(x - 10) \cdot 0{,}5'
+errores_comunes:
+  - error: 'Creer que en todas las raíces el gráfico cruza el eje.'
+    correccion: 'Si el factor está elevado a una potencia par, como $(x - 1)^2$, el gráfico toca el eje y rebota.'
+  - error: 'Calcular la ordenada al origen sumando las raíces.'
+    correccion: 'La ordenada es $f(0)$: reemplazá $x = 0$ en la fórmula (y no te olvides del coeficiente principal).'
+  - error: 'Decidir los extremos mirando el término independiente.'
+    correccion: 'Lejos del origen solo importa el término de mayor grado: su exponente y su signo.'
+resumen:
+  - 'Grado par: extremos para el mismo lado. Grado impar: para lados opuestos. El signo de $a$ dice para cuál.'
+  - 'En la forma factorizada se leen las raíces; la ordenada al origen es $f(0)$.'
+  - 'Multiplicidad impar: cruza. Multiplicidad par: rebota.'
+  - 'Entre dos raíces seguidas el signo no cambia: alcanza con un punto de prueba por intervalo.'
+items_opcion_multiple:
+  - id: fpo-01
+    pregunta: '¿Qué hace $f(x) = -2x^4 + x$ en los extremos?'
+    opciones:
+      - {id: a, texto: 'Sube a la izquierda y a la derecha', por_que: 'El coeficiente principal es negativo: va para abajo.'}
+      - {id: b, texto: 'Baja a la izquierda y a la derecha'}
+      - {id: c, texto: 'Baja a la izquierda y sube a la derecha', por_que: 'Eso es de grado impar con $a > 0$; acá el grado es 4.'}
+      - {id: d, texto: 'Depende del término $x$', por_que: 'Lejos del origen manda $-2x^4$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Grado par y $a < 0$: los dos extremos van para abajo.'
+  - id: fpo-02
+    pregunta: 'En $f(x) = (x - 2)^2(x + 1)$, ¿qué pasa en $x = 2$?'
+    opciones:
+      - {id: a, texto: 'El gráfico cruza el eje', por_que: 'La multiplicidad es 2 (par): no cambia de signo.'}
+      - {id: b, texto: 'El gráfico toca el eje y rebota'}
+      - {id: c, texto: 'No es raíz', por_que: '$f(2) = 0 \cdot 3 = 0$: sí es raíz.'}
+      - {id: d, texto: 'Hay un salto', por_que: 'Las funciones polinómicas nunca saltan.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Raíz doble: el factor $(x - 2)^2$ nunca es negativo, así que la función no cambia de signo ahí.'
+  - id: fpo-03
+    pregunta: '¿Cuál es la ordenada al origen de $f(x) = 3(x - 1)(x + 2)(x - 4)$?'
+    opciones:
+      - {id: a, texto: '8', por_que: 'Te faltó multiplicar por el 3.'}
+      - {id: b, texto: '24'}
+      - {id: c, texto: '-24', por_que: 'Revisá los signos: $(-1)(2)(-4) = 8$, que es positivo.'}
+      - {id: d, texto: '-3', por_que: 'Eso es la suma de las raíces con el signo cambiado, no $f(0)$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$f(0) = 3 \cdot (-1) \cdot 2 \cdot (-4) = 24$.'
+  - id: fpo-04
+    pregunta: 'Un polinomio tiene raíces simples en $-1$ y $4$ y nada más, y $f(0) = 5$. ¿Qué signo tiene $f(2)$?'
+    opciones:
+      - {id: a, texto: 'Positivo'}
+      - {id: b, texto: 'Negativo', por_que: 'El 0 y el 2 están en el mismo intervalo $(-1;\ 4)$, sin raíces en el medio.'}
+      - {id: c, texto: 'Cero', por_que: 'El 2 no es raíz.'}
+      - {id: d, texto: 'No se puede saber', por_que: 'Sí se puede: entre dos raíces seguidas el signo no cambia.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'En $(-1;\ 4)$ el signo es el mismo que en $x = 0$, que es positivo.'
+  - id: fpo-05
+    pregunta: '¿Cuál puede ser la fórmula de un polinomio de grado 3 que rebota en $x = 0$ y cruza en $x = 5$?'
+    opciones:
+      - {id: a, texto: '$x(x - 5)^2$', por_que: 'Así rebotaría en 5 y cruzaría en 0.'}
+      - {id: b, texto: '$x^2(x - 5)$'}
+      - {id: c, texto: '$x^2(x + 5)$', por_que: 'Ese cruza en $-5$, no en 5.'}
+      - {id: d, texto: '$x(x - 5)$', por_que: 'Es de grado 2 y cruza en los dos.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Factor $x^2$ (par: rebota en 0) y $(x - 5)$ (impar: cruza en 5); grado $2 + 1 = 3$.'
+ejercicios:
+  - id: fpo-ordenada
+    enunciado: '¿Cuál es la ordenada al origen de $f(x) = [[= a | coef]](x [[= -r | signo]])(x [[= -s | signo]])(x [[= -t | signo]])$?'
+    parametros:
+      a: {valores: [-3, -2, -1, 2, 3]}
+      r: {valores: [-3, -2, -1]}
+      s: {valores: [1, 2]}
+      t: {valores: [3, 4, 5]}
+    respuestas:
+      - {nombre: v, etiqueta: 'f(0)', expr: -a * r * s * t, formato: entero}
+    pistas:
+      - 'La ordenada al origen es $f(0)$: reemplazá cada $x$ por 0.'
+    solucion:
+      - texto: Reemplazo $x = 0$.
+        formula: 'f(0) = [[a]] \cdot ([[= -r]]) \cdot ([[= -s]]) \cdot ([[= -t]]) = [[= -a * r * s * t]]'
+    paso_clave: 'Ordenada al origen = $f(0)$.'
+  - id: fpo-extremos
+    enunciado: '¿Para dónde va el gráfico de $f(x) = [[= a | coef]]x^{[[n]]} [[= b | scoef]]x^2 [[c | signo]]$ en cada extremo?'
+    parametros:
+      a: {valores: [-3, -2, -1, 1, 2, 4]}
+      n: {valores: [3, 4, 5, 6]}
+      b: {valores: [-5, -3, 2, 7]}
+      c: {min: -9, max: 9}
+    respuestas:
+      - {nombre: izq, etiqueta: 'A la izquierda (x muy negativo)', expr: "'sube' if (a > 0) == (n % 2 == 0) else 'baja'", formato: opcion, opciones: ['sube', 'baja']}
+      - {nombre: der, etiqueta: 'A la derecha (x muy positivo)', expr: "'sube' if a > 0 else 'baja'", formato: opcion, opciones: ['sube', 'baja']}
+    pistas:
+      - 'Solo mirá $[[= a | coef]]x^{[[n]]}$: ¿el grado es par o impar? ¿$a$ es positivo o negativo?'
+    solucion:
+      - texto: 'Grado [[n]] ([[= "par" if n % 2 == 0 else "impar"]]) y coeficiente principal [[a]] ([[= "positivo" if a > 0 else "negativo"]]).'
+      - texto: 'A la derecha $x^{[[n]]}$ es enorme y positivo: el signo lo pone $a$. A la izquierda, $x^{[[n]]}$ es [[= "positivo (exponente par)" if n % 2 == 0 else "negativo (exponente impar)"]].'
+    paso_clave: 'Paridad del grado y signo de $a$.'
+  - id: fpo-signo
+    enunciado: 'Para $f(x) = [[= a | coef]](x [[= -r | signo]])(x [[= -s | signo]])(x [[= -t | signo]])$, ¿qué signo tiene $f([[c]])$?'
+    parametros:
+      a: {valores: [-2, -1, 1, 2]}
+      r: {valores: [-4, -3, -2]}
+      s: {valores: [-1, 1]}
+      t: {valores: [2, 3, 4]}
+      c: {min: -5, max: 5}
+    condicion: c != r and c != s and c != t
+    respuestas:
+      - {nombre: sg, etiqueta: 'Signo', expr: "'positivo' if a * (c - r) * (c - s) * (c - t) > 0 else 'negativo'", formato: opcion, opciones: ['positivo', 'negativo']}
+    pistas:
+      - 'No hace falta la cuenta entera: mirá el signo de cada factor en $x = [[c]]$.'
+    solucion:
+      - texto: Signo de cada factor.
+        formula: '[[a]] \cdot ([[= c - r]]) \cdot ([[= c - s]]) \cdot ([[= c - t]]) = [[= a * (c - r) * (c - s) * (c - t)]]'
+      - texto: 'Es [[= "positivo" if a * (c - r) * (c - s) * (c - t) > 0 else "negativo"]].'
+    paso_clave: 'Contar los factores negativos.'
+  - id: fpo-multiplicidad
+    enunciado: 'En $f(x) = (x [[= -r | signo]])^{[[m]]}(x [[= -s | signo]])^{[[k]]}$, ¿qué hace el gráfico en $x = [[r]]$?'
+    parametros:
+      r: {min: -4, max: 4}
+      s: {min: -4, max: 4}
+      m: {min: 2, max: 5}
+      k: {valores: [2, 3]}
+    condicion: r != s and r != 0 and s != 0
+    respuestas:
+      - {nombre: q, etiqueta: 'En x = r', expr: "'rebota' if m % 2 == 0 else 'cruza'", formato: opcion, opciones: ['cruza', 'rebota']}
+    pistas:
+      - '¿A qué potencia está elevado el factor $(x [[= -r | signo]])$? ¿Es par o impar?'
+    solucion:
+      - texto: 'La multiplicidad de $[[r]]$ es [[m]], que es [[= "par: el factor nunca es negativo y el gráfico rebota." if m % 2 == 0 else "impar: el factor cambia de signo y el gráfico cruza."]]'
+    paso_clave: 'Par rebota, impar cruza.'
+  - id: fpo-armar
+    enunciado: 'Un polinomio de grado 3 tiene raíces $[[r]]$, $[[s]]$ y $[[t]]$, y su gráfico corta al eje $y$ en $[[v]]$. ¿Cuál es su coeficiente principal $a$?'
+    parametros:
+      a: {valores: [-3, -2, -1, 2, 3]}
+      r: {valores: [-3, -2, -1]}
+      s: {valores: [1, 2]}
+      t: {valores: [3, 4]}
+    derivados:
+      v: -a * r * s * t
+    respuestas:
+      - {nombre: aa, etiqueta: 'a', expr: a, formato: entero}
+    pistas:
+      - 'Escribilo como $f(x) = a(x [[= -r | signo]])(x [[= -s | signo]])(x [[= -t | signo]])$ y usá que $f(0) = [[v]]$.'
+    solucion:
+      - texto: Forma factorizada con $a$ desconocido.
+        formula: 'f(0) = a \cdot ([[= -r]]) \cdot ([[= -s]]) \cdot ([[= -t]]) = [[= -r * s * t]]\,a'
+      - texto: Igualo a la ordenada.
+        formula: '[[= -r * s * t]]\,a = [[v]] \Rightarrow a = [[a]]'
+    paso_clave: 'Las raíces dan los factores; un punto más da $a$.'
+ejercicios_papel:
+  - id: fpo-papel-bosquejo
+    enunciado: |
+      Trabajá con $f(x) = (x [[= -r | signo]])(x [[= -s | signo]])(x [[= -t | signo]])$.
+
+      1. Escribí las raíces y la ordenada al origen.
+      2. Armá la tabla de signos con un punto de prueba en cada intervalo.
+      3. Decí qué hace el gráfico en los extremos.
+      4. Calculá algunos valores más (por ejemplo en los enteros entre las raíces) y hacé el bosquejo en papel cuadriculado.
+      5. ¿En qué intervalo te parece que está el punto más alto entre las dos primeras raíces?
+
+      ¿Cuánto vale $f([[c]])$?
+    parametros:
+      r: {valores: [-3, -2]}
+      s: {valores: [1, 2]}
+      t: {valores: [3, 4]}
+      c: {valores: [-1, 2, 5]}
+    condicion: c != s
+    respuestas:
+      - {nombre: v, etiqueta: 'f(c)', expr: (c - r) * (c - s) * (c - t), formato: entero}
+    pistas:
+      - 'Reemplazá $x = [[c]]$ en cada factor.'
+    solucion:
+      - formula: 'f([[c]]) = ([[= c - r]]) \cdot ([[= c - s]]) \cdot ([[= c - t]]) = [[= (c - r) * (c - s) * (c - t)]]'
+      - texto: 'Raíces $[[r]]$, $[[s]]$ y $[[t]]$; ordenada al origen $[[= -r * s * t]]$; baja a la izquierda y sube a la derecha (grado 3, $a = 1$).'
+    paso_clave: 'Raíces, ordenada, extremos y signos alcanzan para el bosquejo.'

@@ -1,0 +1,324 @@
+id: grandes_numeros_tcl
+titulo: Ley de los grandes números y teorema central del límite
+objetivos:
+  - Entender por qué el promedio de muchos datos se acerca a la media verdadera.
+  - Calcular el error estándar $\sigma / \sqrt{n}$ y cuántos datos hacen falta para una precisión dada.
+  - Usar el teorema central del límite para aproximar promedios y sumas con la normal.
+  - Aproximar la binomial con la normal.
+intuicion: |
+  Tirá una moneda 10 veces y quizás salgan 7 caras. Tirala 10 000 veces y la proporción de caras va a estar muy cerca de 0,5. Esa es la **ley de los grandes números**: el promedio de muchas repeticiones independientes se estabiliza en el valor esperado. Por eso los casinos ganan siempre a la larga y las encuestas grandes son confiables.
+
+  Pero no alcanza con saber que el promedio se acerca: queremos saber **cuánto** se equivoca con $n$ datos. La respuesta tiene dos partes. El error típico del promedio es $\sigma / \sqrt{n}$: para reducirlo a la mitad hacen falta **cuatro veces** más datos. Y el **teorema central del límite** (TCL) dice que, sea cual sea la distribución original (un dado, una exponencial, una moneda), el promedio de muchos datos tiene forma de **campana normal**.
+
+  Es uno de los resultados más importantes de toda la estadística. Gracias a él podés calcular intervalos de confianza, hacer tests A/B y entender por qué el gradiente estocástico (que promedia sobre un lote de datos) funciona.
+bloques:
+  - tipo: formula
+    titulo: El promedio y su error
+    latex: '\bar{X}_n = \frac{X_1 + \dots + X_n}{n} \qquad E[\bar{X}_n] = \ca{\mu} \qquad \operatorname{Var}(\bar{X}_n) = \frac{\sigma^2}{n} \qquad \operatorname{EE} = \cb{\frac{\sigma}{\sqrt{n}}}'
+    lectura: '«el promedio de n datos tiene la misma media y una varianza n veces menor».'
+    partes:
+      - {simbolo: 'X_1, \dots, X_n', significado: 'Datos **independientes** y con la misma distribución (media $\mu$, desvío $\sigma$).'}
+      - {simbolo: '\mu', color: a, significado: 'El promedio no está corrido: en promedio, acierta.'}
+      - {simbolo: '\frac{\sigma}{\sqrt{n}}', color: b, significado: 'El **error estándar**: el desvío del promedio. Baja como $1/\sqrt{n}$.'}
+    cuando: 'siempre que promedies datos independientes. Viene de $\operatorname{Var}(X_1 + \dots + X_n) = n\sigma^2$ (varianzas que se suman) y de dividir por $n$ (la varianza se divide por $n^2$).'
+  - tipo: grafico
+    titulo: El error estándar baja lento
+    texto: 'El error estándar $\sigma / \sqrt{n}$ en función de la cantidad de datos.'
+    x: [0, 400]
+    y: [0, 12]
+    parametros:
+      - {nombre: s, etiqueta: 'σ', min: 1, max: 30, paso: 1, valor: 10}
+      - {nombre: n, etiqueta: 'n', min: 1, max: 400, paso: 1, valor: 25}
+    funciones:
+      - {expr: 's / sqrt(x)', etiqueta: 'σ/√n', desde: 1, hasta: 400}
+    puntos:
+      - {x: 'n', y: 's / sqrt(n)'}
+    formula: '\operatorname{EE} = \frac{[[s]]}{\sqrt{[[n]]}} = [[= s/sqrt(n) | 3]] \qquad \text{con } 4n = [[= 4*n]]: \ \frac{[[s]]}{\sqrt{[[= 4*n]]}} = [[= s/sqrt(4*n) | 3]]'
+    consigna: 'Pasar de 25 a 100 datos reduce el error a la mitad. Para reducirlo de nuevo a la mitad hay que llegar a 400: cada mejora cuesta cuatro veces más datos.'
+  - tipo: formula
+    titulo: Teorema central del límite
+    latex: '\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \;\xrightarrow{\;n \to \infty\;}\; N(0, 1) \qquad \text{o sea} \qquad \bar{X}_n \approx N\!\left(\mu,\ \frac{\sigma^2}{n}\right)'
+    lectura: '«el promedio estandarizado se parece cada vez más a una normal estándar».'
+    partes:
+      - {simbolo: '\bar{X}_n - \mu', significado: 'El error del promedio.'}
+      - {simbolo: '\sigma / \sqrt{n}', significado: 'Dividido por su tamaño típico: queda un puntaje $z$.'}
+      - {simbolo: 'N(0, 1)', significado: 'No importa la distribución de cada $X_i$ (mientras tenga varianza finita): el resultado es normal.'}
+    cuando: 'con $n$ «grande». Una regla práctica: $n \geq 30$ suele alcanzar; si los datos ya son simétricos, alcanza con menos; si son muy asimétricos, hacen falta más. También vale para la **suma**: $X_1 + \dots + X_n \approx N(n\mu, n\sigma^2)$.'
+  - tipo: grafico
+    titulo: De la exponencial a la campana
+    texto: 'Cada dato es exponencial con media 1 (muy asimétrica). La curva azul es la densidad **exacta** del promedio de $n$ datos; la naranja, la normal que predice el TCL.'
+    x: [0, 3]
+    y: [0, 2.5]
+    parametros:
+      - {nombre: n, etiqueta: 'n (datos por promedio)', min: 1, max: 40, paso: 1, valor: 1}
+    animar: n
+    funciones:
+      - {expr: 'n^n * x^(n - 1) * exp(-n*x) / factorial(n - 1)', etiqueta: 'promedio de n exponenciales', desde: 0.001, hasta: 3}
+      - {expr: 'sqrt(n / (2*pi)) * exp(-n*(x - 1)^2 / 2)', etiqueta: 'N(1, 1/n)'}
+    formula: '\bar{X}_{[[n]]} \approx N\!\left(1,\ \tfrac{1}{[[n]]}\right) \qquad \operatorname{EE} = \tfrac{1}{\sqrt{[[n]]}} = [[= 1/sqrt(n) | 3]]'
+    consigna: 'Con $n = 1$ la azul es la exponencial: nada que ver con una campana. Animá $n$: a partir de 10 o 15 las dos curvas casi coinciden, y las dos se angostan alrededor de 1 (la ley de los grandes números).'
+  - tipo: distribucion
+    titulo: La binomial se vuelve normal
+    texto: 'Una binomial es una suma de $n$ intentos de 0 o 1, así que el TCL también la alcanza. La curva es la normal con la misma media y desvío.'
+    termino: 'comb(n, k) * p^k * (1 - p)^(n - k)'
+    desde: 0
+    hasta: 'n'
+    parametros:
+      - {nombre: n, etiqueta: 'n (intentos)', min: 1, max: 60, paso: 1, valor: 5}
+      - {nombre: p, etiqueta: 'p (éxito)', min: 0.05, max: 0.95, paso: 0.05, valor: 0.15}
+    animar: n
+    normal: true
+    formula: '\mu = np = [[= n*p | 2]] \qquad \sigma = \sqrt{np(1 - p)} = [[= sqrt(n*p*(1 - p)) | 3]]'
+    consigna: 'Con $n = 5$ y $p = 0{,}15$ las barras están amontonadas contra el 0 y la campana no encaja. Animá $n$: cuando $np$ y $n(1 - p)$ pasan de 10, la normal describe muy bien a la binomial.'
+  - tipo: ejemplo_resuelto
+    titulo: El promedio de una muestra
+    enunciado: 'El gasto de los clientes de un comercio tiene media de 2000 pesos y desvío de 800 pesos (no es normal: hay pocos gastos muy grandes). ¿Cuál es la probabilidad de que el promedio de 64 clientes supere los 2200 pesos?'
+    pasos:
+      - texto: Error estándar.
+        formula: '\operatorname{EE} = \frac{800}{\sqrt{64}} = 100'
+      - texto: 'Por el TCL, $\bar{X} \approx N(2000, 100^2)$. Estandarizo.'
+        formula: 'z = \frac{2200 - 2000}{100} = 2'
+      - texto: Cola derecha.
+        formula: 'P(\bar{X} > 2200) \approx 1 - \Phi(2) = 0{,}0228'
+        por_que: 'Un cliente solo puede gastar 2200 pesos sin que sea raro, pero que el **promedio** de 64 llegue ahí es poco probable: los extremos se compensan.'
+    resultado: 'Alrededor del 2,3 %.'
+  - tipo: codigo
+    titulo: Ver el TCL con una simulación
+    texto: 'Tiramos 30 dados muchas veces y miramos el promedio de cada tirada. Comparamos con lo que predice el TCL.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(42)
+      n = 30
+      tiradas = rng.integers(1, 7, size=(20_000, n))   # 20 000 tiradas de 30 dados
+      promedios = tiradas.mean(axis=1)
+
+      mu, sigma = 3.5, np.sqrt(35 / 12)                # media y desvío de un dado
+      print("media de los promedios:", promedios.mean().round(3), " (TCL:", mu, ")")
+      print("desvío de los promedios:", promedios.std().round(3), " (TCL:", round(sigma / np.sqrt(n), 3), ")")
+
+      z = (promedios - mu) / (sigma / np.sqrt(n))
+      print("fracción con |z| < 1,96:", np.mean(np.abs(z) < 1.96).round(4), " (normal: 0,95)")
+
+      # ley de los grandes números: un solo promedio con muchos datos
+      for m in (10, 100, 10_000):
+          print(m, "dados → promedio", rng.integers(1, 7, size=m).mean().round(3))
+    consigna: 'Cambiá `n` a 2: el desvío sigue la fórmula, pero la fracción dentro de $\pm 1{,}96$ se aleja un poco de 0,95 porque con 2 dados la forma todavía no es normal.'
+ejemplo_vida:
+  titulo: El avión y las valijas
+  texto: 'Un avión acepta 150 valijas. Cada una pesa en promedio 18 kg con desvío 6 kg. La aerolínea quiere saber qué tan probable es que el total pase de 2800 kg. Una valija sola puede pesar cualquier cosa, pero la suma de 150 es muy predecible.'
+  calculo: 'S \approx N(150 \cdot 18,\ 150 \cdot 36) = N(2700,\ 73{,}5^2) \qquad P(S > 2800) \approx 1 - \Phi(1{,}36) \approx 0{,}087'
+ejemplo_empresa:
+  titulo: El tamaño de una encuesta
+  texto: 'Para estimar la proporción de clientes satisfechos con un error estándar de 2 puntos, ¿cuántas encuestas hacen falta? El peor caso es $p = 0{,}5$, donde el desvío de cada respuesta (0 o 1) es 0,5.'
+  calculo: '\frac{0{,}5}{\sqrt{n}} = 0{,}02 \Rightarrow \sqrt{n} = 25 \Rightarrow n = 625'
+errores_comunes:
+  - error: 'Pensar que el TCL dice que los **datos** se vuelven normales con $n$ grande.'
+    correccion: 'Los datos tienen la distribución que tienen. Lo que se vuelve normal es el **promedio** (o la suma) de muchos de ellos.'
+  - error: 'Dividir por $n$ en lugar de por $\sqrt{n}$ el desvío.'
+    correccion: 'Se divide la **varianza** por $n$; el desvío se divide por $\sqrt{n}$.'
+  - error: 'Creer en la «ley de los promedios»: después de 5 caras seguidas es más probable una seca.'
+    correccion: 'Cada tirada es independiente. La ley de los grandes números no corrige rachas: las diluye con muchos datos nuevos.'
+  - error: 'Usar el TCL con datos dependientes o con $n$ muy chico y datos muy asimétricos.'
+    correccion: 'El TCL necesita independencia (o casi) y un $n$ suficiente para la asimetría de los datos.'
+resumen:
+  - 'Ley de los grandes números: $\bar{X}_n \to \mu$.'
+  - 'Error estándar: $\sigma / \sqrt{n}$. Cuatro veces más datos = la mitad de error.'
+  - 'TCL: $\bar{X}_n \approx N(\mu, \sigma^2 / n)$ y $\sum X_i \approx N(n\mu, n\sigma^2)$.'
+  - 'Vale para cualquier distribución con varianza finita, si $n$ es grande.'
+  - 'Binomial $\approx N(np,\ np(1 - p))$ cuando $np$ y $n(1 - p)$ son grandes.'
+items_opcion_multiple:
+  - id: tl-01
+    pregunta: 'Si el error estándar con 100 datos es 6, con 400 datos es'
+    opciones:
+      - {id: a, texto: '3'}
+      - {id: b, texto: '1,5', por_que: 'Cuatro veces más datos divide el error por $\sqrt{4} = 2$, no por 4.'}
+      - {id: c, texto: '6', por_que: 'Con más datos el promedio es más preciso.'}
+      - {id: d, texto: '24', por_que: 'El error baja, no sube.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\sigma/\sqrt{400} = \frac{1}{2}\,\sigma/\sqrt{100}$.'
+  - id: tl-02
+    pregunta: 'El teorema central del límite dice que'
+    opciones:
+      - {id: a, texto: 'el promedio de muchos datos independientes es aproximadamente normal'}
+      - {id: b, texto: 'con muchos datos, cada dato es normal', por_que: 'Los datos no cambian de distribución.'}
+      - {id: c, texto: 'el promedio es siempre exactamente $\mu$', por_que: 'Se acerca, pero tiene un error de tamaño $\sigma/\sqrt{n}$.'}
+      - {id: d, texto: 'solo vale si los datos son normales', por_que: 'Justamente vale para casi cualquier distribución.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es sobre la distribución del promedio (o de la suma).'
+  - id: tl-03
+    pregunta: 'Tirás una moneda equilibrada 100 veces. ¿Cuál es el desvío de la cantidad de caras?'
+    opciones:
+      - {id: a, texto: '5'}
+      - {id: b, texto: '25', por_que: 'Esa es la varianza: $100 \cdot 0{,}5 \cdot 0{,}5$.'}
+      - {id: c, texto: '50', por_que: 'Esa es la media.'}
+      - {id: d, texto: '0,5', por_que: 'Ese es el desvío de una sola tirada.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\sqrt{np(1 - p)} = \sqrt{25} = 5$.'
+  - id: tl-04
+    pregunta: 'Después de 6 rojos seguidos en la ruleta, la probabilidad de negro en la próxima'
+    opciones:
+      - {id: a, texto: 'es la misma de siempre'}
+      - {id: b, texto: 'es mayor: tiene que «compensar»', por_que: 'Es la falacia del jugador: las tiradas son independientes.'}
+      - {id: c, texto: 'es menor: el rojo está «en racha»', por_que: 'Tampoco: no hay memoria.'}
+      - {id: d, texto: 'es 1', por_que: 'Nada obliga a que salga negro.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La ley de los grandes números no actúa corrigiendo rachas, sino diluyéndolas entre muchas tiradas nuevas.'
+  - id: tl-05
+    pregunta: 'La suma de 50 datos independientes con media 4 y varianza 2 es aproximadamente'
+    opciones:
+      - {id: a, texto: '$N(200,\ 100)$'}
+      - {id: b, texto: '$N(4,\ 2/50)$', por_que: 'Eso es para el **promedio**, no la suma.'}
+      - {id: c, texto: '$N(200,\ 2)$', por_que: 'Las varianzas de la suma se suman: $50 \cdot 2$.'}
+      - {id: d, texto: '$N(200,\ 5000)$', por_que: 'La varianza de la suma es $n\sigma^2$, no $n^2\sigma^2$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Media $50 \cdot 4 = 200$ y varianza $50 \cdot 2 = 100$.'
+ejercicios:
+  - id: tl-error
+    enunciado: 'Una variable tiene desvío $\sigma = [[s]]$. ¿Cuál es el error estándar del promedio de $n = [[n]]$ datos? ¿Cuántos datos hacen falta para que el error estándar sea la mitad?'
+    parametros:
+      s: {valores: [6, 8, 10, 12, 15, 20]}
+      n: {valores: [4, 9, 16, 25, 36, 64, 100]}
+    respuestas:
+      - {nombre: ee, etiqueta: 'Error estándar', expr: s / sqrt(n)}
+      - {nombre: n2, etiqueta: 'Datos necesarios', expr: 4*n, formato: entero}
+    pistas:
+      - '$\operatorname{EE} = \sigma/\sqrt{n}$. Para dividirlo por 2, $\sqrt{n}$ se tiene que duplicar.'
+    solucion:
+      - texto: Error estándar.
+        formula: '\frac{[[s]]}{\sqrt{[[n]]}} = \frac{[[s]]}{[[= sqrt(n)]]} = [[= s/sqrt(n) | 3]]'
+      - texto: 'Para la mitad: $\sqrt{n''} = 2 \cdot [[= sqrt(n)]]$, así que $n'' = 4 \cdot [[n]] = [[= 4*n]]$.'
+    paso_clave: 'El error baja como $1/\sqrt{n}$: la mitad de error cuesta cuatro veces más datos.'
+  - id: tl-promedio
+    enunciado: 'El tiempo de atención de un cajero tiene media $[[mu]]$ s y desvío $[[s]]$ s (no es normal). ¿Cuál es la probabilidad aproximada de que el promedio de $[[n]]$ atenciones supere $[[c]]$ s?'
+    parametros:
+      mu: {valores: [90, 120, 150]}
+      s: {valores: [30, 40, 60]}
+      n: {valores: [36, 64, 100]}
+      k: {valores: [-1, 0.5, 1, 1.5, 2]}
+    derivados:
+      ee: s / sqrt(n)
+      c: mu + k*ee
+    condicion: den(c) == 1
+    respuestas:
+      - {nombre: p, etiqueta: 'Probabilidad', expr: 1 - phi(k)}
+    pistas:
+      - 'Por el TCL, $\bar{X} \approx N\left([[mu]],\ \left(\frac{[[s]]}{\sqrt{[[n]]}}\right)^2\right)$.'
+    solucion:
+      - texto: Error estándar.
+        formula: '\operatorname{EE} = \frac{[[s]]}{\sqrt{[[n]]}} = [[ee]]'
+      - texto: Estandarizo y tomo la cola derecha.
+        formula: 'z = \frac{[[c]] - [[mu]]}{[[ee]]} = [[k]] \qquad P(\bar{X} > [[c]]) \approx 1 - \Phi([[k]]) \approx [[= 1 - phi(k) | 4]]'
+    paso_clave: 'Para el promedio se usa el error estándar, no el desvío de un dato.'
+  - id: tl-suma
+    enunciado: 'Un ascensor admite $[[lim]]$ kg. Suben $[[n]]$ personas con peso medio $[[mu]]$ kg y desvío $[[s]]$ kg. ¿Cuál es la probabilidad aproximada de superar el límite?'
+    parametros:
+      n: {valores: [9, 16, 25]}
+      mu: {valores: [70, 75, 80]}
+      s: {valores: [10, 12, 15]}
+      k: {valores: [1, 1.5, 2, 2.5]}
+    derivados:
+      sd: s*sqrt(n)
+      lim: n*mu + k*sd
+    condicion: den(lim) == 1
+    respuestas:
+      - {nombre: media, etiqueta: 'Media del total', expr: n*mu, formato: entero}
+      - {nombre: desvio, etiqueta: 'Desvío del total', expr: sd}
+      - {nombre: p, etiqueta: 'P(total > [[lim]])', expr: 1 - phi(k)}
+    pistas:
+      - 'La suma de $n$ datos tiene media $n\mu$ y desvío $\sigma\sqrt{n}$.'
+    solucion:
+      - texto: Media y desvío de la suma.
+        formula: '[[n]] \cdot [[mu]] = [[= n*mu]] \qquad [[s]] \cdot \sqrt{[[n]]} = [[sd]]'
+      - texto: Estandarizo.
+        formula: 'z = \frac{[[lim]] - [[= n*mu]]}{[[sd]]} = [[k]] \qquad P \approx 1 - \Phi([[k]]) \approx [[= 1 - phi(k) | 4]]'
+    paso_clave: 'Suma: media $n\mu$, desvío $\sigma\sqrt{n}$.'
+  - id: tl-binomial
+    enunciado: 'En un call center, cada llamada termina en venta con probabilidad $[[p]]$. De $[[n]]$ llamadas, ¿cuál es la probabilidad aproximada de lograr **más de** $[[c]]$ ventas?'
+    parametros:
+      caso: {valores: [1, 2, 3, 4]}
+      k: {valores: [-1, 0.5, 1, 1.5, 2]}
+    derivados:
+      n: '100 if caso == 1 else (400 if caso == 2 else (100 if caso == 3 else 900))'
+      p: '0.5 if caso == 1 else (0.5 if caso == 2 else (0.2 if caso == 3 else 0.1))'
+      mu: n*p
+      sd: sqrt(n*p*(1 - p))
+      c: mu + k*sd
+    condicion: den(c) == 1
+    respuestas:
+      - {nombre: prob, etiqueta: 'Probabilidad', expr: 1 - phi(k)}
+    pistas:
+      - '$\mu = np = [[mu]]$ y $\sigma = \sqrt{np(1 - p)} = [[sd]]$.'
+    solucion:
+      - texto: Media y desvío de la binomial.
+        formula: '\mu = [[n]] \cdot [[p]] = [[mu]] \qquad \sigma = \sqrt{[[n]] \cdot [[p]] \cdot [[= 1 - p]]} = [[sd]]'
+      - texto: Aproximo con la normal.
+        formula: 'z = \frac{[[c]] - [[mu]]}{[[sd]]} = [[k]] \qquad P(X > [[c]]) \approx 1 - \Phi([[k]]) \approx [[= 1 - phi(k) | 4]]'
+      - texto: 'Una versión más precisa usa la «corrección por continuidad» ($[[c]] + 0{,}5$), porque la binomial es discreta; con $n$ grande la diferencia es chica.'
+    paso_clave: 'Binomial $\approx N(np,\ np(1 - p))$.'
+  - id: tl-tamano
+    enunciado: 'Querés estimar un promedio con error estándar de a lo sumo $[[e]]$. Si el desvío de los datos es $[[s]]$, ¿cuántos datos necesitás como mínimo?'
+    parametros:
+      s: {valores: [5, 10, 12, 20, 30]}
+      e: {valores: [0.5, 1, 2, 3]}
+    condicion: s > e
+    respuestas:
+      - {nombre: n, etiqueta: 'Cantidad mínima de datos', expr: ceil((s / e)**2), formato: entero}
+    pistas:
+      - 'Despejá $n$ de $\frac{[[s]]}{\sqrt{n}} \leq [[e]]$.'
+    solucion:
+      - texto: Despejo.
+        formula: '\sqrt{n} \geq \frac{[[s]]}{[[e]]} = [[= round(s/e, 3)]] \;\Rightarrow\; n \geq [[= round((s/e)**2, 2)]]'
+      - texto: 'Como $n$ es entero, redondeo para arriba: $n = [[= ceil((s/e)**2)]]$.'
+    paso_clave: '$n \geq (\sigma / \text{error})^2$.'
+  - id: tl-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      x = np.arange(1, [[= m*k + 1]])        # 1, 2, ..., [[= m*k]]
+      medias = x.reshape([[m]], [[k]]).mean(axis=1)
+      print(medias.mean())
+      print(medias.var())
+      ```
+    parametros:
+      m: {valores: [2, 3, 4]}
+      k: {valores: [2, 3, 4]}
+    respuestas:
+      - {nombre: media, etiqueta: 'Primera línea', expr: (m*k + 1) / 2}
+      - {nombre: var, etiqueta: 'Segunda línea', expr: k**2 * (m**2 - 1) / 12}
+    pistas:
+      - '`reshape([[m]], [[k]])` arma [[m]] filas de [[k]] números consecutivos. Calculá el promedio de cada fila.'
+    solucion:
+      - texto: 'Los promedios de las filas son $[[= (k + 1)/2]]$, $[[= (k + 1)/2 + k]]$, … : van de $[[k]]$ en $[[k]]$.'
+      - texto: 'El promedio de los promedios es el promedio de todo: $[[= (m*k + 1)/2]]$.'
+      - texto: '`var` (con $n$ en el denominador) de esos $[[m]]$ valores da $[[= k**2*(m**2 - 1)/12]]$.'
+    paso_clave: 'El promedio de promedios de grupos iguales es el promedio total.'
+ejercicios_papel:
+  - id: tl-papel-dados
+    enunciado: |
+      Tirás $[[n]]$ dados y sumás los resultados.
+
+      1. Calculá la media y la varianza de **un** dado ($\mu = 3{,}5$; $\sigma^2 = \frac{35}{12}$).
+      2. Calculá la media y el desvío de la suma.
+      3. Aproximá con la normal la probabilidad de que la suma sea **al menos** $[[c]]$.
+      4. Si tenés NumPy a mano, verificalo con una simulación.
+
+      ¿Cuál es esa probabilidad? (Con tres decimales.)
+    parametros:
+      n: {valores: [60, 100]}
+      d: {valores: [10, 15, 20]}
+    derivados:
+      c: 7*n/2 + d
+    respuestas:
+      - {nombre: p, etiqueta: 'Probabilidad', expr: 1 - phi(d / sqrt(35*n/12))}
+    pistas:
+      - 'Suma: media $[[= 7*n/2]]$ y varianza $[[n]] \cdot \frac{35}{12} \approx [[= 35*n/12 | 2]]$.'
+    solucion:
+      - texto: 'Desvío de la suma: $\sqrt{[[= 35*n/12 | 2]]} \approx [[= sqrt(35*n/12) | 2]]$.'
+      - texto: '$z = \frac{[[c]] - [[= 7*n/2]]}{[[= sqrt(35*n/12) | 2]]} \approx [[= d/sqrt(35*n/12) | 3]]$.'
+      - texto: '$P \approx 1 - \Phi([[= d/sqrt(35*n/12) | 2]]) \approx [[= 1 - phi(d/sqrt(35*n/12)) | 3]]$.'
+    paso_clave: 'Una suma de muchos dados es casi normal, aunque un dado sea uniforme.'

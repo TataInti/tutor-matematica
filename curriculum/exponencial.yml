@@ -1,0 +1,201 @@
+id: exponencial
+titulo: Función exponencial
+objetivos:
+  - Distinguir crecimiento lineal (se suma lo mismo) de exponencial (se multiplica por lo mismo).
+  - Leer $f(x) = c \cdot b^x$ como «valor inicial por factor elevado a los pasos».
+  - Calcular interés compuesto, inflación acumulada y decaimiento.
+  - Conocer el número $e$ y la función $e^x$.
+intuicion: |
+  Hay dos formas muy distintas de crecer:
+
+  - **Lineal**: cada paso se **suma** lo mismo. 100, 110, 120, 130…
+  - **Exponencial**: cada paso se **multiplica** por lo mismo. 100, 110, 121, 133,1…
+
+  Al principio se parecen, pero la exponencial termina ganando por muchísimo. Es como crecen los ahorros con interés compuesto, una epidemia o la inflación; y es como **decrecen** las cosas que pierden un porcentaje por paso (el valor de un auto, un medicamento en la sangre).
+
+  Más adelante, en estadística y en la parte de inteligencia artificial, la vas a encontrar en todos lados: muchas de las fórmulas que usan las redes neuronales para decidir y para calcular probabilidades están hechas con $e^x$.
+bloques:
+  - tipo: grafico
+    titulo: Lineal contra exponencial
+    texto: 'Las dos empiezan en 1. La lineal suma $r$ en cada paso; la exponencial multiplica por $b$.'
+    x: [0, 10]
+    y: [0, 40]
+    parametros:
+      - {nombre: b, etiqueta: 'b', min: 0.5, max: 2, paso: 0.05, valor: 1.4}
+      - {nombre: r, etiqueta: 'r', min: 0, max: 4, paso: 0.25, valor: 1.5}
+    animar: b
+    recorrer: true
+    funciones:
+      - {expr: 'b^x', etiqueta: 'y = b^x \text{ (exponencial)}'}
+      - {expr: '1 + r*x', etiqueta: 'y = 1 + rx \text{ (lineal)}'}
+    formula: 'y = [[b]]^x \qquad y = 1 + [[r]]x'
+    consigna: 'Animá $b$. Con $b > 1$ la exponencial crece y tarde o temprano pasa a la lineal; con $b < 1$ decrece hacia 0 sin llegar nunca.'
+  - tipo: formula
+    titulo: El modelo exponencial
+    latex: 'f(t) = \ca{c} \cdot \cb{b}^{\cc{t}}'
+    lectura: «f de t es c por b elevado a la t».
+    partes:
+      - {simbolo: 'c', color: a, significado: 'El valor inicial: lo que hay cuando $t = 0$ (porque $b^0 = 1$).'}
+      - {simbolo: 'b', color: b, significado: 'El factor por el que se multiplica en cada paso. Si crece un $p$ %, $b = 1 + \frac{p}{100}$. Si decrece un $p$ %, $b = 1 - \frac{p}{100}$.'}
+      - {simbolo: 't', color: c, significado: 'Cuántos pasos pasaron (años, meses, horas…).'}
+    cuando: 'cuando algo cambia un **porcentaje fijo** por período: intereses, inflación, poblaciones, depreciación.'
+  - tipo: ejemplo_resuelto
+    titulo: Interés compuesto
+    enunciado: 'Depositás 10 000 pesos al 5 % anual de interés compuesto. ¿Cuánto tenés después de 3 años?'
+    pasos:
+      - texto: 'Cada año el dinero se multiplica por $1 + 0{,}05 = 1{,}05$.'
+        por_que: 'Ganar 5 % es quedarse con el 100 % más el 5 %: multiplicar por 1,05 (lo vimos en porcentajes).'
+      - texto: Año por año, para ver el patrón.
+        formula: '10\,000 \to 10\,500 \to 11\,025 \to 11\,576{,}25'
+      - texto: Con la fórmula, de una sola vez.
+        formula: '10\,000 \cdot 1{,}05^3 = 10\,000 \cdot 1{,}157625 = 11\,576{,}25'
+      - texto: 'Comparo con interés simple (lineal): $10\,000 + 3 \cdot 500 = 11\,500$. El compuesto ganó 76,25 más porque los intereses también generan intereses.'
+    resultado: '11 576,25 pesos'
+  - tipo: ejemplo_resuelto
+    titulo: Decaimiento y vida media
+    enunciado: 'Un medicamento se elimina a razón de 20 % por hora. Si se tomaron 500 mg, ¿cuánto queda después de 4 horas?'
+    pasos:
+      - texto: 'Cada hora queda el 80 %, o sea se multiplica por 0,8.'
+      - texto: Aplico el modelo.
+        formula: '500 \cdot 0{,}8^4 = 500 \cdot 0{,}4096 = 204{,}8'
+      - texto: 'Nunca llega exactamente a 0: cada hora queda una fracción de lo anterior.'
+        por_que: 'Multiplicar por 0,8 nunca da 0. Por eso las curvas de decaimiento se acercan al eje sin tocarlo.'
+    resultado: '204,8 mg'
+  - tipo: formula
+    titulo: El número e
+    latex: '\cd{e} = \lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n \approx 2{,}71828'
+    lectura: «e es a lo que se acerca uno más uno sobre n, elevado a la n, cuando n es enorme».
+    partes:
+      - {simbolo: '\left(1 + \frac{1}{n}\right)^n', significado: 'Interés del 100 % anual repartido en $n$ pagos. Con $n = 1$ da 2; con $n = 12$ (mensual) da 2,61; con $n$ muy grande se acerca a 2,718…'}
+      - {simbolo: 'e', color: d, significado: 'Una constante como $\pi$. La función $e^x$ es «la exponencial natural»: su ritmo de crecimiento en cada punto es igual a su propio valor.'}
+    cuando: 'en crecimiento continuo, en la distribución normal de la estadística y en muchas fórmulas de inteligencia artificial.'
+ejemplo_vida:
+  titulo: La inflación acumulada
+  texto: 'Si los precios suben 3 % por mes, en un año no suben 36 %: se multiplican por $1{,}03^{12}$.'
+  calculo: '1{,}03^{12} \approx 1{,}426 \;\Rightarrow\; \text{suben un } 42{,}6\,\%'
+ejemplo_empresa:
+  titulo: Usuarios de una aplicación
+  texto: 'Una app tiene 2000 usuarios y crece 10 % por mes. En un año:'
+  calculo: '2000 \cdot 1{,}1^{12} \approx 2000 \cdot 3{,}138 = 6277 \text{ usuarios}'
+errores_comunes:
+  - error: 'Calcular crecimientos sucesivos sumando porcentajes: «3 % por mes son 36 % por año».'
+    correccion: 'Los porcentajes se encadenan multiplicando: $1{,}03^{12} \approx 1{,}426$, o sea 42,6 %.'
+  - error: 'Usar $b = 5$ para un crecimiento del 5 %.'
+    correccion: 'El factor es $1 + \frac{5}{100} = 1{,}05$. Multiplicar por 5 sería crecer 400 %.'
+  - error: 'Usar $b = 0{,}2$ para un decrecimiento del 20 %.'
+    correccion: 'Si se pierde el 20 %, queda el 80 %: $b = 0{,}8$.'
+resumen:
+  - 'Lineal: se suma lo mismo. Exponencial: se multiplica por lo mismo.'
+  - '$f(t) = c \cdot b^t$: $c$ valor inicial, $b$ factor por paso.'
+  - 'Crecer $p$ %: $b = 1 + \frac{p}{100}$. Decrecer $p$ %: $b = 1 - \frac{p}{100}$.'
+  - '$e \approx 2{,}718$ es la base natural; $e^x$ aparece en sigmoide y softmax.'
+items_opcion_multiple:
+  - id: ex-01
+    pregunta: '¿Cuál de estas sucesiones crece de forma exponencial?'
+    opciones:
+      - {id: a, texto: '5, 10, 15, 20', por_que: 'Se suma 5 cada vez: es lineal.'}
+      - {id: b, texto: '5, 10, 20, 40'}
+      - {id: c, texto: '5, 7, 9, 11', por_que: 'Se suma 2 cada vez: es lineal.'}
+      - {id: d, texto: '5, 6, 8, 11', por_que: 'No se multiplica por un mismo número: $\frac{6}{5} \neq \frac{8}{6}$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Cada término es el anterior multiplicado por 2.'
+  - id: ex-02
+    pregunta: 'Algo que crece 8 % por año se modela con $c \cdot b^t$ donde $b$ es'
+    opciones:
+      - {id: a, texto: '8', por_que: 'Multiplicar por 8 sería crecer 700 %.'}
+      - {id: b, texto: '0,08', por_que: 'Multiplicar por 0,08 sería quedarse con el 8 %.'}
+      - {id: c, texto: '1,08'}
+      - {id: d, texto: '0,92', por_que: 'Eso corresponde a perder 8 % por año.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'El 100 % más el 8 %: $1 + 0{,}08 = 1{,}08$.'
+  - id: ex-03
+    pregunta: 'En $f(t) = 300 \cdot 0{,}9^t$, ¿qué representa el 300?'
+    opciones:
+      - {id: a, texto: 'El valor inicial'}
+      - {id: b, texto: 'Lo que se pierde por período', por_que: 'Lo que se pierde está en el 0,9: se pierde el 10 %.'}
+      - {id: c, texto: 'El valor final', por_que: 'El valor final depende de $t$.'}
+      - {id: d, texto: 'El tiempo', por_que: 'El tiempo es $t$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con $t = 0$: $300 \cdot 0{,}9^0 = 300 \cdot 1 = 300$.'
+  - id: ex-04
+    pregunta: 'Si algo baja 50 % y después sube 50 %, termina'
+    opciones:
+      - {id: a, texto: 'igual que al principio', por_que: '$0{,}5 \cdot 1{,}5 = 0{,}75$: no es 1.'}
+      - {id: b, texto: 'en el 75 % del valor inicial'}
+      - {id: c, texto: 'en el 125 % del valor inicial', por_que: 'Revisá: primero baja a la mitad y después sube la mitad de eso.'}
+      - {id: d, texto: 'en el 50 % del valor inicial', por_que: 'La suba del 50 % también cuenta.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Los factores se multiplican: $0{,}5 \cdot 1{,}5 = 0{,}75$.'
+ejercicios:
+  - id: ex-compuesto
+    enunciado: 'Depositás [[c]] pesos al [[p]] % anual de interés compuesto. ¿Cuánto dinero tenés después de [[t]] años? (Redondeá a dos decimales.)'
+    parametros:
+      c: {valores: [1000, 2000, 5000, 10000, 20000]}
+      p: {valores: [2, 3, 4, 5, 6, 8, 10]}
+      t: {min: 2, max: 6}
+    respuestas:
+      - {nombre: m, etiqueta: Monto final, expr: c * (1 + p / 100)**t}
+    pistas:
+      - 'El factor por año es $1 + \frac{[[p]]}{100} = [[= 1 + p / 100]]$.'
+      - 'Calculá $[[c]] \cdot [[= 1 + p / 100]]^{[[t]]}$.'
+    solucion:
+      - texto: Factor por año.
+        formula: 'b = 1 + \frac{[[p]]}{100} = [[= 1 + p / 100]]'
+      - texto: Aplico el modelo exponencial.
+        formula: '[[c]] \cdot [[= 1 + p / 100]]^{[[t]]} = [[c]] \cdot [[= (1 + p / 100)**t | 4]] \approx [[= c * (1 + p / 100)**t | 2]]'
+    paso_clave: 'Crecer [[p]] % por año es multiplicar por [[= 1 + p / 100]] cada año.'
+  - id: ex-decaimiento
+    enunciado: 'Un auto de [[c]] pesos pierde [[p]] % de su valor cada año. ¿Cuánto vale después de [[t]] años? (Redondeá a dos decimales.)'
+    parametros:
+      c: {valores: [1000000, 2000000, 5000000, 8000000]}
+      p: {valores: [10, 15, 20, 25]}
+      t: {min: 2, max: 5}
+    respuestas:
+      - {nombre: v, etiqueta: Valor, expr: c * (1 - p / 100)**t}
+    pistas:
+      - 'Si pierde [[p]] %, se queda con el [[= 100 - p]] %. ¿Cuál es el factor?'
+      - 'Calculá $[[c]] \cdot [[= 1 - p / 100]]^{[[t]]}$.'
+    solucion:
+      - texto: Factor por año.
+        formula: 'b = 1 - \frac{[[p]]}{100} = [[= 1 - p / 100]]'
+      - texto: Aplico el modelo.
+        formula: '[[c]] \cdot [[= 1 - p / 100]]^{[[t]]} = [[c]] \cdot [[= (1 - p / 100)**t | 4]] \approx [[= c * (1 - p / 100)**t | 2]]'
+    paso_clave: 'Perder [[p]] % es multiplicar por [[= 1 - p / 100]].'
+  - id: ex-factor
+    enunciado: 'Una población se multiplica por [[b]] cada [[u]]. Si hoy hay [[c]] individuos, ¿cuántos habrá dentro de [[t]] [[u]]s?'
+    parametros:
+      b: {valores: [2, 3]}
+      c: {valores: [10, 25, 50, 100, 200]}
+      t: {min: 2, max: 6}
+      u: {valores: ['hora', 'semana', 'década']}
+    respuestas:
+      - {nombre: n, etiqueta: Individuos, expr: c * b**t, formato: entero}
+    pistas:
+      - 'Después de $t$ períodos se multiplicó $t$ veces por [[b]].'
+    solucion:
+      - texto: Modelo exponencial.
+        formula: '[[c]] \cdot [[b]]^{[[t]]} = [[c]] \cdot [[= b**t]] = [[= c * b**t]]'
+    paso_clave: 'Multiplicar el valor inicial por el factor elevado a la cantidad de períodos.'
+ejercicios_papel:
+  - id: ex-papel-inflacion
+    enunciado: |
+      Durante un año, la inflación mensual fue de [[p]] % todos los meses.
+
+      1. ¿Por cuánto se multiplicaron los precios en un mes? ¿Y en dos meses?
+      2. Escribí la fórmula para 12 meses.
+      3. ¿Cuál fue la inflación anual acumulada (en porcentaje)?
+      4. ¿Por qué no es $12 \cdot [[p]] = [[= 12 * p]]$ %?
+
+      Escribí la inflación anual como porcentaje.
+    parametros:
+      p: {valores: [1, 2, 3, 4, 5]}
+    respuestas:
+      - {nombre: i, etiqueta: Inflación anual, expr: (1 + p / 100)**12 - 1, formato: porcentaje}
+    pistas:
+      - 'Cada mes los precios se multiplican por $[[= 1 + p / 100]]$.'
+    solucion:
+      - texto: 'En un mes, factor $[[= 1 + p / 100]]$; en dos meses, $[[= 1 + p / 100]]^2 = [[= (1 + p / 100)**2 | 4]]$.'
+      - texto: En 12 meses.
+        formula: '[[= 1 + p / 100]]^{12} \approx [[= (1 + p / 100)**12 | 4]]'
+      - texto: 'Los precios subieron $[[= (1 + p / 100)**12 | 4]] - 1 \approx [[= ((1 + p / 100)**12 - 1) * 100 | 2]]$ %. Es más que [[= 12 * p]] % porque cada mes el aumento se aplica sobre precios que ya habían subido.'
+    paso_clave: 'La inflación acumulada se calcula multiplicando factores, no sumando porcentajes.'

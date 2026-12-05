@@ -1,0 +1,323 @@
+id: independencia_lineal
+titulo: Independencia lineal y bases
+objetivos:
+  - Decidir si un conjunto de vectores es linealmente independiente.
+  - Usar el determinante para dos vectores en el plano (o tres en el espacio).
+  - Reconocer una base y calcular las coordenadas de un vector en esa base.
+  - Detectar columnas redundantes en un conjunto de datos.
+intuicion: |
+  Un conjunto de vectores tiene **redundancia** si alguno se puede armar con los demás. Ese vector sobra: no agrega ninguna dirección nueva y el espacio generado sería el mismo sin él.
+
+  Si **ningún** vector sobra, el conjunto es **linealmente independiente**: cada uno aporta una dirección propia.
+
+  Un conjunto independiente que además genera todo el espacio es una **base**: la cantidad justa de direcciones, ni una de más ni una de menos. Con una base, cada vector se escribe de **una sola manera**, y esos coeficientes son sus **coordenadas**. La cantidad de vectores de cualquier base es siempre la misma: es la **dimensión** del espacio.
+
+  En datos: si una tabla tiene el precio en pesos **y** el precio en dólares, una columna es múltiplo de la otra. Esas columnas son dependientes, y un modelo lineal no puede decidir cuánto peso darle a cada una.
+bloques:
+  - tipo: formula
+    titulo: Independencia lineal
+    latex: '\cd{c_1}\,v_1 + \cd{c_2}\,v_2 + \cdots + \cd{c_k}\,v_k = \mathbf{0} \quad \Longrightarrow \quad \cc{c_1 = c_2 = \cdots = c_k = 0}'
+    lectura: '«la única combinación que da el vector cero es la que tiene todos los coeficientes en cero».'
+    partes:
+      - {simbolo: 'c_1, \ldots, c_k', color: d, significado: 'Coeficientes de una combinación que da cero.'}
+      - {simbolo: 'c_1 = \cdots = c_k = 0', color: c, significado: 'Si es la única posibilidad, son **independientes**. Si hay otra (con algún $c_i \ne 0$), se puede despejar un vector en función de los demás: son **dependientes**.'}
+    cuando: 'para la definición formal. En la práctica, con dos vectores alcanza con ver si uno es múltiplo del otro.'
+  - tipo: vectores
+    titulo: Dependientes = paralelogramo aplastado
+    texto: 'Las columnas de la matriz son dos vectores: $a_1 = (a;\ c)$ (azul) y $a_2 = (b;\ d)$ (naranja). El paralelogramo que forman tiene área $|\det|$.'
+    modo: transformacion
+    matriz: [[2, 1], [1, 2]]
+    numpy: true
+    consigna: 'Mové los deslizadores hasta que las dos flechas queden alineadas (por ejemplo $a = 2$, $c = 1$, $b = 4$, $d = 2$). El paralelogramo se aplasta, el determinante da 0 y los vectores son **dependientes**.'
+  - tipo: tabla
+    titulo: Criterios rápidos
+    columnas: ['Situación', '¿Independientes?']
+    filas:
+      - ['Dos vectores, uno múltiplo del otro', 'no']
+      - ['Dos vectores del plano con $\det \begin{pmatrix} u & v \end{pmatrix} \ne 0$', 'sí']
+      - ['Tres vectores de $\mathbb{R}^3$ con determinante distinto de 0', 'sí']
+      - ['Cualquier conjunto que incluya al vector $\mathbf{0}$', 'no ($1 \cdot \mathbf{0} = \mathbf{0}$)']
+      - ['Más de $n$ vectores en $\mathbb{R}^n$', 'no: siempre sobra alguno']
+      - ['Uno de ellos es suma de otros', 'no']
+  - tipo: ejemplo_resuelto
+    titulo: Encontrar el vector que sobra
+    enunciado: '¿Son independientes $v_1 = (1;\ 0;\ 1)$, $v_2 = (0;\ 1;\ 1)$ y $v_3 = (2;\ 3;\ 5)$?'
+    pasos:
+      - texto: 'Busco si $v_3$ es combinación de $v_1$ y $v_2$: $\alpha v_1 + \beta v_2 = v_3$.'
+        formula: '\begin{cases} \alpha = 2 \\ \beta = 3 \\ \alpha + \beta = 5 \end{cases}'
+      - texto: 'Las dos primeras dan $\alpha = 2$, $\beta = 3$; la tercera se cumple: $2 + 3 = 5$.'
+        formula: 'v_3 = 2v_1 + 3v_2'
+        por_que: 'Si la tercera ecuación no se cumpliera, $v_3$ no sería combinación de los otros dos.'
+      - texto: 'Lo paso todo a un lado: hay una combinación que da cero sin que los coeficientes sean cero.'
+        formula: '2v_1 + 3v_2 - v_3 = \mathbf{0}'
+    resultado: 'Son **dependientes**: $v_3$ sobra. Los tres generan solo un plano de $\mathbb{R}^3$, el mismo que generan $v_1$ y $v_2$.'
+  - tipo: formula
+    titulo: Base y coordenadas
+    latex: '\mathbf{v} = \cd{c_1}\,\ca{b_1} + \cd{c_2}\,\cb{b_2} \qquad [\mathbf{v}]_B = \begin{pmatrix} \cd{c_1} \\ \cd{c_2} \end{pmatrix}'
+    lectura: '«las coordenadas de v en la base B son los coeficientes que lo arman».'
+    partes:
+      - {simbolo: 'b_1, b_2', color: a, significado: 'Una base: vectores independientes que generan todo el espacio.'}
+      - {simbolo: 'c_1, c_2', color: d, significado: 'Las coordenadas. Son **únicas**: si hubiera dos formas de armar $\mathbf{v}$, restándolas aparecería una combinación nula con coeficientes no nulos.'}
+    cuando: 'para describir vectores «en otro idioma». Las coordenadas de siempre son las de la base canónica $e_1 = (1;\ 0)$, $e_2 = (0;\ 1)$.'
+  - tipo: ejemplo_resuelto
+    titulo: Coordenadas en otra base
+    enunciado: 'Con la base $b_1 = (1;\ 1)$, $b_2 = (1;\ -1)$, encontrá las coordenadas de $\mathbf{v} = (5;\ 1)$.'
+    pasos:
+      - texto: Planteo $c_1 b_1 + c_2 b_2 = \mathbf{v}$.
+        formula: '\begin{cases} c_1 + c_2 = 5 \\ c_1 - c_2 = 1 \end{cases}'
+      - texto: Sumo y resto las ecuaciones.
+        formula: '2c_1 = 6 \Rightarrow c_1 = 3 \qquad 2c_2 = 4 \Rightarrow c_2 = 2'
+    resultado: '$[\mathbf{v}]_B = (3;\ 2)$. El mismo vector que en la base canónica se escribe $(5;\ 1)$.'
+  - tipo: vectores
+    titulo: El mismo vector, otra base
+    texto: 'Con $b_1 = (1;\ 1)$ y $b_2 = (1;\ -1)$, buscá los coeficientes que llevan a $(5;\ 1)$.'
+    modo: combinacion
+    u: [1, 1]
+    v: [1, -1]
+    k: 1
+    m: 1
+    objetivo: [5, 1]
+    consigna: 'Con $\alpha = 3$, $\beta = 2$ llegás. Esas son las coordenadas en la base $\{b_1, b_2\}$. Probá otros objetivos mentalmente: siempre hay una sola respuesta, porque $b_1$ y $b_2$ son independientes.'
+  - tipo: texto
+    titulo: Dimensión
+    texto: |
+      Todas las bases de un mismo espacio tienen la misma cantidad de vectores: la **dimensión**. El plano tiene dimensión 2, el espacio 3, $\mathbb{R}^n$ tiene dimensión $n$.
+
+      Un plano que pasa por el origen dentro de $\mathbb{R}^3$ tiene dimensión 2 (alcanzan dos vectores independientes para generarlo), aunque sus vectores tengan tres componentes.
+
+      En ML, una tabla con 50 columnas puede tener «dimensión real» mucho menor si las columnas son casi dependientes (por ejemplo, altura en cm, en pulgadas y en metros). El análisis de componentes principales (PCA) busca una base nueva con pocas direcciones que explique casi todo: lo vas a ver con la SVD.
+  - tipo: codigo
+    titulo: Detectar columnas redundantes
+    texto: '`np.linalg.matrix_rank` cuenta cuántas columnas independientes hay (lo vas a estudiar en la unidad de rango).'
+    codigo: |
+      import numpy as np
+
+      metros = np.array([50, 80, 120, 65])
+      habitaciones = np.array([2, 3, 4, 2])
+      precio_pesos = np.array([90, 150, 230, 120])
+      precio_dolares = precio_pesos / 1000          # ¡la misma información!
+
+      X = np.column_stack([metros, habitaciones, precio_pesos, precio_dolares])
+      print("columnas:", X.shape[1])
+      print("independientes:", np.linalg.matrix_rank(X))
+    paso_a_paso: false
+    consigna: 'Hay 4 columnas pero solo 3 independientes. Sacá `precio_dolares` y volvé a correrlo.'
+ejemplo_vida:
+  titulo: Direcciones para llegar
+  texto: 'En una ciudad cuadriculada alcanza con dos indicaciones independientes: «cuadras al norte» y «cuadras al este». Agregar «cuadras al noreste» no permite llegar a ningún lugar nuevo, y hace que haya muchas formas de describir el mismo destino. Dos direcciones independientes son una base del plano de la ciudad.'
+  calculo: '(\text{noreste}) = (\text{norte}) + (\text{este}) \;\Rightarrow\; \text{dependiente}'
+ejemplo_empresa:
+  titulo: Variables duplicadas en un modelo
+  texto: 'Un equipo modela las ventas con tres columnas: gasto en publicidad digital, gasto en vía pública y gasto total en publicidad. La tercera es la suma de las otras dos: son dependientes. El modelo lineal no tiene una única solución y los coeficientes salen inestables. La solución es eliminar la columna redundante.'
+  calculo: '\text{total} = 1 \cdot \text{digital} + 1 \cdot \text{vía pública} \;\Rightarrow\; \operatorname{rango}(X) = 2 < 3 \text{ columnas}'
+errores_comunes:
+  - error: 'Creer que vectores «distintos» son independientes.'
+    correccion: '$(1;\ 2)$ y $(2;\ 4)$ son distintos pero uno es el doble del otro: dependientes.'
+  - error: 'Mirar solo de a pares con tres o más vectores.'
+    correccion: '$(1;\ 0;\ 1)$, $(0;\ 1;\ 1)$ y $(1;\ 1;\ 2)$ no son múltiplos de a dos, pero el tercero es la suma de los otros: dependientes.'
+  - error: 'Pensar que una base es única.'
+    correccion: 'Hay infinitas bases del plano. Lo único fijo es cuántos vectores tienen (la dimensión).'
+  - error: 'Usar el determinante con vectores que no forman una matriz cuadrada.'
+    correccion: 'El determinante sirve para $n$ vectores de $\mathbb{R}^n$. Para otros casos, se usa el rango.'
+resumen:
+  - 'Independientes: ningún vector es combinación de los demás.'
+  - 'Dos vectores del plano: independientes si y solo si $\det \ne 0$.'
+  - 'Base: independiente y genera todo. Las coordenadas en una base son únicas.'
+  - 'Dimensión: la cantidad de vectores de cualquier base.'
+  - 'Más de $n$ vectores en $\mathbb{R}^n$ siempre son dependientes.'
+items_opcion_multiple:
+  - id: il-01
+    pregunta: '¿Son independientes $(2;\ -1)$ y $(-6;\ 3)$?'
+    opciones:
+      - {id: a, texto: 'sí, porque son distintos', por_que: 'Distintos no alcanza: $(-6;\ 3) = -3 \cdot (2;\ -1)$.'}
+      - {id: b, texto: 'no, uno es múltiplo del otro'}
+      - {id: c, texto: 'sí, porque tienen signos distintos', por_que: 'Un múltiplo negativo sigue sobre la misma recta.'}
+      - {id: d, texto: 'no se puede saber sin un tercer vector', por_que: 'Con dos vectores alcanza con ver si son múltiplos.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\det = 2 \cdot 3 - (-1)(-6) = 0$.'
+  - id: il-02
+    pregunta: 'Tres vectores de $\mathbb{R}^2$ son siempre'
+    opciones:
+      - {id: a, texto: 'independientes', por_que: 'En el plano caben a lo sumo dos direcciones independientes.'}
+      - {id: b, texto: 'dependientes'}
+      - {id: c, texto: 'una base', por_que: 'Una base del plano tiene exactamente dos vectores.'}
+      - {id: d, texto: 'depende de los vectores', por_que: 'Más de $n$ vectores en $\mathbb{R}^n$ son siempre dependientes.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Uno siempre se puede escribir con los otros dos (o hay dos alineados).'
+  - id: il-03
+    pregunta: 'Si $\{b_1, b_2\}$ es una base del plano, cada vector se puede escribir como $c_1 b_1 + c_2 b_2$'
+    opciones:
+      - {id: a, texto: 'de una sola manera'}
+      - {id: b, texto: 'de infinitas maneras', por_que: 'Eso pasaría si los vectores fueran dependientes.'}
+      - {id: c, texto: 'solo si es múltiplo de $b_1$', por_que: 'Una base genera todo el plano.'}
+      - {id: d, texto: 'de dos maneras', por_que: 'La independencia asegura unicidad.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Generar da existencia; ser independientes da unicidad.'
+  - id: il-04
+    pregunta: 'Un conjunto que contiene al vector $\mathbf{0}$'
+    opciones:
+      - {id: a, texto: 'es independiente si los otros lo son', por_que: '$1 \cdot \mathbf{0} = \mathbf{0}$ es una combinación nula con un coeficiente no nulo.'}
+      - {id: b, texto: 'es siempre dependiente'}
+      - {id: c, texto: 'es una base', por_que: 'Las bases son independientes, y con el $\mathbf{0}$ no se puede.'}
+      - {id: d, texto: 'genera todo el espacio', por_que: 'El vector nulo no agrega ninguna dirección.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'El vector nulo siempre «sobra».'
+  - id: il-05
+    pregunta: '¿Cuál es la dimensión de un plano que pasa por el origen en $\mathbb{R}^3$?'
+    opciones:
+      - {id: a, texto: '3', por_que: 'Sus vectores tienen 3 componentes, pero alcanzan 2 para generarlo.'}
+      - {id: b, texto: '2'}
+      - {id: c, texto: '1', por_que: 'Con un solo vector se genera una recta.'}
+      - {id: d, texto: 'infinita', por_que: 'Tiene infinitos puntos, pero sus bases tienen 2 vectores.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Una base del plano tiene 2 vectores.'
+ejercicios:
+  - id: il-det
+    enunciado: '¿Son linealmente independientes $u = ([[u1]];\ [[u2]])$ y $v = ([[v1]];\ [[v2]])$? Calculá el determinante de la matriz con columnas $u$ y $v$.'
+    parametros:
+      u1: {min: -4, max: 4}
+      u2: {min: -4, max: 4}
+      k: {valores: [-2, -1, 2, 3]}
+      dep: {valores: [0, 1]}
+      w1: {min: -4, max: 4}
+      w2: {min: -4, max: 4}
+    derivados:
+      v1: k*u1 if dep == 1 else w1
+      v2: k*u2 if dep == 1 else w2
+      det: u1*v2 - u2*v1
+      resp: "'no' if det == 0 else 'sí'"
+    condicion: (u1 != 0 or u2 != 0) and (v1 != 0 or v2 != 0)
+    respuestas:
+      - {nombre: d, etiqueta: 'Determinante', expr: det, formato: entero}
+      - nombre: r
+        etiqueta: '¿Independientes?'
+        expr: resp
+        formato: opcion
+        opciones: ['sí', 'no']
+    pistas:
+      - '$\det = u_1 v_2 - u_2 v_1$. Si da 0, uno es múltiplo del otro.'
+    solucion:
+      - texto: Determinante.
+        formula: '[[u1]] \cdot ([[v2]]) - ([[u2]]) \cdot ([[v1]]) = [[det]]'
+      - texto: 'Independientes: [[resp]].'
+    paso_clave: 'Determinante distinto de cero ⇔ independientes.'
+  - id: il-parametro
+    enunciado: '¿Para qué valor de $k$ son dependientes los vectores $(k;\ [[a]])$ y $([[b]];\ [[c]])$?'
+    parametros:
+      kk: {min: -6, max: 6, excluir: [0]}
+      b: {min: -4, max: 4, excluir: [0]}
+      c: {min: -4, max: 4, excluir: [0]}
+    derivados:
+      a: kk*c / b
+    condicion: den(a) == 1 and a != 0
+    respuestas:
+      - {nombre: k, etiqueta: '$k$', expr: kk}
+    pistas:
+      - 'Dependientes significa determinante cero: $k \cdot ([[c]]) - [[a]] \cdot ([[b]]) = 0$.'
+    solucion:
+      - texto: Determinante igual a cero.
+        formula: '[[c]]k - ([[= a*b]]) = 0 \Rightarrow k = \frac{[[= a*b]]}{[[c]]} = [[kk]]'
+    paso_clave: 'Plantear $\det = 0$ y despejar.'
+  - id: il-coordenadas
+    enunciado: 'Con la base $b_1 = ([[a]];\ [[c]])$, $b_2 = ([[b]];\ [[d]])$, encontrá las coordenadas del vector $([[v1]];\ [[v2]])$.'
+    parametros:
+      a: {min: -3, max: 3}
+      b: {min: -3, max: 3}
+      c: {min: -3, max: 3}
+      d: {min: -3, max: 3}
+      c1: {min: -3, max: 3}
+      c2: {min: -3, max: 3}
+    derivados:
+      det: a*d - b*c
+      v1: c1*a + c2*b
+      v2: c1*c + c2*d
+    condicion: det != 0 and (c1 != 0 or c2 != 0)
+    respuestas:
+      - {nombre: c1, etiqueta: '$c_1$', expr: c1, formato: entero}
+      - {nombre: c2, etiqueta: '$c_2$', expr: c2, formato: entero}
+    pistas:
+      - 'Resolvé $c_1 b_1 + c_2 b_2 = ([[v1]];\ [[v2]])$.'
+    solucion:
+      - texto: Sistema.
+        formula: '\begin{cases} [[a]]c_1 + ([[b]])c_2 = [[v1]] \\ [[c]]c_1 + ([[d]])c_2 = [[v2]] \end{cases}'
+      - texto: 'Con Cramer ($\det = [[det]]$): $c_1 = [[c1]]$ y $c_2 = [[c2]]$.'
+        formula: 'c_1 = \frac{[[v1]] \cdot ([[d]]) - ([[b]]) \cdot ([[v2]])}{[[det]]} \qquad c_2 = \frac{[[a]] \cdot ([[v2]]) - ([[c]]) \cdot ([[v1]])}{[[det]]}'
+    paso_clave: 'Las coordenadas son los coeficientes de la única combinación que arma el vector.'
+  - id: il-sobra
+    enunciado: 'En $\mathbb{R}^3$, $v_1 = (1;\ 0;\ [[p]])$, $v_2 = (0;\ 1;\ [[q]])$ y $v_3 = ([[a]];\ [[b]];\ [[r]])$ son dependientes. Encontrá $\alpha$ y $\beta$ tales que $v_3 = \alpha v_1 + \beta v_2$.'
+    parametros:
+      p: {min: -3, max: 3}
+      q: {min: -3, max: 3}
+      a: {min: -3, max: 3, excluir: [0]}
+      b: {min: -3, max: 3, excluir: [0]}
+    derivados:
+      r: a*p + b*q
+    respuestas:
+      - {nombre: al, etiqueta: '$\alpha$', expr: a, formato: entero}
+      - {nombre: be, etiqueta: '$\beta$', expr: b, formato: entero}
+    pistas:
+      - 'Mirá las dos primeras componentes: $v_1$ aporta solo a la primera y $v_2$ solo a la segunda.'
+    solucion:
+      - texto: 'Primeras dos componentes: $\alpha = [[a]]$, $\beta = [[b]]$.'
+      - texto: Verifico la tercera.
+        formula: '[[a]] \cdot ([[p]]) + ([[b]]) \cdot ([[q]]) = [[r]] \checkmark'
+    paso_clave: 'Si un vector es combinación de los otros, el conjunto es dependiente.'
+  - id: il-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      a = np.array([[[a1]], [[a2]], [[a3]]])
+      b = np.array([[[b1]], [[b2]], [[b3]]])
+      c = [[k]] * a + [[m]] * b
+      X = np.column_stack([a, b, c])
+      print(np.linalg.matrix_rank(X))
+      ```
+    parametros:
+      a1: {min: -3, max: 3}
+      a2: {min: -3, max: 3}
+      a3: {min: -3, max: 3}
+      b1: {min: -3, max: 3}
+      b2: {min: -3, max: 3}
+      b3: {min: -3, max: 3}
+      k: {min: -2, max: 2}
+      m: {min: -2, max: 2}
+    derivados:
+      cx: a2*b3 - a3*b2
+      cy: a3*b1 - a1*b3
+      cz: a1*b2 - a2*b1
+    condicion: cx != 0 or cy != 0 or cz != 0
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: '2', formato: entero}
+    pistas:
+      - '`c` es una combinación de `a` y `b`: no agrega una dirección nueva.'
+      - '`a` y `b` no son múltiplos entre sí.'
+    solucion:
+      - texto: '`a` y `b` son independientes, y `c` es combinación de ellos.'
+      - texto: 'Hay 2 columnas independientes: imprime 2.'
+    paso_clave: 'Una columna que es combinación de otras no suma independencia.'
+ejercicios_papel:
+  - id: il-papel-k
+    enunciado: |
+      Considerá los vectores $v_1 = (1;\ 2;\ k)$, $v_2 = (0;\ 1;\ 1)$ y $v_3 = (1;\ [[c]];\ 4)$.
+
+      1. Armá la matriz con esas columnas y calculá su determinante en función de $k$.
+      2. ¿Para qué valor de $k$ son dependientes?
+      3. Para ese $k$, encontrá la combinación que da $v_1$ a partir de $v_2$ y $v_3$.
+      4. Para otro valor de $k$ (elegí uno), explicá por qué forman una base de $\mathbb{R}^3$.
+
+      Escribí el valor de $k$ del punto 2.
+    parametros:
+      c: {valores: [1, 2, 3, 4]}
+    respuestas:
+      - {nombre: k, etiqueta: '$k$', expr: 6 - c}
+    pistas:
+      - 'Desarrollá el determinante por la primera fila: $\det = 1 \cdot (4 - [[c]]) - 0 + 1 \cdot (2 - k)$.'
+    solucion:
+      - texto: '$\det = (4 - [[c]]) + (2 - k) = [[= 6 - c]] - k$.'
+      - texto: 'Dependientes si $\det = 0$: $k = [[= 6 - c]]$.'
+      - texto: 'Para cualquier otro $k$, el determinante no es cero: son 3 vectores independientes en $\mathbb{R}^3$, una base.'
+    paso_clave: 'Tres vectores de $\mathbb{R}^3$ son una base si y solo si su determinante no es cero.'

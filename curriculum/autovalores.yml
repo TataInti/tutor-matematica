@@ -1,0 +1,317 @@
+id: autovalores
+titulo: Autovalores y autovectores
+objetivos:
+  - Reconocer un autovector como una dirección que la matriz solo estira o encoge.
+  - Calcular los autovalores de una matriz de $2 \times 2$ con el polinomio característico.
+  - Encontrar el autovector de cada autovalor resolviendo $(A - \lambda I)\mathbf{v} = \mathbf{0}$.
+  - Usar $A^k \mathbf{v} = \lambda^k \mathbf{v}$ para entender qué pasa al aplicar una matriz muchas veces.
+intuicion: |
+  Una matriz mueve los vectores: casi todos cambian de largo **y de dirección**. Pero muchas matrices tienen unas pocas direcciones especiales donde el vector no gira: solo se estira, se encoge o se da vuelta. Esas direcciones son los **autovectores**, y el factor de estiramiento es el **autovalor**.
+
+  Pensá en una masa que se estira con un rodillo hacia un solo lado. Una línea dibujada en la dirección del rodillo sigue en esa dirección, más larga. Una línea dibujada de costado tampoco gira. Cualquier otra línea queda torcida.
+
+  ¿Para qué sirve? Si aplicás la misma matriz muchas veces (un paso de tiempo, una iteración de un algoritmo, una capa de una red), en la dirección de un autovector todo es simple: cada paso multiplica por $\lambda$. Con $|\lambda| > 1$ crece sin control; con $|\lambda| < 1$ se apaga; con $\lambda = 1$ queda quieto. Así se estudian la estabilidad de un sistema, las cadenas de Markov, PageRank y, en la unidad de SVD, el análisis de componentes principales.
+bloques:
+  - tipo: formula
+    titulo: La ecuación de los autovectores
+    latex: 'A\,\ca{\mathbf{v}} = \cb{\lambda}\,\ca{\mathbf{v}} \qquad \ca{\mathbf{v}} \neq \mathbf{0}'
+    lectura: '«A por v es igual a lambda por v».'
+    partes:
+      - {simbolo: 'A', significado: 'Una matriz cuadrada: transforma vectores del plano (o del espacio) en vectores del mismo espacio.'}
+      - {simbolo: '\mathbf{v}', color: a, significado: 'El **autovector**: un vector no nulo que, al transformarlo, queda en su misma recta.'}
+      - {simbolo: '\lambda', color: b, significado: 'El **autovalor**: el número por el que se multiplica. Puede ser negativo (se da vuelta) o 0 (se aplasta).'}
+    cuando: 'para encontrar las direcciones que una matriz no hace girar. Cualquier múltiplo no nulo de un autovector también es autovector, con el mismo $\lambda$: lo que importa es la recta.'
+  - tipo: vectores
+    titulo: Buscá las direcciones que no giran
+    texto: 'El vector violeta $\mathbf{x}$ y su imagen $A\mathbf{x}$. Las rectas punteadas son las direcciones de los autovectores, con su autovalor.'
+    modo: transformacion
+    matriz: [[4, 1], [2, 3]]
+    x: [1, 0]
+    autovectores: true
+    numpy: true
+    consigna: 'Apretá «Girar x»: el vector recorre todas las direcciones y se detiene cuando $A\mathbf{x}$ queda sobre la misma recta que $\mathbf{x}$. Pasa en dos direcciones: $(1;\ 1)$ con $\lambda = 5$ y $(1;\ -2)$ con $\lambda = 2$. Después cambiá $b$ a $-2$ y $c$ a $2$: la matriz pasa a rotar y las rectas desaparecen (no hay autovalores reales).'
+  - tipo: formula
+    titulo: El polinomio característico
+    latex: '\det(A - \lambda I) = \lambda^2 - \ca{\operatorname{tr}(A)}\,\lambda + \cb{\det(A)} = 0'
+    lectura: '«el determinante de A menos lambda por la identidad es cero».'
+    partes:
+      - {simbolo: 'A - \lambda I', significado: 'Restar $\lambda$ en la diagonal. Si $A\mathbf{v} = \lambda\mathbf{v}$, entonces $(A - \lambda I)\mathbf{v} = \mathbf{0}$ con $\mathbf{v} \neq \mathbf{0}$.'}
+      - {simbolo: '\det(\ldots) = 0', significado: 'Que un vector no nulo vaya al $\mathbf{0}$ es lo mismo que «la matriz aplasta»: determinante 0.'}
+      - {simbolo: '\operatorname{tr}(A)', color: a, significado: 'La **traza**: la suma de la diagonal, $a + d$. Es igual a la suma de los autovalores.'}
+      - {simbolo: '\det(A)', color: b, significado: '$ad - bc$. Es igual al producto de los autovalores.'}
+    cuando: 'para matrices de $2 \times 2$: es una cuadrática en $\lambda$ y se resuelve con Bhaskara. Para matrices grandes se usa la computadora.'
+  - tipo: ejemplo_resuelto
+    titulo: Autovalores y autovectores de una matriz
+    enunciado: 'Encontrá los autovalores y autovectores de $A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$.'
+    pasos:
+      - texto: 'Traza y determinante.'
+        formula: '\operatorname{tr}(A) = 4 + 3 = 7 \qquad \det(A) = 12 - 2 = 10'
+      - texto: Polinomio característico.
+        formula: '\lambda^2 - 7\lambda + 10 = (\lambda - 5)(\lambda - 2) = 0 \;\Rightarrow\; \lambda_1 = 5, \ \lambda_2 = 2'
+        por_que: 'Control: $5 + 2 = 7$ (la traza) y $5 \cdot 2 = 10$ (el determinante).'
+      - texto: 'Autovector de $\lambda_1 = 5$: resuelvo $(A - 5I)\mathbf{v} = \mathbf{0}$.'
+        formula: '\begin{pmatrix} -1 & 1 \\ 2 & -2 \end{pmatrix}\mathbf{v} = \mathbf{0} \;\Rightarrow\; -v_1 + v_2 = 0 \;\Rightarrow\; \mathbf{v}_1 = \begin{pmatrix} 1 \\ 1 \end{pmatrix}'
+        por_que: 'Las dos filas dicen lo mismo (la matriz tiene rango 1): hay una recta entera de soluciones y elijo una.'
+      - texto: 'Autovector de $\lambda_2 = 2$.'
+        formula: '\begin{pmatrix} 2 & 1 \\ 2 & 1 \end{pmatrix}\mathbf{v} = \mathbf{0} \;\Rightarrow\; 2v_1 + v_2 = 0 \;\Rightarrow\; \mathbf{v}_2 = \begin{pmatrix} 1 \\ -2 \end{pmatrix}'
+      - texto: 'Verifico uno.'
+        formula: 'A\mathbf{v}_2 = \begin{pmatrix} 4 - 2 \\ 2 - 6 \end{pmatrix} = \begin{pmatrix} 2 \\ -4 \end{pmatrix} = 2\begin{pmatrix} 1 \\ -2 \end{pmatrix} \;\checkmark'
+    resultado: '$\lambda_1 = 5$ con $\mathbf{v}_1 = (1;\ 1)$, y $\lambda_2 = 2$ con $\mathbf{v}_2 = (1;\ -2)$.'
+  - tipo: formula
+    titulo: Aplicar la matriz muchas veces
+    latex: 'A^k \ca{\mathbf{v}} = \cb{\lambda^k}\, \ca{\mathbf{v}}'
+    lectura: '«A a la k por v es lambda a la k por v».'
+    partes:
+      - {simbolo: 'A^k', significado: 'Aplicar la matriz $k$ veces seguidas.'}
+      - {simbolo: '\lambda^k', color: b, significado: 'En la dirección de un autovector, cada aplicación solo multiplica por $\lambda$.'}
+    cuando: 'para predecir el largo plazo. Si un vector se escribe como $c_1\mathbf{v}_1 + c_2\mathbf{v}_2$, entonces $A^k$ lo lleva a $c_1\lambda_1^k\mathbf{v}_1 + c_2\lambda_2^k\mathbf{v}_2$: después de muchos pasos manda el autovalor más grande en valor absoluto.'
+  - tipo: grafico
+    titulo: Quién gana a largo plazo
+    texto: 'El largo de $A^k\mathbf{x}$ crece como $|\lambda_1|^k$ y $|\lambda_2|^k$. Con $\lambda_1 = 5$ y $\lambda_2 = 2$, la parte de $\lambda_2$ se vuelve insignificante. Mové los dos autovalores.'
+    x: [0, 6]
+    y: [0, 40]
+    parametros:
+      - {nombre: l1, etiqueta: 'λ₁', min: 0, max: 2, paso: 0.05, valor: 1.2}
+      - {nombre: l2, etiqueta: 'λ₂', min: 0, max: 2, paso: 0.05, valor: 0.8}
+    funciones:
+      - {expr: '10*l1^x', etiqueta: '10·λ₁ᵏ'}
+      - {expr: '10*l2^x', etiqueta: '10·λ₂ᵏ'}
+    formula: '\lambda_1^{6} = [[= l1^6 | 2]] \qquad \lambda_2^{6} = [[= l2^6 | 2]]'
+    consigna: 'Con $\lambda < 1$ la curva se apaga; con $\lambda > 1$ explota; con $\lambda = 1$ queda plana. Esa es la idea detrás de los «gradientes que explotan o desaparecen» en las redes neuronales profundas.'
+  - tipo: codigo
+    titulo: Autovalores con NumPy y el método de la potencia
+    texto: '`np.linalg.eig` devuelve los autovalores y los autovectores (como columnas, de largo 1). El método de la potencia encuentra el autovector dominante aplicando $A$ una y otra vez.'
+    codigo: |
+      import numpy as np
+
+      A = np.array([[4, 1],
+                    [2, 3]])
+      valores, vectores = np.linalg.eig(A)
+      print("autovalores:", valores)
+      print("autovectores (columnas):")
+      print(np.round(vectores, 3))
+
+      # Método de la potencia: x, Ax, A²x, ... se alinea con el autovector dominante
+      x = np.array([1.0, 0.0])
+      for paso in range(8):
+          x = A @ x
+          x = x / np.linalg.norm(x)      # normalizo para que no explote
+          print(paso, np.round(x, 4))
+    consigna: 'El método de la potencia termina en $(0{,}7071;\ 0{,}7071)$, que es $(1;\ 1)$ normalizado: el autovector de $\lambda = 5$. Así calculaba Google el PageRank de cada página.'
+ejemplo_vida:
+  titulo: El clima a largo plazo
+  texto: 'Si hoy está soleado, mañana está soleado con probabilidad 0,8; si hoy llueve, mañana está soleado con probabilidad 0,4. La matriz de transición $P$ lleva las probabilidades de hoy a las de mañana. La proporción de días soleados a largo plazo es el autovector de $\lambda = 1$.'
+  calculo: 'P = \begin{pmatrix} 0{,}8 & 0{,}4 \\ 0{,}2 & 0{,}6 \end{pmatrix} \quad (P - I)\mathbf{v} = \mathbf{0} \Rightarrow \mathbf{v} = \begin{pmatrix} 2 \\ 1 \end{pmatrix} \Rightarrow \tfrac{2}{3} \text{ de los días soleados}'
+ejemplo_empresa:
+  titulo: La participación de mercado estable
+  texto: 'Cada mes, el 30 % de los clientes de la marca A se pasa a la B y el 20 % de los de la B se pasa a la A. Sin importar cómo empiece el mercado, las participaciones se acercan al autovector de $\lambda = 1$. El otro autovalor, $0{,}5$, dice qué tan rápido: la diferencia con el equilibrio se reduce a la mitad cada mes.'
+  calculo: 'P = \begin{pmatrix} 0{,}7 & 0{,}2 \\ 0{,}3 & 0{,}8 \end{pmatrix} \quad \mathbf{v} = \begin{pmatrix} 2 \\ 3 \end{pmatrix} \Rightarrow A: 40\,\%, \ B: 60\,\%'
+errores_comunes:
+  - error: 'Restar $\lambda$ en todas las entradas de $A$.'
+    correccion: '$A - \lambda I$ resta $\lambda$ **solo en la diagonal**.'
+  - error: 'Aceptar $\mathbf{v} = \mathbf{0}$ como autovector.'
+    correccion: '$A\mathbf{0} = \lambda\mathbf{0}$ vale para cualquier $\lambda$, así que no dice nada. Los autovectores son no nulos por definición.'
+  - error: 'Esperar que $(A - \lambda I)\mathbf{v} = \mathbf{0}$ tenga una sola solución.'
+    correccion: 'Si $\lambda$ es autovalor, esa matriz es singular: las ecuaciones se repiten y hay una recta de soluciones. Elegís un vector cualquiera de esa recta.'
+  - error: 'Creer que toda matriz real tiene autovalores reales.'
+    correccion: 'Una rotación no deja ninguna dirección fija: su polinomio característico no tiene raíces reales (los autovalores son complejos).'
+resumen:
+  - '$A\mathbf{v} = \lambda\mathbf{v}$: $\mathbf{v}$ no gira, solo se multiplica por $\lambda$.'
+  - 'Autovalores: raíces de $\det(A - \lambda I) = 0$; en $2 \times 2$, $\lambda^2 - \operatorname{tr}(A)\lambda + \det(A) = 0$.'
+  - 'Suma de autovalores = traza; producto = determinante.'
+  - 'Autovector: una solución no nula de $(A - \lambda I)\mathbf{v} = \mathbf{0}$.'
+  - '$A^k\mathbf{v} = \lambda^k\mathbf{v}$: a largo plazo manda el autovalor más grande en valor absoluto.'
+items_opcion_multiple:
+  - id: av-01
+    pregunta: 'Si $A\mathbf{v} = 3\mathbf{v}$, ¿cuánto vale $A(2\mathbf{v})$?'
+    opciones:
+      - {id: a, texto: '$6\mathbf{v}$'}
+      - {id: b, texto: '$3\mathbf{v}$', por_que: 'Es lineal: el 2 sale afuera, $A(2\mathbf{v}) = 2A\mathbf{v}$.'}
+      - {id: c, texto: '$5\mathbf{v}$', por_que: 'Los factores se multiplican, no se suman.'}
+      - {id: d, texto: 'No se puede saber', por_que: 'Alcanza con la linealidad.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$A(2\mathbf{v}) = 2 \cdot 3\mathbf{v} = 6\mathbf{v}$: $2\mathbf{v}$ también es autovector con $\lambda = 3$.'
+  - id: av-02
+    pregunta: '¿Cuáles son los autovalores de $\begin{pmatrix} 2 & 7 \\ 0 & -1 \end{pmatrix}$?'
+    opciones:
+      - {id: a, texto: '$2$ y $-1$'}
+      - {id: b, texto: '$2$ y $7$', por_que: '7 está fuera de la diagonal.'}
+      - {id: c, texto: '$1$ y $-2$', por_que: 'Revisá $\det(A - \lambda I) = (2 - \lambda)(-1 - \lambda)$.'}
+      - {id: d, texto: 'No tiene autovalores reales', por_que: 'Una triangular siempre los tiene: son su diagonal.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'En una matriz triangular, $\det(A - \lambda I)$ es el producto de la diagonal: los autovalores son los elementos diagonales.'
+  - id: av-03
+    pregunta: 'Una matriz de $2 \times 2$ tiene traza 5 y determinante 6. Sus autovalores son'
+    opciones:
+      - {id: a, texto: '$2$ y $3$'}
+      - {id: b, texto: '$1$ y $6$', por_que: 'Producto 6, pero suma 7.'}
+      - {id: c, texto: '$5$ y $6$', por_que: 'Traza y determinante no son los autovalores.'}
+      - {id: d, texto: '$-2$ y $-3$', por_que: 'Suman $-5$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\lambda^2 - 5\lambda + 6 = (\lambda - 2)(\lambda - 3)$.'
+  - id: av-04
+    pregunta: 'Si $0$ es autovalor de $A$, entonces'
+    opciones:
+      - {id: a, texto: '$A$ es la matriz nula', por_que: 'Basta con que aplaste **una** dirección.'}
+      - {id: b, texto: '$\det(A) = 0$ y $A$ no es invertible'}
+      - {id: c, texto: '$A$ es la identidad', por_que: 'La identidad tiene autovalor 1.'}
+      - {id: d, texto: 'los autovectores son nulos', por_que: 'Son no nulos por definición: van al $\mathbf{0}$, pero no son $\mathbf{0}$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$A\mathbf{v} = \mathbf{0}$ con $\mathbf{v} \neq \mathbf{0}$: la matriz aplasta y el producto de autovalores (el determinante) es 0.'
+  - id: av-05
+    pregunta: 'Aplicás 50 veces una matriz con autovalores $0{,}9$ y $1{,}1$ a un vector cualquiera. El resultado'
+    opciones:
+      - {id: a, texto: 'tiende a $\mathbf{0}$', por_que: 'La parte de $1{,}1$ crece.'}
+      - {id: b, texto: 'crece y apunta casi en la dirección del autovector de $1{,}1$'}
+      - {id: c, texto: 'queda igual', por_que: 'Solo si todos los autovalores fueran 1.'}
+      - {id: d, texto: 'apunta en la dirección del autovector de $0{,}9$', por_que: 'Esa parte se achica: $0{,}9^{50} \approx 0{,}005$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$1{,}1^{50} \approx 117$ y $0{,}9^{50} \approx 0{,}005$: manda el autovalor más grande.'
+ejercicios:
+  - id: av-polinomio
+    enunciado: 'Encontrá los autovalores de $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$.'
+    parametros:
+      l1: {min: -3, max: 6}
+      l2: {min: -4, max: 5}
+      a: {min: -3, max: 5}
+      b: {valores: [-3, -2, -1, 1, 2, 3]}
+    derivados:
+      d: l1 + l2 - a
+      bc: -(a - l1)*(a - l2)
+      c: bc / b
+      tr: l1 + l2
+      dt: l1*l2
+    condicion: l1 > l2 and bc % b == 0 and bc != 0 and tr != 0 and dt != 0 and abs(c) <= 9
+    respuestas:
+      - {nombre: mayor, etiqueta: 'El autovalor mayor', expr: l1, formato: entero}
+      - {nombre: menor, etiqueta: 'El autovalor menor', expr: l2, formato: entero}
+    pistas:
+      - 'Traza: $[[tr]]$. Determinante: $[[a]] \cdot ([[d]]) - ([[b]]) \cdot ([[c]]) = [[dt]]$.'
+      - 'Buscá dos números que sumen $[[tr]]$ y multipliquen $[[dt]]$.'
+    solucion:
+      - texto: Traza y determinante.
+        formula: '\operatorname{tr}(A) = [[tr]] \qquad \det(A) = [[a]] \cdot ([[d]]) - ([[b]]) \cdot ([[c]]) = [[dt]]'
+      - texto: Polinomio característico.
+        formula: '\lambda^2 [[= -tr | scoef]]\lambda [[dt | signo]] = (\lambda [[= -l1 | signo]])(\lambda [[= -l2 | signo]]) = 0'
+      - texto: 'Raíces: $\lambda_1 = [[l1]]$ y $\lambda_2 = [[l2]]$. Suman $[[tr]]$ y multiplican $[[dt]]$.'
+    paso_clave: '$\lambda^2 - \operatorname{tr}(A)\lambda + \det(A) = 0$.'
+  - id: av-autovector
+    enunciado: 'La matriz $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$ tiene autovalor $\lambda = [[l1]]$. Encontrá su autovector de la forma $\mathbf{v} = (1;\ y)$.'
+    parametros:
+      l1: {min: -3, max: 6}
+      l2: {min: -4, max: 5}
+      a: {min: -3, max: 5}
+      b: {valores: [-3, -2, -1, 1, 2, 3]}
+    derivados:
+      d: l1 + l2 - a
+      bc: -(a - l1)*(a - l2)
+      c: bc / b
+    condicion: l1 != l2 and bc % b == 0 and bc != 0 and abs(c) <= 9
+    respuestas:
+      - {nombre: y, etiqueta: '$y$', expr: (l1 - a) / b}
+    pistas:
+      - 'Escribí la primera fila de $(A - ([[l1]])I)\mathbf{v} = \mathbf{0}$ con $\mathbf{v} = (1;\ y)$.'
+    solucion:
+      - texto: 'Primera fila de $A - ([[l1]])I$.'
+        formula: '([[a]] - ([[l1]])) \cdot 1 + ([[b]])\, y = 0 \;\Rightarrow\; [[= a - l1]] + ([[b]])\,y = 0'
+      - texto: Despejo.
+        formula: 'y = \frac{[[= l1 - a]]}{[[b]]} = [[= (l1 - a)/b | tfrac]]'
+      - texto: 'La segunda fila da lo mismo porque $A - ([[l1]])I$ tiene determinante 0.'
+    paso_clave: 'Restá $\lambda$ en la diagonal y usá una fila: la otra repite la información.'
+  - id: av-otro
+    enunciado: 'La matriz $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$ tiene un autovalor $\lambda_1 = [[l1]]$. ¿Cuál es el otro? (Sin resolver la cuadrática.)'
+    parametros:
+      l1: {min: -3, max: 6}
+      l2: {min: -4, max: 5}
+      a: {min: -3, max: 5}
+      b: {valores: [-3, -2, -1, 1, 2, 3]}
+    derivados:
+      d: l1 + l2 - a
+      bc: -(a - l1)*(a - l2)
+      c: bc / b
+    condicion: l1 != l2 and bc % b == 0 and bc != 0 and abs(c) <= 9
+    respuestas:
+      - {nombre: l2, etiqueta: '$\lambda_2$', expr: l2, formato: entero}
+    pistas:
+      - 'La suma de los autovalores es la traza.'
+    solucion:
+      - texto: 'Traza: $[[a]] + ([[d]]) = [[= a + d]]$.'
+      - texto: 'Entonces $\lambda_2 = [[= a + d]] - ([[l1]]) = [[l2]]$.'
+      - texto: 'Control con el determinante: $[[l1]] \cdot ([[l2]]) = [[= l1*l2]] = [[a]] \cdot ([[d]]) - ([[b]]) \cdot ([[c]])$.'
+    paso_clave: '$\lambda_1 + \lambda_2 = \operatorname{tr}(A)$.'
+  - id: av-potencia
+    enunciado: 'El vector $\mathbf{v} = ([[v1]];\ [[v2]])$ es autovector de $A$ con autovalor $\lambda = [[l]]$. Calculá $A^{[[k]]}\mathbf{v}$.'
+    parametros:
+      l: {valores: [-2, 2, 3]}
+      k: {min: 2, max: 4}
+      v1: {min: -3, max: 3, excluir: [0]}
+      v2: {min: -3, max: 3}
+    respuestas:
+      - {nombre: w1, etiqueta: 'Primera componente', expr: l**k * v1, formato: entero}
+      - {nombre: w2, etiqueta: 'Segunda componente', expr: l**k * v2, formato: entero}
+    pistas:
+      - 'Cada aplicación de $A$ multiplica $\mathbf{v}$ por $[[l]]$.'
+    solucion:
+      - texto: 'Aplicar $A$ [[k]] veces es multiplicar [[k]] veces por $\lambda$.'
+        formula: 'A^{[[k]]}\mathbf{v} = ([[l]])^{[[k]]}\,\mathbf{v} = [[= l**k]] \begin{pmatrix} [[v1]] \\ [[v2]] \end{pmatrix} = \begin{pmatrix} [[= l**k*v1]] \\ [[= l**k*v2]] \end{pmatrix}'
+    paso_clave: '$A^k\mathbf{v} = \lambda^k\mathbf{v}$: no hace falta conocer $A$.'
+  - id: av-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      A = np.array([[[[a]], [[b]]], [[[c]], [[d]]]])
+      v = np.array([[[v1]], [[v2]]])
+      w = A @ v
+      print(w[0] / v[0])
+      print(w[1] / v[1])
+      ```
+    parametros:
+      l1: {min: -3, max: 6}
+      l2: {min: -4, max: 5}
+      a: {min: -3, max: 5}
+      b: {valores: [-3, -2, -1, 1, 2, 3]}
+    derivados:
+      d: l1 + l2 - a
+      bc: -(a - l1)*(a - l2)
+      c: bc / b
+      v1: b
+      v2: l1 - a
+    condicion: l1 != l2 and bc % b == 0 and bc != 0 and abs(c) <= 9
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera línea', expr: l1}
+      - {nombre: r2, etiqueta: 'Segunda línea', expr: l1}
+    pistas:
+      - 'Calculá $A\mathbf{v}$ a mano y dividí componente a componente.'
+    solucion:
+      - texto: 'Producto.'
+        formula: 'A\mathbf{v} = \begin{pmatrix} [[a]] \cdot ([[v1]]) + ([[b]]) \cdot ([[v2]]) \\ [[c]] \cdot ([[v1]]) + ([[d]]) \cdot ([[v2]]) \end{pmatrix} = \begin{pmatrix} [[= l1*v1]] \\ [[= l1*v2]] \end{pmatrix}'
+      - texto: 'Los dos cocientes dan $[[l1]]$: $\mathbf{v}$ es un autovector y $[[l1]]$ su autovalor. NumPy lo imprime con punto decimal porque `/` siempre da un número decimal.'
+    paso_clave: 'Si los dos cocientes coinciden, $A\mathbf{v}$ es un múltiplo de $\mathbf{v}$.'
+ejercicios_papel:
+  - id: av-papel-markov
+    enunciado: |
+      Una persona usa el colectivo o la bicicleta. Si un día usa el colectivo, al día siguiente usa la bicicleta con probabilidad $\frac{[[p]]}{10}$. Si un día usa la bicicleta, al día siguiente vuelve al colectivo con probabilidad $\frac{[[q]]}{10}$.
+
+      1. Escribí la matriz de transición $P$ (cada columna suma 1).
+      2. Verificá que $\lambda = 1$ es autovalor: $\det(P - I) = 0$.
+      3. Encontrá el autovector de $\lambda = 1$ y normalizalo para que sus componentes sumen 1.
+      4. Calculá el otro autovalor con la traza.
+
+      ¿Qué fracción de los días usa el colectivo a largo plazo?
+    parametros:
+      p: {min: 1, max: 5}
+      q: {min: 1, max: 5}
+    respuestas:
+      - {nombre: frac, etiqueta: 'Fracción de días en colectivo', expr: q / (p + q)}
+    pistas:
+      - '$P = \begin{pmatrix} 1 - [[= p/10]] & [[= q/10]] \\ [[= p/10]] & 1 - [[= q/10]] \end{pmatrix}$.'
+      - 'La primera fila de $P - I$ dice $-[[= p/10]]\,v_1 + [[= q/10]]\,v_2 = 0$.'
+    solucion:
+      - texto: 'Con $P - I$: $-[[= p/10]]\,v_1 + [[= q/10]]\,v_2 = 0$, así que $\mathbf{v} = ([[q]];\ [[p]])$.'
+      - texto: 'Normalizado: $\left(\frac{[[q]]}{[[= p + q]]};\ \frac{[[p]]}{[[= p + q]]}\right)$.'
+      - texto: 'El otro autovalor es $\operatorname{tr}(P) - 1 = [[= 1 - (p + q)/10]]$: mide qué tan rápido se olvida el estado inicial.'
+    paso_clave: 'El estado de equilibrio de una cadena de Markov es el autovector de $\lambda = 1$.'

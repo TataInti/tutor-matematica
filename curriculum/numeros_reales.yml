@@ -1,0 +1,246 @@
+id: numeros_reales
+titulo: 'Números irracionales y reales: aproximación y error'
+objetivos:
+  - Reconocer números irracionales ($\sqrt{2}$, $\pi$) y distinguirlos de los racionales.
+  - Ubicar raíces cuadradas en la recta numérica, con compás y por aproximaciones.
+  - Aproximar por truncamiento y por redondeo.
+  - Calcular el error absoluto y el error relativo de una aproximación.
+intuicion: |
+  Los griegos creían que todos los números se podían escribir como fracción. Hasta que alguien preguntó: ¿cuánto mide la diagonal de un cuadrado de lado 1? Por Pitágoras, $d^2 = 1 + 1 = 2$, así que $d = \sqrt{2}$. Y se puede demostrar que **no hay ninguna fracción** que elevada al cuadrado dé exactamente 2.
+
+  $\sqrt{2} = 1{,}41421356\ldots$ tiene infinitos decimales **sin período**: nunca se repite un bloque. Esos números se llaman **irracionales**. Junto con los racionales forman los **números reales**, que llenan la recta numérica sin dejar huecos.
+
+  En la práctica nunca usamos todos los decimales: usamos una **aproximación** (1,41 o 1,414). Lo importante es saber **cuánto nos equivocamos**: eso es el error.
+bloques:
+  - tipo: geometria
+    titulo: Ubicar raíces en la recta con compás
+    texto: 'Un triángulo rectángulo de catetos $1$ y $\sqrt{n - 1}$ tiene hipotenusa $\sqrt{n}$. Con el compás pinchado en 0 «bajamos» la hipotenusa a la recta.'
+    x: [-0.5, 4]
+    y: [-0.7, 3.2]
+    ejes: true
+    parametros:
+      - {nombre: n, etiqueta: 'n', min: 2, max: 10, paso: 1, valor: 2}
+    puntos:
+      - {id: O, x: '0', y: '0', etiqueta: ''}
+      - {id: A, x: '1', y: '0', etiqueta: ''}
+      - {id: B, x: '1', y: 'sqrt(n - 1)', etiqueta: ''}
+      - {id: P, x: 'sqrt(n)', y: '0', etiqueta: '√[[n]]'}
+    figuras:
+      - {tipo: segmento, de: O, a: A, color: a}
+      - {tipo: segmento, de: A, a: B, color: b}
+      - {tipo: segmento, de: O, a: B, color: c}
+      - {tipo: circulo, centro: O, pasa: B, color: d, relleno: false}
+    formula: 'OB = \sqrt{1^2 + (\sqrt{[[= n - 1]]})^2} = \sqrt{[[n]]} \approx [[= round(sqrt(n), 4)]]'
+    explicacion: 'Con $n = 2$ es la diagonal del cuadrado de lado 1. Con $n = 4$ o $n = 9$ la raíz es exacta (2 y 3): son cuadrados perfectos.'
+    consigna: 'Probá $n = 2, 3, 5$. Ninguna fracción cae justo en ese punto: son irracionales.'
+  - tipo: recta
+    titulo: Acercarse a √2 con la lupa
+    min: '1'
+    max: '2'
+    zoom: {objetivo: 'sqrt(2)', nivel: z, etiqueta: '√2'}
+    parametros:
+      - {nombre: z, etiqueta: 'zoom (cifras)', min: 0, max: 5, paso: 1, valor: 0}
+    formula: '[[izq]] < \sqrt{2} < [[der]]'
+    explicacion: 'Cada vez que acercás, aparece una cifra decimal más. Nunca se llega a un punto donde los decimales se terminen o se repitan.'
+    consigna: 'Apretá «Acercar» varias veces y anotá el intervalo: así se calculaban las raíces a mano.'
+  - tipo: tabla
+    titulo: Los conjuntos numéricos
+    columnas: ['Conjunto', 'Símbolo', 'Qué agrega', 'Ejemplos']
+    filas:
+      - ['Naturales', '$\mathbb{N}$', 'contar', '$1, 2, 3, \dots$']
+      - ['Enteros', '$\mathbb{Z}$', 'negativos y el 0', '$-5, 0, 7$']
+      - ['Racionales', '$\mathbb{Q}$', 'fracciones (decimales finitos o periódicos)', '$\frac{3}{4} = 0{,}75$, $\frac{1}{3} = 0{,}\overline{3}$']
+      - ['Irracionales', '$\mathbb{I}$', 'decimales infinitos no periódicos', '$\sqrt{2}$, $\sqrt{5}$, $\pi$, $0{,}1010010001\dots$']
+      - ['Reales', '$\mathbb{R}$', 'racionales + irracionales: toda la recta', 'todos los anteriores']
+    nota: '$\sqrt{n}$ es racional solo si $n$ es un cuadrado perfecto (1, 4, 9, 16…). $\sqrt{9} = 3$ es natural; $\sqrt{8}$ es irracional.'
+  - tipo: formula
+    titulo: Error de una aproximación
+    latex: 'E_a = |\ca{x} - \cb{\tilde{x}}| \qquad E_r = \frac{E_a}{|\ca{x}|}'
+    lectura: «el error absoluto es la distancia entre el valor verdadero y la aproximación; el relativo es esa distancia comparada con el valor».
+    partes:
+      - {simbolo: '\ca{x}', color: a, significado: 'El valor exacto (por ejemplo, $\pi$).'}
+      - {simbolo: '\cb{\tilde{x}}', color: b, significado: 'La aproximación que usamos (por ejemplo, 3,14).'}
+      - {simbolo: 'E_a', color: c, significado: '**Error absoluto**: cuánto nos equivocamos, en las mismas unidades.'}
+      - {simbolo: 'E_r', color: d, significado: '**Error relativo**: qué parte del valor es el error. Multiplicado por 100 da el error porcentual.'}
+    cuando: 'equivocarse en 1 cm al medir una mesa es poco; al medir una hormiga es muchísimo. El error relativo permite comparar.'
+  - tipo: ejemplo_resuelto
+    titulo: Truncar y redondear
+    enunciado: 'Aproximá $\sqrt{7} = 2{,}6457513\ldots$ a dos decimales, por truncamiento y por redondeo. ¿Cuál tiene menos error?'
+    pasos:
+      - texto: 'Truncar: corto después del segundo decimal.'
+        formula: '2{,}64'
+      - texto: 'Redondear: miro el tercer decimal (5). Como es 5 o más, sumo 1 al segundo.'
+        formula: '2{,}65'
+      - texto: Errores absolutos.
+        formula: '|2{,}64575 - 2{,}64| \approx 0{,}0058 \qquad |2{,}64575 - 2{,}65| \approx 0{,}0042'
+    resultado: 'El redondeo (2,65) tiene menos error. Siempre es así: el error de redondear es como mucho media unidad del último lugar.'
+ejemplo_vida:
+  titulo: Las hojas A4
+  texto: 'Las hojas A4 miden 21 cm por 29,7 cm. ¿Por qué esos números raros? Porque el cociente entre los lados es $\sqrt{2}$: al doblar la hoja por la mitad, el rectángulo que queda tiene la misma forma.'
+  calculo: '\frac{29{,}7}{21} \approx 1{,}414 \approx \sqrt{2}'
+ejemplo_empresa:
+  titulo: Tolerancia en una fábrica
+  texto: 'Una pieza debe medir 50 mm y se acepta un error relativo de hasta 0,2 %. Una pieza de 50,08 mm, ¿pasa el control?'
+  calculo: 'E_r = \frac{0{,}08}{50} = 0{,}0016 = 0{,}16 \% < 0{,}2 \% \checkmark'
+errores_comunes:
+  - error: 'Creer que $\pi = 3{,}14$ o que $\pi = \frac{22}{7}$.'
+    correccion: 'Son aproximaciones. $\pi$ es irracional: no es igual a ninguna fracción.'
+  - error: 'Decir que $0{,}333\ldots$ es irracional porque tiene infinitos decimales.'
+    correccion: 'Es periódico: $0{,}\overline{3} = \frac{1}{3}$, racional. Los irracionales tienen infinitos decimales **sin período**.'
+  - error: 'Decir que $\sqrt{16}$ es irracional por tener raíz.'
+    correccion: '$\sqrt{16} = 4$. La raíz de un cuadrado perfecto es exacta.'
+  - error: 'Calcular el error relativo dividiendo por la aproximación en vez de por el valor exacto (o al revés sin aclararlo).'
+    correccion: 'Se divide por el valor exacto (o el mejor que se tenga). Si el error es chico, casi no cambia.'
+resumen:
+  - 'Irracional: decimales infinitos no periódicos; no es una fracción ($\sqrt{2}$, $\pi$).'
+  - 'Reales = racionales + irracionales: completan la recta.'
+  - '$\sqrt{n}$ con $n$ no cuadrado perfecto es irracional; se ubica con Pitágoras y compás.'
+  - 'Truncar corta; redondear mira la cifra siguiente.'
+  - '$E_a = |x - \tilde{x}|$, $E_r = \frac{E_a}{|x|}$.'
+items_opcion_multiple:
+  - id: ir-01
+    pregunta: '¿Cuál de estos números es irracional?'
+    opciones:
+      - {id: a, texto: '$\sqrt{25}$', por_que: '$\sqrt{25} = 5$.'}
+      - {id: b, texto: '$0{,}\overline{12}$', por_que: 'Es periódico: es racional ($\frac{12}{99}$).'}
+      - {id: c, texto: '$\sqrt{12}$'}
+      - {id: d, texto: '$\frac{22}{7}$', por_que: 'Es una fracción: racional.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '12 no es un cuadrado perfecto, así que $\sqrt{12} \approx 3{,}4641\ldots$ es irracional.'
+  - id: ir-02
+    pregunta: '¿Entre qué enteros consecutivos está $\sqrt{40}$?'
+    opciones:
+      - {id: a, texto: '20 y 21', por_que: 'La raíz no es la mitad.'}
+      - {id: b, texto: '6 y 7'}
+      - {id: c, texto: '4 y 5', por_que: '$5^2 = 25 < 40$.'}
+      - {id: d, texto: '7 y 8', por_que: '$7^2 = 49 > 40$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$6^2 = 36 < 40 < 49 = 7^2$.'
+  - id: ir-03
+    pregunta: '¿Cuál es el redondeo de $3{,}14159$ a dos decimales?'
+    opciones:
+      - {id: a, texto: '3,15', por_que: 'La tercera cifra es 1: no se sube.'}
+      - {id: b, texto: '3,14'}
+      - {id: c, texto: '3,1', por_que: 'Eso es a un decimal.'}
+      - {id: d, texto: '3,142', por_que: 'Eso es a tres decimales.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La tercera cifra (1) es menor que 5: queda 3,14.'
+  - id: ir-04
+    pregunta: 'Si aproximás 12,5 por 12, ¿cuál es el error relativo?'
+    opciones:
+      - {id: a, texto: '0,5', por_que: 'Ese es el error absoluto.'}
+      - {id: b, texto: '4 %'}
+      - {id: c, texto: '0,4 %', por_que: 'Revisá: $\frac{0{,}5}{12{,}5} = 0{,}04$.'}
+      - {id: d, texto: '96 %', por_que: 'Eso es lo que representa 12 de 12,5.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{0{,}5}{12{,}5} = 0{,}04 = 4 \%$.'
+  - id: ir-05
+    pregunta: '¿Por qué $0{,}101001000100001\ldots$ (cada vez un cero más) es irracional?'
+    opciones:
+      - {id: a, texto: 'Porque tiene infinitos decimales', por_que: '$\frac{1}{3}$ también tiene infinitos decimales y es racional.'}
+      - {id: b, texto: 'Porque sus decimales no se repiten en un bloque fijo'}
+      - {id: c, texto: 'Porque tiene muchos ceros', por_que: 'Los ceros no tienen nada que ver.'}
+      - {id: d, texto: 'No es irracional', por_que: 'No tiene período: es irracional.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'No es periódico, así que no se puede escribir como fracción.'
+ejercicios:
+  - id: ir-entre
+    enunciado: '¿Entre qué dos números enteros consecutivos está $\sqrt{[[n]]}$?'
+    parametros:
+      n: {min: 5, max: 140}
+    condicion: floor(sqrt(n)) ** 2 != n
+    respuestas:
+      - {nombre: a, etiqueta: Entero de abajo, expr: floor(sqrt(n)), formato: entero}
+      - {nombre: b, etiqueta: Entero de arriba, expr: floor(sqrt(n)) + 1, formato: entero}
+    pistas:
+      - 'Buscá los cuadrados perfectos más cercanos a [[n]].'
+    solucion:
+      - texto: Cuadrados perfectos vecinos.
+        formula: '[[= floor(sqrt(n))]]^2 = [[= floor(sqrt(n))**2]] < [[n]] < [[= (floor(sqrt(n)) + 1)**2]] = [[= floor(sqrt(n)) + 1]]^2'
+      - texto: Entonces la raíz queda en el medio.
+        formula: '[[= floor(sqrt(n))]] < \sqrt{[[n]]} < [[= floor(sqrt(n)) + 1]]'
+    paso_clave: 'Comparar con cuadrados perfectos.'
+  - id: ir-tipo
+    enunciado: '¿El número $[[= "\\sqrt{" if c < 2 else ""]][[= k * k if c == 0 else (k * k + 1 if c == 1 else "")]][[= "}" if c < 2 else ""]][[= "" if c < 2 else ("0{,}\\overline{" if c == 2 else "\\frac{")]][[= "" if c < 2 else k]][[= "" if c < 2 else ("}" if c == 2 else "}{11}")]]$ es racional o irracional?'
+    parametros:
+      c: {valores: [0, 1, 2, 3]}
+      k: {min: 2, max: 9}
+    respuestas:
+      - {nombre: r, etiqueta: Tipo, expr: "'irracional' if c == 1 else 'racional'", formato: opcion, opciones: ['racional', 'irracional']}
+    pistas:
+      - '¿Se puede escribir como fracción? Si es una raíz, ¿el número de adentro es un cuadrado perfecto?'
+    solucion:
+      - texto: '[[= "Es la raíz de un cuadrado perfecto: da un entero." if c == 0 else ("No es un cuadrado perfecto: la raíz tiene infinitos decimales sin período." if c == 1 else ("Es un decimal periódico: se puede escribir como fracción." if c == 2 else "Es una fracción."))]]'
+    paso_clave: 'Racional = se puede escribir como fracción.'
+  - id: ir-redondeo
+    enunciado: 'Aproximá $\sqrt{[[n]]}$ redondeando a [[d]] decimales.'
+    parametros:
+      n: {valores: [2, 3, 5, 6, 7, 8, 10, 11, 13, 15, 17, 20]}
+      d: {valores: [2, 3]}
+    respuestas:
+      - {nombre: r, etiqueta: Aproximación, expr: 'round(sqrt(n), d)'}
+    pistas:
+      - 'Calculá con la calculadora y mirá la cifra que sigue a la última que vas a dejar.'
+    solucion:
+      - texto: Valor con más decimales.
+        formula: '\sqrt{[[n]]} = [[= round(sqrt(n), 6)]]\ldots'
+      - texto: 'Redondeo a [[d]] decimales.'
+        formula: '\sqrt{[[n]]} \approx [[= round(sqrt(n), d)]]'
+    paso_clave: 'Si la cifra siguiente es 5 o más, se sube.'
+  - id: ir-error
+    enunciado: 'Se aproxima [[= "π" if c == 0 else "√2"]] por [[= 3.14 if c == 0 else 1.4]]. Calculá el error absoluto (con 4 decimales) y el error relativo en porcentaje (con 2 decimales).'
+    parametros:
+      c: {valores: [0, 1]}
+    derivados:
+      x: 'pi if c == 0 else sqrt(2)'
+      a: '3.14 if c == 0 else 1.4'
+    respuestas:
+      - {nombre: ea, etiqueta: Error absoluto, expr: abs(x - a)}
+      - {nombre: er, etiqueta: Error relativo (%), expr: abs(x - a) / x * 100}
+    pistas:
+      - 'Error absoluto: la distancia entre el valor verdadero y la aproximación.'
+      - 'Relativo: dividí por el valor verdadero y multiplicá por 100.'
+    solucion:
+      - texto: Error absoluto.
+        formula: '|[[= round(x, 6)]]\ldots - [[a]]| \approx [[= round(abs(x - a), 4)]]'
+      - texto: Error relativo.
+        formula: '\frac{[[= round(abs(x - a), 4)]]}{[[= round(x, 4)]]} \cdot 100 \approx [[= round(abs(x - a) / x * 100, 2)]] \%'
+    paso_clave: 'El relativo compara el error con el tamaño del valor.'
+  - id: ir-medicion
+    enunciado: 'Una persona mide [[m]] m y una balanza de camiones pesa [[t]] kg. Si la cinta tiene un error de 1 cm y la balanza de [[e]] kg, ¿cuál medición es más precisa? Calculá el error relativo (en %) de cada una.'
+    parametros:
+      m: {valores: [1.5, 1.6, 1.75, 1.8]}
+      t: {valores: [8000, 10000, 12000, 15000]}
+      e: {valores: [5, 10, 20]}
+    respuestas:
+      - {nombre: r1, etiqueta: Error relativo de la altura (%), expr: 0.01 / m * 100}
+      - {nombre: r2, etiqueta: Error relativo del peso (%), expr: e / t * 100}
+    pistas:
+      - 'Pasá el centímetro a metros: 0,01 m.'
+    solucion:
+      - texto: Altura.
+        formula: '\frac{0{,}01}{[[m]]} \cdot 100 \approx [[= round(0.01 / m * 100, 3)]] \%'
+      - texto: Peso.
+        formula: '\frac{[[e]]}{[[t]]} \cdot 100 = [[= round(e / t * 100, 3)]] \%'
+      - texto: 'Es más precisa la que tiene menor error relativo: [[= "la del peso" if e / t < 0.01 / m else "la de la altura"]].'
+    paso_clave: 'Comparar errores relativos, no absolutos.'
+ejercicios_papel:
+  - id: ir-papel-espiral
+    enunciado: |
+      Con regla, escuadra y compás:
+
+      1. Dibujá un triángulo rectángulo isósceles de catetos 1 (usá 3 cm como unidad). Con el compás, llevá la hipotenusa $\sqrt{2}$ a la recta numérica.
+      2. Sobre la hipotenusa, levantá un cateto de 1 y obtené $\sqrt{3}$. Repetí para $\sqrt{4}$ y $\sqrt{5}$ (es la «espiral de Teodoro»).
+      3. Medí con la regla cada hipotenusa y compará con la calculadora.
+
+      ¿Cuánto mide $\sqrt{[[n]]}$ redondeado a dos decimales?
+    parametros:
+      n: {valores: [2, 3, 5, 6]}
+    respuestas:
+      - {nombre: r, etiqueta: Valor, expr: 'round(sqrt(n), 2)'}
+    pistas:
+      - 'Usá la calculadora y redondeá.'
+    solucion:
+      - texto: Redondeo.
+        formula: '\sqrt{[[n]]} \approx [[= round(sqrt(n), 2)]]'
+    paso_clave: 'Cada hipotenusa es la raíz del número siguiente.'

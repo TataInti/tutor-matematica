@@ -1,0 +1,320 @@
+id: svd
+titulo: Descomposición en valores singulares (SVD)
+objetivos:
+  - Entender $A = U\Sigma V^T$ como girar, estirar por ejes y volver a girar.
+  - Calcular los valores singulares como raíces de los autovalores de $A^TA$.
+  - Usar la aproximación de rango bajo para comprimir datos.
+  - Relacionar la SVD con el análisis de componentes principales (PCA).
+intuicion: |
+  La diagonalización funciona bien con matrices simétricas, pero la mayoría de las matrices no lo son: una matriz de datos tiene más filas que columnas, una foto es un rectángulo de píxeles. La **SVD** sirve para **cualquier** matriz.
+
+  La idea se ve con un círculo. Toda matriz lleva el círculo de radio 1 a una **elipse**. Los semiejes de esa elipse son los **valores singulares** $\sigma_1 \geq \sigma_2 \geq \dots \geq 0$: cuánto estira la matriz en sus direcciones principales. Así, cualquier transformación lineal se descompone en tres pasos simples: **girar** ($V^T$), **estirar por ejes** ($\Sigma$) y **girar** otra vez ($U$).
+
+  ¿Por qué es la herramienta favorita de ML? Porque ordena la información de más importante a menos importante. Si $\sigma_1$ y $\sigma_2$ son grandes y el resto casi 0, la matriz es «casi» de rango 2: guardando solo esas dos piezas se recupera casi todo. Así se comprimen imágenes, se reducen dimensiones (PCA), se arman sistemas de recomendación y se aproximan las capas grandes de las redes neuronales.
+bloques:
+  - tipo: formula
+    titulo: La descomposición en valores singulares
+    latex: 'A = \ca{U}\, \cb{\Sigma}\, \cc{V^T}'
+    lectura: '«A es U por sigma por V traspuesta».'
+    partes:
+      - {simbolo: 'V^T', color: c, significado: 'Un giro (columnas de $V$ ortonormales): lleva las direcciones $\mathbf{v}_1, \mathbf{v}_2$ a los ejes.'}
+      - {simbolo: '\Sigma', color: b, significado: 'Diagonal con los **valores singulares** $\sigma_1 \geq \sigma_2 \geq 0$: estira cada eje.'}
+      - {simbolo: 'U', color: a, significado: 'Otro giro: lleva los ejes estirados a las direcciones $\mathbf{u}_1, \mathbf{u}_2$ de la elipse.'}
+    cuando: 'con cualquier matriz, de cualquier forma ($m \times n$). Cada par cumple $A\mathbf{v}_i = \sigma_i\mathbf{u}_i$: la dirección $\mathbf{v}_i$ va a la dirección $\mathbf{u}_i$, estirada $\sigma_i$ veces.'
+  - tipo: vectores
+    titulo: El círculo se vuelve elipse
+    texto: 'El círculo de radio 1 (punteado) y su imagen por $A$. Las flechas son $\sigma_1\mathbf{u}_1$ y $\sigma_2\mathbf{u}_2$: los semiejes de la elipse. Las direcciones punteadas $\mathbf{v}_1$ y $\mathbf{v}_2$ son las que van a parar a esos semiejes.'
+    modo: transformacion
+    matriz: [[1, 2], [0, 1]]
+    circulo: true
+    rango: 3
+    numpy: true
+    consigna: 'Esta matriz es un corte (cizalla): no tiene dos autovectores, pero sí tiene SVD. Fijate que $\mathbf{v}_1 \perp \mathbf{v}_2$ y $\mathbf{u}_1 \perp \mathbf{u}_2$ siempre. Poné $d = 2$ y $b = 4$: la segunda columna es el doble de la primera, $\sigma_2 = 0$ y la elipse se aplasta en un segmento (rango 1).'
+  - tipo: formula
+    titulo: Cómo se calculan
+    latex: '\cb{\sigma_i} = \sqrt{\lambda_i(\ca{A^TA})} \qquad \ca{A^TA} = V\,\Sigma^2\,V^T'
+    lectura: '«cada valor singular es la raíz de un autovalor de A traspuesta por A».'
+    partes:
+      - {simbolo: 'A^TA', color: a, significado: 'Una matriz simétrica y semidefinida positiva: sus autovalores son $\geq 0$ y sus autovectores (perpendiculares) son las columnas de $V$.'}
+      - {simbolo: '\sigma_i', color: b, significado: 'La raíz de cada autovalor. Se ordenan de mayor a menor.'}
+      - {simbolo: '\mathbf{u}_i', significado: 'Sale de $\mathbf{u}_i = A\mathbf{v}_i / \sigma_i$.'}
+    cuando: 'para calcular a mano en $2 \times 2$. En la práctica, `np.linalg.svd`. Dos controles rápidos: $\sigma_1\sigma_2 = |\det A|$ y $\sigma_1^2 + \sigma_2^2 = $ suma de los cuadrados de todas las entradas.'
+  - tipo: ejemplo_resuelto
+    titulo: SVD de una matriz de 2 × 2
+    enunciado: 'Encontrá los valores singulares de $A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$ y las direcciones $\mathbf{v}_1$, $\mathbf{v}_2$.'
+    pasos:
+      - texto: Calculo $A^TA$.
+        formula: 'A^TA = \begin{pmatrix} 3 & 4 \\ 0 & 5 \end{pmatrix}\begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix} = \begin{pmatrix} 25 & 20 \\ 20 & 25 \end{pmatrix}'
+      - texto: 'Sus autovalores (traza 50, determinante 225).'
+        formula: '\lambda^2 - 50\lambda + 225 = 0 \Rightarrow \lambda_1 = 45, \ \lambda_2 = 5'
+      - texto: Raíces.
+        formula: '\sigma_1 = \sqrt{45} \approx 6{,}71 \qquad \sigma_2 = \sqrt{5} \approx 2{,}24'
+        por_que: 'Control: $\sigma_1\sigma_2 = \sqrt{225} = 15 = |\det A|$, y $45 + 5 = 9 + 16 + 25$ (suma de cuadrados).'
+      - texto: 'Autovectores de $A^TA$, normalizados.'
+        formula: '\mathbf{v}_1 = \tfrac{1}{\sqrt2}(1;\ 1) \qquad \mathbf{v}_2 = \tfrac{1}{\sqrt2}(1;\ -1)'
+    resultado: '$A$ estira $6{,}71$ veces en la dirección $(1;\ 1)$ y $2{,}24$ veces en la dirección $(1;\ -1)$: el círculo se vuelve una elipse con esos semiejes.'
+  - tipo: formula
+    titulo: Aproximación de rango bajo
+    latex: 'A = \cb{\sigma_1}\,\mathbf{u}_1\mathbf{v}_1^T + \cb{\sigma_2}\,\mathbf{u}_2\mathbf{v}_2^T + \dots \;\approx\; \ca{A_k} = \sum_{i=1}^{k} \sigma_i\,\mathbf{u}_i\mathbf{v}_i^T'
+    lectura: '«A es una suma de capas; quedarse con las k primeras da la mejor aproximación de rango k».'
+    partes:
+      - {simbolo: '\sigma_i\mathbf{u}_i\mathbf{v}_i^T', significado: 'Una «capa»: una matriz de rango 1 (todas sus filas son múltiplos de $\mathbf{v}_i^T$), pesada por $\sigma_i$.'}
+      - {simbolo: 'A_k', color: a, significado: 'La suma de las $k$ capas más pesadas. Ninguna matriz de rango $k$ está más cerca de $A$ (teorema de Eckart–Young).'}
+    cuando: 'para comprimir. Una matriz de $m \times n$ necesita $mn$ números; $A_k$ necesita solo $k(m + n + 1)$.'
+  - tipo: grafico
+    titulo: Cuánta información guarda cada capa
+    texto: 'En muchos datos reales los valores singulares caen rápido. La curva muestra la fracción de la «energía» ($\sum \sigma_i^2$) que se conserva guardando las $k$ primeras capas, si $\sigma_i$ decae como $r^i$.'
+    x: [0, 30]
+    y: [0, 1.05]
+    parametros:
+      - {nombre: r, etiqueta: 'r (qué tan rápido decaen)', min: 0.5, max: 0.98, paso: 0.01, valor: 0.85}
+    funciones:
+      - {expr: '1 - r^(2*x)', etiqueta: 'energía conservada con k capas', desde: 0, hasta: 30}
+    formula: '\text{con } k = 10: \ [[= 100*(1 - r^20) | 1]]\,\% \qquad \text{con } k = 5: \ [[= 100*(1 - r^10) | 1]]\,\%'
+    consigna: 'Con $r = 0{,}85$, diez capas guardan el 96 % de la energía. Si los valores singulares casi no decaen ($r$ cerca de 1), comprimir pierde mucho: los datos no tienen estructura simple.'
+  - tipo: formula
+    titulo: PCA con la SVD
+    latex: 'X_c = U\Sigma V^T \qquad \text{componentes} = \ca{\text{columnas de } V} \qquad \text{varianza}_i = \cb{\frac{\sigma_i^2}{n - 1}}'
+    lectura: '«con los datos centrados, las componentes principales son las columnas de V».'
+    partes:
+      - {simbolo: 'X_c', significado: 'La matriz de datos (una fila por observación) con cada columna centrada: se le resta su media.'}
+      - {simbolo: '\text{columnas de } V', color: a, significado: 'Las direcciones principales: la primera es la dirección de máxima varianza; la segunda, la de máxima varianza perpendicular a la primera.'}
+      - {simbolo: '\frac{\sigma_i^2}{n - 1}', color: b, significado: 'La varianza de los datos a lo largo de la componente $i$.'}
+    cuando: 'para reducir dimensiones: proyectar los datos sobre las primeras $k$ componentes ($X_c V_k$) conserva la mayor parte de la variación con muchas menos columnas.'
+  - tipo: codigo
+    titulo: Comprimir y hacer PCA con NumPy
+    texto: 'Primero una matriz «casi de rango 1» que se aproxima con una capa. Después, PCA sobre datos de dos variables muy correlacionadas.'
+    codigo: |
+      import numpy as np
+
+      A = np.array([[4.0, 8.1, 2.0],
+                    [2.1, 4.0, 1.0],
+                    [6.0, 12.0, 3.1]])
+      U, s, Vt = np.linalg.svd(A)
+      print("valores singulares:", np.round(s, 3))
+
+      A1 = s[0] * np.outer(U[:, 0], Vt[0])          # la capa más pesada
+      print("A1:\n", np.round(A1, 2))
+      print("error relativo:", np.linalg.norm(A - A1) / np.linalg.norm(A))
+
+      # PCA
+      rng = np.random.default_rng(0)
+      x = rng.normal(0, 1, 200)
+      datos = np.column_stack([x, 2 * x + rng.normal(0, 0.3, 200)])
+      Xc = datos - datos.mean(axis=0)
+      U, s, Vt = np.linalg.svd(Xc, full_matrices=False)
+      print("dirección principal:", np.round(Vt[0], 3))
+      print("varianza explicada:", np.round(s**2 / np.sum(s**2), 3))
+    consigna: 'La dirección principal sale cerca de $\pm(0{,}45;\ 0{,}89)$, que es $(1;\ 2)$ normalizado: la recta $y = 2x$ de donde salieron los datos. Más del 99 % de la varianza está en esa dirección.'
+ejemplo_vida:
+  titulo: Comprimir una foto
+  texto: 'Una foto en escala de grises de $1000 \times 800$ píxeles es una matriz con 800 000 números. Con la SVD y solo las 50 capas más pesadas, la foto se reconoce perfectamente y ocupa mucho menos.'
+  calculo: '50 \cdot (1000 + 800 + 1) = 90\,050 \text{ números} \;\Rightarrow\; \frac{90\,050}{800\,000} \approx 11{,}3\,\% \text{ del tamaño}'
+ejemplo_empresa:
+  titulo: Recomendar películas
+  texto: 'Una plataforma tiene una matriz de calificaciones: una fila por usuario, una columna por película. Con la SVD (en versiones adaptadas a datos faltantes) se descubren unos pocos «factores de gusto» (acción, drama, humor…). Cada usuario y cada película quedan descriptos por unos 50 números, y la predicción de una calificación es un producto punto entre ellos.'
+  calculo: '10^6 \text{ usuarios} \times 10^4 \text{ películas} = 10^{10} \text{ entradas} \;\to\; 50 \cdot (10^6 + 10^4) \approx 5 \cdot 10^7'
+errores_comunes:
+  - error: 'Confundir valores singulares con autovalores.'
+    correccion: 'Coinciden solo en simétricas definidas positivas. Los valores singulares son siempre $\geq 0$ y existen para cualquier matriz; los autovalores pueden ser negativos, complejos o no alcanzar.'
+  - error: 'Olvidar la raíz: tomar los autovalores de $A^TA$ como valores singulares.'
+    correccion: '$A^TA$ tiene autovalores $\sigma_i^2$. Hay que sacar la raíz.'
+  - error: 'Hacer PCA sin centrar los datos.'
+    correccion: 'Sin restar la media, la primera componente apunta hacia el centro de la nube y no a la dirección de mayor variación.'
+  - error: 'Esperar que `np.linalg.svd` devuelva $V$.'
+    correccion: 'Devuelve $V^T$ (`Vt`): las direcciones principales son sus **filas**.'
+resumen:
+  - 'Toda matriz se escribe $A = U\Sigma V^T$: girar, estirar, girar.'
+  - 'El círculo unidad va a una elipse de semiejes $\sigma_1 \geq \sigma_2 \geq 0$.'
+  - '$\sigma_i = \sqrt{\lambda_i(A^TA)}$; $\sigma_1\sigma_2 = |\det A|$ en $2 \times 2$.'
+  - 'Rango = cantidad de $\sigma_i$ no nulos; $A_k$ es la mejor aproximación de rango $k$.'
+  - 'PCA: centrar los datos y tomar las filas de $V^T$ como direcciones principales.'
+items_opcion_multiple:
+  - id: sv-01
+    pregunta: 'Una matriz de $2 \times 2$ lleva el círculo unidad a una elipse de semiejes 5 y 2. Sus valores singulares son'
+    opciones:
+      - {id: a, texto: '$5$ y $2$'}
+      - {id: b, texto: '$25$ y $4$', por_que: 'Esos son los autovalores de $A^TA$.'}
+      - {id: c, texto: '$10$ y $4$', por_que: 'Los semiejes son los valores singulares, no los ejes completos.'}
+      - {id: d, texto: 'no se puede saber sin la matriz', por_que: 'Los semiejes son justamente los valores singulares.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los valores singulares son los semiejes de la elipse imagen del círculo unidad.'
+  - id: sv-02
+    pregunta: 'Si $A^TA$ tiene autovalores 16 y 9, los valores singulares de $A$ son'
+    opciones:
+      - {id: a, texto: '$16$ y $9$', por_que: 'Falta la raíz.'}
+      - {id: b, texto: '$4$ y $3$'}
+      - {id: c, texto: '$8$ y $4{,}5$', por_que: 'No es la mitad: es la raíz.'}
+      - {id: d, texto: '$256$ y $81$', por_que: 'Al revés: hay que sacar la raíz.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\sigma_i = \sqrt{\lambda_i(A^TA)}$.'
+  - id: sv-03
+    pregunta: 'Una matriz de $100 \times 50$ tiene valores singulares $\sigma_1 = 40$, $\sigma_2 = 3$ y todos los demás 0. Su rango es'
+    opciones:
+      - {id: a, texto: '50', por_que: 'Los valores singulares nulos no suman rango.'}
+      - {id: b, texto: '2'}
+      - {id: c, texto: '1', por_que: '$\sigma_2 = 3$ no es 0.'}
+      - {id: d, texto: '100', por_que: 'El rango nunca supera la menor dimensión.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'El rango es la cantidad de valores singulares distintos de 0.'
+  - id: sv-04
+    pregunta: 'Para hacer PCA con la SVD, lo primero es'
+    opciones:
+      - {id: a, texto: 'centrar cada columna de los datos (restar su media)'}
+      - {id: b, texto: 'ordenar las filas', por_que: 'El orden de las filas no cambia nada.'}
+      - {id: c, texto: 'invertir la matriz de datos', por_que: 'Ni siquiera es cuadrada.'}
+      - {id: d, texto: 'eliminar las columnas con números negativos', por_que: 'No hace falta.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Las componentes principales describen la variación alrededor de la media.'
+  - id: sv-05
+    pregunta: 'Guardar la aproximación de rango 10 de una imagen de $500 \times 400$ requiere'
+    opciones:
+      - {id: a, texto: '$10 \cdot (500 + 400 + 1) = 9010$ números'}
+      - {id: b, texto: '$500 \cdot 400 = 200\,000$ números', por_que: 'Esa es la imagen completa.'}
+      - {id: c, texto: '$10 \cdot 500 \cdot 400$ números', por_que: 'Eso sería más que la imagen.'}
+      - {id: d, texto: '10 números', por_que: 'Además de los $\sigma_i$ hay que guardar los $\mathbf{u}_i$ y $\mathbf{v}_i$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Cada capa guarda un $\mathbf{u}_i$ (500), un $\mathbf{v}_i$ (400) y un $\sigma_i$: 901 números por capa.'
+ejercicios:
+  - id: sv-columnas
+    enunciado: 'Las columnas de $A = \begin{pmatrix} [[a]] & [[= -k*b]] \\ [[b]] & [[= k*a]] \end{pmatrix}$ son perpendiculares. Calculá $A^TA$ y los valores singulares de $A$.'
+    parametros:
+      a: {min: -3, max: 3, excluir: [0]}
+      b: {min: -3, max: 3, excluir: [0]}
+      k: {valores: [-3, -2, 2, 3]}
+    derivados:
+      n2: a**2 + b**2
+    respuestas:
+      - {nombre: s1, etiqueta: '$\sigma_1$ (el mayor)', expr: abs(k)*sqrt(n2)}
+      - {nombre: s2, etiqueta: '$\sigma_2$ (el menor)', expr: sqrt(n2)}
+    pistas:
+      - 'Como las columnas son perpendiculares, $A^TA$ es diagonal: tiene los cuadrados de las normas de las columnas.'
+    solucion:
+      - texto: '$A^TA$: en la diagonal, los productos de cada columna consigo misma; afuera, el producto punto entre columnas, que es 0.'
+        formula: 'A^TA = \begin{pmatrix} [[n2]] & 0 \\ 0 & [[= k**2*n2]] \end{pmatrix}'
+      - texto: 'Los autovalores de una diagonal son su diagonal. Saco raíces y ordeno de mayor a menor.'
+        formula: '\sigma_1 = \sqrt{[[= k**2*n2]]} \approx [[= abs(k)*sqrt(n2) | 3]] \qquad \sigma_2 = \sqrt{[[n2]]} \approx [[= sqrt(n2) | 3]]'
+    paso_clave: 'Con columnas perpendiculares, los valores singulares son las normas de las columnas.'
+  - id: sv-controles
+    enunciado: 'Sin calcular la SVD de $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$, encontrá $\sigma_1^2 + \sigma_2^2$ y $\sigma_1\sigma_2$.'
+    parametros:
+      a: {min: -5, max: 5}
+      b: {min: -5, max: 5}
+      c: {min: -5, max: 5}
+      d: {min: -5, max: 5}
+    condicion: a*d - b*c != 0
+    respuestas:
+      - {nombre: suma, etiqueta: '$\sigma_1^2 + \sigma_2^2$', expr: a**2 + b**2 + c**2 + d**2, formato: entero}
+      - {nombre: prod, etiqueta: '$\sigma_1\sigma_2$', expr: abs(a*d - b*c), formato: entero}
+    pistas:
+      - '$\sigma_1^2 + \sigma_2^2$ es la traza de $A^TA$: la suma de los cuadrados de todas las entradas.'
+      - '$\sigma_1^2\sigma_2^2 = \det(A^TA) = (\det A)^2$.'
+    solucion:
+      - texto: Suma de cuadrados de las entradas.
+        formula: '\sigma_1^2 + \sigma_2^2 = ([[a]])^2 + ([[b]])^2 + ([[c]])^2 + ([[d]])^2 = [[= a**2 + b**2 + c**2 + d**2]]'
+      - texto: Valor absoluto del determinante.
+        formula: '\sigma_1\sigma_2 = |[[a]] \cdot ([[d]]) - ([[b]]) \cdot ([[c]])| = [[= abs(a*d - b*c)]]'
+    paso_clave: 'Traza y determinante de $A^TA$ dan la suma y el producto de los $\sigma_i^2$.'
+  - id: sv-capa
+    enunciado: 'La capa más pesada de una SVD es $\sigma_1\mathbf{u}_1\mathbf{v}_1^T$ con $\sigma_1 = [[s]]$, $\mathbf{u}_1 = (0{,}6;\ 0{,}8)$ y $\mathbf{v}_1 = (0{,}8;\ -0{,}6)$. Calculá las entradas $(1, 1)$ y $(2, 2)$ de esa matriz de rango 1.'
+    parametros:
+      s: {valores: [5, 10, 15, 20, 25, 50]}
+    respuestas:
+      - {nombre: e11, etiqueta: 'Entrada $(1, 1)$', expr: s * 0.48}
+      - {nombre: e22, etiqueta: 'Entrada $(2, 2)$', expr: s * -0.48}
+    pistas:
+      - 'La entrada $(i, j)$ de $\mathbf{u}\mathbf{v}^T$ es $u_i v_j$.'
+    solucion:
+      - texto: 'Entrada $(1, 1)$: $\sigma_1 u_1 v_1 = [[s]] \cdot 0{,}6 \cdot 0{,}8 = [[= s*0.48]]$.'
+      - texto: 'Entrada $(2, 2)$: $\sigma_1 u_2 v_2 = [[s]] \cdot 0{,}8 \cdot (-0{,}6) = [[= s*-0.48]]$.'
+      - texto: 'La matriz completa es $[[s]]\begin{pmatrix} 0{,}48 & -0{,}36 \\ 0{,}64 & -0{,}48 \end{pmatrix}$: cada fila es un múltiplo de $\mathbf{v}_1^T$.'
+    paso_clave: '$\mathbf{u}\mathbf{v}^T$ es la tabla de productos $u_i v_j$.'
+  - id: sv-comprimir
+    enunciado: 'Una imagen de $[[m]] \times [[n]]$ píxeles se comprime guardando $k = [[k]]$ capas de la SVD. ¿Cuántos números hay que guardar y qué porcentaje del original es?'
+    parametros:
+      m: {valores: [400, 500, 600, 800, 1000]}
+      n: {valores: [300, 400, 500, 600]}
+      k: {valores: [10, 20, 25, 40, 50]}
+    derivados:
+      guardar: k*(m + n + 1)
+    condicion: m > n
+    respuestas:
+      - {nombre: guardar, etiqueta: 'Números a guardar', expr: guardar, formato: entero}
+      - {nombre: pct, etiqueta: 'Porcentaje del original', expr: guardar / (m*n), formato: porcentaje}
+    pistas:
+      - 'Cada capa guarda $\mathbf{u}_i$ ($[[m]]$ números), $\mathbf{v}_i$ ($[[n]]$ números) y $\sigma_i$.'
+    solucion:
+      - texto: 'Por capa: $[[m]] + [[n]] + 1 = [[= m + n + 1]]$ números.'
+        formula: '[[k]] \cdot [[= m + n + 1]] = [[guardar]]'
+      - texto: 'Original: $[[m]] \cdot [[n]] = [[= m*n]]$ números.'
+        formula: '\frac{[[guardar]]}{[[= m*n]]} \approx [[= 100*guardar/(m*n) | 1]]\,\%'
+    paso_clave: '$k(m + n + 1)$ contra $mn$.'
+  - id: sv-varianza
+    enunciado: 'Al hacer PCA sobre datos centrados con tres variables, los valores singulares son $\sigma_1 = [[s1]]$, $\sigma_2 = [[s2]]$ y $\sigma_3 = [[s3]]$. ¿Qué porcentaje de la varianza explica la primera componente? ¿Y las dos primeras juntas?'
+    parametros:
+      s1: {min: 6, max: 12}
+      s2: {min: 2, max: 5}
+      s3: {min: 1, max: 2}
+    derivados:
+      tot: s1**2 + s2**2 + s3**2
+    respuestas:
+      - {nombre: p1, etiqueta: 'Primera componente', expr: s1**2 / tot, formato: porcentaje}
+      - {nombre: p12, etiqueta: 'Las dos primeras', expr: (s1**2 + s2**2) / tot, formato: porcentaje}
+    pistas:
+      - 'La varianza de cada componente es proporcional a $\sigma_i^2$.'
+    solucion:
+      - texto: 'Cuadrados: $[[= s1**2]]$, $[[= s2**2]]$ y $[[= s3**2]]$, que suman $[[tot]]$.'
+      - texto: 'Primera componente.'
+        formula: '\frac{[[= s1**2]]}{[[tot]]} \approx [[= 100*s1**2/tot | 1]]\,\%'
+      - texto: 'Las dos primeras.'
+        formula: '\frac{[[= s1**2 + s2**2]]}{[[tot]]} \approx [[= 100*(s1**2 + s2**2)/tot | 1]]\,\%'
+    paso_clave: 'Varianza explicada $= \sigma_i^2 / \sum_j \sigma_j^2$: se usan los cuadrados.'
+  - id: sv-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      A = np.array([[[[a]], 0], [0, [[d]]]])
+      s = np.linalg.svd(A, compute_uv=False)
+      print(s[0])
+      print(s[1])
+      ```
+    parametros:
+      a: {min: -6, max: 6, excluir: [0]}
+      d: {min: -6, max: 6, excluir: [0]}
+    condicion: abs(a) != abs(d) and (a < 0 or d < 0)
+    respuestas:
+      - {nombre: s1, etiqueta: 'Primera línea', expr: 'max(abs(a), abs(d))'}
+      - {nombre: s2, etiqueta: 'Segunda línea', expr: 'min(abs(a), abs(d))'}
+    pistas:
+      - 'Los valores singulares nunca son negativos y vienen ordenados de mayor a menor.'
+    solucion:
+      - texto: '$A^TA = \begin{pmatrix} [[= a**2]] & 0 \\ 0 & [[= d**2]] \end{pmatrix}$, así que los valores singulares son $|[[a]]| = [[= abs(a)]]$ y $|[[d]]| = [[= abs(d)]]$.'
+      - texto: 'Ordenados de mayor a menor: $[[= max(abs(a), abs(d))]]$ y $[[= min(abs(a), abs(d))]]$. El signo negativo pasa a $U$ o $V$ (un espejo).'
+    paso_clave: 'En una diagonal, los valores singulares son los valores absolutos, ordenados.'
+ejercicios_papel:
+  - id: sv-papel-svd
+    enunciado: |
+      Sea $A = \begin{pmatrix} [[= 3*k]] & 0 \\ [[= 4*k]] & [[= 5*k]] \end{pmatrix}$.
+
+      1. Calculá $A^TA$.
+      2. Encontrá sus autovalores y autovectores (normalizados): son $\sigma_i^2$ y las columnas de $V$.
+      3. Calculá $\mathbf{u}_i = A\mathbf{v}_i / \sigma_i$ y verificá que $\mathbf{u}_1 \perp \mathbf{u}_2$.
+      4. Verificá que $\sigma_1\sigma_2 = |\det A|$.
+
+      ¿Cuánto vale $\sigma_1$? (Con dos decimales.)
+    parametros:
+      k: {valores: [1, 2, 3]}
+    respuestas:
+      - {nombre: s1, etiqueta: '$\sigma_1$', expr: k*sqrt(45)}
+    pistas:
+      - '$A^TA = [[= k**2]]\begin{pmatrix} 25 & 20 \\ 20 & 25 \end{pmatrix}$.'
+      - 'Los autovalores de $\begin{pmatrix} 25 & 20 \\ 20 & 25 \end{pmatrix}$ son 45 y 5.'
+    solucion:
+      - texto: '$A^TA = \begin{pmatrix} [[= 25*k**2]] & [[= 20*k**2]] \\ [[= 20*k**2]] & [[= 25*k**2]] \end{pmatrix}$, con autovalores $[[= 45*k**2]]$ en $(1;\ 1)$ y $[[= 5*k**2]]$ en $(1;\ -1)$.'
+      - texto: '$\sigma_1 = \sqrt{[[= 45*k**2]]} \approx [[= k*sqrt(45) | 2]]$ y $\sigma_2 = \sqrt{[[= 5*k**2]]} \approx [[= k*sqrt(5) | 2]]$.'
+      - texto: 'Control: $\sigma_1\sigma_2 = [[= 15*k**2]] = |\det A|$.'
+    paso_clave: '$\sigma_i$ = raíz de los autovalores de $A^TA$.'

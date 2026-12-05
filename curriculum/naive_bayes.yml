@@ -1,0 +1,417 @@
+id: naive_bayes
+titulo: Clasificador bayesiano ingenuo
+objetivos:
+  - Usar el teorema de Bayes para clasificar, eligiendo la clase con mayor probabilidad a posteriori.
+  - Entender la suposición «ingenua» de independencia condicional y por qué simplifica tanto el problema.
+  - Calcular probabilidades de palabras con suavizado de Laplace y relacionarlo con la estimación MAP.
+  - Trabajar con sumas de logaritmos en vez de productos para no perder precisión.
+  - Usar la versión gaussiana para variables numéricas y ver la forma de sus fronteras.
+  - Distinguir un modelo generativo (naive Bayes) de uno discriminativo (regresión logística).
+intuicion: |
+  Llega un correo que dice «gratis» y «oferta». ¿Es spam? Un filtro con naive Bayes razona como un detective que junta pistas: empieza con lo que ya sabe (el 40 % de los correos es spam) y después mira cada palabra. «Gratis» aparece mucho más en el spam que en los correos normales: la sospecha sube. «Oferta», también: sube más. Al final compara las dos explicaciones y elige la más probable.
+
+  Lo «ingenuo» es que trata cada pista como si fuera **independiente** de las otras, una vez que se sabe la clase. En la realidad «gratis» y «oferta» suelen venir juntas, y el modelo las cuenta como dos pistas separadas. Es una simplificación grosera, pero tiene una ventaja enorme: en vez de estimar la probabilidad de cada **combinación** de palabras (imposible: hay muchísimas), alcanza con estimar la probabilidad de cada palabra por separado, contando.
+
+  Por eso naive Bayes se entrena en una sola pasada por los datos, funciona bien con pocos ejemplos y con miles de variables, y es un primer modelo excelente para clasificar texto.
+bloques:
+  - tipo: formula
+    titulo: Clasificar con el teorema de Bayes
+    latex: 'P(\ca{y} \mid \cb{\mathbf{x}}) = \frac{\cc{P(y)}\;\cd{P(\mathbf{x} \mid y)}}{P(\mathbf{x})} \qquad \hat{y} = \arg\max_{y}\ \cc{P(y)}\;\cd{P(\mathbf{x} \mid y)}'
+    lectura: '«la probabilidad de la clase dados los datos es la previa por la verosimilitud, dividida por la probabilidad de los datos; se predice la clase que hace más grande ese producto».'
+    partes:
+      - {simbolo: 'y', color: a, significado: 'La clase: spam o normal, enfermo o sano.'}
+      - {simbolo: '\mathbf{x}', color: b, significado: 'Las variables del ejemplo: qué palabras tiene el correo, qué síntomas tiene el paciente.'}
+      - {simbolo: 'P(y)', color: c, significado: 'La **previa**: qué tan común es cada clase antes de mirar el ejemplo. Se estima con la proporción de cada clase en los datos.'}
+      - {simbolo: 'P(\mathbf{x} \mid y)', color: d, significado: 'La **verosimilitud**: qué tan probable es ver estos datos si la clase fuera $y$.'}
+    cuando: 'para comparar clases, el denominador $P(\mathbf{x})$ no hace falta: es el mismo para todas. Solo se necesita al final, para que las probabilidades sumen 1.'
+  - tipo: formula
+    titulo: La suposición ingenua
+    latex: 'P(\cb{x_1, \ldots, x_d} \mid y) \approx \ca{P(x_1 \mid y)} \cdots \ca{P(x_d \mid y)} = \prod_{j=1}^{d} \ca{P(x_j \mid y)}'
+    lectura: '«la probabilidad de ver todas las variables juntas, dada la clase, se aproxima por el producto de las probabilidades de cada una».'
+    partes:
+      - {simbolo: 'x_1, \ldots, x_d', color: b, significado: 'Las $d$ variables. Por ejemplo, $x_j = 1$ si el correo contiene la palabra $j$.'}
+      - {simbolo: 'P(x_j \mid y)', color: a, significado: 'La probabilidad de cada variable por separado dentro de la clase. Se estima **contando**: en qué fracción de los spam aparece «gratis».'}
+    cuando: 'cuando hay muchas variables y pocos datos. Con $d = 30$ variables binarias, la distribución completa tiene más de mil millones de combinaciones por clase; la ingenua, solo 30 números.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Es spam?
+    enunciado: 'El 40 % de los correos es spam. La palabra «gratis» aparece en el 50 % de los spam y en el 5 % de los normales; «oferta», en el 30 % de los spam y en el 2 % de los normales. Llega un correo con las dos palabras. ¿Qué probabilidad tiene de ser spam?'
+    pasos:
+      - texto: 'Puntaje de spam: previa por cada verosimilitud.'
+        formula: 'P(\text{spam}) \cdot P(\text{gratis} \mid \text{spam}) \cdot P(\text{oferta} \mid \text{spam}) = 0{,}4 \cdot 0{,}5 \cdot 0{,}3 = 0{,}06'
+      - texto: 'Puntaje de normal.'
+        formula: '0{,}6 \cdot 0{,}05 \cdot 0{,}02 = 0{,}0006'
+        por_que: 'Las dos palabras son mucho más raras en los correos normales.'
+      - texto: 'Normalizar: dividir por la suma para que las probabilidades sumen 1.'
+        formula: 'P(\text{spam} \mid \text{gratis, oferta}) = \frac{0{,}06}{0{,}06 + 0{,}0006} = \frac{0{,}06}{0{,}0606} \approx 0{,}990'
+        por_que: 'La suma $0{,}0606$ es justamente $P(\mathbf{x})$, el denominador de Bayes.'
+    resultado: 'El correo es spam con probabilidad $\approx 0{,}99$. Cada palabra multiplicó la razón spam/normal: la previa daba $0{,}4 / 0{,}6$, «gratis» la multiplicó por 10 y «oferta» por 15.'
+  - tipo: grafico
+    titulo: Bayes con una variable numérica
+    texto: 'La clase 0 tiene distribución normal $N(0, 1)$; la clase 1, $N(\mu_1, \sigma_1^2)$, y es una fracción $\pi_1$ de los datos. Se dibujan las dos densidades **multiplicadas por su previa**, y la probabilidad a posteriori de la clase 1.'
+    x: [-4, 6]
+    y: [0, 1]
+    parametros:
+      - {nombre: pr, etiqueta: 'π₁ (previa de la clase 1)', min: 0.05, max: 0.95, paso: 0.05, valor: 0.5}
+      - {nombre: m1, etiqueta: 'μ₁ (media de la clase 1)', min: 0, max: 4, paso: 0.1, valor: 2}
+      - {nombre: s1, etiqueta: 'σ₁ (desvío de la clase 1)', min: 0.4, max: 2.5, paso: 0.1, valor: 1}
+      - {nombre: x0, etiqueta: 'x (el ejemplo)', min: -4, max: 6, paso: 0.1, valor: 1.5}
+    funciones:
+      - {expr: '(1 - pr)*exp(-x^2/2)/sqrt(2*pi)', etiqueta: 'clase 0 × previa'}
+      - {expr: 'pr*exp(-(x - m1)^2/(2*s1^2))/(s1*sqrt(2*pi))', etiqueta: 'clase 1 × previa'}
+      - {expr: 'pr*exp(-(x - m1)^2/(2*s1^2))/s1 / (pr*exp(-(x - m1)^2/(2*s1^2))/s1 + (1 - pr)*exp(-x^2/2))', etiqueta: 'P(1 | x)'}
+    puntos:
+      - {x: 'x0', y: 'pr*exp(-(x0 - m1)^2/(2*s1^2))/s1 / (pr*exp(-(x0 - m1)^2/(2*s1^2))/s1 + (1 - pr)*exp(-x0^2/2))'}
+    formula: '\pi_1\,p(x \mid 1) = [[= pr*exp(-(x0 - m1)^2/(2*s1^2))/(s1*sqrt(2*pi)) | 3]] \qquad \pi_0\,p(x \mid 0) = [[= (1 - pr)*exp(-x0^2/2)/sqrt(2*pi) | 3]] \qquad P(1 \mid x) = [[= pr*exp(-(x0 - m1)^2/(2*s1^2))/s1 / (pr*exp(-(x0 - m1)^2/(2*s1^2))/s1 + (1 - pr)*exp(-x0^2/2)) | 3]]'
+    consigna: 'La frontera (donde $P(1 \mid x) = 0{,}5$) está donde las dos curvas de abajo se cruzan. Bajá la previa $\pi_1$ a 0,1: la frontera se corre hacia la derecha, porque hace falta más evidencia para decir «clase 1». Ahora poné $\sigma_1 = 2{,}2$: la probabilidad de la clase 1 vuelve a subir **a la izquierda**, porque su campana ancha gana en las dos colas. Con desvíos distintos, la frontera tiene **dos** puntos.'
+  - tipo: campo
+    titulo: Naive Bayes gaussiano en el plano
+    texto: 'Dos variables, independientes dentro de cada clase. La clase 0 está centrada en $(-1; -1)$ con desvío 1 en cada eje; la clase 1, en $(1; 1)$ con desvíos $\sigma_x$ y $\sigma_y$. El color es la probabilidad de la **clase 1**.'
+    expr: 'pr*exp(-((x - 1)^2/(2*sx^2) + (y - 1)^2/(2*sy^2)))/(sx*sy) / (pr*exp(-((x - 1)^2/(2*sx^2) + (y - 1)^2/(2*sy^2)))/(sx*sy) + (1 - pr)*exp(-((x + 1)^2 + (y + 1)^2)/2))'
+    x: [-4, 4]
+    y: [-4, 4]
+    niveles: [0.1, 0.5, 0.9]
+    parametros:
+      - {nombre: pr, etiqueta: 'π₁ (previa de la clase 1)', min: 0.05, max: 0.95, paso: 0.05, valor: 0.5}
+      - {nombre: sx, etiqueta: 'σₓ (desvío en x de la clase 1)', min: 0.4, max: 2.5, paso: 0.1, valor: 1}
+      - {nombre: sy, etiqueta: 'σ_y (desvío en y de la clase 1)', min: 0.4, max: 2.5, paso: 0.1, valor: 1}
+      - {nombre: px, etiqueta: 'x (primera variable)', min: -4, max: 4, paso: 0.1, valor: 0.5}
+      - {nombre: py, etiqueta: 'y (segunda variable)', min: -4, max: 4, paso: 0.1, valor: -0.5}
+    punto: {x: 'px', y: 'py'}
+    formula: 'P(\text{clase } 1 \mid [[px|1]];\ [[py|1]]) = [[f|3]]'
+    consigna: 'Con los mismos desvíos en las dos clases la frontera (la curva del 0,5) es una **recta**: naive Bayes se comporta como un clasificador lineal. Subí $\sigma_x$ a 2: la frontera se curva, porque ahora es la diferencia de dos parábolas. Con $\sigma_x$ y $\sigma_y$ chicos, la clase 1 queda encerrada en una región con forma de elipse.'
+  - tipo: formula
+    titulo: Sumar logaritmos en vez de multiplicar
+    latex: '\text{puntaje}(y) = \cc{\ln P(y)} + \sum_{j=1}^{d} \ca{\ln P(x_j \mid y)}'
+    lectura: '«el puntaje de cada clase es el logaritmo de la previa más la suma de los logaritmos de las verosimilitudes».'
+    partes:
+      - {simbolo: '\ln P(y)', color: c, significado: 'El logaritmo de la previa. Es negativo, porque $P(y) < 1$.'}
+      - {simbolo: '\ln P(x_j \mid y)', color: a, significado: 'Cada pista suma (o resta) puntos. Una palabra muy típica de la clase resta poco; una rara resta mucho.'}
+    cuando: 'siempre, en la práctica. Un correo de 300 palabras, cada una con probabilidad cerca de $0{,}001$, da un producto de $10^{-900}$: la computadora lo redondea a 0 y todas las clases empatan. El logaritmo es creciente, así que la clase ganadora es la misma. Para volver a probabilidades se usa softmax de los puntajes.'
+  - tipo: formula
+    titulo: Suavizado de Laplace
+    latex: 'P(\ca{w} \mid c) = \frac{\cb{n_{w,c}} + \cc{\alpha}}{\cd{n_c} + \cc{\alpha}\,V}'
+    lectura: '«la probabilidad de la palabra en la clase es la cantidad de veces que apareció, más alfa, dividida por el total de palabras de la clase más alfa por el tamaño del vocabulario».'
+    partes:
+      - {simbolo: 'w', color: a, significado: 'Una palabra del vocabulario.'}
+      - {simbolo: 'n_{w,c}', color: b, significado: 'Cuántas veces aparece la palabra en los textos de entrenamiento de la clase $c$.'}
+      - {simbolo: '\alpha', color: c, significado: 'Una cuenta ficticia que se le suma a cada palabra. Con $\alpha = 1$ es el suavizado de Laplace. Es la estimación MAP con una previa de Dirichlet: suponer que ya viste cada palabra $\alpha$ veces.'}
+      - {simbolo: 'n_c', color: d, significado: 'El total de palabras de la clase $c$. $V$ es la cantidad de palabras distintas del vocabulario.'}
+    cuando: 'siempre que se estimen probabilidades contando. Sin suavizado, una palabra que nunca apareció en el spam tiene probabilidad 0, y un solo cero anula todo el producto: el correo nunca podría ser spam, por más evidencia que tenga.'
+  - tipo: ejemplo_resuelto
+    titulo: Una palabra que nunca apareció
+    enunciado: 'Los spam de entrenamiento suman 10 000 palabras. «Gratis» aparece 300 veces y «reunión», ninguna. El vocabulario tiene $V = 5000$ palabras. Estimá las dos probabilidades con y sin suavizado ($\alpha = 1$).'
+    pasos:
+      - texto: 'Sin suavizado: dividir las cuentas por el total.'
+        formula: 'P(\text{gratis} \mid \text{spam}) = \frac{300}{10\,000} = 0{,}03 \qquad P(\text{reunión} \mid \text{spam}) = \frac{0}{10\,000} = 0'
+        por_que: 'Un spam que diga «reunión» tendría puntaje $0$: ninguna otra palabra puede compensarlo.'
+      - texto: 'Con suavizado: sumar 1 a cada cuenta y $V = 5000$ al total.'
+        formula: 'P(\text{gratis} \mid \text{spam}) = \frac{301}{15\,000} \approx 0{,}0201 \qquad P(\text{reunión} \mid \text{spam}) = \frac{1}{15\,000} \approx 0{,}0000667'
+        por_que: 'El total se agranda en $\alpha V$ para que las probabilidades de todas las palabras sigan sumando 1.'
+    resultado: '«Reunión» pasa a ser muy improbable en el spam, pero no imposible. Las palabras frecuentes casi no cambian en proporción; las que nunca se vieron dejan de ser un veto.'
+  - tipo: tabla
+    titulo: Tres versiones según el tipo de variable
+    columnas: ['Versión', 'Variable $x_j$', '$P(x_j \mid y)$', 'Uso típico']
+    filas:
+      - ['Bernoulli', 'aparece o no ($0$ o $1$)', '$\theta_{jy}^{x_j}(1 - \theta_{jy})^{1 - x_j}$', 'textos cortos, presencia de síntomas']
+      - ['Multinomial', 'cuántas veces aparece la palabra $j$', '$\theta_{jy}^{x_j}$ (con $\sum_j \theta_{jy} = 1$)', 'documentos, reseñas']
+      - ['Gaussiana', 'un número real', '$N(\mu_{jy}, \sigma_{jy}^2)$', 'mediciones: altura, temperatura, montos']
+    nota: 'En los tres casos el entrenamiento es contar o promediar por clase: proporciones, frecuencias de palabras, o medias y varianzas. Son estimaciones de máxima verosimilitud (o MAP, con suavizado).'
+  - tipo: tabla
+    titulo: Generativo contra discriminativo
+    columnas: ['', 'Naive Bayes (generativo)', 'Regresión logística (discriminativo)']
+    filas:
+      - ['Qué modela', '$P(y)$ y $P(\mathbf{x} \mid y)$: cómo se **generan** los datos de cada clase', '$P(y \mid \mathbf{x})$ directamente: solo la frontera']
+      - ['Entrenamiento', 'contar, una pasada, sin optimizar', 'descenso por el gradiente']
+      - ['Con pocos datos', 'suele andar mejor', 'puede sobreajustar']
+      - ['Con muchos datos', 'su suposición ingenua le pone un techo', 'suele ganar']
+      - ['Probabilidades', 'exageradas (cerca de 0 o 1) si las variables están correlacionadas', 'mejor calibradas']
+    nota: 'Con variables gaussianas de igual varianza en las dos clases, naive Bayes da una probabilidad con la **misma forma** que la regresión logística: $\sigma(\mathbf{w}^\top \mathbf{x} + b)$. La diferencia está en cómo se eligen $\mathbf{w}$ y $b$.'
+  - tipo: codigo
+    titulo: Puntajes con logaritmos, paso a paso
+    texto: 'Las probabilidades ya estimadas están en diccionarios. Para cada clase se suma el logaritmo de la previa y el de cada palabra del mensaje.'
+    codigo: |
+      import math
+
+      previa = {"spam": 0.4, "normal": 0.6}
+      p_spam = {"gratis": 0.5, "oferta": 0.3, "reunión": 0.01}
+      p_normal = {"gratis": 0.05, "oferta": 0.02, "reunión": 0.2}
+      p_palabra = {"spam": p_spam, "normal": p_normal}
+      mensaje = ["gratis", "reunión"]
+
+      puntaje = {}
+      for clase in previa:
+          s = math.log(previa[clase])
+          for w in mensaje:
+              s = s + math.log(p_palabra[clase][w])
+          puntaje[clase] = s
+
+      ganadora = max(puntaje, key=puntaje.get)
+      print(puntaje)
+      print("gana:", ganadora)
+    consigna: 'Mirá cómo `s` baja en cada palabra: «reunión» resta mucho en el spam ($\ln 0{,}01 \approx -4{,}6$) y poco en normal ($\ln 0{,}2 \approx -1{,}6$). El mensaje tiene una pista de cada lado y gana «normal».'
+  - tipo: codigo
+    titulo: Un filtro de spam completo
+    texto: 'Entrenar es contar palabras por clase; clasificar es sumar logaritmos con suavizado de Laplace y pasar a probabilidades con softmax.'
+    paso_a_paso: false
+    codigo: |
+      import math
+      from collections import Counter
+
+      entrenamiento = [
+          ("spam", "gratis oferta gratis premio"),
+          ("spam", "oferta exclusiva gratis"),
+          ("spam", "premio gratis ya"),
+          ("normal", "reunión mañana temprano"),
+          ("normal", "te mando el informe de la reunión"),
+          ("normal", "mañana almorzamos"),
+          ("normal", "el informe está listo"),
+      ]
+
+      # Entrenar: contar documentos y palabras de cada clase
+      docs = Counter()
+      conteos = {"spam": Counter(), "normal": Counter()}
+      for clase, texto in entrenamiento:
+          docs[clase] += 1
+          conteos[clase].update(texto.split())
+
+      vocabulario = set(conteos["spam"]) | set(conteos["normal"])
+      V = len(vocabulario)
+
+      def probabilidades(texto, alfa=1):
+          puntaje = {}
+          for clase in conteos:
+              total = sum(conteos[clase].values())
+              s = math.log(docs[clase] / sum(docs.values()))
+              for w in texto.split():
+                  if w in vocabulario:  # las palabras nunca vistas se ignoran
+                      s += math.log((conteos[clase][w] + alfa) / (total + alfa * V))
+              puntaje[clase] = s
+          m = max(puntaje.values())  # softmax estable
+          z = sum(math.exp(v - m) for v in puntaje.values())
+          return {c: round(math.exp(v - m) / z, 3) for c, v in puntaje.items()}
+
+      for mensaje in ["gratis premio", "el informe de la reunión", "oferta para la reunión"]:
+          print(mensaje, "→", probabilidades(mensaje))
+    consigna: 'Con solo siete correos ya distingue los dos primeros mensajes con claridad. El tercero mezcla una pista de cada clase y queda más parejo. Probá agregar correos al entrenamiento o cambiar `alfa`.'
+ejemplo_vida:
+  titulo: La guardia del hospital
+  texto: 'Una médica de guardia ve a un paciente con fiebre y dolor de garganta. Sabe que, en invierno, de cada 100 consultas así 30 son gripe y 10 son angina. Piensa en cada síntoma por separado: la fiebre alta es muy típica de la gripe; las placas en la garganta, de la angina. Junta las pistas multiplicando cuánto apoya cada una a cada diagnóstico. Si dos síntomas suelen venir siempre juntos, contarlos por separado exagera la confianza: esa es la debilidad de lo «ingenuo».'
+  calculo: '\frac{P(\text{gripe} \mid \text{síntomas})}{P(\text{angina} \mid \text{síntomas})} = \frac{0{,}3}{0{,}1} \cdot \frac{P(\text{fiebre} \mid \text{gripe})}{P(\text{fiebre} \mid \text{angina})} \cdot \frac{P(\text{placas} \mid \text{gripe})}{P(\text{placas} \mid \text{angina})}'
+ejemplo_empresa:
+  titulo: Clasificar reseñas por sentimiento
+  texto: 'Una tienda en línea quiere separar las reseñas positivas de las negativas para detectar productos con problemas. Tiene 2000 reseñas etiquetadas. Un naive Bayes multinomial se entrena en segundos contando palabras («excelente», «roto», «devolví»), y sirve como **línea de base**: cualquier modelo más complejo tiene que superarlo para justificar su costo. Además es fácil de explicar: las palabras con mayor razón $P(w \mid \text{negativa}) / P(w \mid \text{positiva})$ muestran qué se queja la gente.'
+  calculo: '\text{razón}(w) = \frac{P(w \mid \text{negativa})}{P(w \mid \text{positiva})} \qquad \text{«roto»: } \frac{0{,}004}{0{,}0002} = 20'
+errores_comunes:
+  - error: 'Olvidar la previa y comparar solo las verosimilitudes.'
+    correccion: 'Si una clase es muy rara, necesita mucha más evidencia. El puntaje es previa por verosimilitud (o suma de sus logaritmos).'
+  - error: 'Estimar probabilidades sin suavizado.'
+    correccion: 'Una palabra nunca vista en una clase daría probabilidad 0 y anularía el producto entero. Se suma $\alpha$ a cada cuenta.'
+  - error: 'Multiplicar cientos de probabilidades chicas.'
+    correccion: 'El producto se redondea a 0. Se suman logaritmos y, si hacen falta probabilidades, se aplica softmax a los puntajes.'
+  - error: 'Creerle a las probabilidades de naive Bayes al pie de la letra.'
+    correccion: 'Si las variables están correlacionadas, la misma evidencia se cuenta varias veces y las probabilidades salen exageradas (0,9999). La clase predicha suele ser buena; la probabilidad, no tanto.'
+  - error: 'Pensar que la independencia condicional significa que las variables son independientes.'
+    correccion: '«Gratis» y «oferta» están correlacionadas en general (las dos abundan en el spam). La suposición es que, **dentro de cada clase**, una no da información sobre la otra.'
+resumen:
+  - 'Se predice la clase con mayor $P(y)\,P(\mathbf{x} \mid y)$; el denominador $P(\mathbf{x})$ solo normaliza.'
+  - 'Suposición ingenua: $P(\mathbf{x} \mid y) = \prod_j P(x_j \mid y)$, independencia de las variables **dentro de cada clase**.'
+  - 'Se entrena contando: proporciones de clases y frecuencias de cada variable por clase.'
+  - 'Suavizado de Laplace: $\frac{n_{w,c} + \alpha}{n_c + \alpha V}$, para que nada tenga probabilidad 0 (es una estimación MAP).'
+  - 'En la práctica se suman logaritmos: $\ln P(y) + \sum_j \ln P(x_j \mid y)$.'
+  - 'Es generativo, rápido y bueno con pocos datos; sus probabilidades suelen estar exageradas.'
+items_opcion_multiple:
+  - id: nb-01
+    pregunta: '¿Qué supone naive Bayes sobre las variables?'
+    opciones:
+      - {id: a, texto: 'Que son independientes entre sí dentro de cada clase.'}
+      - {id: b, texto: 'Que son independientes de la clase.', por_que: 'Si no dependieran de la clase no servirían para clasificar.'}
+      - {id: c, texto: 'Que tienen distribución normal.', por_que: 'Solo la versión gaussiana lo supone; la de texto usa frecuencias.'}
+      - {id: d, texto: 'Que todas las clases son igual de probables.', por_que: 'La previa $P(y)$ se estima con los datos y puede ser muy desigual.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es independencia **condicional**: conocida la clase, una variable no da información sobre otra. Eso permite escribir $P(\mathbf{x} \mid y)$ como un producto.'
+  - id: nb-02
+    pregunta: 'La palabra «factura» nunca apareció en los spam de entrenamiento. Sin suavizado, ¿qué pasa con un spam nuevo que la contiene?'
+    opciones:
+      - {id: a, texto: 'Su probabilidad de ser spam es exactamente 0, tenga las palabras que tenga.'}
+      - {id: b, texto: 'La palabra se ignora.', por_que: 'Se ignora una palabra que no está en el vocabulario; esta sí está (aparece en los correos normales).'}
+      - {id: c, texto: 'Baja un poco su probabilidad de ser spam.', por_que: 'No baja un poco: multiplica por 0.'}
+      - {id: d, texto: 'No cambia nada.', por_que: 'Un factor 0 anula el producto entero.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$P(\text{factura} \mid \text{spam}) = 0$ anula el producto. El suavizado de Laplace evita ese veto.'
+  - id: nb-03
+    pregunta: '¿Por qué se suman logaritmos en vez de multiplicar probabilidades?'
+    opciones:
+      - {id: a, texto: 'Porque el producto de muchos números chicos se redondea a 0 en la computadora.'}
+      - {id: b, texto: 'Porque da otra clase ganadora, más precisa.', por_que: 'El logaritmo es creciente: la clase ganadora es la misma.'}
+      - {id: c, texto: 'Porque la suposición ingenua lo exige.', por_que: 'La suposición da un producto; el logaritmo es un recurso numérico.'}
+      - {id: d, texto: 'Porque así las probabilidades suman 1.', por_que: 'Los puntajes en logaritmos no suman 1; para eso se usa softmax.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con cientos de factores de 0,001 el producto es menor que el número más chico que se puede representar. La suma de logaritmos no tiene ese problema y conserva el orden.'
+  - id: nb-04
+    pregunta: 'Un naive Bayes entrenado con la palabra «gratis» copiada tres veces como tres variables distintas dice que un correo es spam con probabilidad 0,9999. ¿Qué es lo más razonable?'
+    opciones:
+      - {id: a, texto: 'Desconfiar del número: la misma pista se contó tres veces.'}
+      - {id: b, texto: 'Confiar: más variables dan más precisión.', por_que: 'Variables repetidas no aportan información nueva, solo exageran.'}
+      - {id: c, texto: 'Que el modelo está mal entrenado y hay que tirarlo.', por_que: 'La clase predicha puede ser correcta; lo exagerado es la probabilidad.'}
+      - {id: d, texto: 'Que el suavizado falló.', por_que: 'El suavizado no tiene que ver con variables repetidas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Las tres copias violan la independencia condicional: el modelo multiplica la misma razón tres veces y se vuelve demasiado seguro.'
+  - id: nb-05
+    pregunta: '¿Qué distingue a naive Bayes de la regresión logística?'
+    opciones:
+      - {id: a, texto: 'Naive Bayes modela cómo se generan los datos de cada clase; la logística modela directamente $P(y \mid \mathbf{x})$.'}
+      - {id: b, texto: 'Naive Bayes solo sirve para texto.', por_que: 'La versión gaussiana sirve para variables numéricas.'}
+      - {id: c, texto: 'La logística no da probabilidades.', por_que: 'Da $\sigma(\mathbf{w}^\top \mathbf{x} + b)$, una probabilidad.'}
+      - {id: d, texto: 'Naive Bayes necesita descenso por el gradiente.', por_que: 'Naive Bayes se entrena contando; la logística es la que necesita optimizar.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Naive Bayes es **generativo** ($P(y)$ y $P(\mathbf{x} \mid y)$); la regresión logística es **discriminativa** ($P(y \mid \mathbf{x})$).'
+ejercicios:
+  - id: nb-spam
+    enunciado: 'El $[[ps]]$ % de los correos es spam. La palabra A aparece en el $[[a1]]$ % de los spam y en el $[[b1]]$ % de los normales; la palabra B, en el $[[a2]]$ % de los spam y en el $[[b2]]$ % de los normales. Llega un correo con las dos palabras. Calculá el puntaje de cada clase (previa por verosimilitudes) y la probabilidad de que sea spam.'
+    parametros:
+      ps: {valores: [10, 20, 30, 40, 50]}
+      a1: {valores: [20, 30, 40, 50]}
+      b1: {valores: [2, 4, 5, 10]}
+      a2: {valores: [10, 20, 30]}
+      b2: {valores: [1, 2, 5]}
+    derivados:
+      s1: ps/100 * a1/100 * a2/100
+      s0: (1 - ps/100) * b1/100 * b2/100
+    respuestas:
+      - {nombre: s1, etiqueta: 'puntaje de spam', expr: s1}
+      - {nombre: s0, etiqueta: 'puntaje de normal', expr: s0}
+      - {nombre: post, etiqueta: 'P(spam | A, B)', expr: s1 / (s1 + s0)}
+    pistas:
+      - 'Puntaje de spam: $P(\text{spam}) \cdot P(A \mid \text{spam}) \cdot P(B \mid \text{spam})$. Lo mismo para normal, con su previa $1 - [[= ps/100]]$.'
+      - 'La probabilidad es el puntaje de spam dividido por la suma de los dos puntajes.'
+    solucion:
+      - formula: '\text{spam}: [[= ps/100]] \cdot [[= a1/100]] \cdot [[= a2/100]] = [[= round(s1, 6)]] \qquad \text{normal}: [[= 1 - ps/100]] \cdot [[= b1/100]] \cdot [[= b2/100]] = [[= round(s0, 6)]]'
+      - formula: 'P(\text{spam} \mid A, B) = \frac{[[= round(s1, 6)]]}{[[= round(s1, 6)]] + [[= round(s0, 6)]]} \approx [[= round(s1/(s1 + s0), 4)]]'
+    paso_clave: 'Se compara previa por verosimilitud en cada clase y se normaliza al final.'
+  - id: nb-laplace
+    enunciado: 'En los textos de entrenamiento de una clase hay $[[n]]$ palabras en total. La palabra «cuota» aparece $[[k]]$ veces y la palabra «ganador», ninguna. El vocabulario tiene $V = [[v]]$ palabras. Con suavizado de Laplace ($\alpha = 1$), calculá las dos probabilidades.'
+    parametros:
+      n: {valores: [500, 1000, 2000, 4000]}
+      k: {min: 1, max: 40}
+      v: {valores: [100, 250, 500, 1000]}
+    respuestas:
+      - {nombre: pk, etiqueta: 'P(cuota | clase)', expr: (k + 1) / (n + v)}
+      - {nombre: p0, etiqueta: 'P(ganador | clase)', expr: 1 / (n + v)}
+    pistas:
+      - 'Se suma 1 a la cuenta de cada palabra y $\alpha V = [[v]]$ al total.'
+    solucion:
+      - formula: 'P(\text{cuota} \mid c) = \frac{[[k]] + 1}{[[n]] + [[v]]} = \frac{[[= k + 1]]}{[[= n + v]]} \approx [[= round((k + 1)/(n + v), 6)]]'
+      - formula: 'P(\text{ganador} \mid c) = \frac{0 + 1}{[[n]] + [[v]]} = \frac{1}{[[= n + v]]} \approx [[= round(1/(n + v), 6)]]'
+    paso_clave: 'El suavizado es como haber visto cada palabra una vez más: ninguna probabilidad queda en 0.'
+  - id: nb-logaritmos
+    enunciado: 'Un mensaje tiene $[[n]]$ palabras. Bajo la clase A cada una tiene probabilidad $[[= a/1000 | 3]]$, y bajo la clase B, $[[= b/1000 | 3]]$. Las previas son $P(A) = [[= r/10]]$ y $P(B) = [[= 1 - r/10]]$. Calculá los puntajes $\ln P(y) + \sum_j \ln P(x_j \mid y)$ de cada clase y la probabilidad de A.'
+    parametros:
+      n: {valores: [4, 6, 8]}
+      a: {valores: [4, 5]}
+      b: {valores: [3, 6]}
+      r: {valores: [2, 3, 5, 7]}
+    derivados:
+      sa: ln(r/10) + n*ln(a/1000)
+      sb: ln(1 - r/10) + n*ln(b/1000)
+    respuestas:
+      - {nombre: sa, etiqueta: 'puntaje de A', expr: sa}
+      - {nombre: sb, etiqueta: 'puntaje de B', expr: sb}
+      - {nombre: pa, etiqueta: 'P(A | mensaje)', expr: 1 / (1 + exp(sb - sa))}
+    pistas:
+      - 'Las $[[n]]$ palabras aportan lo mismo: la suma es $[[n]] \cdot \ln [[= a/1000 | 3]]$.'
+      - 'Para la probabilidad: $P(A \mid \mathbf{x}) = \frac{e^{s_A}}{e^{s_A} + e^{s_B}} = \frac{1}{1 + e^{s_B - s_A}}$. Restar antes de exponenciar evita el desborde.'
+    solucion:
+      - formula: 's_A = \ln [[= r/10]] + [[n]] \ln [[= a/1000 | 3]] \approx [[= round(sa, 4)]] \qquad s_B = \ln [[= 1 - r/10]] + [[n]] \ln [[= b/1000 | 3]] \approx [[= round(sb, 4)]]'
+      - formula: 'P(A \mid \mathbf{x}) = \frac{1}{1 + e^{[[= round(sb - sa, 4)]]}} \approx [[= round(1/(1 + exp(sb - sa)), 4)]]'
+    paso_clave: 'En logaritmos los productos se vuelven sumas; la probabilidad sale de la diferencia de puntajes.'
+  - id: nb-frontera
+    enunciado: 'Una variable numérica tiene distribución $N([[m0]], [[s]]^2)$ en la clase 0 y $N([[m1]], [[s]]^2)$ en la clase 1, con previas $P(1) = [[= q/100]]$ y $P(0) = [[= 1 - q/100]]$. ¿En qué valor $x^*$ las dos clases son igual de probables? Usá $x^* = \frac{\mu_0 + \mu_1}{2} + \frac{\sigma^2}{\mu_1 - \mu_0} \ln \frac{P(0)}{P(1)}$.'
+    parametros:
+      m0: {valores: [0, 1, 2]}
+      d: {valores: [2, 3, 4]}
+      s: {valores: [1, 2]}
+      q: {valores: [20, 25, 50, 75, 80]}
+    derivados:
+      m1: m0 + d
+    respuestas:
+      - {nombre: xs, etiqueta: 'x*', expr: (m0 + m1)/2 + s**2/(m1 - m0) * ln((1 - q/100)/(q/100))}
+    pistas:
+      - 'El punto medio entre las medias es $[[= (m0 + m1)/2]]$. La previa lo corre hacia el lado de la clase menos probable.'
+    solucion:
+      - formula: 'x^* = \frac{[[m0]] + [[m1]]}{2} + \frac{[[= s**2]]}{[[d]]} \ln \frac{[[= 1 - q/100]]}{[[= q/100]]} = [[= (m0 + m1)/2]] + [[= round(s**2/d, 4)]] \cdot ([[= round(ln((1 - q/100)/(q/100)), 4)]]) \approx [[= round((m0 + m1)/2 + s**2/d*ln((1 - q/100)/(q/100)), 4)]]'
+      - texto: 'Con previas iguales el logaritmo vale 0 y la frontera queda justo en el medio. Si la clase 1 es más rara, la frontera se aleja de la clase 0 y se acerca a $\mu_1$: hace falta un valor más grande para decir «clase 1».'
+    paso_clave: 'Con igual varianza, la frontera es el punto medio corrido por el logaritmo de la razón de previas.'
+  - id: nb-parametros
+    enunciado: 'Hay $K = [[k]]$ clases y $d = [[d]]$ variables binarias (cada una vale 0 o 1). ¿Cuántos números hay que estimar para describir $P(\mathbf{x} \mid y)$ en todas las clases sin ninguna suposición? ¿Y con la suposición ingenua?'
+    parametros:
+      k: {valores: [2, 3, 4]}
+      d: {valores: [5, 8, 10, 20]}
+    respuestas:
+      - {nombre: completo, etiqueta: 'sin suposiciones', expr: k*(2**d - 1), formato: entero}
+      - {nombre: ingenuo, etiqueta: 'con la suposición ingenua', expr: k*d, formato: entero}
+    pistas:
+      - 'Sin suposiciones, cada clase necesita una probabilidad por cada combinación de $d$ ceros y unos: hay $2^{[[d]]}$ combinaciones, y la última se deduce porque todas suman 1.'
+      - 'Con la suposición ingenua alcanza con $P(x_j = 1 \mid y)$ para cada variable y cada clase.'
+    solucion:
+      - formula: '\text{sin suposiciones: } [[k]] \cdot (2^{[[d]]} - 1) = [[= k*(2**d - 1)]] \qquad \text{ingenuo: } [[k]] \cdot [[d]] = [[= k*d]]'
+      - texto: 'La cantidad completa crece de forma **exponencial** con $d$; la ingenua, de forma lineal. Por eso naive Bayes puede trabajar con miles de palabras.'
+    paso_clave: 'La independencia condicional cambia un crecimiento exponencial por uno lineal.'
+  - id: nb-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      conteos = {"gratis": [[c1]], "oferta": [[c2]], "hola": [[c3]]}
+      alfa = 1
+      total = sum(conteos.values())
+      V = len(conteos)
+      for w in ["gratis", "hola"]:
+          print((conteos[w] + alfa) / (total + alfa * V))
+      print(total)
+      ```
+    parametros:
+      c1: {min: 3, max: 20}
+      c2: {min: 1, max: 15}
+      c3: {valores: [0, 1, 2]}
+    derivados:
+      t: c1 + c2 + c3
+    respuestas:
+      - {nombre: p1, etiqueta: 'Primera línea', expr: (c1 + 1)/(t + 3)}
+      - {nombre: p2, etiqueta: 'Segunda línea', expr: (c3 + 1)/(t + 3)}
+      - {nombre: t, etiqueta: 'Tercera línea', expr: t, formato: entero}
+    pistas:
+      - '`sum(conteos.values())` suma las tres cuentas y `len(conteos)` cuenta las palabras del diccionario: $V = 3$.'
+    solucion:
+      - texto: '`total` vale $[[c1]] + [[c2]] + [[c3]] = [[t]]$ y el denominador es $[[t]] + 3 = [[= t + 3]]$.'
+      - formula: '\frac{[[c1]] + 1}{[[= t + 3]]} \approx [[= round((c1 + 1)/(t + 3), 6)]] \qquad \frac{[[c3]] + 1}{[[= t + 3]]} \approx [[= round((c3 + 1)/(t + 3), 6)]]'
+      - texto: 'La última línea imprime `total`: $[[t]]$.'
+    paso_clave: 'Es la fórmula de Laplace: sumar alfa a la cuenta y alfa por V al total.'
+ejercicios_papel:
+  - id: nb-papel-logistica
+    enunciado: |
+      Una variable $x$ tiene distribución $N(\mu_0, \sigma^2)$ en la clase 0 y $N(\mu_1, \sigma^2)$ en la clase 1 (la misma varianza), con previa $P(1) = \pi$.
+
+      1. Escribí $\ln \frac{P(1 \mid x)}{P(0 \mid x)}$ usando el teorema de Bayes y las densidades normales.
+      2. Mostrá que los términos con $x^2$ se cancelan y queda $w\,x + b$, con $w = \frac{\mu_1 - \mu_0}{\sigma^2}$.
+      3. Deducí que $P(1 \mid x) = \sigma(w\,x + b)$: la misma forma que la regresión logística.
+      4. Con $\mu_0 = [[m0]]$, $\mu_1 = [[m1]]$ y $\sigma = [[s]]$, calculá $w$.
+
+      Escribí $w$.
+    parametros:
+      m0: {valores: [-1, 0, 1]}
+      d: {valores: [1, 2, 3, 4]}
+      s: {valores: [1, 2]}
+    derivados:
+      m1: m0 + d
+    respuestas:
+      - {nombre: w, etiqueta: 'w', expr: (m1 - m0) / s**2}
+    pistas:
+      - 'Las constantes $\frac{1}{\sigma\sqrt{2\pi}}$ son iguales en las dos clases y se cancelan en el cociente.'
+      - 'Desarrollá $-(x - \mu_1)^2 + (x - \mu_0)^2$: los $x^2$ se van.'
+    solucion:
+      - texto: 'Por Bayes, $\ln \frac{P(1 \mid x)}{P(0 \mid x)} = \ln \frac{\pi}{1 - \pi} + \frac{(x - \mu_0)^2 - (x - \mu_1)^2}{2\sigma^2}$.'
+      - texto: '$(x - \mu_0)^2 - (x - \mu_1)^2 = 2(\mu_1 - \mu_0)x + \mu_0^2 - \mu_1^2$. Queda $w\,x + b$ con $w = \frac{\mu_1 - \mu_0}{\sigma^2}$ y $b = \frac{\mu_0^2 - \mu_1^2}{2\sigma^2} + \ln \frac{\pi}{1 - \pi}$.'
+      - texto: 'Si $\ln \frac{p}{1 - p} = z$, despejando $p = \frac{1}{1 + e^{-z}} = \sigma(z)$.'
+      - texto: 'Con los datos: $w = \frac{[[m1]] - ([[m0]])}{[[= s**2]]} = [[= (m1 - m0)/s**2]]$.'
+    paso_clave: 'Con igual varianza, el logaritmo de la razón de posteriores es lineal en $x$: naive Bayes gaussiano y regresión logística comparten la forma.'

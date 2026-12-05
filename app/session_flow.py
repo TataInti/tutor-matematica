@@ -48,8 +48,14 @@ def feedback_after_failure(
     tutor: TextTutor,
     exercise: Mapping[str, Any],
     used_perspectives: Sequence[str] = (),
+    respuesta_alumno: str | None = None,
+    contexto: str | None = None,
 ) -> FailureFeedback:
-    """Pide una perspectiva todavía no usada; agotadas ambas, muestra el YAML."""
+    """Pide una perspectiva todavía no usada; agotadas ambas, muestra el paso clave.
+
+    ``respuesta_alumno`` permite que la pista apunte al error concreto y
+    ``contexto`` resume la unidad para que el modelo no se vaya de tema.
+    """
     statement = exercise.get("enunciado")
     key_step = exercise.get("paso_clave")
     if not isinstance(statement, str) or not statement.strip():
@@ -85,16 +91,30 @@ def feedback_after_failure(
             otra_perspectiva=False,
         )
 
-    prompt = (
-        f"El alumno volvió a fallar este ejercicio: {statement}\n"
-        f"Explicá el paso clave desde la perspectiva de {PERSPECTIVE_NAMES[perspective]}. "
-        "Usá una explicación distinta y breve, sin repetir literalmente la anterior. "
-        "No des el resultado final. Si usás un ejemplo de empresa, que sea genérico y "
-        "sin nombres de clientes reales."
+    situation = "volvió a equivocarse en" if used else "se equivocó en"
+    lines = []
+    if contexto:
+        lines.append(contexto)
+    lines.append(f"La persona {situation} este ejercicio: {statement}")
+    if respuesta_alumno:
+        lines.append(f"Su respuesta fue: {respuesta_alumno}")
+        lines.append(
+            "Primero, en una frase, adiviná con cuidado qué razonamiento la llevó a esa "
+            "respuesta (sin afirmarlo como seguro)."
+        )
+    lines.append(f"El paso clave para resolverlo es: {key_step}")
+    lines.append(
+        f"Explicá ese paso desde la perspectiva de {PERSPECTIVE_NAMES[perspective]}, con una "
+        "situación concreta y números chicos. "
+        + ("Usá una explicación distinta a la anterior. " if used else "")
+        + "No des el resultado final del ejercicio. Como máximo 120 palabras. "
+        "Si usás un ejemplo de empresa, que sea genérico y sin nombres de clientes reales."
     )
+    prompt = "\n".join(lines)
     system_prompt = (
-        "Sos un tutor de matemática. Respondé en español rioplatense, con claridad y sin "
-        "inventar datos del ejercicio."
+        "Sos un profesor de matemática paciente. Respondé en español rioplatense, con "
+        "voseo, con claridad y sin inventar datos del ejercicio. Escribí las fórmulas en "
+        "LaTeX entre signos $."
     )
     response = tutor.complete_text(prompt, system_prompt=system_prompt)
     if not isinstance(response, Mapping):

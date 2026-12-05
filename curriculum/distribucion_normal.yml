@@ -1,0 +1,351 @@
+id: distribucion_normal
+titulo: Distribución normal
+objetivos:
+  - Reconocer la densidad normal y el papel de $\mu$ y $\sigma$.
+  - Estandarizar con $Z = \frac{X - \mu}{\sigma}$ y usar la tabla de $\Phi$.
+  - Usar la regla 68–95–99,7 para estimar rápido.
+  - Sumar normales independientes y calcular percentiles.
+intuicion: |
+  Medí la altura de mil personas, el peso de mil paquetes de yerba o el error de mil mediciones, y hacé un histograma: casi siempre sale una **campana**. Muchos valores cerca del promedio, cada vez menos a medida que te alejás, y simétrica. Esa campana es la **distribución normal** (o gaussiana).
+
+  Aparece tanto porque cuando un resultado es la **suma de muchos efectos chicos e independientes** (genes, alimentación, pequeños errores), la suma tiende a ser normal, sin importar cómo sean los efectos por separado. Eso es el teorema central del límite, que vas a ver en dos unidades.
+
+  La normal tiene solo dos perillas: $\mu$ dice **dónde** está el centro y $\sigma$ dice **qué tan ancha** es. Todas las normales son la misma campana corrida y estirada. Por eso alcanza con una sola tabla, la de la normal **estándar** ($\mu = 0$, $\sigma = 1$), y con pasar cualquier problema a esa escala.
+bloques:
+  - tipo: formula
+    titulo: La densidad normal
+    latex: 'f(x) = \frac{1}{\cb{\sigma}\sqrt{2\pi}}\; e^{-\frac{(x - \ca{\mu})^2}{2\cb{\sigma}^2}}'
+    lectura: '«uno sobre sigma raíz de dos pi, por e a la menos (x menos mu) al cuadrado sobre dos sigma cuadrado».'
+    partes:
+      - {simbolo: '\mu', color: a, significado: 'La media: el centro y el punto más alto de la campana.'}
+      - {simbolo: '\sigma', color: b, significado: 'La desviación estándar: el ancho. Los puntos de inflexión están en $\mu \pm \sigma$.'}
+      - {simbolo: '(x - \mu)^2', significado: 'La distancia al centro, al cuadrado: la campana es simétrica y cae muy rápido.'}
+      - {simbolo: '\frac{1}{\sigma\sqrt{2\pi}}', significado: 'La constante que hace que el área total sea 1. Si $\sigma$ crece, la campana se ensancha y se achata.'}
+    cuando: 'se escribe $X \sim N(\mu, \sigma^2)$. Es el modelo por defecto para errores, mediciones y sumas de muchos efectos chicos. En ML aparece en el ruido de la regresión, en la inicialización de pesos y en los modelos generativos.'
+  - tipo: grafico
+    titulo: La campana en vivo
+    texto: 'Mové $\mu$ y $\sigma$, y el tramo $[a;\ b]$. El área sombreada es $P(a \leq X \leq b)$.'
+    x: [-6, 6]
+    y: [-0.05, 0.85]
+    parametros:
+      - {nombre: mu, etiqueta: 'μ (centro)', min: -3, max: 3, paso: 0.1, valor: 0}
+      - {nombre: s, etiqueta: 'σ (ancho)', min: 0.5, max: 3, paso: 0.1, valor: 1}
+      - {nombre: a, etiqueta: 'a', min: -6, max: 6, paso: 0.1, valor: -1}
+      - {nombre: b, etiqueta: 'b', min: -6, max: 6, paso: 0.1, valor: 1}
+    animar: s
+    funciones:
+      - {expr: 'exp(-(x - mu)^2 / (2*s^2)) / (s*sqrt(2*pi))', etiqueta: 'N(μ, σ²)'}
+    area: {funcion: 0, desde: 'a', hasta: 'b'}
+    formula: 'P([[a]] \leq X \leq [[b]]) = \Phi\left(\tfrac{[[b]] - ([[mu]])}{[[s]]}\right) - \Phi\left(\tfrac{[[a]] - ([[mu]])}{[[s]]}\right) \qquad = [[= phi((b - mu)/s) - phi((a - mu)/s) | 4]] \qquad (\text{área medida: } [[area|4]])'
+    consigna: 'Con $\mu = 0$ y $\sigma = 1$, el tramo $[-1;\ 1]$ tiene un 68 % del área. Animá $\sigma$: la campana se ensancha, baja, y el mismo tramo tiene cada vez menos probabilidad.'
+  - tipo: formula
+    titulo: Estandarizar
+    latex: 'Z = \frac{X - \ca{\mu}}{\cb{\sigma}} \sim N(0, 1) \qquad P(X \leq x) = \Phi\!\left(\frac{x - \ca{\mu}}{\cb{\sigma}}\right)'
+    lectura: '«Z es X menos mu, sobre sigma»: cuántas desviaciones estándar está x del centro.'
+    partes:
+      - {simbolo: 'X - \mu', color: a, significado: 'Correr la campana para que quede centrada en 0.'}
+      - {simbolo: '\div \sigma', color: b, significado: 'Estirarla o achicarla para que tenga ancho 1.'}
+      - {simbolo: '\Phi(z)', significado: 'La acumulada de la normal estándar: $P(Z \leq z)$. Se lee en una tabla o con la computadora.'}
+    cuando: 'siempre que necesites una probabilidad de una normal. El valor $z$ («puntaje z») sirve también para comparar cosas en escalas distintas: un 8 en un examen difícil puede ser un $z$ mayor que un 9 en uno fácil.'
+  - tipo: tabla
+    titulo: Tabla corta de la normal estándar
+    texto: 'Para $z$ negativos se usa la simetría: $\Phi(-z) = 1 - \Phi(z)$.'
+    columnas: ['$z$', '$\Phi(z) = P(Z \leq z)$', 'Comentario']
+    filas:
+      - ['0', '0,5000', 'la mitad del área']
+      - ['0,5', '0,6915', '']
+      - ['1', '0,8413', '$P(-1 \leq Z \leq 1) \approx 0{,}68$']
+      - ['1,282', '0,9000', 'percentil 90']
+      - ['1,5', '0,9332', '']
+      - ['1,645', '0,9500', 'percentil 95']
+      - ['1,96', '0,9750', '$P(-1{,}96 \leq Z \leq 1{,}96) = 0{,}95$']
+      - ['2', '0,9772', '$P(-2 \leq Z \leq 2) \approx 0{,}95$']
+      - ['2,326', '0,9900', 'percentil 99']
+      - ['2,5', '0,9938', '']
+      - ['3', '0,9987', '$P(-3 \leq Z \leq 3) \approx 0{,}997$']
+  - tipo: grafico
+    titulo: La regla 68–95–99,7
+    texto: 'La normal estándar y el tramo $[-k;\ k]$: entre $\mu - k\sigma$ y $\mu + k\sigma$ queda siempre la misma fracción, sea cual sea la normal.'
+    x: [-4, 4]
+    y: [-0.03, 0.45]
+    parametros:
+      - {nombre: k, etiqueta: 'k (desvíos)', min: 0.1, max: 3.5, paso: 0.05, valor: 1}
+    animar: k
+    funciones:
+      - {expr: 'exp(-x^2/2) / sqrt(2*pi)', etiqueta: 'N(0, 1)'}
+    area: {funcion: 0, desde: '-k', hasta: 'k'}
+    formula: 'P(-[[k]] \leq Z \leq [[k]]) = 2\Phi([[k]]) - 1 = [[= 2*phi(k) - 1 | 4]]'
+    consigna: 'Llevá $k$ a 1, 2 y 3: aparecen 0,68, 0,95 y 0,997. Casi nada queda a más de 3 desvíos: por eso un dato a 4 o 5 desvíos del promedio se considera muy raro (un posible error o un caso especial).'
+  - tipo: ejemplo_resuelto
+    titulo: Una probabilidad con la tabla
+    enunciado: 'Las alturas de un grupo son $N(170, 8^2)$ (en cm). ¿Qué fracción mide entre 162 y 186 cm?'
+    pasos:
+      - texto: Estandarizo los dos extremos.
+        formula: 'z_1 = \frac{162 - 170}{8} = -1 \qquad z_2 = \frac{186 - 170}{8} = 2'
+      - texto: Busco en la tabla y uso la simetría para el negativo.
+        formula: '\Phi(2) = 0{,}9772 \qquad \Phi(-1) = 1 - 0{,}8413 = 0{,}1587'
+      - texto: Resto.
+        formula: 'P(162 \leq X \leq 186) = 0{,}9772 - 0{,}1587 = 0{,}8185'
+    resultado: 'Alrededor del 82 % del grupo mide entre 162 y 186 cm.'
+  - tipo: formula
+    titulo: Sumar normales independientes
+    latex: 'X \sim N(\mu_1, \sigma_1^2),\ Y \sim N(\mu_2, \sigma_2^2) \text{ indep.} \qquad \Rightarrow\; X + Y \sim N(\ca{\mu_1 + \mu_2},\ \cb{\sigma_1^2 + \sigma_2^2})'
+    lectura: '«la suma de normales independientes es normal; las medias se suman y las varianzas se suman».'
+    partes:
+      - {simbolo: '\mu_1 + \mu_2', color: a, significado: 'Las medias se suman (eso vale siempre).'}
+      - {simbolo: '\sigma_1^2 + \sigma_2^2', color: b, significado: 'Se suman las **varianzas**, no los desvíos. El desvío de la suma es $\sqrt{\sigma_1^2 + \sigma_2^2}$.'}
+    cuando: 'para tiempos totales, pesos de varios paquetes, errores acumulados. También vale $aX + b \sim N(a\mu + b,\ a^2\sigma^2)$.'
+  - tipo: codigo
+    titulo: La normal con NumPy y Python
+    texto: '`rng.normal` genera valores. `NormalDist`, de la biblioteca estándar de Python, da la acumulada ($\Phi$) y su inversa (los percentiles). En proyectos más grandes se usa `scipy.stats.norm`, que hace lo mismo.'
+    codigo: |
+      import numpy as np
+      from statistics import NormalDist
+
+      rng = np.random.default_rng(1)
+      x = rng.normal(loc=170, scale=8, size=100_000)    # loc = μ, scale = σ
+      print("media:", round(x.mean(), 2), " desvío:", round(x.std(), 2))
+      print("simulado P(162 ≤ X ≤ 186):", np.mean((x >= 162) & (x <= 186)).round(4))
+      alturas = NormalDist(mu=170, sigma=8)
+      print("teórico:", round(alturas.cdf(186) - alturas.cdf(162), 4))
+
+      Z = NormalDist()                                  # la normal estándar
+      print("Φ(1,96) =", round(Z.cdf(1.96), 4))
+      print("percentil 95 de las alturas:", round(alturas.inv_cdf(0.95), 1))
+
+      z = (x - x.mean()) / x.std()                      # estandarizar
+      print("fracción con |z| < 2:", np.mean(np.abs(z) < 2).round(4))
+    consigna: '`inv_cdf` es la inversa de $\Phi$: le das una probabilidad y te devuelve el valor. Probá `alturas.inv_cdf(0.5)`: tiene que dar la media.'
+ejemplo_vida:
+  titulo: El tiempo de viaje
+  texto: 'Tu viaje tiene dos tramos independientes: colectivo, $N(25, 4^2)$ minutos, y subte, $N(15, 3^2)$. El total es normal con media 40 y desvío $\sqrt{16 + 9} = 5$. Si salís 50 minutos antes, ¿con qué probabilidad llegás a tiempo?'
+  calculo: 'P(T \leq 50) = \Phi\!\left(\frac{50 - 40}{5}\right) = \Phi(2) \approx 0{,}977'
+ejemplo_empresa:
+  titulo: Control de calidad
+  texto: 'Una máquina llena paquetes con $N(1000, 6^2)$ gramos. La norma exige al menos 985 g. La fracción de paquetes que no cumple se calcula estandarizando. Subir la media a 1005 g la reduce mucho, a costa de regalar 5 g por paquete.'
+  calculo: 'P(X < 985) = \Phi(-2{,}5) \approx 0{,}0062 \;\to\; \text{con } \mu = 1005: \ \Phi(-3{,}33) \approx 0{,}0004'
+errores_comunes:
+  - error: 'Sumar los desvíos al sumar normales independientes.'
+    correccion: 'Se suman las **varianzas**: $\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}$, que es menor que $\sigma_X + \sigma_Y$.'
+  - error: 'Escribir $N(\mu, \sigma)$ y $N(\mu, \sigma^2)$ como si fueran lo mismo.'
+    correccion: 'La convención es $N(\mu, \sigma^2)$, con la varianza. En $N(170, 64)$ el desvío es 8. NumPy y `NormalDist` piden el desvío (`scale`, `sigma`).'
+  - error: 'Olvidar la simetría con $z$ negativos.'
+    correccion: '$\Phi(-z) = 1 - \Phi(z)$. Dibujar la campana y sombrear lo que buscás evita errores de signo.'
+  - error: 'Dar $\Phi(z)$ cuando se pide una cola derecha.'
+    correccion: '$P(X > x) = 1 - \Phi(z)$.'
+resumen:
+  - '$N(\mu, \sigma^2)$: campana centrada en $\mu$ con ancho $\sigma$.'
+  - 'Estandarizar: $z = (x - \mu) / \sigma$ y $P(X \leq x) = \Phi(z)$.'
+  - '68 % a 1 desvío, 95 % a 2 desvíos, 99,7 % a 3 desvíos.'
+  - '$\Phi(-z) = 1 - \Phi(z)$; percentil 95 en $z = 1{,}645$.'
+  - 'Suma de normales independientes: se suman medias y varianzas.'
+items_opcion_multiple:
+  - id: dn-01
+    pregunta: 'Si $X \sim N(50, 10^2)$, el puntaje $z$ de $x = 65$ es'
+    opciones:
+      - {id: a, texto: '$1{,}5$'}
+      - {id: b, texto: '$15$', por_que: 'Falta dividir por $\sigma = 10$.'}
+      - {id: c, texto: '$0{,}15$', por_que: 'Dividiste por 100 (la varianza) en lugar de por el desvío.'}
+      - {id: d, texto: '$6{,}5$', por_que: 'Falta restar la media.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$z = (65 - 50)/10 = 1{,}5$: está a un desvío y medio por encima del promedio.'
+  - id: dn-02
+    pregunta: 'Para cualquier normal, ¿qué fracción queda aproximadamente entre $\mu - 2\sigma$ y $\mu + 2\sigma$?'
+    opciones:
+      - {id: a, texto: '68 %', por_que: 'Eso es a un desvío.'}
+      - {id: b, texto: '95 %'}
+      - {id: c, texto: '99,7 %', por_que: 'Eso es a tres desvíos.'}
+      - {id: d, texto: 'depende de $\mu$ y $\sigma$', por_que: 'Estandarizando, todas las normales dan lo mismo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$2\Phi(2) - 1 \approx 0{,}954$.'
+  - id: dn-03
+    pregunta: 'Si $\Phi(1) = 0{,}8413$, entonces $P(Z > -1)$ es'
+    opciones:
+      - {id: a, texto: '$0{,}8413$'}
+      - {id: b, texto: '$0{,}1587$', por_que: 'Esa es $P(Z < -1)$.'}
+      - {id: c, texto: '$0{,}6826$', por_que: 'Esa es $P(-1 < Z < 1)$.'}
+      - {id: d, texto: '$-0{,}8413$', por_que: 'Una probabilidad no es negativa.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Por simetría, la cola a la derecha de $-1$ es igual a la cola a la izquierda de $1$.'
+  - id: dn-04
+    pregunta: '$X \sim N(10, 3^2)$ e $Y \sim N(5, 4^2)$ son independientes. El desvío de $X + Y$ es'
+    opciones:
+      - {id: a, texto: '7', por_que: 'Los desvíos no se suman.'}
+      - {id: b, texto: '5'}
+      - {id: c, texto: '25', por_que: 'Esa es la varianza.'}
+      - {id: d, texto: '1', por_que: 'Las varianzas se suman, no se restan.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Varianza $9 + 16 = 25$; desvío $\sqrt{25} = 5$.'
+  - id: dn-05
+    pregunta: 'Si $X \sim N(\mu, \sigma^2)$, ¿qué es $2X + 3$?'
+    opciones:
+      - {id: a, texto: '$N(2\mu + 3,\ 4\sigma^2)$'}
+      - {id: b, texto: '$N(2\mu + 3,\ 2\sigma^2)$', por_que: 'La varianza se multiplica por el cuadrado: $2^2 = 4$.'}
+      - {id: c, texto: '$N(2\mu,\ 4\sigma^2 + 3)$', por_que: 'Sumar una constante corre la media, no cambia la varianza.'}
+      - {id: d, texto: 'ya no es normal', por_que: 'Una transformación lineal de una normal sigue siendo normal.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Media $2\mu + 3$; varianza $2^2\sigma^2$. El $+3$ solo corre la campana.'
+ejercicios:
+  - id: dn-z
+    enunciado: 'Las notas de un examen son $N([[mu]], [[s]]^2)$. ¿Cuál es el puntaje $z$ de una nota de $[[x]]$? ¿Y qué nota corresponde a $z = [[z2]]$?'
+    parametros:
+      mu: {valores: [60, 65, 70, 75]}
+      s: {valores: [4, 5, 8, 10]}
+      z: {valores: [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2]}
+      z2: {valores: [-1.5, -1, 0.5, 1.5, 2.5]}
+    derivados:
+      x: mu + z*s
+    respuestas:
+      - {nombre: z, etiqueta: 'Puntaje $z$', expr: z}
+      - {nombre: nota, etiqueta: 'Nota para $z = [[z2]]$', expr: mu + z2*s}
+    pistas:
+      - '$z = \frac{x - \mu}{\sigma}$; al revés, $x = \mu + z\sigma$.'
+    solucion:
+      - texto: 'Estandarizo.'
+        formula: 'z = \frac{[[x]] - [[mu]]}{[[s]]} = [[z]]'
+      - texto: 'Desestandarizo.'
+        formula: 'x = [[mu]] + ([[z2]]) \cdot [[s]] = [[= mu + z2*s]]'
+    paso_clave: '$z$ = cuántos desvíos por encima (o por debajo) del promedio.'
+  - id: dn-prob
+    enunciado: 'El tiempo de entrega de un pedido es $N([[mu]], [[s]]^2)$ minutos. ¿Cuál es la probabilidad de que tarde **menos** de $[[x]]$ minutos? ¿Y **más** de $[[x]]$?'
+    parametros:
+      mu: {valores: [30, 40, 45, 60]}
+      s: {valores: [4, 5, 6, 10]}
+      z: {valores: [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2]}
+    derivados:
+      x: mu + z*s
+    respuestas:
+      - {nombre: menos, etiqueta: '$P(X < [[x]])$', expr: phi(z)}
+      - {nombre: mas, etiqueta: '$P(X > [[x]])$', expr: 1 - phi(z)}
+    pistas:
+      - '$z = \frac{[[x]] - [[mu]]}{[[s]]} = [[z]]$. Buscá $\Phi([[z]])$ en la tabla (si es negativo, usá $\Phi(-z) = 1 - \Phi(z)$).'
+    solucion:
+      - texto: 'Estandarizo: $z = [[z]]$.'
+      - texto: 'Acumulada.'
+        formula: 'P(X < [[x]]) = \Phi([[z]]) \approx [[= phi(z) | 4]]'
+      - texto: 'Complemento.'
+        formula: 'P(X > [[x]]) = 1 - [[= phi(z) | 4]] = [[= 1 - phi(z) | 4]]'
+    paso_clave: 'Estandarizar y leer $\Phi$; la cola derecha es $1 - \Phi$.'
+  - id: dn-entre
+    enunciado: 'El peso de un paquete es $N([[mu]], [[s]]^2)$ gramos. ¿Qué fracción pesa entre $[[a]]$ y $[[b]]$ gramos?'
+    parametros:
+      mu: {valores: [500, 1000]}
+      s: {valores: [4, 5, 10]}
+      za: {valores: [-2, -1.5, -1, -0.5]}
+      zb: {valores: [0.5, 1, 1.5, 2]}
+    derivados:
+      a: mu + za*s
+      b: mu + zb*s
+    respuestas:
+      - {nombre: p, etiqueta: 'Probabilidad', expr: phi(zb) - phi(za)}
+    pistas:
+      - '$z_a = [[za]]$ y $z_b = [[zb]]$.'
+    solucion:
+      - texto: 'Estandarizo los extremos.'
+        formula: 'z_a = \frac{[[a]] - [[mu]]}{[[s]]} = [[za]] \qquad z_b = \frac{[[b]] - [[mu]]}{[[s]]} = [[zb]]'
+      - texto: 'Diferencia de acumuladas.'
+        formula: '\Phi([[zb]]) - \Phi([[za]]) = [[= phi(zb) | 4]] - [[= phi(za) | 4]] = [[= phi(zb) - phi(za) | 4]]'
+    paso_clave: '$P(a \leq X \leq b) = \Phi(z_b) - \Phi(z_a)$.'
+  - id: dn-percentil
+    enunciado: 'Un test de velocidad de lectura da puntajes $N([[mu]], [[s]]^2)$. ¿Qué puntaje hay que superar para estar en el **[[p]] % superior**?'
+    parametros:
+      mu: {valores: [100, 200, 250]}
+      s: {valores: [10, 15, 20, 40]}
+      p: {valores: [1, 5, 10]}
+    derivados:
+      z: '2.3263 if p == 1 else (1.6449 if p == 5 else 1.2816)'
+    respuestas:
+      - {nombre: x, etiqueta: 'Puntaje de corte', expr: mu + z*s}
+    pistas:
+      - 'Estar en el [[p]] % superior es estar por encima del percentil [[= 100 - p]]. En la tabla, $\Phi(z) = [[= (100 - p)/100]]$ para $z \approx [[= z | 3]]$.'
+    solucion:
+      - texto: 'Busco $z$ con $\Phi(z) = [[= (100 - p)/100]]$: $z \approx [[= z | 3]]$.'
+      - texto: 'Desestandarizo.'
+        formula: 'x = [[mu]] + [[= z | 3]] \cdot [[s]] \approx [[= mu + z*s | 2]]'
+    paso_clave: 'Para un percentil: buscar $z$ en la tabla al revés y hacer $x = \mu + z\sigma$.'
+  - id: dn-suma
+    enunciado: 'Un trámite tiene dos etapas independientes: la primera dura $N([[m1]], [[s1]]^2)$ minutos y la segunda $N([[m2]], [[s2]]^2)$. Encontrá la media y el desvío del tiempo total, y la probabilidad de que el total supere $[[c]]$ minutos.'
+    parametros:
+      m1: {valores: [10, 15, 20]}
+      m2: {valores: [20, 25, 30]}
+      k: {valores: [1, 2]}
+      zc: {valores: [-1, 0.5, 1, 1.5, 2]}
+    derivados:
+      s1: 3*k
+      s2: 4*k
+      st: 5*k
+      c: m1 + m2 + zc*st
+    respuestas:
+      - {nombre: media, etiqueta: 'Media del total', expr: m1 + m2, formato: entero}
+      - {nombre: desvio, etiqueta: 'Desvío del total', expr: st}
+      - {nombre: p, etiqueta: 'P(total > [[c]])', expr: 1 - phi(zc)}
+    pistas:
+      - 'Se suman las varianzas: $[[= s1**2]] + [[= s2**2]]$.'
+    solucion:
+      - texto: 'Media y desvío del total.'
+        formula: '\mu = [[m1]] + [[m2]] = [[= m1 + m2]] \qquad \sigma = \sqrt{[[= s1**2]] + [[= s2**2]]} = \sqrt{[[= st**2]]} = [[st]]'
+      - texto: 'Estandarizo y tomo la cola derecha.'
+        formula: 'z = \frac{[[c]] - [[= m1 + m2]]}{[[st]]} = [[zc]] \qquad P = 1 - \Phi([[zc]]) \approx [[= 1 - phi(zc) | 4]]'
+    paso_clave: 'Varianzas que se suman; desvío = raíz.'
+  - id: dn-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      mu, sigma = [[mu]], [[s]]
+      x = np.array([[[x1]], [[x2]], [[x3]], [[x4]]])
+      z = (x - mu) / sigma
+      print(z[0])
+      print(np.mean(np.abs(z) < 1))
+      ```
+    parametros:
+      mu: {valores: [50, 100]}
+      s: {valores: [10, 20]}
+      z1: {valores: [-2, -1.5, -0.5, 0.5, 1.5, 2]}
+      z2: {valores: [-0.5, 0.5, 1.5]}
+      z3: {valores: [-2.5, 0.2, 3]}
+      z4: {valores: [-0.8, 1.2, 2.5]}
+    derivados:
+      x1: mu + z1*s
+      x2: mu + z2*s
+      x3: mu + z3*s
+      x4: mu + z4*s
+      dentro: (1 if abs(z1) < 1 else 0) + (1 if abs(z2) < 1 else 0) + (1 if abs(z3) < 1 else 0) + (1 if abs(z4) < 1 else 0)
+    respuestas:
+      - {nombre: z, etiqueta: 'Primera línea', expr: z1}
+      - {nombre: frac, etiqueta: 'Segunda línea', expr: dentro / 4}
+    pistas:
+      - 'Calculá los cuatro $z$ y contá cuántos tienen valor absoluto menor que 1.'
+    solucion:
+      - texto: 'Los puntajes $z$ son $[[z1]]$, $[[z2]]$, $[[z3]]$ y $[[z4]]$.'
+      - texto: '`z[0]` es $[[z1]]$. Hay $[[dentro]]$ de 4 con $|z| < 1$: la proporción es $[[= dentro/4]]$.'
+    paso_clave: 'Estandarizar un arreglo entero es la misma cuenta, aplicada a cada elemento.'
+ejercicios_papel:
+  - id: dn-papel-examen
+    enunciado: |
+      Las notas de un examen nacional son $N([[mu]], [[s]]^2)$.
+
+      1. Dibujá la campana y marcá $\mu$, $\mu \pm \sigma$ y $\mu \pm 2\sigma$.
+      2. Sombreá la zona de notas mayores que $[[x]]$.
+      3. Estandarizá y usá la tabla.
+      4. Con la regla 68–95–99,7, verificá que el resultado es razonable.
+
+      ¿Qué fracción de los estudiantes saca más de $[[x]]$?
+    parametros:
+      mu: {valores: [60, 70]}
+      s: {valores: [8, 10, 12]}
+      k: {valores: [1, 1.5, 2]}
+    derivados:
+      x: mu + k*s
+    respuestas:
+      - {nombre: p, etiqueta: 'Fracción', expr: 1 - phi(k)}
+    pistas:
+      - '$z = \frac{[[x]] - [[mu]]}{[[s]]} = [[k]]$.'
+    solucion:
+      - texto: '$z = [[k]]$ y $\Phi([[k]]) \approx [[= phi(k) | 4]]$.'
+      - texto: '$P(X > [[x]]) = 1 - [[= phi(k) | 4]] \approx [[= 1 - phi(k) | 4]]$.'
+      - texto: 'Control: a 1 desvío queda un 16 % por encima, a 2 desvíos un 2,5 %.'
+    paso_clave: 'Dibujar primero: la cola derecha es $1 - \Phi(z)$.'

@@ -1,0 +1,276 @@
+id: triangulos_cuadrilateros
+titulo: Triángulos, cuadriláteros y polígonos
+objetivos:
+  - Clasificar triángulos por sus lados y por sus ángulos.
+  - Usar que los ángulos interiores de un triángulo suman 180°.
+  - Saber cuándo tres medidas pueden formar un triángulo (desigualdad triangular).
+  - Reconocer los cuadriláteros y sus propiedades (lados, ángulos, diagonales).
+  - Calcular la suma de los ángulos interiores de cualquier polígono.
+intuicion: |
+  Cortá un triángulo de papel, arrancale las tres puntas y ponelas una al lado de la otra: siempre forman una **línea recta**. No importa si el triángulo es flaquito, gordo o torcido: sus tres ángulos suman **180°**.
+
+  Esa sola idea alcanza para muchísimo: un cuadrilátero se parte en 2 triángulos (360°), un pentágono en 3 (540°) y así. Y el triángulo es la figura más **rígida**: por eso los techos, las grúas y los puentes están llenos de triángulos. Un cuadrado de palitos se deforma si lo empujás; un triángulo no.
+bloques:
+  - tipo: geometria
+    titulo: Mové los vértices del triángulo
+    x: [-1, 11]
+    y: [-1, 7]
+    parametros:
+      - {nombre: ax, etiqueta: 'A x', min: 0, max: 10, paso: 0.5, valor: 1}
+      - {nombre: ay, etiqueta: 'A y', min: 0, max: 6, paso: 0.5, valor: 0.5}
+      - {nombre: bx, etiqueta: 'B x', min: 0, max: 10, paso: 0.5, valor: 9}
+      - {nombre: by, etiqueta: 'B y', min: 0, max: 6, paso: 0.5, valor: 1}
+      - {nombre: cx, etiqueta: 'C x', min: 0, max: 10, paso: 0.5, valor: 4}
+      - {nombre: cy, etiqueta: 'C y', min: 0, max: 6, paso: 0.5, valor: 5.5}
+    puntos:
+      - {id: A, x: ax, y: ay}
+      - {id: B, x: bx, y: by}
+      - {id: C, x: cx, y: cy}
+    figuras:
+      - {tipo: poligono, vertices: [A, B, C], color: a}
+      - {tipo: angulo, vertices: [B, A, C], color: a}
+      - {tipo: angulo, vertices: [C, B, A], color: b}
+      - {tipo: angulo, vertices: [A, C, B], color: c}
+    formula: '\ca{\hat{A} = [[= round(ang_BAC)]]°} \quad \cb{\hat{B} = [[= round(ang_CBA)]]°} \quad \cc{\hat{C} = [[= 180 - round(ang_BAC) - round(ang_CBA)]]°} \qquad \hat{A} + \hat{B} + \hat{C} = 180°'
+    explicacion: 'Lados: $AB \approx [[= round(d_AB, 1)]]$, $BC \approx [[= round(d_BC, 1)]]$, $CA \approx [[= round(d_CA, 1)]]$. El lado más largo siempre está enfrente del ángulo más grande.'
+    consigna: 'Arrastrá $C$ para que el ángulo en $C$ sea obtuso, después recto, después agudo. Los tres ángulos cambian, pero la suma nunca.'
+  - tipo: tabla
+    titulo: Clasificación de triángulos
+    columnas: ['Por sus lados', 'Cómo es', 'Por sus ángulos', 'Cómo es']
+    filas:
+      - ['Equilátero', 'tres lados iguales (y tres ángulos de 60°)', 'Acutángulo', 'tres ángulos agudos']
+      - ['Isósceles', 'dos lados iguales (y los dos ángulos de la base iguales)', 'Rectángulo', 'un ángulo recto (los otros dos son complementarios)']
+      - ['Escaleno', 'tres lados distintos', 'Obtusángulo', 'un ángulo obtuso']
+    nota: 'Se pueden combinar: un triángulo puede ser «rectángulo isósceles» (ángulos de 90°, 45° y 45°). Pero no puede tener dos ángulos rectos: ya sumarían 180°.'
+  - tipo: geometria
+    titulo: ¿Se puede armar el triángulo?
+    texto: 'Tenés tres palitos: uno de largo $c$ (la base) y dos de largo $a$ y $b$ que salen de sus puntas. Las circunferencias muestran hasta dónde llega cada palito. Si se cortan, hay triángulo.'
+    x: [-1, 13]
+    y: [-6, 8]
+    cuadricula: false
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: 1, max: 10, paso: 0.5, valor: 5}
+      - {nombre: b, etiqueta: 'b', min: 1, max: 10, paso: 0.5, valor: 6}
+      - {nombre: c, etiqueta: 'c (base)', min: 2, max: 12, paso: 0.5, valor: 8}
+    puntos:
+      - {id: A, x: '0', y: '0'}
+      - {id: B, x: c, y: '0'}
+      - {id: C, x: '(c*c + b*b - a*a)/(2*c)', y: 'sqrt(b*b - ((c*c + b*b - a*a)/(2*c))^2)'}
+    figuras:
+      - {tipo: circulo, centro: A, radio: b, color: b}
+      - {tipo: circulo, centro: B, radio: a, color: c}
+      - {tipo: segmento, de: A, a: B, color: a}
+      - {tipo: segmento, de: A, a: C, color: b}
+      - {tipo: segmento, de: B, a: C, color: c}
+    formula: '\cb{b} + \cc{a} = [[= a + b]] \quad \text{contra} \quad \ca{c} = [[c]]'
+    explicacion: 'Hay triángulo solo si cada lado es **más chico** que la suma de los otros dos. Si $a + b$ es menor o igual que $c$, los palitos no llegan a tocarse arriba.'
+    consigna: 'Achicá $a$ y $b$ hasta que las circunferencias dejen de cortarse. ¿Qué pasa justo cuando $a + b = c$? (Los palitos quedan acostados sobre la base).'
+  - tipo: tabla
+    titulo: Cuadriláteros
+    columnas: ['Nombre', 'Lados', 'Ángulos', 'Diagonales']
+    filas:
+      - ['Paralelogramo', 'opuestos paralelos e iguales', 'opuestos iguales; consecutivos suman 180°', 'se cortan en su punto medio']
+      - ['Rectángulo', 'opuestos iguales', 'cuatro rectos', 'iguales, se cortan en el punto medio']
+      - ['Rombo', 'cuatro iguales', 'opuestos iguales', 'perpendiculares, se cortan en el punto medio']
+      - ['Cuadrado', 'cuatro iguales', 'cuatro rectos', 'iguales y perpendiculares']
+      - ['Trapecio', 'un par de lados paralelos', '—', '—']
+      - ['Romboide', 'dos pares de lados consecutivos iguales (como un barrilete)', 'un par de opuestos iguales', 'perpendiculares']
+    nota: 'Un cuadrado es a la vez rectángulo y rombo; los tres son paralelogramos. En **todo** cuadrilátero los ángulos interiores suman 360°.'
+  - tipo: formula
+    titulo: Suma de los ángulos interiores de un polígono
+    latex: 'S = (\ca{n} - 2) \cdot \cb{180°}'
+    lectura: «la suma es ene menos dos, por ciento ochenta grados».
+    partes:
+      - {simbolo: '\ca{n}', color: a, significado: 'La cantidad de lados (o de vértices).'}
+      - {simbolo: '\ca{n} - 2', color: a, significado: 'La cantidad de triángulos que se forman al trazar todas las diagonales desde un vértice.'}
+      - {simbolo: '\cb{180°}', color: b, significado: 'Lo que suman los ángulos de cada triángulo.'}
+    cuando: 'en un polígono **regular** (todos los lados y ángulos iguales), cada ángulo mide $\frac{(n - 2) \cdot 180°}{n}$: en el hexágono, $120°$.'
+  - tipo: ejemplo_resuelto
+    titulo: El ángulo exterior
+    enunciado: 'En un triángulo, $\hat{A} = 50°$ y $\hat{B} = 70°$. Se prolonga el lado $BC$ más allá de $C$. ¿Cuánto mide el ángulo exterior en $C$?'
+    pasos:
+      - texto: Calculo el ángulo interior en $C$.
+        formula: '\hat{C} = 180° - 50° - 70° = 60°'
+      - texto: El exterior es su suplementario (forman una línea recta).
+        formula: '180° - 60° = 120°'
+      - texto: 'Atajo: el ángulo exterior es igual a la suma de los dos interiores que no son sus vecinos.'
+        formula: '50° + 70° = 120° \checkmark'
+    resultado: '$120°$'
+ejemplo_vida:
+  titulo: La escalera apoyada
+  texto: 'Una escalera apoyada en la pared forma un triángulo rectángulo con el piso. Si con el piso forma 70°, el ángulo con la pared es el complementario:'
+  calculo: '90° - 70° = 20°'
+ejemplo_empresa:
+  titulo: Baldosas que encajan
+  texto: 'Para cubrir un piso sin huecos, los ángulos que se juntan en un vértice tienen que sumar 360°. Con hexágonos regulares (120° cada uno) encajan 3:'
+  calculo: '3 \cdot 120° = 360°'
+errores_comunes:
+  - error: 'Creer que cualquier trío de medidas forma un triángulo (por ejemplo 2, 3 y 7).'
+    correccion: '$2 + 3 = 5 < 7$: los lados cortos no alcanzan a cerrar. Cada lado tiene que ser menor que la suma de los otros dos.'
+  - error: 'Decir que un cuadrado no es un rectángulo.'
+    correccion: 'Un rectángulo es un cuadrilátero con cuatro ángulos rectos. El cuadrado los tiene, así que es un rectángulo (especial).'
+  - error: 'Usar 360° como suma de los ángulos de cualquier polígono.'
+    correccion: '360° es para cuadriláteros. Un pentágono suma $(5 - 2) \cdot 180° = 540°$.'
+resumen:
+  - 'Ángulos de un triángulo: suman 180°.'
+  - 'Desigualdad triangular: cada lado es menor que la suma de los otros dos.'
+  - 'Isósceles: dos lados iguales y dos ángulos iguales. Equilátero: todos de 60°.'
+  - 'Cuadriláteros: suman 360°. Paralelogramo: ángulos consecutivos suman 180°.'
+  - 'Polígono de $n$ lados: $(n - 2) \cdot 180°$.'
+items_opcion_multiple:
+  - id: tc-01
+    pregunta: 'Un triángulo tiene ángulos de $35°$ y $65°$. ¿Cuánto mide el tercero?'
+    opciones:
+      - {id: a, texto: '$100°$', por_que: 'Esa es la suma de los dos que tenés; falta restarla de 180°.'}
+      - {id: b, texto: '$80°$'}
+      - {id: c, texto: '$260°$', por_que: 'Restaste de 360°: eso es para cuadriláteros.'}
+      - {id: d, texto: '$90°$', por_que: 'No tiene por qué ser rectángulo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$180° - 35° - 65° = 80°$.'
+  - id: tc-02
+    pregunta: '¿Con cuáles de estas medidas se puede armar un triángulo?'
+    opciones:
+      - {id: a, texto: '3, 4 y 9', por_que: '$3 + 4 = 7 < 9$.'}
+      - {id: b, texto: '5, 5 y 10', por_que: '$5 + 5 = 10$: quedan acostados, no hay triángulo.'}
+      - {id: c, texto: '4, 6 y 8'}
+      - {id: d, texto: '1, 2 y 5', por_que: '$1 + 2 = 3 < 5$.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$4 + 6 = 10 > 8$, y las otras sumas también superan al tercero.'
+  - id: tc-03
+    pregunta: 'En un triángulo isósceles, el ángulo desigual mide $40°$. ¿Cuánto mide cada uno de los otros dos?'
+    opciones:
+      - {id: a, texto: '$70°$'}
+      - {id: b, texto: '$40°$', por_que: 'Si los tres fueran de 40°, sumarían 120°.'}
+      - {id: c, texto: '$140°$', por_que: 'Eso es lo que suman entre los dos; cada uno es la mitad.'}
+      - {id: d, texto: '$100°$', por_que: 'Revisá la cuenta: $(180 - 40) : 2$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(180° - 40°) : 2 = 70°$.'
+  - id: tc-04
+    pregunta: '¿Cuánto suman los ángulos interiores de un hexágono?'
+    opciones:
+      - {id: a, texto: '$360°$', por_que: 'Esa es la suma del cuadrilátero.'}
+      - {id: b, texto: '$1080°$', por_que: 'Usaste $n = 8$ (octógono).'}
+      - {id: c, texto: '$720°$'}
+      - {id: d, texto: '$540°$', por_que: 'Esa es la del pentágono.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$(6 - 2) \cdot 180° = 720°$.'
+  - id: tc-05
+    pregunta: 'En un paralelogramo, un ángulo mide $110°$. ¿Cuánto mide el ángulo consecutivo?'
+    opciones:
+      - {id: a, texto: '$110°$', por_que: 'Los iguales son los opuestos, no los consecutivos.'}
+      - {id: b, texto: '$70°$'}
+      - {id: c, texto: '$250°$', por_que: 'Los cuatro juntos suman 360°, pero dos consecutivos suman 180°.'}
+      - {id: d, texto: '$90°$', por_que: 'Solo en el rectángulo son todos rectos.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Consecutivos suman 180°: $180° - 110° = 70°$.'
+ejercicios:
+  - id: tc-tercero
+    enunciado: 'En un triángulo, dos ángulos miden $[[a]]°$ y $[[b]]°$. ¿Cuánto mide el tercero?'
+    parametros:
+      a: {min: 20, max: 100}
+      b: {min: 15, max: 90}
+    condicion: a + b <= 165
+    respuestas:
+      - {nombre: r, etiqueta: Grados, expr: 180 - a - b, formato: entero}
+    pistas:
+      - 'Los tres suman 180°.'
+    solucion:
+      - texto: Resto de 180°.
+        formula: '180° - [[a]]° - [[b]]° = [[= 180 - a - b]]°'
+    paso_clave: 'Ángulos de un triángulo: 180°.'
+  - id: tc-isosceles
+    enunciado: '[[= "En un triángulo isósceles, el ángulo desigual (entre los dos lados iguales) mide " if c == 0 else "En un triángulo isósceles, cada ángulo de la base mide "]]$[[v]]°$. [[= "¿Cuánto mide cada ángulo de la base?" if c == 0 else "¿Cuánto mide el ángulo desigual?"]]'
+    parametros:
+      v: {valores: [20, 30, 36, 40, 44, 50, 56, 64, 70, 76, 80]}
+      c: {valores: [0, 1]}
+    respuestas:
+      - {nombre: r, etiqueta: Grados, expr: '(180 - v) / 2 if c == 0 else 180 - 2 * v'}
+    pistas:
+      - 'Los dos ángulos de la base son iguales, y los tres suman 180°.'
+    solucion:
+      - texto: '[[= "Los dos de la base son iguales y se reparten lo que queda." if c == 0 else "Los dos de la base suman el doble; el desigual es lo que falta."]]'
+        formula: '[[= "(180° - " if c == 0 else "180° - 2 \\cdot "]][[v]]°[[= ") : 2" if c == 0 else ""]] = [[= (180 - v) / 2 if c == 0 else 180 - 2 * v]]°'
+    paso_clave: 'Isósceles: los ángulos de la base son iguales.'
+  - id: tc-exterior
+    enunciado: 'En un triángulo, $\hat{A} = [[a]]°$ y $\hat{B} = [[b]]°$. ¿Cuánto mide el ángulo exterior en $C$?'
+    parametros:
+      a: {min: 25, max: 80}
+      b: {min: 25, max: 80}
+    respuestas:
+      - {nombre: r, etiqueta: Grados, expr: a + b, formato: entero}
+    pistas:
+      - 'El exterior es suplementario del interior en $C$.'
+      - 'O directamente: es la suma de los dos interiores no adyacentes.'
+    solucion:
+      - texto: Interior en $C$.
+        formula: '180° - [[a]]° - [[b]]° = [[= 180 - a - b]]°'
+      - texto: Exterior.
+        formula: '180° - [[= 180 - a - b]]° = [[= a + b]]°'
+    paso_clave: 'Exterior = suma de los dos interiores no adyacentes.'
+  - id: tc-poligono
+    enunciado: '¿Cuánto mide cada ángulo interior de un polígono regular de [[n]] lados?'
+    parametros:
+      n: {valores: [3, 4, 5, 6, 8, 9, 10, 12]}
+    respuestas:
+      - {nombre: r, etiqueta: Grados, expr: (n - 2) * 180 / n, formato: entero}
+    pistas:
+      - 'Primero la suma de todos: $(n - 2) \cdot 180°$.'
+      - 'Después repartila entre los [[n]] ángulos iguales.'
+    solucion:
+      - texto: Suma total.
+        formula: '([[n]] - 2) \cdot 180° = [[= (n - 2) * 180]]°'
+      - texto: Cada uno.
+        formula: '[[= (n - 2) * 180]]° : [[n]] = [[= (n - 2) * 180 / n]]°'
+    paso_clave: 'Regular: todos los ángulos iguales.'
+  - id: tc-existe
+    enunciado: '¿Se puede construir un triángulo con lados de [[a]] cm, [[b]] cm y [[c]] cm?'
+    parametros:
+      a: {min: 2, max: 9}
+      b: {min: 2, max: 9}
+      c: {min: 3, max: 16}
+    condicion: a <= b and c > b and c <= a + b + 3
+    respuestas:
+      - {nombre: r, etiqueta: Respuesta, expr: "'sí' if a + b > c else 'no'", formato: opcion, opciones: ['sí', 'no']}
+    pistas:
+      - 'Sumá los dos más cortos y comparalos con el más largo.'
+    solucion:
+      - texto: Comparo.
+        formula: '[[a]] + [[b]] = [[= a + b]] \quad [[= ">" if a + b > c else ("=" if a + b == c else "<")]] \quad [[c]]'
+      - texto: '[[= "Los dos cortos suman más que el largo: sí se puede." if a + b > c else "Los dos cortos no alcanzan a cerrar: no se puede."]]'
+    paso_clave: 'Alcanza con comparar el más largo con la suma de los otros dos.'
+  - id: tc-cuadrilatero
+    enunciado: 'Un cuadrilátero tiene tres ángulos de $[[a]]°$, $[[b]]°$ y $[[c]]°$. ¿Cuánto mide el cuarto?'
+    parametros:
+      a: {min: 50, max: 130}
+      b: {min: 50, max: 130}
+      c: {min: 40, max: 120}
+    condicion: 360 - a - b - c >= 30 and 360 - a - b - c <= 170
+    respuestas:
+      - {nombre: r, etiqueta: Grados, expr: 360 - a - b - c, formato: entero}
+    pistas:
+      - 'Los ángulos de un cuadrilátero suman 360°.'
+    solucion:
+      - texto: Resto de 360°.
+        formula: '360° - [[a]]° - [[b]]° - [[c]]° = [[= 360 - a - b - c]]°'
+    paso_clave: 'Cuadrilátero = 2 triángulos = 360°.'
+ejercicios_papel:
+  - id: tc-papel-diagonales
+    enunciado: |
+      Dibujá un polígono convexo de [[n]] lados (no hace falta que sea regular).
+
+      1. Desde un vértice, trazá todas las diagonales posibles. ¿Cuántos triángulos quedan?
+      2. Explicá por qué la suma de los ángulos interiores es esa cantidad de triángulos por 180°.
+      3. Medí los ángulos con el transportador y comprobá que la suma da (más o menos) lo que calculaste.
+
+      ¿Cuánto suman sus ángulos interiores?
+    parametros:
+      n: {valores: [5, 6, 7, 8]}
+    respuestas:
+      - {nombre: r, etiqueta: Grados, expr: (n - 2) * 180, formato: entero}
+    pistas:
+      - 'Desde un vértice salen diagonales hacia todos menos él mismo y sus dos vecinos.'
+    solucion:
+      - texto: 'Quedan $[[n]] - 2 = [[= n - 2]]$ triángulos.'
+      - texto: Suma.
+        formula: '[[= n - 2]] \cdot 180° = [[= (n - 2) * 180]]°'
+    paso_clave: 'Triangular el polígono.'

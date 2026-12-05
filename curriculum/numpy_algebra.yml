@@ -1,0 +1,441 @@
+id: numpy_algebra
+titulo: NumPy para álgebra lineal
+objetivos:
+  - Traducir producto punto, norma, producto de matrices y traspuesta a NumPy.
+  - Distinguir `A @ B` (producto de matrices) de `A * B` (componente a componente).
+  - Predecir la forma (`shape`) del resultado de un producto antes de calcularlo.
+  - Resolver sistemas de ecuaciones con `np.linalg.solve` y verificar la solución.
+  - Entender que los resultados con decimales pueden traer errores de redondeo minúsculos.
+  - Escribir las predicciones de un modelo lineal como `X @ w + b`.
+intuicion: |
+  En el nivel 1 aprendiste a mano el producto punto, la norma, el producto de matrices, el determinante, la inversa y la eliminación de Gauss. Con NumPy, cada una de esas cuentas es **una línea**, y funciona igual con matrices de $2 \times 2$ que de $10\,000 \times 10\,000$.
+
+  Lo importante no es memorizar funciones: es **reconocer la cuenta matemática** detrás de cada línea, y saber controlar las **formas**. La regla de oro del producto de matrices, $(m \times n) \cdot (n \times p) = m \times p$, es la herramienta número uno para encontrar errores en programas de Machine Learning.
+
+  Y el gran premio: un modelo lineal, que predice un precio a partir de varias características, es simplemente `X @ w + b`. Cada fila de `X` es un ejemplo (una casa, un cliente) y `w` dice cuánto pesa cada característica. Las redes neuronales son muchas capas de esa misma cuenta.
+bloques:
+  - tipo: tabla
+    titulo: Del álgebra a NumPy
+    columnas: ['Matemática', 'NumPy', 'Resultado']
+    filas:
+      - ['$\vec{u} \cdot \vec{v}$', '`u @ v` o `np.dot(u, v)`', 'un número']
+      - ['$\lVert \vec{u} \rVert$', '`np.linalg.norm(u)`', 'un número']
+      - ['$A\vec{x}$', '`A @ x`', 'un vector']
+      - ['$AB$', '`A @ B`', 'una matriz']
+      - ['$A^T$', '`A.T`', 'la traspuesta']
+      - ['$I_n$', '`np.eye(n)`', 'la identidad']
+      - ['$\det A$', '`np.linalg.det(A)`', 'un número (con decimales)']
+      - ['$A^{-1}$', '`np.linalg.inv(A)`', 'la inversa']
+      - ['$A\vec{x} = \vec{b}$', '`np.linalg.solve(A, b)`', 'el vector $\vec{x}$ que lo resuelve']
+    nota: 'El símbolo `@` es «producto de matrices» (y producto punto para vectores). El `*` multiplica componente a componente: con matrices, son cosas **distintas**.'
+  - tipo: vectores
+    titulo: El producto punto, dibujado y en NumPy
+    modo: punto
+    u: [3, 1]
+    v: [1, 2]
+    numpy: true
+    texto: 'Mové los vectores: debajo de la fórmula está la misma cuenta escrita en NumPy, con su resultado. Lo que antes calculabas a mano, ahora es `u @ v`.'
+    consigna: 'Hacé que el producto dé 0 y mirá el ángulo que calcula `np.arccos`: 90 grados.'
+  - tipo: codigo
+    titulo: Vectores, normas y ángulos
+    texto: 'El producto punto, la norma y el ángulo entre dos vectores, con las fórmulas de las unidades de vectores.'
+    codigo: |
+      import numpy as np
+
+      u = np.array([3, 4])
+      v = np.array([4, -3])
+      w = np.array([6, 8])
+      print(u @ v)
+      print(np.linalg.norm(u))
+      coseno = u @ w / (np.linalg.norm(u) * np.linalg.norm(w))
+      print(coseno)
+      print(u / np.linalg.norm(u))
+    consigna: '$u \cdot v = 0$: son perpendiculares. $u$ y $w$ apuntan igual, así que el coseno da 1. La última línea **normaliza**: divide por la norma para obtener un vector de largo 1 en la misma dirección.'
+  - tipo: codigo
+    titulo: Producto de matrices contra producto componente a componente
+    texto: '`A @ B` hace el producto de matrices (filas por columnas); `A * B` multiplica cada casillero con el de la misma posición. Dan cosas muy distintas.'
+    codigo: |
+      import numpy as np
+
+      A = np.array([[1, 2],
+                    [3, 4]])
+      B = np.array([[0, 1],
+                    [1, 0]])
+      print(A @ B)
+      print(A * B)
+      print(B @ A)
+      print(A.T)
+    consigna: 'Verificá a mano el casillero $(0, 0)$ de `A @ B`: fila 0 de $A$ por columna 0 de $B$, $1 \cdot 0 + 2 \cdot 1 = 2$. Y fijate que `B @ A` es distinto: el producto de matrices no conmuta.'
+  - tipo: vectores
+    titulo: Una matriz que transforma, en NumPy
+    modo: transformacion
+    matriz: [[1, 1], [0, 1]]
+    x: [2, 1]
+    numpy: true
+    texto: 'La matriz manda el vector $x$ al vector $A\vec{x}$. Debajo, la misma cuenta: `A @ x`, y el determinante con `np.linalg.det`.'
+    consigna: 'Cambiá los coeficientes y mirá cómo cambia `A @ x`. Buscá una matriz con determinante 0: el plano se aplasta.'
+  - tipo: formula
+    titulo: La regla de las formas
+    latex: '\underbrace{\ca{(m \times n)}}_{A} \cdot \underbrace{\cb{(n \times p)}}_{B} = \cc{(m \times p)}'
+    lectura: «las del medio tienen que coincidir y desaparecen; quedan las de afuera».
+    partes:
+      - {simbolo: 'm \times n', color: a, significado: '`A.shape` es `(m, n)`: $m$ filas, $n$ columnas.'}
+      - {simbolo: 'n \times p', color: b, significado: '`B.shape` tiene que empezar con el mismo $n$, si no, `A @ B` da error.'}
+      - {simbolo: 'm \times p', color: c, significado: 'La forma del resultado: las filas de $A$ y las columnas de $B$.'}
+    cuando: 'antes de cada `@`, y siempre que aparezca un error de formas. Un vector `(n,)` funciona como una columna a la derecha y como una fila a la izquierda.'
+  - tipo: ejemplo_resuelto
+    titulo: Predecir formas sin calcular
+    enunciado: '`X` tiene forma `(100, 3)` (100 casas, 3 características cada una), `w` tiene forma `(3,)` y `W2` tiene forma `(3, 5)`. ¿Qué forma tienen `X @ w`, `X @ W2` y `X.T @ X`? ¿Y `w @ X`?'
+    pasos:
+      - texto: '`X @ w`: $(100 \times 3)(3) \to (100)$. Un número por casa: una **predicción** por cada ejemplo.'
+      - texto: '`X @ W2`: $(100 \times 3)(3 \times 5) \to (100 \times 5)$. Cinco números por casa.'
+        por_que: 'Así funciona una capa de una red neuronal: transforma 3 características en 5.'
+      - texto: '`X.T @ X`: la traspuesta tiene forma $(3 \times 100)$, y $(3 \times 100)(100 \times 3) \to (3 \times 3)$.'
+      - texto: '`w @ X`: $(3)(100 \times 3)$. Las del medio son 3 y 100: **no coinciden**, da error.'
+    resultado: '`(100,)`, `(100, 5)`, `(3, 3)` y un `ValueError`. Con la regla de las formas se encuentran la mayoría de los errores antes de ejecutar.'
+  - tipo: codigo
+    titulo: Resolver un sistema y verificarlo
+    texto: 'El sistema $\begin{cases} 2x + y = 5 \\ x + 3y = 10 \end{cases}$ en forma matricial es $A\vec{x} = \vec{b}$. `np.linalg.solve` hace la eliminación de Gauss por vos.'
+    codigo: |
+      import numpy as np
+
+      A = np.array([[2, 1],
+                    [1, 3]])
+      b = np.array([5, 10])
+      x = np.linalg.solve(A, b)
+      print(x)
+      print(A @ x)
+      print(np.linalg.det(A))
+      print(np.isclose(np.linalg.det(A), 5))
+    consigna: 'La solución es $x = 1$, $y = 3$, y `A @ x` devuelve `b`: siempre verificá así. El determinante da `5.000000000000001` en lugar de 5: la computadora trabaja con decimales aproximados. Por eso se compara con `np.isclose`, nunca con `==`.'
+  - tipo: codigo
+    titulo: Un modelo lineal, la cuenta central del Machine Learning
+    texto: 'Tres departamentos, descritos por su superficie (en m²) y sus ambientes. El modelo estima el precio (en miles de dólares) como $\text{precio} = 1{,}5 \cdot \text{m}^2 + 10 \cdot \text{ambientes} + 20$. Con matrices, todas las predicciones salen de una sola cuenta.'
+    codigo: |
+      import numpy as np
+
+      X = np.array([[50, 2],
+                    [80, 3],
+                    [35, 1]])
+      w = np.array([1.5, 10])
+      b = 20
+      predicciones = X @ w + b
+      print(predicciones)
+      reales = np.array([118, 170, 80])
+      errores = predicciones - reales
+      print(errores)
+      print((errores ** 2).mean())
+    consigna: 'Cada fila de `X` por `w` es un producto punto: $50 \cdot 1{,}5 + 2 \cdot 10 = 95$, más 20, da 115. La última línea es el **error cuadrático medio**: cuánto se equivoca el modelo en promedio. Entrenar un modelo es buscar el `w` que lo hace más chico (eso viene en el nivel 2).'
+  - tipo: codigo
+    titulo: El error de formas
+    texto: 'Una matriz de $2 \times 3$ por otra de $2 \times 3$: las del medio son 3 y 2.'
+    codigo: |
+      import numpy as np
+
+      A = np.ones((2, 3))
+      B = np.ones((2, 3))
+      print(A.shape, B.shape)
+      C = A @ B
+    muestra_error: true
+    consigna: 'El mensaje dice que el tamaño 3 no coincide con el 2. La solución depende de lo que se quería: `A @ B.T` da $(2 \times 3)(3 \times 2) = (2 \times 2)$, y `A * B` multiplica componente a componente.'
+ejemplo_vida:
+  titulo: Recomendar películas
+  texto: 'Si tus gustos son un vector (cuánto te gusta la acción, la comedia, el drama) y cada película es otro vector, el producto punto mide cuánto encaja cada película con vos. Con todas las películas en una matriz `P`, el puntaje de todas sale de una línea:'
+  calculo: '\texttt{puntajes = P @ gustos} \qquad \texttt{P.shape} = (5000, 3)'
+ejemplo_empresa:
+  titulo: Una capa de una red neuronal
+  texto: 'Una capa de una red neuronal recibe un lote de 64 imágenes de 784 píxeles y produce 128 números por imagen. Es una sola multiplicación de matrices (más una función de activación, en el nivel 3):'
+  calculo: '\underbrace{(64 \times 784)}_{X} \cdot \underbrace{(784 \times 128)}_{W} = (64 \times 128)'
+errores_comunes:
+  - error: 'Usar `A * B` para multiplicar matrices.'
+    correccion: '`*` multiplica componente a componente. El producto de matrices es `A @ B`.'
+  - error: 'Comparar resultados con decimales usando `==`.'
+    correccion: 'Los cálculos con decimales traen errores de redondeo minúsculos (`5.000000000000001`). Usá `np.isclose(a, b)` o `np.allclose(A, B)`.'
+  - error: 'Calcular `np.linalg.inv(A) @ b` para resolver un sistema.'
+    correccion: 'Funciona, pero `np.linalg.solve(A, b)` es más rápido y más preciso. La inversa casi nunca hace falta calcularla.'
+  - error: 'No mirar las formas antes de multiplicar.'
+    correccion: 'Imprimí `A.shape` y `B.shape` y aplicá la regla $(m \times n)(n \times p) = (m \times p)$.'
+resumen:
+  - '`u @ v` es el producto punto; `A @ B`, el producto de matrices; `A * B`, componente a componente.'
+  - '`np.linalg.norm`, `np.linalg.det`, `np.linalg.inv`, `np.linalg.solve` y `A.T` traducen las operaciones del nivel 1.'
+  - 'Formas: $(m \times n)(n \times p) = (m \times p)$. Las del medio deben coincidir.'
+  - 'Con decimales, comparar con `np.isclose`, no con `==`.'
+  - 'Un modelo lineal predice con `X @ w + b`: un producto punto por fila.'
+items_opcion_multiple:
+  - id: nl-01
+    pregunta: 'Si `A` y `B` son matrices de $2 \times 2$, ¿qué calcula `A * B`?'
+    opciones:
+      - {id: a, texto: 'El producto de matrices $AB$', por_que: 'Ese es `A @ B`.'}
+      - {id: b, texto: 'Multiplica cada casillero de A por el casillero de la misma posición de B'}
+      - {id: c, texto: 'El producto punto de A y B', por_que: 'El producto punto es entre vectores, y se escribe `@`.'}
+      - {id: d, texto: 'Da error', por_que: 'Con la misma forma es una operación válida.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Con arrays, `*` siempre es componente a componente.'
+  - id: nl-02
+    pregunta: '`X` tiene forma `(50, 4)` y `w` tiene forma `(4,)`. ¿Qué forma tiene `X @ w`?'
+    opciones:
+      - {id: a, texto: '`(50,)`'}
+      - {id: b, texto: '`(4,)`', por_que: 'Los 4 del medio desaparecen; queda la cantidad de filas.'}
+      - {id: c, texto: '`(50, 4)`', por_que: 'Eso sería `X * w`, que multiplica cada columna por su peso.'}
+      - {id: d, texto: 'Da error', por_que: 'Las del medio (4 y 4) coinciden.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(50 \times 4)(4) \to (50)$: un número por fila.'
+  - id: nl-03
+    pregunta: '`np.linalg.det(A)` imprime `-2.0000000000000004`. ¿Qué pasó?'
+    opciones:
+      - {id: a, texto: 'El determinante es un número irracional', por_que: 'Con números enteros en la matriz, el determinante es entero.'}
+      - {id: b, texto: 'Es $-2$ con un error de redondeo de la computadora'}
+      - {id: c, texto: 'NumPy tiene un error y hay que hacerlo a mano', por_que: 'Es normal: los decimales en la computadora son aproximados.'}
+      - {id: d, texto: 'La matriz no tiene inversa', por_que: 'Eso pasaría si el determinante fuera 0.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'NumPy calcula el determinante con decimales, y los decimales binarios traen errores minúsculos. `np.isclose(det, -2)` da `True`.'
+  - id: nl-04
+    pregunta: '¿Cuál es la mejor forma de resolver $A\vec{x} = \vec{b}$ con NumPy?'
+    opciones:
+      - {id: a, texto: '`np.linalg.solve(A, b)`'}
+      - {id: b, texto: '`b / A`', por_que: 'Dividiría componente a componente: no resuelve el sistema.'}
+      - {id: c, texto: '`A @ b`', por_que: 'Eso multiplica, no resuelve.'}
+      - {id: d, texto: '`np.linalg.inv(b) @ A`', por_que: '`b` es un vector: no tiene inversa. Y aun corrigiéndolo, `solve` es mejor.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '`solve` aplica la eliminación de Gauss, sin calcular la inversa.'
+  - id: nl-05
+    pregunta: 'En un modelo lineal `X @ w + b`, ¿qué representa cada fila de `X`?'
+    opciones:
+      - {id: a, texto: 'Un ejemplo (una casa, un cliente) con sus características'}
+      - {id: b, texto: 'Una característica de todos los ejemplos', por_que: 'Eso es una columna.'}
+      - {id: c, texto: 'Los pesos del modelo', por_que: 'Los pesos están en `w`.'}
+      - {id: d, texto: 'Las predicciones', por_que: 'Las predicciones son el resultado de la cuenta.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Por convención, filas = ejemplos y columnas = características. Cada fila por `w` da una predicción.'
+ejercicios:
+  - id: nl-punto
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      u = np.array([[[a]], [[b]], [[c]]])
+      v = np.array([[[d]], [[e]], [[f]]])
+      print(u @ v)
+      ```
+    parametros:
+      a: {min: -4, max: 5}
+      b: {min: -4, max: 5}
+      c: {min: -4, max: 5}
+      d: {min: -4, max: 5}
+      e: {min: -4, max: 5}
+      f: {min: -4, max: 5}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: a * d + b * e + c * f, formato: entero}
+    pistas:
+      - '`@` entre vectores es el producto punto: componente por componente, y se suma.'
+    solucion:
+      - texto: '$([[a]])([[d]]) + ([[b]])([[e]]) + ([[c]])([[f]]) = [[= a*d]] + ([[= b*e]]) + ([[= c*f]])$.'
+      - texto: 'Da [[= a * d + b * e + c * f]].'
+    paso_clave: '`u @ v` es $\sum u_i v_i$.'
+  - id: nl-norma
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      u = np.array([[[a]], [[b]]])
+      print(np.linalg.norm([[k]] * u))
+      ```
+    parametros:
+      t: {valores: [0, 1, 2]}
+      s1: {valores: [1, -1]}
+      s2: {valores: [1, -1]}
+      k: {min: 1, max: 3}
+    derivados:
+      a: 's1 * (3 if t == 0 else (5 if t == 1 else 8))'
+      b: 's2 * (4 if t == 0 else (12 if t == 1 else 15))'
+      n: '5 if t == 0 else (13 if t == 1 else 17)'
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: k * n, formato: numero}
+    pistas:
+      - 'Podés calcular primero $\lVert u \rVert$ y después multiplicar por [[k]]: $\lVert k u \rVert = |k| \, \lVert u \rVert$.'
+    solucion:
+      - texto: '$\lVert u \rVert = \sqrt{([[a]])^2 + ([[b]])^2} = \sqrt{[[= a*a + b*b]]} = [[n]]$.'
+      - texto: 'Multiplicar el vector por [[k]] multiplica su largo por [[k]]: [[= k * n]]. NumPy lo muestra como `[[= k * n]].0`.'
+    paso_clave: 'Escalar un vector escala su norma.'
+  - id: nl-matmul
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime cada línea?
+
+      ```python
+      import numpy as np
+
+      A = np.array([[[[a]], [[b]]], [[[c]], [[d]]]])
+      B = np.array([[[[e]], [[f]]], [[[g]], [[h]]]])
+      print((A @ B)[[[i]], [[j]]])
+      print((A * B)[[[i]], [[j]]])
+      ```
+    parametros:
+      a: {min: -3, max: 4}
+      b: {min: -3, max: 4}
+      c: {min: -3, max: 4}
+      d: {min: -3, max: 4}
+      e: {min: -3, max: 4}
+      f: {min: -3, max: 4}
+      g: {min: -3, max: 4}
+      h: {min: -3, max: 4}
+      i: {valores: [0, 1]}
+      j: {valores: [0, 1]}
+    derivados:
+      fi1: 'a if i == 0 else c'
+      fi2: 'b if i == 0 else d'
+      cj1: 'e if j == 0 else f'
+      cj2: 'g if j == 0 else h'
+      aij: 'a if i == 0 and j == 0 else (b if i == 0 else (c if j == 0 else d))'
+      bij: 'e if i == 0 and j == 0 else (f if i == 0 else (g if j == 0 else h))'
+    condicion: fi1 * cj1 + fi2 * cj2 != aij * bij
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera línea (A @ B)', expr: fi1 * cj1 + fi2 * cj2, formato: entero}
+      - {nombre: r2, etiqueta: 'Segunda línea (A * B)', expr: aij * bij, formato: entero}
+    pistas:
+      - '`(A @ B)[[[i]], [[j]]]` es la fila [[i]] de A por la columna [[j]] de B.'
+      - '`(A * B)[[[i]], [[j]]]` es solo el casillero ([[i]], [[j]]) de A por el mismo casillero de B.'
+    solucion:
+      - texto: 'Fila [[i]] de $A$: $([[fi1]],\ [[fi2]])$. Columna [[j]] de $B$: $([[cj1]],\ [[cj2]])$.'
+      - texto: 'Producto de matrices: $([[fi1]])([[cj1]]) + ([[fi2]])([[cj2]]) = [[= fi1 * cj1 + fi2 * cj2]]$.'
+      - texto: 'Componente a componente: $([[aij]])([[bij]]) = [[= aij * bij]]$.'
+    paso_clave: '`@` es fila por columna; `*` es casillero por casillero.'
+  - id: nl-formas
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime cada línea?
+
+      ```python
+      import numpy as np
+
+      X = np.ones(([[m]], [[n]]))
+      W = np.ones(([[n]], [[p]]))
+      R = X @ W
+      print(R.shape[0])
+      print(R.shape[1])
+      print(R[0, 0])
+      ```
+    parametros:
+      m: {min: 2, max: 50}
+      n: {min: 2, max: 9}
+      p: {min: 2, max: 12}
+    condicion: m != n and n != p and m != p
+    respuestas:
+      - {nombre: r1, etiqueta: 'Filas de R', expr: m, formato: entero}
+      - {nombre: r2, etiqueta: 'Columnas de R', expr: p, formato: entero}
+      - {nombre: r3, etiqueta: 'R[0, 0]', expr: n, formato: numero}
+    pistas:
+      - 'Regla de las formas: $([[m]] \times [[n]])([[n]] \times [[p]])$.'
+      - 'Cada casillero de R es una fila de unos por una columna de unos: ¿cuántos productos $1 \cdot 1$ se suman?'
+    solucion:
+      - texto: 'Las del medio desaparecen: `R` tiene forma $([[m]] \times [[p]])$.'
+      - texto: '`R[0, 0]` suma [[n]] productos $1 \cdot 1$: vale [[n]] (NumPy lo muestra como `[[n]].0`, porque `np.ones` usa decimales).'
+    paso_clave: '$(m \times n)(n \times p) = (m \times p)$, y cada casillero suma $n$ productos.'
+  - id: nl-sistema
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime cada línea?
+
+      ```python
+      import numpy as np
+
+      A = np.array([[[[a]], [[b]]], [[[c]], [[d]]]])
+      b = np.array([[[b1]], [[b2]]])
+      x = np.linalg.solve(A, b)
+      print(round(x[0], 6))
+      print(round(x[1], 6))
+      ```
+
+      (`round(..., 6)` redondea a 6 decimales: así se borran los errores de redondeo, como `2.9999999999999996` en lugar de 3.)
+    parametros:
+      a: {min: 1, max: 5}
+      b: {min: -3, max: 3, excluir: [0]}
+      c: {min: -3, max: 3, excluir: [0]}
+      d: {min: 1, max: 5}
+      x1: {min: -4, max: 4, excluir: [0]}
+      x2: {min: -4, max: 4, excluir: [0]}
+    derivados:
+      b1: a * x1 + b * x2
+      b2: c * x1 + d * x2
+    condicion: a * d - b * c != 0
+    respuestas:
+      - {nombre: r1, etiqueta: 'x[0]', expr: x1, formato: numero}
+      - {nombre: r2, etiqueta: 'x[1]', expr: x2, formato: numero}
+    pistas:
+      - 'Es el sistema $[[a]]x [[b|scoef]]y = [[b1]]$, $[[c]]x [[d|scoef]]y = [[b2]]$. Resolvelo como en la unidad de sistemas.'
+      - 'Con la fórmula de Cramer: $x = \frac{[[b1]] \cdot [[d]] - [[b]] \cdot ([[b2]])}{[[= a*d - b*c]]}$.'
+    solucion:
+      - texto: '$\det A = [[a]] \cdot [[d]] - ([[b]])([[c]]) = [[= a*d - b*c]] \ne 0$: hay solución única.'
+      - texto: 'Resolviendo: $x = [[x1]]$, $y = [[x2]]$. Verificación: $[[a]] \cdot ([[x1]]) + ([[b]])([[x2]]) = [[b1]]$ y $[[c]] \cdot ([[x1]]) + [[d]] \cdot ([[x2]]) = [[b2]]$.'
+    paso_clave: '`np.linalg.solve(A, b)` resuelve $A\vec{x} = \vec{b}$; siempre se puede verificar con `A @ x`.'
+  - id: nl-modelo
+    ejecutar: true
+    enunciado: |
+      Un modelo predice con `X @ w + b`. ¿Qué imprime cada línea?
+
+      ```python
+      import numpy as np
+
+      X = np.array([[[[x11]], [[x12]]], [[[x21]], [[x22]]]])
+      w = np.array([[[w1]], [[w2]]])
+      b = [[b0]]
+      pred = X @ w + b
+      print(pred[0])
+      print(pred[1])
+      ```
+    parametros:
+      x11: {min: 1, max: 9}
+      x12: {min: 1, max: 9}
+      x21: {min: 1, max: 9}
+      x22: {min: 1, max: 9}
+      w1: {min: -3, max: 5}
+      w2: {min: -3, max: 5}
+      b0: {min: -10, max: 10}
+    respuestas:
+      - {nombre: r1, etiqueta: 'pred[0]', expr: x11 * w1 + x12 * w2 + b0, formato: entero}
+      - {nombre: r2, etiqueta: 'pred[1]', expr: x21 * w1 + x22 * w2 + b0, formato: entero}
+    pistas:
+      - 'Cada predicción es una fila de `X` por `w` (producto punto), más `b`.'
+    solucion:
+      - texto: 'Fila 0: $[[x11]] \cdot ([[w1]]) + [[x12]] \cdot ([[w2]]) [[b0|signo]] = [[= x11 * w1 + x12 * w2 + b0]]$.'
+      - texto: 'Fila 1: $[[x21]] \cdot ([[w1]]) + [[x22]] \cdot ([[w2]]) [[b0|signo]] = [[= x21 * w1 + x22 * w2 + b0]]$.'
+    paso_clave: 'Un modelo lineal es un producto punto por ejemplo, más un término fijo.'
+ejercicios_papel:
+  - id: nl-papel-gram
+    ejecutar: true
+    enunciado: |
+      En papel: escribí la matriz `A.T` y calculá **solo** el casillero `[0, 1]` de `A.T @ A`.
+
+      ```python
+      import numpy as np
+
+      A = np.array([[[[a]], [[b]]],
+                    [[[c]], [[d]]],
+                    [[[e]], [[f]]]])
+      G = A.T @ A
+      print(G[0, 1])
+      ```
+
+      (Esta matriz $A^T A$ aparece en la regresión lineal: cada casillero es el producto punto entre dos **columnas** de $A$.)
+    parametros:
+      a: {min: -3, max: 4}
+      b: {min: -3, max: 4}
+      c: {min: -3, max: 4}
+      d: {min: -3, max: 4}
+      e: {min: -3, max: 4}
+      f: {min: -3, max: 4}
+    respuestas:
+      - {nombre: r, etiqueta: 'G[0, 1]', expr: a * b + c * d + e * f, formato: entero}
+    pistas:
+      - '`A` tiene forma $(3 \times 2)$, así que `A.T` es $(2 \times 3)$ y `G` es $(2 \times 2)$.'
+      - 'La fila 0 de `A.T` es la columna 0 de `A`; la columna 1 de `A` es… la columna 1 de `A`.'
+    solucion:
+      - texto: 'Columna 0 de $A$: $([[a]],\ [[c]],\ [[e]])$. Columna 1: $([[b]],\ [[d]],\ [[f]])$.'
+      - texto: '$G_{01} = ([[a]])([[b]]) + ([[c]])([[d]]) + ([[e]])([[f]]) = [[= a * b + c * d + e * f]]$.'
+    paso_clave: '$(A^T A)_{ij}$ es el producto punto entre las columnas $i$ y $j$ de $A$.'

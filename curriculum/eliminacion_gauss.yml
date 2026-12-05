@@ -1,0 +1,277 @@
+id: eliminacion_gauss
+titulo: Eliminación de Gauss
+objetivos:
+  - Escribir un sistema de ecuaciones como matriz ampliada.
+  - Usar operaciones de fila para llevar el sistema a forma escalonada.
+  - Resolver por sustitución hacia atrás.
+  - Reconocer si un sistema tiene una solución, ninguna o infinitas.
+intuicion: |
+  En sistemas de 2 × 2 ya usaste el método de **reducción**: restar un múltiplo de una ecuación a otra para que desaparezca una incógnita. La **eliminación de Gauss** es ese mismo truco, aplicado con orden, para sistemas de cualquier tamaño.
+
+  La idea es ir «haciendo ceros» debajo de la diagonal, columna por columna, hasta que el sistema quede en **escalera**: la última ecuación tiene una sola incógnita, la anterior dos, etc. Ahí se resuelve de abajo hacia arriba.
+
+  Para no escribir las $x$, $y$, $z$ todo el tiempo, se trabaja solo con los números: la **matriz ampliada**. Así es como resuelven sistemas las computadoras (con miles de incógnitas), y es la base de la regresión lineal.
+bloques:
+  - tipo: formula
+    titulo: El sistema como matriz ampliada
+    latex: '\begin{cases} \ca{2}x + \ca{1}y - \ca{1}z = \cb{8} \\ \ca{-3}x - \ca{1}y + \ca{2}z = \cb{-11} \\ \ca{-2}x + \ca{1}y + \ca{2}z = \cb{-3} \end{cases} \quad \longrightarrow \quad \left(\begin{array}{ccc|c} \ca{2} & \ca{1} & \ca{-1} & \cb{8} \\ \ca{-3} & \ca{-1} & \ca{2} & \cb{-11} \\ \ca{-2} & \ca{1} & \ca{2} & \cb{-3} \end{array}\right)'
+    lectura: «cada fila es una ecuación; cada columna, una incógnita».
+    partes:
+      - {simbolo: 'A', color: a, significado: 'Los coeficientes: la matriz del sistema $Ax = b$.'}
+      - {simbolo: 'b', color: b, significado: 'Los términos independientes, separados por una raya.'}
+    cuando: 'para cualquier sistema lineal: es la forma de trabajarlo con orden.'
+  - tipo: tabla
+    titulo: Las tres operaciones permitidas
+    texto: 'Ninguna cambia las soluciones del sistema (hacés lo mismo de los dos lados de cada igualdad).'
+    columnas: ['Operación', 'Se escribe', 'Por qué no cambia la solución']
+    filas:
+      - ['Intercambiar dos filas', '$F_1 \leftrightarrow F_2$', 'es escribir las ecuaciones en otro orden']
+      - ['Multiplicar una fila por un número $\ne 0$', '$F_2 \to 3F_2$', 'una ecuación multiplicada sigue siendo cierta']
+      - ['Sumarle a una fila un múltiplo de otra', '$F_2 \to F_2 - kF_1$', 'sumar dos igualdades da otra igualdad']
+  - tipo: grafico
+    titulo: Hacer un cero no mueve la solución
+    texto: 'Sistema $x + y = 3$ (azul) y $2x - y = 0$ (naranja). La recta verde es la ecuación $F_2 - kF_1$. Cuando $k = 2$ se va la $x$: la recta queda horizontal y te dice directamente $y$.'
+    x: [-2, 4]
+    y: [-2, 6]
+    parametros:
+      - {nombre: k, etiqueta: 'k', min: 0, max: 3, paso: 0.25, valor: 0}
+    animar: k
+    funciones:
+      - {expr: '3 - x', etiqueta: 'x + y = 3'}
+      - {expr: '2*x', etiqueta: '2x - y = 0'}
+      - {expr: '(3*k + (2 - k)*x) / (1 + k)', etiqueta: 'F_2 - kF_1'}
+    puntos:
+      - {x: '1', y: '2', etiqueta: 'solución (1; 2)'}
+    formula: 'F_2 - [[k]]F_1: \quad ([[= 2 - k]])x + ([[= -1 - k]])y = [[= -3*k]]'
+    consigna: 'Animá $k$: la recta verde gira, pero **siempre** pasa por la solución. En $k = 2$ queda $-3y = -6$, o sea $y = 2$.'
+  - tipo: ejemplo_resuelto
+    titulo: Gauss en un sistema de 3 × 3
+    enunciado: 'Resolvé el sistema de arriba: $\left(\begin{array}{ccc|c} 2 & 1 & -1 & 8 \\ -3 & -1 & 2 & -11 \\ -2 & 1 & 2 & -3 \end{array}\right)$.'
+    pasos:
+      - texto: 'Ceros en la columna 1. El **pivote** es el 2. Para la fila 2 uso $k = \frac{-3}{2}$; para la fila 3, $k = \frac{-2}{2} = -1$.'
+        formula: 'F_2 \to F_2 + \tfrac{3}{2}F_1, \quad F_3 \to F_3 + F_1: \quad \left(\begin{array}{ccc|c} 2 & 1 & -1 & 8 \\ 0 & \frac{1}{2} & \frac{1}{2} & 1 \\ 0 & 2 & 1 & 5 \end{array}\right)'
+        por_que: '$k$ es siempre «el número que quiero anular dividido el pivote».'
+      - texto: 'Cero en la columna 2, debajo del nuevo pivote $\frac{1}{2}$: $k = \frac{2}{1/2} = 4$.'
+        formula: 'F_3 \to F_3 - 4F_2: \quad \left(\begin{array}{ccc|c} 2 & 1 & -1 & 8 \\ 0 & \frac{1}{2} & \frac{1}{2} & 1 \\ 0 & 0 & -1 & 1 \end{array}\right)'
+      - texto: 'Ya está en escalera. Resuelvo de abajo hacia arriba.'
+        formula: '-z = 1 \Rightarrow z = -1 \qquad \tfrac{1}{2}y + \tfrac{1}{2}(-1) = 1 \Rightarrow y = 3 \qquad 2x + 3 - (-1) = 8 \Rightarrow x = 2'
+        por_que: 'Esto se llama **sustitución hacia atrás**: cada ecuación tiene una sola incógnita nueva.'
+      - texto: Verifico en la primera ecuación original.
+        formula: '2 \cdot 2 + 3 - (-1) = 8 \checkmark'
+    resultado: '$x = 2$, $y = 3$, $z = -1$.'
+  - tipo: formula
+    titulo: El multiplicador
+    latex: 'F_i \to F_i - \ca{k}\,F_j \qquad \ca{k} = \frac{\cb{\text{número a anular}}}{\cc{\text{pivote}}}'
+    lectura: «a la fila i le resto k veces la fila del pivote».
+    partes:
+      - {simbolo: 'k', color: a, significado: 'Cuántas veces restar la fila del pivote.'}
+      - {simbolo: '\text{número a anular}', color: b, significado: 'El elemento que quiero convertir en 0.'}
+      - {simbolo: '\text{pivote}', color: c, significado: 'El primer número distinto de cero de la fila que uso. Si es 0, intercambio filas.'}
+    cuando: 'en cada paso de la eliminación.'
+  - tipo: tabla
+    titulo: Cómo termina la escalera
+    columnas: ['Al final aparece…', 'Significa', 'Soluciones']
+    filas:
+      - ['un pivote en cada columna de incógnitas', 'cada incógnita queda determinada', 'una sola']
+      - ['una fila $(0\ 0\ 0 \mid c)$ con $c \ne 0$', '$0 = c$: imposible', 'ninguna (sistema incompatible)']
+      - ['una fila $(0\ 0\ 0 \mid 0)$ y faltan pivotes', 'una ecuación sobraba', 'infinitas (hay incógnitas libres)']
+ejemplo_vida:
+  titulo: Tres productos, tres compras
+  texto: 'Tres tickets de compras con distintas cantidades de pan, leche y huevos, y sus totales, forman un sistema de 3 × 3. Gauss te da el precio de cada producto.'
+  calculo: '\left(\begin{array}{ccc|c} 2 & 1 & 1 & 4700 \\ 1 & 2 & 0 & 3400 \\ 0 & 1 & 2 & 3800 \end{array}\right)'
+ejemplo_empresa:
+  titulo: Regresión lineal
+  texto: 'Ajustar una recta o un plano a datos lleva a un sistema llamado de «ecuaciones normales», $X^T X w = X^T y$. Las bibliotecas lo resuelven con variantes de la eliminación de Gauss.'
+  calculo: 'X^T X \, w = X^T y'
+errores_comunes:
+  - error: 'Aplicar la operación solo a los coeficientes y olvidar la columna de la derecha.'
+    correccion: 'La fila entera es una ecuación: la operación va también del otro lado de la raya.'
+  - error: 'Equivocarse el signo del multiplicador.'
+    correccion: 'Con $F_i \to F_i - kF_j$ y $k = \frac{\text{número}}{\text{pivote}}$, el número queda en $\text{número} - k \cdot \text{pivote} = 0$. Verificá ese cero.'
+  - error: 'Usar una fila ya modificada como si fuera la original, o modificar la fila del pivote.'
+    correccion: 'La fila del pivote no se toca en ese paso; las demás se actualizan usando su versión actual.'
+resumen:
+  - 'Matriz ampliada: coeficientes | términos independientes.'
+  - 'Operaciones: intercambiar, multiplicar por $\ne 0$, sumar un múltiplo de otra fila.'
+  - 'Ceros debajo de cada pivote → escalera → sustitución hacia atrás.'
+  - 'Fila $(0 \cdots 0 \mid c \ne 0)$: no hay solución. Faltan pivotes: infinitas.'
+items_opcion_multiple:
+  - id: ga-01
+    pregunta: 'En la matriz ampliada $\left(\begin{array}{cc|c} 2 & 4 & 6 \\ 6 & 1 & 5 \end{array}\right)$, para hacer cero el 6 de abajo hay que hacer'
+    opciones:
+      - {id: a, texto: '$F_2 \to F_2 - 3F_1$'}
+      - {id: b, texto: '$F_2 \to F_2 - 6F_1$', por_que: 'Daría $6 - 12 = -6$: hay que dividir por el pivote, $k = \frac{6}{2}$.'}
+      - {id: c, texto: '$F_2 \to F_2 + 3F_1$', por_que: 'Daría $6 + 6 = 12$: el signo está al revés.'}
+      - {id: d, texto: '$F_1 \to F_1 - 3F_2$', por_que: 'Se modifica la fila que tiene el número a anular, no la del pivote.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$k = \frac{6}{2} = 3$ y $6 - 3 \cdot 2 = 0$.'
+  - id: ga-02
+    pregunta: 'Al escalonar aparece la fila $(0\ \ 0 \mid 5)$. El sistema'
+    opciones:
+      - {id: a, texto: 'tiene solución única', por_que: 'Esa fila dice $0 = 5$.'}
+      - {id: b, texto: 'tiene infinitas soluciones', por_que: 'Eso pasa con $(0\ 0 \mid 0)$.'}
+      - {id: c, texto: 'no tiene solución'}
+      - {id: d, texto: 'tiene solución $x = y = 5$', por_que: 'Esa fila no menciona ninguna incógnita: es una contradicción.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$0x + 0y = 5$ es imposible.'
+  - id: ga-03
+    pregunta: '¿Cuál de estas operaciones **no** está permitida?'
+    opciones:
+      - {id: a, texto: 'Intercambiar dos filas', por_que: 'Está permitida: es reordenar ecuaciones.'}
+      - {id: b, texto: 'Multiplicar una fila por 0'}
+      - {id: c, texto: 'Sumar a una fila el doble de otra', por_que: 'Está permitida.'}
+      - {id: d, texto: 'Multiplicar una fila por $-1$', por_que: 'Está permitida: $-1 \ne 0$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Multiplicar por 0 borra una ecuación y cambia las soluciones.'
+  - id: ga-04
+    pregunta: 'El sistema en escalera $\left(\begin{array}{cc|c} 1 & 2 & 7 \\ 0 & 3 & 6 \end{array}\right)$ tiene solución'
+    opciones:
+      - {id: a, texto: '$x = 7$, $y = 2$', por_que: 'Falta restar $2y$ en la primera ecuación.'}
+      - {id: b, texto: '$x = 3$, $y = 2$'}
+      - {id: c, texto: '$x = 2$, $y = 3$', por_que: 'De la segunda fila sale $3y = 6$, o sea $y = 2$.'}
+      - {id: d, texto: 'infinitas', por_que: 'Hay un pivote en cada columna: es única.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$y = 2$; luego $x = 7 - 4 = 3$.'
+ejercicios:
+  - id: ga-multiplicador
+    enunciado: 'En la matriz ampliada $\left(\begin{array}{cc|c} [[a]] & [[b]] & [[c]] \\ [[d]] & [[e]] & [[f]] \end{array}\right)$ querés hacer cero el [[d]] con $F_2 \to F_2 - kF_1$. ¿Cuánto vale $k$? ¿Cómo queda la segunda fila (los dos números que no son cero)?'
+    parametros:
+      a: {valores: [-3, -2, -1, 1, 2, 3]}
+      k: {valores: [-3, -2, -1, 2, 3, 4]}
+      b: {min: -4, max: 4}
+      c: {min: -6, max: 6}
+      e: {min: -6, max: 6}
+      f: {min: -9, max: 9}
+    derivados:
+      d: k * a
+    condicion: e - k * b != 0
+    respuestas:
+      - {nombre: k, etiqueta: '$k$', expr: k}
+      - {nombre: e2, etiqueta: 'Nuevo coeficiente de $y$', expr: e - k * b}
+      - {nombre: f2, etiqueta: 'Nuevo término independiente', expr: f - k * c}
+    pistas:
+      - '$k = \frac{\text{número a anular}}{\text{pivote}} = \frac{[[d]]}{[[a]]}$.'
+      - 'Restale a cada número de la fila 2, [[k]] veces el número de arriba.'
+    solucion:
+      - texto: Multiplicador.
+        formula: 'k = \frac{[[d]]}{[[a]]} = [[k]]'
+      - texto: Fila nueva, número por número.
+        formula: '[[d]] - [[k]] \cdot ([[a]]) = 0 \qquad [[e]] - [[k]] \cdot ([[b]]) = [[= e - k*b]] \qquad [[f]] - [[k]] \cdot ([[c]]) = [[= f - k*c]]'
+    paso_clave: 'Número a anular dividido el pivote, y aplicarlo a toda la fila.'
+  - id: ga-atras
+    enunciado: |
+      Resolvé el sistema escalonado:
+
+      $$\begin{cases} [[a|coef]]x [[b|scoef]]y [[c|scoef]]z = [[r1]] \\ [[d|coef]]y [[e|scoef]]z = [[r2]] \\ [[f|coef]]z = [[r3]] \end{cases}$$
+    parametros:
+      a: {valores: [1, 2, -1, 3]}
+      d: {valores: [1, 2, -1, -2]}
+      f: {valores: [1, 2, 3, -1, -2]}
+      b: {min: -3, max: 3, excluir: [0]}
+      c: {min: -3, max: 3, excluir: [0]}
+      e: {min: -3, max: 3, excluir: [0]}
+      x: {min: -4, max: 4}
+      y: {min: -4, max: 4}
+      z: {min: -4, max: 4}
+    derivados:
+      r1: a * x + b * y + c * z
+      r2: d * y + e * z
+      r3: f * z
+    respuestas:
+      - {nombre: x, etiqueta: '$x$', expr: x}
+      - {nombre: y, etiqueta: '$y$', expr: y}
+      - {nombre: z, etiqueta: '$z$', expr: z}
+    pistas:
+      - 'Empezá por la última ecuación: tiene solo $z$.'
+      - '$z = [[z]]$. Reemplazalo en la segunda.'
+    solucion:
+      - texto: Última ecuación.
+        formula: 'z = \frac{[[r3]]}{[[f]]} = [[z]]'
+      - texto: Segunda, con $z$ conocida.
+        formula: '[[d|coef]]y = [[r2]] - ([[e]]) \cdot ([[z]]) = [[= r2 - e*z]] \Rightarrow y = [[y]]'
+      - texto: Primera, con $y$ y $z$ conocidas.
+        formula: '[[a|coef]]x = [[r1]] - ([[b]]) \cdot ([[y]]) - ([[c]]) \cdot ([[z]]) = [[= r1 - b*y - c*z]] \Rightarrow x = [[x]]'
+    paso_clave: 'Sustitución hacia atrás: de abajo hacia arriba.'
+  - id: ga-dos
+    enunciado: 'Resolvé por eliminación: $\left(\begin{array}{cc|c} [[a]] & [[b]] & [[c]] \\ [[d]] & [[e]] & [[f]] \end{array}\right)$.'
+    parametros:
+      a: {valores: [1, 2, -1, -2]}
+      k: {valores: [-3, -2, -1, 1, 2, 3]}
+      b: {min: -4, max: 4}
+      e0: {valores: [-3, -2, -1, 1, 2, 3]}
+      x: {min: -5, max: 5}
+      y: {min: -5, max: 5}
+    derivados:
+      d: k * a
+      e: k * b + e0
+      c: a * x + b * y
+      f: d * x + e * y
+    respuestas:
+      - {nombre: x, etiqueta: '$x$', expr: x}
+      - {nombre: y, etiqueta: '$y$', expr: y}
+    pistas:
+      - 'Hacé cero el [[d]]: $F_2 \to F_2 - [[k]]F_1$.'
+      - 'Queda $[[e0]]y = [[= f - k*c]]$.'
+    solucion:
+      - texto: 'Elimino con $k = \frac{[[d]]}{[[a]]} = [[k]]$.'
+        formula: '\left(\begin{array}{cc|c} [[a]] & [[b]] & [[c]] \\ 0 & [[e0]] & [[= f - k*c]] \end{array}\right)'
+      - texto: Despejo $y$.
+        formula: 'y = \frac{[[= f - k*c]]}{[[e0]]} = [[y]]'
+      - texto: Reemplazo en la primera.
+        formula: '[[a|coef]]x = [[c]] - ([[b]]) \cdot ([[y]]) = [[= c - b*y]] \Rightarrow x = [[x]]'
+    paso_clave: 'Un cero debajo del pivote y después hacia atrás.'
+  - id: ga-casos
+    enunciado: 'Después de escalonar, un sistema de 2 × 2 quedó así: $\left(\begin{array}{cc|c} [[a]] & [[b]] & [[c]] \\ 0 & [[e]] & [[f]] \end{array}\right)$. ¿Cuántas soluciones tiene?'
+    parametros:
+      a: {valores: [1, 2, 3, -1, -2]}
+      b: {min: -4, max: 4}
+      c: {min: -6, max: 6}
+      tipo: {valores: [0, 1, 2]}
+      v: {min: -5, max: 5, excluir: [0]}
+    derivados:
+      e: v if tipo == 0 else 0
+      f: v if tipo != 2 else 0
+    respuestas:
+      - nombre: n
+        etiqueta: Soluciones
+        expr: "'una' if tipo == 0 else 'ninguna' if tipo == 1 else 'infinitas'"
+        formato: opcion
+        opciones: ['una', 'ninguna', 'infinitas']
+    pistas:
+      - 'Leé la segunda fila como ecuación: $[[e]]y = [[f]]$.'
+    solucion:
+      - texto: 'La segunda fila dice $[[e]]y = [[f]]$.'
+      - texto: 'Si el coeficiente no es 0, $y$ queda determinada (una solución). Si es $0 = c$ con $c \ne 0$, es imposible (ninguna). Si es $0 = 0$, sobra una ecuación y $y$ es libre (infinitas).'
+    paso_clave: 'La última fila decide: pivote, contradicción o identidad.'
+ejercicios_papel:
+  - id: ga-papel-tres
+    enunciado: |
+      Resolvé por eliminación de Gauss:
+
+      $$\left(\begin{array}{ccc|c} 1 & [[p]] & [[q]] & [[r1]] \\ [[m1]] & [[= m1*p + 1]] & [[= m1*q + s]] & [[r2]] \\ [[m2]] & [[= m2*p + t]] & [[= m2*q + t*s + 1]] & [[r3]] \end{array}\right)$$
+
+      Escribí cada operación de fila que hagas y verificá la solución en las tres ecuaciones. Escribí el valor de $x$.
+    parametros:
+      p: {min: -2, max: 2}
+      q: {min: -2, max: 2}
+      s: {min: -2, max: 2}
+      m1: {valores: [-2, -1, 1, 2, 3]}
+      m2: {valores: [-2, -1, 1, 2]}
+      t: {valores: [-2, -1, 1, 2]}
+      x: {min: -3, max: 3}
+      y: {min: -3, max: 3}
+      z: {min: -3, max: 3}
+    derivados:
+      r1: x + p * y + q * z
+      r2: m1 * x + (m1 * p + 1) * y + (m1 * q + s) * z
+      r3: m2 * x + (m2 * p + t) * y + (m2 * q + t * s + 1) * z
+    respuestas:
+      - {nombre: x, etiqueta: '$x$', expr: x, formato: entero}
+    pistas:
+      - 'Primer paso: $F_2 \to F_2 - [[m1]]F_1$ y $F_3 \to F_3 - [[m2]]F_1$.'
+      - 'Segundo paso: $F_3 \to F_3 - [[t]]F_2$.'
+    solucion:
+      - texto: 'Con $F_2 - [[m1]]F_1$ y $F_3 - [[m2]]F_1$ queda la segunda fila $(0\ \ 1\ \ [[s]] \mid [[= r2 - m1*r1]])$ y la tercera $(0\ \ [[t]]\ \ [[= t*s + 1]] \mid [[= r3 - m2*r1]])$.'
+      - texto: 'Con $F_3 - [[t]]F_2$ la tercera queda $(0\ \ 0\ \ 1 \mid [[z]])$.'
+      - texto: 'Hacia atrás: $z = [[z]]$, $y = [[y]]$, $x = [[x]]$.'
+    paso_clave: 'Dos columnas de ceros y sustitución hacia atrás.'

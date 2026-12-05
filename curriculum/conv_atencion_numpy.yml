@@ -1,0 +1,580 @@
+id: conv_atencion_numpy
+titulo: Convolución y atención con NumPy
+objetivos:
+  - Programar la convolución 2D con dos bucles y una rebanada `X[i:i + kh, j:j + kw]`, con relleno y paso.
+  - Vectorizarla con `sliding_window_view` y `einsum`, y comprobar que da lo mismo.
+  - Hacer max pooling con un `reshape` y entender las formas de una capa convolucional con varios canales.
+  - Programar la atención con producto escalar escalado, con máscara causal, en una sola función.
+  - Partir la atención en varias cabezas con `reshape` y `transpose`, y verificar qué ve cada palabra.
+intuicion: |
+  En las unidades de convolución y de atención viste las dos ideas que mueven a casi todo el aprendizaje profundo actual: una ventanita que recorre la imagen buscando un patrón, y palabras que se miran entre sí para decidir a cuál prestarle atención. Ahí las calculaste a mano, con números chicos. Ahora vas a programarlas.
+
+  Las dos tienen la misma estructura: primero se escribe la versión más clara, con bucles, que se parece a la definición. Después se escribe la versión rápida, que hace lo mismo con operaciones de matrices, y se **comprueba** que dan igual. Es la forma de trabajar de quienes programan modelos: la versión lenta sirve de referencia y la rápida es la que se usa.
+
+  El gran tema de esta unidad son las **formas** de los arreglos. Una imagen en color es `(3, alto, ancho)`; una capa convolucional tiene pesos `(filtros, canales, kh, kw)`; la atención con varias cabezas trabaja con `(cabezas, palabras, d)`. Si en cada línea sabés qué forma tiene cada cosa, el código se lee solo.
+bloques:
+  - tipo: codigo
+    titulo: La convolución con dos bucles
+    texto: 'Una imagen de $4 \times 4$ con un borde vertical y un núcleo de $2 \times 2$ que resta la columna izquierda y suma la derecha. Seguí el programa: en cada vuelta se corta una ventana del tamaño del núcleo, se multiplica número a número y se suma.'
+    codigo: |
+      import numpy as np
+
+      def conv2d(X, K):
+          kh, kw = K.shape
+          alto = X.shape[0] - kh + 1
+          ancho = X.shape[1] - kw + 1
+          S = np.zeros((alto, ancho))
+          for i in range(alto):
+              for j in range(ancho):
+                  ventana = X[i:i + kh, j:j + kw]  # el pedazo que tapa el núcleo
+                  S[i, j] = np.sum(ventana * K)
+          return S
+
+      X = np.array([[0, 0, 1, 1],
+                    [0, 0, 1, 1],
+                    [0, 0, 1, 1],
+                    [0, 0, 1, 1]])
+      K = np.array([[-1, 1],
+                    [-1, 1]])
+      print(conv2d(X, K))
+    consigna: 'La salida es de $3 \times 3$ ($4 - 2 + 1$). Solo la columna del medio da 2: es donde la ventana tiene ceros a la izquierda y unos a la derecha. En las demás posiciones la ventana es pareja y la suma da 0. Un detalle: lo que en redes neuronales se llama «convolución» no da vuelta el núcleo (en matemática eso se llama *correlación cruzada*). Como el núcleo se aprende, da lo mismo.'
+  - tipo: convolucion
+    titulo: El mismo núcleo, en una imagen más grande
+    texto: 'La imagen de $8 \times 8$ tiene la mitad izquierda en 0 y la derecha en 1, y el núcleo es el del programa. Tocá una celda de la salida para ver su cuenta, o apretá «Recorrer» para ver los dos bucles en acción: `j` avanza por las columnas y, al terminar la fila, `i` baja una.'
+    imagen: borde
+    nucleo: [[-1, 1], [-1, 1]]
+    formula: '\text{salida de } [[alto]] \times [[ancho]]'
+    consigna: 'Con una imagen de $8 \times 8$ y un núcleo de $2 \times 2$ la salida es de $7 \times 7$. La columna 4 de la salida da 2 en todas las filas: es la única posición donde la ventana cruza el borde. El orden del recorrido es exactamente el de `for i ... for j ...`.'
+  - tipo: formula
+    titulo: El tamaño de la salida
+    latex: '\text{alto de salida} = \left\lfloor \frac{\ca{n} + 2\,\cb{r} - \cc{k}}{\cd{s}} \right\rfloor + 1'
+    lectura: '«el alto de la salida es la parte entera de n más dos r menos k, dividido s, más uno».'
+    partes:
+      - {simbolo: 'n', color: a, significado: 'El alto de la imagen de entrada.'}
+      - {simbolo: 'r', color: b, significado: 'El relleno: filas de ceros que se agregan arriba y abajo (`np.pad(X, r)`).'}
+      - {simbolo: 'k', color: c, significado: 'El alto del núcleo.'}
+      - {simbolo: 's', color: d, significado: 'El paso: de a cuántas filas salta la ventana.'}
+    cuando: 'al armar una red convolucional, para saber de antemano qué forma tiene cada capa. En el código es `(X.shape[0] - kh) // paso + 1`, después de rellenar. Con $k = 3$, $r = 1$ y $s = 1$ la salida tiene el mismo tamaño que la entrada; con $s = 2$, la mitad.'
+  - tipo: ejemplo_resuelto
+    titulo: Qué ventana usa cada posición
+    enunciado: 'Una imagen de $5 \times 5$ pasa por un núcleo de $3 \times 3$ con relleno 1 y paso 2. ¿Qué tamaño tiene la salida? ¿Qué pedazo de la imagen usa la posición `S[1, 2]`?'
+    pasos:
+      - texto: 'Primero se rellena: `np.pad(X, 1)` agrega una fila y una columna de ceros de cada lado.'
+        formula: '5 + 2 \cdot 1 = 7 \quad \Rightarrow \quad X_{\text{rell}} \text{ es de } 7 \times 7'
+      - texto: 'El tamaño de la salida, con la fórmula.'
+        formula: '\left\lfloor \frac{7 - 3}{2} \right\rfloor + 1 = 3 \quad \Rightarrow \quad S \text{ es de } 3 \times 3'
+      - texto: 'La posición $(i, j) = (1, 2)$ empieza en la fila $i \cdot s = 2$ y la columna $j \cdot s = 4$ de la imagen rellenada, y abarca $k = 3$ de cada una.'
+        formula: '\texttt{X\_rell[2:5, 4:7]} \quad \to \quad \text{filas } 2, 3, 4 \text{ y columnas } 4, 5, 6'
+        por_que: 'En el código, `X[i * paso:i * paso + kh, j * paso:j * paso + kw]`. El final de una rebanada no se incluye: `2:5` son las filas 2, 3 y 4.'
+      - texto: 'Para volver a la imagen original se resta el relleno: la fila 2 rellenada es la fila 1 original, y así.'
+        formula: '\text{filas } 1, 2, 3 \text{ y columnas } 3, 4, 5 \text{ de la original}'
+    resultado: 'La salida es de $3 \times 3$ y `S[1, 2]` usa las filas 1 a 3 y las columnas 3 a 5 de la imagen original. Pero la imagen tiene columnas 0 a 4: la columna 5 no existe, es el relleno. Esa ventana tiene una columna de ceros, y por eso las posiciones del borde «ven» menos imagen que las del centro.'
+  - tipo: codigo
+    titulo: Relleno, paso y la versión rápida
+    texto: 'La función con bucles ahora acepta relleno y paso. La versión rápida usa `sliding_window_view`, que arma **todas** las ventanas a la vez como un arreglo de forma `(alto, ancho, kh, kw)` sin copiar datos, y `einsum`, que multiplica cada ventana por el núcleo y suma.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+      import time
+
+      def conv2d(X, K, relleno=0, paso=1):
+          X = np.pad(X, relleno)  # agrega 'relleno' filas y columnas de ceros alrededor
+          kh, kw = K.shape
+          alto = (X.shape[0] - kh) // paso + 1
+          ancho = (X.shape[1] - kw) // paso + 1
+          S = np.zeros((alto, ancho))
+          for i in range(alto):
+              for j in range(ancho):
+                  ventana = X[i * paso:i * paso + kh, j * paso:j * paso + kw]
+                  S[i, j] = np.sum(ventana * K)
+          return S
+
+      def conv2d_rapida(X, K, relleno=0, paso=1):
+          X = np.pad(X, relleno)
+          ventanas = np.lib.stride_tricks.sliding_window_view(X, K.shape)[::paso, ::paso]
+          # ventanas[i, j] es la ventana de la posición (i, j): forma (alto, ancho, kh, kw)
+          return np.einsum("ijkl,kl->ij", ventanas, K)
+
+      rng = np.random.default_rng(0)
+      X = rng.random((7, 7))
+      K = rng.normal(size=(3, 3))
+      for r, s in [(0, 1), (1, 1), (1, 2), (0, 2)]:
+          S1, S2 = conv2d(X, K, r, s), conv2d_rapida(X, K, r, s)
+          print(f"relleno {r}, paso {s}: salida {S1.shape}, iguales: {np.allclose(S1, S2)}")
+
+      grande = rng.random((300, 300))
+      t0 = time.perf_counter()
+      conv2d(grande, K)
+      t1 = time.perf_counter()
+      conv2d_rapida(grande, K)
+      t2 = time.perf_counter()
+      print(f"con bucles: {t1 - t0:.3f} s   vectorizada: {t2 - t1:.4f} s   ({(t1 - t0) / (t2 - t1):.0f} veces más rápida)")
+    consigna: 'Las cuatro combinaciones dan iguales y las formas siguen la fórmula: con $n = 7$, $k = 3$, $r = 1$ y $s = 2$ queda $\lfloor 6/2 \rfloor + 1 = 4$. En una imagen de $300 \times 300$ la versión vectorizada es decenas o cientos de veces más rápida (el número exacto depende de la computadora). En `einsum("ijkl,kl->ij", ...)` las letras son los ejes: `k` y `l` aparecen en las dos entradas y no en la salida, así que se multiplican y se suman.'
+  - tipo: codigo
+    titulo: Max pooling con un reshape
+    texto: 'Para tomar el máximo de cada bloque de $2 \times 2$ no hace falta un bucle: alcanza con reacomodar los números en cuatro ejes y tomar el máximo sobre dos de ellos.'
+    codigo: |
+      import numpy as np
+
+      X = np.arange(16).reshape(4, 4)
+      print(X)
+      B = X.reshape(2, 2, 2, 2)  # (bloque fila, fila adentro, bloque columna, columna adentro)
+      P = B.max(axis=(1, 3))  # el máximo dentro de cada bloque de 2 x 2
+      print(P)
+      print(B.mean(axis=(1, 3)))  # el pooling promedio es igual, con mean
+    consigna: '`reshape(2, 2, 2, 2)` no mueve ningún número: solo cambia cómo se cuentan. El elemento `X[f, c]` queda en `B[f // 2, f % 2, c // 2, c % 2]`. Los ejes 1 y 3 recorren un bloque por dentro; al tomar el máximo sobre ellos, queda un número por bloque. Funciona cuando el alto y el ancho son múltiplos de 2; si no, se recorta antes.'
+  - tipo: tabla
+    titulo: Las formas de una capa convolucional
+    columnas: ['Arreglo', 'Forma', 'Ejemplo (imagen de 32 × 32 en color)']
+    filas:
+      - ['Entrada `X`', '$(C, n, n)$', '$(3, 32, 32)$: tres canales (rojo, verde, azul).']
+      - ['Pesos `K`', '$(F, C, k, k)$', '$(16, 3, 3, 3)$: 16 filtros, cada uno mira los 3 canales.']
+      - ['Sesgos `b`', '$(F,)$', '$(16,)$: uno por filtro.']
+      - ['Salida', '$(F, n - k + 1, n - k + 1)$', '$(16, 30, 30)$: un mapa por filtro.']
+      - ['Después de pooling $2 \times 2$', '$(F, \tfrac{n - k + 1}{2}, \tfrac{n - k + 1}{2})$', '$(16, 15, 15)$.']
+    nota: 'Cada filtro suma sobre **todos** los canales de entrada: un filtro de $3 \times 3$ sobre una imagen en color tiene $3 \cdot 3 \cdot 3 = 27$ pesos. La cantidad de parámetros no depende del tamaño de la imagen.'
+  - tipo: codigo
+    titulo: Una capa convolucional con canales
+    texto: 'La capa completa: varios filtros, cada uno sobre los tres canales, más el sesgo, la ReLU y el pooling. Con `einsum` se escribe en una línea.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      def conv_canales(X, K, b):
+          # X: (C, alto, ancho)   K: (F, C, kh, kw)   b: (F,)
+          F, C, kh, kw = K.shape
+          ventanas = np.lib.stride_tricks.sliding_window_view(X, (kh, kw), axis=(1, 2))
+          # ventanas: (C, alto', ancho', kh, kw)
+          return np.einsum("cijkl,fckl->fij", ventanas, K) + b[:, None, None]
+
+      rng = np.random.default_rng(1)
+      X = rng.random((3, 32, 32))  # una imagen en color: 3 canales (rojo, verde, azul)
+      K = rng.normal(0, 0.1, (16, 3, 3, 3))  # 16 filtros, cada uno mira los 3 canales
+      b = np.zeros(16)
+      S = np.maximum(0, conv_canales(X, K, b))  # convolución + ReLU
+      P = S.reshape(16, 15, 2, 15, 2).max(axis=(2, 4))  # max pooling 2 x 2
+      print("entrada:", X.shape)
+      print("después de la convolución:", S.shape)
+      print("después del pooling:", P.shape)
+      print("parámetros de la capa:", K.size + b.size)
+      print("una capa densa de la imagen entera a 16 x 30 x 30 tendría:", X.size * S.size + S.size)
+    consigna: 'La capa tiene 448 parámetros: $16 \cdot 3 \cdot 3 \cdot 3$ pesos más 16 sesgos. Una capa densa que fuera de los $3 \cdot 32 \cdot 32 = 3072$ números de entrada a los $14\,400$ de salida tendría más de 44 millones. Esa es la ventaja de la convolución: los mismos 27 pesos de cada filtro se reutilizan en todas las posiciones. En `"cijkl,fckl->fij"`, la `c` (canales), la `k` y la `l` (el núcleo) se suman; quedan el filtro `f` y la posición `i, j`.'
+  - tipo: formula
+    titulo: La atención en una línea
+    latex: '\operatorname{Atención}(Q, K, V) = \operatorname{softmax}\!\left( \frac{\ca{Q}\,\cb{K}^{\top}}{\sqrt{\cc{d}}} + \cd{M} \right) V'
+    lectura: '«la atención es la softmax, fila por fila, de Q por K transpuesta dividido raíz de d, más la máscara, multiplicada por V».'
+    partes:
+      - {simbolo: 'Q', color: a, significado: 'Las consultas: una fila por palabra que pregunta, forma $(n, d)$.'}
+      - {simbolo: 'K', color: b, significado: 'Las claves: una fila por palabra que puede ser mirada. $Q K^{\top}$ tiene forma $(n, n)$: el puntaje de cada par.'}
+      - {simbolo: 'd', color: c, significado: 'La dimensión de las consultas. Dividir por $\sqrt{d}$ evita que los puntajes crezcan con $d$ y la softmax se sature.'}
+      - {simbolo: 'M', color: d, significado: 'La máscara: 0 donde se puede mirar y $-\infty$ donde no. Como $e^{-\infty} = 0$, esas posiciones reciben peso 0. En código: `np.where(mascara, S, -np.inf)`.'}
+    cuando: 'en cada capa de un transformer. Cada fila de la softmax son los pesos de una palabra (suman 1) y la salida de esa palabra es el promedio de las filas de $V$ con esos pesos.'
+  - tipo: codigo
+    titulo: La atención con máscara
+    texto: 'Tres palabras con vectores de dimensión 2. La función devuelve la salida y la matriz de pesos, para poder mirarla. Después se repite con la máscara causal, que no deja mirar hacia adelante.'
+    codigo: |
+      import numpy as np
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=-1, keepdims=True)
+          E = np.exp(Z)
+          return E / E.sum(axis=-1, keepdims=True)
+
+      def atencion(Q, K, V, mascara=None):
+          d = Q.shape[-1]
+          S = Q @ K.T / np.sqrt(d)  # puntajes: una fila por consulta
+          if mascara is not None:
+              S = np.where(mascara, S, -np.inf)  # lo tapado no puede ganar peso
+          P = softmax(S)
+          return P @ V, P
+
+      Q = np.array([[1.0, 0.0], [0.0, 2.0], [1.0, 1.0]])
+      K = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
+      V = np.array([[10.0, 0.0], [0.0, 10.0], [5.0, 5.0]])
+      salida, P = atencion(Q, K, V)
+      print(P.round(3))
+      print(salida.round(2))
+      causal = np.tril(np.ones((3, 3), dtype=bool))  # cada palabra ve las anteriores y a sí misma
+      salida_c, P_c = atencion(Q, K, V, causal)
+      print(P_c.round(3))
+    consigna: 'Sin máscara, la primera palabra reparte su atención entre la 1 y la 3 (0,401 cada una), porque su consulta $(1, 0)$ se alinea igual con las dos claves. Su salida, $(6{,}02;\ 3{,}98)$, es el promedio de las filas de $V$ con esos pesos. Con la máscara causal, la primera palabra solo se ve a sí misma (peso 1) y la segunda reparte entre la 1 y la 2. La tercera fila no cambia: ya podía ver todo lo anterior. `np.tril` arma la matriz triangular inferior de `True`.'
+  - tipo: calor
+    titulo: Los pesos del programa, con la máscara causal
+    texto: 'Las consultas y las claves son las del programa de arriba. Mové la segunda consulta y la temperatura, y mirá cómo cambian las filas. Las celdas con «—» están tapadas por la máscara.'
+    filas: ['palabra 1', 'palabra 2', 'palabra 3']
+    columnas: ['1', '2', '3']
+    consultas: [[1, 0], [0, 'q'], [1, 1]]
+    claves: [[1, 0], [0, 1], [1, 1]]
+    valores: [[10, 0], [0, 10], [5, 5]]
+    mascara: causal
+    temperatura: 'T'
+    fila_inicial: 1
+    parametros:
+      - {nombre: q, etiqueta: 'q (segunda componente de la consulta 2)', min: -3, max: 3, paso: 0.5, valor: 2}
+      - {nombre: T, etiqueta: 'T (temperatura)', min: 0.2, max: 3, paso: 0.1, valor: 1}
+    consigna: 'Con $q = 2$ y $T = 1$, la fila 2 muestra $(0{,}20;\ 0{,}80)$: los mismos pesos que imprimió el programa ($0{,}196$ y $0{,}804$), redondeados. Bajá $q$ a 0: la consulta queda en $(0, 0)$, los dos puntajes son 0 y la atención se reparte mitad y mitad. Con $q$ negativo, la palabra 2 se mira menos a sí misma que a la 1. La fila 1 nunca cambia: con la máscara, solo se puede ver a sí misma.'
+  - tipo: codigo
+    titulo: Varias cabezas y la prueba de la máscara
+    texto: 'Atención con varias cabezas: se proyecta con $W_Q$, $W_K$ y $W_V$, se parte cada resultado en $h$ pedazos con `reshape` y `transpose`, cada cabeza hace su atención y al final se vuelven a pegar. Después se comprueba que la máscara causal funciona: cambiar la última palabra no debería cambiar las salidas de las anteriores.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=-1, keepdims=True)
+          E = np.exp(Z)
+          return E / E.sum(axis=-1, keepdims=True)
+
+      def atencion_multicabeza(X, Wq, Wk, Wv, Wo, h, causal=False):
+          n, d = X.shape
+          dk = d // h
+          def separar(M):  # (n, d) -> (h, n, dk): cada cabeza se queda con dk columnas
+              return M.reshape(n, h, dk).transpose(1, 0, 2)
+          Q, K, V = separar(X @ Wq), separar(X @ Wk), separar(X @ Wv)
+          S = Q @ K.transpose(0, 2, 1) / np.sqrt(dk)  # (h, n, n): una matriz de puntajes por cabeza
+          if causal:
+              S = np.where(np.tril(np.ones((n, n), dtype=bool)), S, -np.inf)
+          P = softmax(S)
+          O = P @ V  # (h, n, dk)
+          O = O.transpose(1, 0, 2).reshape(n, d)  # se vuelven a pegar las cabezas
+          return O @ Wo, P
+
+      rng = np.random.default_rng(0)
+      n, d, h = 5, 8, 2
+      X = rng.normal(size=(n, d))  # 5 palabras, cada una un vector de 8
+      Wq, Wk, Wv, Wo = (rng.normal(0, 1 / np.sqrt(d), (d, d)) for _ in range(4))
+      Y, P = atencion_multicabeza(X, Wq, Wk, Wv, Wo, h, causal=True)
+      print("salida:", Y.shape, "  pesos:", P.shape)
+      print("cada fila de pesos suma 1:", np.allclose(P.sum(axis=-1), 1))
+      print("pesos de la cabeza 0:")
+      print(P[0].round(2))
+      X2 = X.copy()
+      X2[-1] += 5  # se cambia solo la última palabra
+      Y2, _ = atencion_multicabeza(X2, Wq, Wk, Wv, Wo, h, causal=True)
+      print("¿cambian las salidas 0 a 3?", not np.allclose(Y[:-1], Y2[:-1]))
+      print("¿cambia la salida 4?", not np.allclose(Y[-1], Y2[-1]))
+      Y3, _ = atencion_multicabeza(X2, Wq, Wk, Wv, Wo, h, causal=False)
+      Y4, _ = atencion_multicabeza(X, Wq, Wk, Wv, Wo, h, causal=False)
+      print("sin máscara, ¿cambia la salida 0?", not np.allclose(Y3[0], Y4[0]))
+      print("parámetros:", 4 * d * d)
+    consigna: 'Los pesos tienen forma $(2, 5, 5)$: una matriz de $5 \times 5$ por cabeza, triangular por la máscara. Al cambiar la última palabra, las salidas 0 a 3 quedan **idénticas**: eso es lo que permite entrenar un modelo de lenguaje prediciendo todas las palabras de una frase a la vez sin que ninguna «espíe» las siguientes. Sin máscara, en cambio, todas las salidas cambian. Con $d = 8$ hay $4 d^2 = 256$ parámetros, y no dependen ni de la cantidad de palabras ni de la cantidad de cabezas: partir en cabezas no agrega pesos.'
+ejemplo_vida:
+  titulo: La lupa y la mesa redonda
+  texto: 'La convolución es como revisar una foto con una lupa que solo detecta una cosa (por ejemplo, bordes verticales): la pasás por toda la foto, de izquierda a derecha y de arriba abajo, y anotás en cada lugar cuánto se parece lo que ves a lo que buscás. La atención es como una mesa redonda: cada persona hace una pregunta (la consulta), cada una tiene un cartel con su tema (la clave), y cada una arma su respuesta escuchando más a quienes tienen el cartel parecido a su pregunta. La máscara causal es la regla de que solo se puede escuchar a quien ya habló.'
+  calculo: '\text{lupa de } 3 \times 3 \text{ sobre una foto de } 8 \times 8: \ 6 \cdot 6 = 36 \text{ posiciones}'
+ejemplo_empresa:
+  titulo: Por qué las GPU hacen todo con matrices
+  texto: 'Una empresa de imágenes médicas tenía un prototipo que aplicaba sus filtros con bucles de Python: procesar una tomografía llevaba 40 minutos. Al reescribir la convolución como una sola multiplicación de matrices (la misma idea que `sliding_window_view` y `einsum`), el tiempo bajó a 20 segundos en la CPU y a menos de un segundo en una GPU. Las GPU están hechas para multiplicar matrices grandes en paralelo: por eso las bibliotecas convierten la convolución y la atención en productos de matrices, y por eso conviene pensar el código en esos términos.'
+  calculo: '\frac{40 \cdot 60 \text{ s}}{20 \text{ s}} = 120 \text{ veces más rápido}'
+errores_comunes:
+  - error: 'Calcular mal el tamaño de la salida y cortar ventanas que se salen de la imagen.'
+    correccion: 'Con NumPy, `X[i:i + k]` cerca del borde devuelve una ventana más chica **sin dar error**, y `ventana * K` falla o da cualquier cosa. Usá `(n + 2r - k) // s + 1` para el rango de los bucles.'
+  - error: 'Hacer el pooling con `reshape(2, 2, 2, 2)` en el orden equivocado de ejes, por ejemplo `max(axis=(0, 1))`.'
+    correccion: 'Los ejes 1 y 3 son los de adentro de cada bloque. Probalo con `np.arange(16).reshape(4, 4)`, donde se ve enseguida si el resultado tiene sentido.'
+  - error: 'Olvidar dividir por $\sqrt{d}$ en la atención.'
+    correccion: 'Con $d$ grande los puntajes crecen, la softmax da casi todo el peso a una sola palabra y los gradientes se vuelven muy chicos.'
+  - error: 'Hacer la softmax sobre el eje equivocado.'
+    correccion: 'Cada **fila** (cada consulta) tiene que sumar 1: `axis=-1`. Si sumás por columnas, cada palabra recibe pesos que no suman 1.'
+  - error: 'Poner un 0 en vez de $-\infty$ en la máscara.'
+    correccion: 'Un puntaje 0 no es «nada»: $e^0 = 1$, así que la posición tapada se lleva peso. Hay que poner $-\infty$ (o un número muy negativo) **antes** de la softmax.'
+  - error: 'Partir las cabezas con `reshape(h, n, dk)` directamente.'
+    correccion: 'Eso mezcla palabras con columnas. Primero `reshape(n, h, dk)` (cada palabra parte su vector en $h$ pedazos) y después `transpose(1, 0, 2)` para poner las cabezas adelante.'
+resumen:
+  - 'Convolución con bucles: `S[i, j] = np.sum(X[i:i + kh, j:j + kw] * K)`.'
+  - 'Tamaño de salida: $\lfloor (n + 2r - k)/s \rfloor + 1$.'
+  - 'Versión rápida: `sliding_window_view` arma todas las ventanas; `einsum` multiplica y suma.'
+  - 'Max pooling $2 \times 2$: `X.reshape(a // 2, 2, b // 2, 2).max(axis=(1, 3))`.'
+  - 'Atención: `softmax(Q @ K.T / sqrt(d)) @ V`, con la máscara como $-\infty$ antes de la softmax.'
+  - 'Varias cabezas: `reshape(n, h, dk).transpose(1, 0, 2)`; los parámetros siguen siendo $4d^2$.'
+  - 'Primero la versión clara, después la rápida, y siempre comprobar que dan igual.'
+items_opcion_multiple:
+  - id: ca-01
+    pregunta: 'Una imagen de $28 \times 28$ pasa por un núcleo de $5 \times 5$ con relleno 2 y paso 1. ¿Qué tamaño tiene la salida?'
+    opciones:
+      - {id: a, texto: '$28 \times 28$'}
+      - {id: b, texto: '$24 \times 24$', por_que: 'Ese sería sin relleno. Con relleno 2 la imagen pasa a $32 \times 32$.'}
+      - {id: c, texto: '$32 \times 32$', por_que: 'Ese es el tamaño de la imagen rellenada; el núcleo achica en $k - 1 = 4$.'}
+      - {id: d, texto: '$14 \times 14$', por_que: 'Eso pasaría con paso 2.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(28 + 4 - 5)/1 + 1 = 28$. Con $r = (k - 1)/2$ el tamaño se conserva.'
+  - id: ca-02
+    pregunta: 'Una capa convolucional recibe 64 canales y tiene 128 filtros de $3 \times 3$. ¿Cuántos parámetros tiene, con los sesgos?'
+    opciones:
+      - {id: a, texto: '$128 \cdot 64 \cdot 9 + 128 = 73\,856$'}
+      - {id: b, texto: '$128 \cdot 9 + 128 = 1\,280$', por_que: 'Cada filtro mira **todos** los canales de entrada: tiene $64 \cdot 9$ pesos, no 9.'}
+      - {id: c, texto: '$64 \cdot 9 = 576$', por_que: 'Eso es un solo filtro, sin sesgo.'}
+      - {id: d, texto: 'Depende del tamaño de la imagen.', por_que: 'Los mismos pesos se usan en todas las posiciones: la imagen puede ser de cualquier tamaño.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los pesos tienen forma $(128, 64, 3, 3)$ y hay un sesgo por filtro.'
+  - id: ca-03
+    pregunta: 'En `np.einsum("ijkl,kl->ij", ventanas, K)`, ¿qué se suma?'
+    opciones:
+      - {id: a, texto: 'Los ejes `k` y `l`: los del núcleo.'}
+      - {id: b, texto: 'Los ejes `i` y `j`.', por_que: 'Esos aparecen en la salida: se conservan, uno por posición.'}
+      - {id: c, texto: 'Nada: solo se multiplica.', por_que: 'Las letras que no aparecen después de `->` se suman.'}
+      - {id: d, texto: 'Todos los ejes.', por_que: 'Entonces la salida sería un solo número y se escribiría `->` sin nada.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Para cada posición $(i, j)$, se multiplica la ventana por el núcleo elemento a elemento y se suma sobre $k$ y $l$: es la convolución.'
+  - id: ca-04
+    pregunta: 'Con la máscara causal, ¿cuántos pesos distintos de 0 tiene la fila 4 (la cuarta palabra) de la matriz de atención?'
+    opciones:
+      - {id: a, texto: '4'}
+      - {id: b, texto: '1', por_que: 'Eso le pasa solo a la primera palabra, que se ve únicamente a sí misma.'}
+      - {id: c, texto: '3', por_que: 'Cada palabra también se mira a sí misma: `np.tril` incluye la diagonal.'}
+      - {id: d, texto: 'Todos', por_que: 'La máscara tapa las palabras siguientes.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La palabra 4 ve las palabras 1, 2, 3 y a sí misma. Los pesos de las siguientes son $e^{-\infty} = 0$.'
+  - id: ca-05
+    pregunta: 'Con $d = 512$ y $h = 8$ cabezas, ¿qué forma tiene `Q` después de `separar` para una frase de 20 palabras?'
+    opciones:
+      - {id: a, texto: '$(8, 20, 64)$'}
+      - {id: b, texto: '$(20, 8, 64)$', por_que: 'Esa es la forma después del `reshape` y antes del `transpose`.'}
+      - {id: c, texto: '$(8, 20, 512)$', por_que: 'Cada cabeza trabaja con $512/8 = 64$ columnas, no con las 512.'}
+      - {id: d, texto: '$(20, 512)$', por_que: 'Esa es la forma antes de partir en cabezas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Cabezas, palabras y $d_k = d/h = 64$. Así `Q @ K.transpose(0, 2, 1)` da $(8, 20, 20)$: una matriz de puntajes por cabeza.'
+ejercicios:
+  - id: ca-tamano
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      n, k, r, s = [[n]], [[k]], [[r]], [[s]]
+      X = np.pad(np.ones((n, n)), r)
+      ventanas = np.lib.stride_tricks.sliding_window_view(X, (k, k))[::s, ::s]
+      print(X.shape[0])
+      print(ventanas.shape[0])
+      print(ventanas.shape[0] * ventanas.shape[1] * k * k)
+      ```
+    parametros:
+      n: {min: 5, max: 12}
+      k: {valores: [2, 3, 5]}
+      r: {min: 0, max: 2}
+      s: {min: 1, max: 3}
+    condicion: n + 2*r >= k + s
+    respuestas:
+      - {nombre: rel, etiqueta: 'Primera línea (alto rellenado)', expr: n + 2*r}
+      - {nombre: alto, etiqueta: 'Segunda línea (alto de la salida)', expr: floor((n + 2*r - k)/s) + 1}
+      - {nombre: mult, etiqueta: 'Tercera línea (multiplicaciones)', expr: (floor((n + 2*r - k)/s) + 1)**2 * k**2}
+    pistas:
+      - '`np.pad(X, [[r]])` agrega $[[r]]$ filas arriba y $[[r]]$ abajo.'
+      - 'Las ventanas empiezan en $0, [[s]], [[= 2*s]], \dots$ mientras entren completas.'
+      - 'Cada posición de la salida hace $[[k]] \cdot [[k]]$ multiplicaciones.'
+    solucion:
+      - formula: '[[n]] + 2 \cdot [[r]] = [[= n + 2*r]]'
+      - formula: '\left\lfloor \frac{[[= n + 2*r]] - [[k]]}{[[s]]} \right\rfloor + 1 = [[= floor((n + 2*r - k)/s) + 1]]'
+      - formula: '[[= floor((n + 2*r - k)/s) + 1]]^2 \cdot [[k]]^2 = [[= (floor((n + 2*r - k)/s) + 1)**2 * k**2]]'
+    paso_clave: 'Rellenar suma $2r$; el núcleo resta $k - 1$; el paso divide.'
+  - id: ca-valor
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      X = np.arange([[a]], [[a]] + 16).reshape(4, 4)
+      k0, k1 = [[[p]], [[q]]], [[[u]], [[t]]]
+      K = np.array([k0, k1])
+      S = np.zeros((3, 3))
+      for i in range(3):
+          for j in range(3):
+              S[i, j] = np.sum(X[i:i + 2, j:j + 2] * K)
+      print(S[0, 0])
+      print(S[2, 1])
+      ```
+    parametros:
+      a: {min: 0, max: 5}
+      p: {min: -2, max: 2}
+      q: {min: -2, max: 2}
+      u: {min: -2, max: 2}
+      t: {min: -2, max: 2}
+    condicion: p != 0 and q != 0 and u != 0 and t != 0 and p + q + u + t != 0
+    respuestas:
+      - {nombre: s00, etiqueta: 'Primera línea', expr: p*a + q*(a + 1) + u*(a + 4) + t*(a + 5)}
+      - {nombre: s21, etiqueta: 'Segunda línea', expr: p*(a + 9) + q*(a + 10) + u*(a + 13) + t*(a + 14)}
+    pistas:
+      - '`np.arange([[a]], [[= a + 16]]).reshape(4, 4)` pone en la fila $i$, columna $j$ el número $[[a]] + 4i + j$.'
+      - '`S[2, 1]` usa la ventana de las filas 2 y 3, columnas 1 y 2.'
+    solucion:
+      - formula: 'X = \begin{pmatrix} [[a]] & [[= a + 1]] & [[= a + 2]] & [[= a + 3]] \\ [[= a + 4]] & [[= a + 5]] & [[= a + 6]] & [[= a + 7]] \\ [[= a + 8]] & [[= a + 9]] & [[= a + 10]] & [[= a + 11]] \\ [[= a + 12]] & [[= a + 13]] & [[= a + 14]] & [[= a + 15]] \end{pmatrix} \qquad K = \begin{pmatrix} [[p]] & [[q]] \\ [[u]] & [[t]] \end{pmatrix}'
+      - formula: 'S[0, 0] = ([[p]])([[a]]) + ([[q]])([[= a + 1]]) + ([[u]])([[= a + 4]]) + ([[t]])([[= a + 5]]) = [[= p*a + q*(a + 1) + u*(a + 4) + t*(a + 5)]]'
+      - formula: 'S[2, 1] = ([[p]])([[= a + 9]]) + ([[q]])([[= a + 10]]) + ([[u]])([[= a + 13]]) + ([[t]])([[= a + 14]]) = [[= p*(a + 9) + q*(a + 10) + u*(a + 13) + t*(a + 14)]]'
+    paso_clave: 'La posición $(i, j)$ de la salida usa la ventana que empieza en la fila $i$ y la columna $j$.'
+  - id: ca-pool
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      X = np.arange(16).reshape(4, 4) * [[m]] + [[c]]
+      B = X.reshape(2, 2, 2, 2)
+      print(B.max(axis=(1, 3))[0, 1])
+      print(B.mean(axis=(1, 3))[1, 0])
+      ```
+    parametros:
+      m: {valores: [-3, -2, -1, 2, 3]}
+      c: {min: 0, max: 10}
+    respuestas:
+      - {nombre: mx, etiqueta: 'Primera línea (máximo del bloque arriba a la derecha)', expr: 7*m + c if m > 0 else 2*m + c}
+      - {nombre: pr, etiqueta: 'Segunda línea (promedio del bloque abajo a la izquierda)', expr: 10.5*m + c}
+    pistas:
+      - 'El bloque `[0, 1]` son las filas 0 y 1, columnas 2 y 3: los lugares 2, 3, 6 y 7 de `np.arange(16)`.'
+      - 'Con $m$ negativo, el número más grande del bloque es el que tenía el lugar **más chico**.'
+      - 'El bloque `[1, 0]` son los lugares 8, 9, 12 y 13.'
+    solucion:
+      - formula: '\text{bloque } [0, 1]: \ [[m]] \cdot (2, 3, 6, 7) + [[c]] = ([[= 2*m + c]],\ [[= 3*m + c]],\ [[= 6*m + c]],\ [[= 7*m + c]]) \quad \to \quad \max = [[= 7*m + c if m > 0 else 2*m + c]]'
+      - formula: '\text{bloque } [1, 0]: \ [[m]] \cdot \frac{8 + 9 + 12 + 13}{4} + [[c]] = [[m]] \cdot 10{,}5 + [[c]] = [[= 10.5*m + c]]'
+    paso_clave: 'Los ejes 1 y 3 del reshape recorren el interior de cada bloque.'
+  - id: ca-mascara
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Son puntajes de atención de tres palabras con máscara causal.
+
+      ```python
+      import numpy as np
+
+      fila0 = [[[s00]], [[x1]], [[x2]]]
+      fila1 = [[[s10]], [[s11]], [[x3]]]
+      fila2 = [[[s20]], [[s21]], [[s22]]]
+      S = np.array([fila0, fila1, fila2], dtype=float)
+      mascara = np.tril(np.ones((3, 3), dtype=bool))
+      S = np.where(mascara, S, -np.inf)
+      P = np.exp(S - S.max(axis=1, keepdims=True))
+      P = P / P.sum(axis=1, keepdims=True)
+      print(P[0, 0])
+      print(round(P[1, 0], 4))
+      print(round(P[2, 2], 4))
+      ```
+    parametros:
+      s00: {min: -2, max: 2}
+      x1: {valores: [5, 8, 9]}
+      x2: {valores: [6, 7, 9]}
+      x3: {valores: [5, 8, 9]}
+      s10: {min: -2, max: 2}
+      s11: {min: -2, max: 2}
+      s20: {min: -1, max: 2}
+      s21: {min: -1, max: 2}
+      s22: {min: -1, max: 2}
+    condicion: s10 != s11
+    respuestas:
+      - {nombre: p00, etiqueta: 'Primera línea', expr: '1'}
+      - {nombre: p10, etiqueta: 'Segunda línea', expr: 'round(exp(s10)/(exp(s10) + exp(s11)), 4)'}
+      - {nombre: p22, etiqueta: 'Tercera línea', expr: 'round(exp(s22)/(exp(s20) + exp(s21) + exp(s22)), 4)'}
+    pistas:
+      - '`np.tril` deja `True` en la diagonal y debajo. Arriba de la diagonal, el puntaje pasa a $-\infty$ y su peso es 0, por grande que fuera el número.'
+      - 'La palabra 1 solo se ve a sí misma.'
+      - 'La fila 2 (la segunda) reparte entre dos puntajes: $[[s10]]$ y $[[s11]]$.'
+    solucion:
+      - formula: 'P = \begin{pmatrix} 1 & 0 & 0 \\ \frac{e^{[[s10]]}}{e^{[[s10]]} + e^{[[s11]]}} & \frac{e^{[[s11]]}}{e^{[[s10]]} + e^{[[s11]]}} & 0 \\ \frac{e^{[[s20]]}}{\Sigma} & \frac{e^{[[s21]]}}{\Sigma} & \frac{e^{[[s22]]}}{\Sigma} \end{pmatrix} \qquad \Sigma = e^{[[s20]]} + e^{[[s21]]} + e^{[[s22]]}'
+      - formula: 'P[1, 0] \approx [[= exp(s10)/(exp(s10) + exp(s11)) | 4]] \qquad P[2, 2] \approx [[= exp(s22)/(exp(s20) + exp(s21) + exp(s22)) | 4]]'
+    paso_clave: 'Lo que tapa la máscara no cuenta, aunque su puntaje sea enorme.'
+  - id: ca-atencion
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Es la atención de dos palabras con $d = 2$.
+
+      ```python
+      import numpy as np
+
+      q0 = [[[a]], [[b]]]
+      v0, v1 = [[[v0]], 0], [[[v1]], 1]
+      Q = np.array([q0, [0.0, 0.0]], dtype=float)
+      K = np.eye(2)  # claves (1, 0) y (0, 1)
+      V = np.array([v0, v1], dtype=float)
+      S = Q @ K.T / np.sqrt(2)
+      P = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)
+      salida = P @ V
+      print(round(P[0, 0], 4))
+      print(round(salida[0, 0], 4))
+      ```
+    parametros:
+      a: {min: -2, max: 3}
+      b: {min: -2, max: 3}
+      v0: {valores: [2, 4, 6, 10]}
+      v1: {valores: [-4, -2, 0, 1, 8]}
+    condicion: a != b
+    respuestas:
+      - {nombre: p0, etiqueta: 'Primera línea (peso de la palabra 1)', expr: 'round(1/(1 + exp((b - a)/sqrt(2))), 4)'}
+      - {nombre: s0, etiqueta: 'Segunda línea', expr: 'round(v0/(1 + exp((b - a)/sqrt(2))) + v1*(1 - 1/(1 + exp((b - a)/sqrt(2)))), 4)'}
+    pistas:
+      - 'Con claves $(1, 0)$ y $(0, 1)$, los puntajes de la primera palabra son sus propias componentes divididas por $\sqrt{2}$: $\frac{[[a]]}{\sqrt{2}}$ y $\frac{[[b]]}{\sqrt{2}}$.'
+      - 'Con dos puntajes, la softmax del primero es $\frac{1}{1 + e^{s_2 - s_1}}$.'
+      - 'La salida es el promedio ponderado de las primeras componentes de $V$: $[[v0]]$ y $[[v1]]$.'
+    solucion:
+      - formula: 's = \left(\tfrac{[[a]]}{\sqrt{2}},\ \tfrac{[[b]]}{\sqrt{2}}\right) \approx ([[= a/sqrt(2) | 4]];\ [[= b/sqrt(2) | 4]]) \qquad p_1 = \frac{1}{1 + e^{([[b]] - [[a]])/\sqrt{2}}} \approx [[= 1/(1 + exp((b - a)/sqrt(2))) | 4]]'
+      - formula: '\text{salida}_{0,0} = p_1 \cdot [[v0]] + (1 - p_1) \cdot ([[v1]]) \approx [[= v0/(1 + exp((b - a)/sqrt(2))) + v1*(1 - 1/(1 + exp((b - a)/sqrt(2)))) | 4]]'
+    paso_clave: 'La salida de una palabra es un promedio de los valores, pesado por la atención.'
+  - id: ca-cabezas
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      n, d, h = [[n]], [[d]], [[h]]
+      X = np.ones((n, d))
+      Q = X.reshape(n, h, d // h).transpose(1, 0, 2)
+      S = Q @ Q.transpose(0, 2, 1)
+      print(Q.shape[2])
+      print(S.size)
+      print(4 * d * d)
+      ```
+    parametros:
+      n: {min: 3, max: 10}
+      d: {valores: [8, 16, 32, 64]}
+      h: {valores: [2, 4, 8]}
+    respuestas:
+      - {nombre: dk, etiqueta: 'Primera línea', expr: d/h}
+      - {nombre: ss, etiqueta: 'Segunda línea (puntajes en total)', expr: h*n**2}
+      - {nombre: par, etiqueta: 'Tercera línea (parámetros)', expr: 4*d**2}
+    pistas:
+      - 'Cada cabeza se queda con $d / h$ columnas.'
+      - '`S` tiene forma $(h, n, n)$: una matriz de puntajes por cabeza.'
+    solucion:
+      - formula: 'Q: \ ([[h]],\ [[n]],\ [[= d/h]]) \qquad S: \ ([[h]],\ [[n]],\ [[n]]) \to [[= h*n**2]] \text{ puntajes}'
+      - formula: '4 \cdot [[d]]^2 = [[= 4*d**2]] \text{ parámetros } (W_Q, W_K, W_V, W_O)'
+    paso_clave: 'Más cabezas no agregan parámetros: reparten las mismas columnas.'
+ejercicios_papel:
+  - id: ca-papel-atencion
+    ejecutar: true
+    enunciado: |
+      En papel (con calculadora para las exponenciales): calculá lo que imprime este programa. Es la atención de **una** consulta sobre dos palabras, con $d = 1$ (así $\sqrt{d} = 1$).
+
+      ```python
+      import numpy as np
+
+      q = [[q]]
+      k = np.array([[[k1]], [[k2]]], dtype=float)
+      v = np.array([[[v1]], [[v2]]], dtype=float)
+      s = q * k  # puntajes
+      p = np.exp(s) / np.exp(s).sum()  # pesos
+      print(round(p @ v, 4))
+      ```
+
+      1. Calculá los dos puntajes $q \cdot k_i$.
+      2. Calculá los pesos con la softmax.
+      3. Calculá el promedio de los valores con esos pesos.
+    parametros:
+      q: {valores: [1, 2]}
+      k1: {min: -1, max: 2}
+      k2: {min: -1, max: 2}
+      v1: {min: 0, max: 10}
+      v2: {min: 0, max: 10}
+    condicion: k1 != k2 and v1 != v2
+    respuestas:
+      - {nombre: sal, etiqueta: 'Salida', expr: 'round((exp(q*k1)*v1 + exp(q*k2)*v2)/(exp(q*k1) + exp(q*k2)), 4)'}
+    pistas:
+      - 'Los puntajes son $[[= q*k1]]$ y $[[= q*k2]]$.'
+      - 'El peso de la primera palabra es $\frac{e^{[[= q*k1]]}}{e^{[[= q*k1]]} + e^{[[= q*k2]]}}$.'
+    solucion:
+      - formula: 's = ([[= q*k1]],\ [[= q*k2]]) \qquad e^{s} \approx ([[= exp(q*k1) | 4]];\ [[= exp(q*k2) | 4]])'
+      - formula: 'p \approx ([[= exp(q*k1)/(exp(q*k1) + exp(q*k2)) | 4]];\ [[= exp(q*k2)/(exp(q*k1) + exp(q*k2)) | 4]])'
+      - formula: '\text{salida} = p_1 \cdot [[v1]] + p_2 \cdot [[v2]] \approx [[= (exp(q*k1)*v1 + exp(q*k2)*v2)/(exp(q*k1) + exp(q*k2)) | 4]]'
+    paso_clave: 'Puntajes, softmax, promedio ponderado: tres pasos que se repiten en cada cabeza de cada capa.'

@@ -1,0 +1,326 @@
+id: proyecciones
+titulo: Ortogonalidad y proyecciones
+objetivos:
+  - Proyectar un vector sobre otro y calcular la distancia a una recta.
+  - Usar bases ortonormales, donde las coordenadas salen con productos punto.
+  - Entender mínimos cuadrados como proyectar sobre el espacio columna.
+  - Resolver las ecuaciones normales $A^T A \hat{\mathbf{x}} = A^T \mathbf{b}$ (la regresión lineal).
+intuicion: |
+  Con el sol justo arriba, la sombra de un palo inclinado cae sobre el piso. Esa sombra es la **proyección**: la parte del palo que va en la dirección del piso. Lo que sobra (del extremo de la sombra al extremo del palo) es **perpendicular** al piso.
+
+  La proyección tiene una propiedad clave: es el punto del piso **más cercano** al extremo del palo. Cualquier otro punto del piso está más lejos.
+
+  Eso resuelve uno de los problemas más importantes de ML. Con muchos datos y un modelo lineal, el sistema $A\mathbf{x} = \mathbf{b}$ casi nunca tiene solución exacta: los datos no caen perfectos sobre una recta. Pero se puede buscar el $\hat{\mathbf{x}}$ cuya predicción $A\hat{\mathbf{x}}$ queda **lo más cerca posible** de $\mathbf{b}$. Ese punto es la proyección de $\mathbf{b}$ sobre todo lo que el modelo puede predecir. Así se calcula la **regresión lineal** por mínimos cuadrados.
+bloques:
+  - tipo: formula
+    titulo: Proyección sobre una recta
+    latex: '\cc{\operatorname{proy}_{u} v} = \frac{\ca{u} \cdot \cb{v}}{\ca{u} \cdot \ca{u}}\, \ca{u}'
+    lectura: '«la proyección de v sobre u».'
+    partes:
+      - {simbolo: 'u', color: a, significado: 'La dirección sobre la que se proyecta (el «piso»).'}
+      - {simbolo: 'v', color: b, significado: 'El vector que se proyecta.'}
+      - {simbolo: '\frac{u \cdot v}{u \cdot u}', significado: 'Un número: cuántas veces $u$ hay que tomar. Si $u$ mide 1, es solo $u \cdot v$.'}
+      - {simbolo: '\operatorname{proy}_u v', color: c, significado: 'El resultado: un múltiplo de $u$, el punto de la recta más cercano a $v$.'}
+    cuando: 'para descomponer un vector en «la parte en la dirección de $u$» más «la parte perpendicular»: $v = p + (v - p)$, con $(v - p) \perp u$.'
+  - tipo: vectores
+    titulo: La sombra de un vector
+    texto: 'Mové $u$ (azul, la dirección de la recta) y $v$ (naranja). La flecha verde es la proyección $p$; la violeta, lo que sobra.'
+    modo: proyeccion
+    u: [3, 1]
+    v: [1, 3]
+    numpy: true
+    consigna: 'El ángulo entre la flecha violeta y la recta siempre es recto. Si $v$ es perpendicular a $u$, la proyección es el vector nulo; si $v$ está sobre la recta, la proyección es $v$ mismo. Probá alargar $u$ sin cambiar su dirección: la proyección no cambia.'
+  - tipo: ejemplo_resuelto
+    titulo: Proyectar y medir la distancia
+    enunciado: 'Proyectá $v = (4;\ 3)$ sobre la recta de $u = (1;\ 2)$ y calculá la distancia de $v$ a esa recta.'
+    pasos:
+      - texto: Productos punto.
+        formula: 'u \cdot v = 4 + 6 = 10 \qquad u \cdot u = 1 + 4 = 5'
+      - texto: Proyección.
+        formula: 'p = \frac{10}{5}\,u = 2 \begin{pmatrix} 1 \\ 2 \end{pmatrix} = \begin{pmatrix} 2 \\ 4 \end{pmatrix}'
+      - texto: Lo que sobra.
+        formula: 'v - p = \begin{pmatrix} 2 \\ -1 \end{pmatrix} \qquad u \cdot (v - p) = 2 - 2 = 0 \;\checkmark'
+        por_que: 'Comprobar que da perpendicular es una buena forma de detectar errores de cuenta.'
+      - texto: La distancia es el largo de lo que sobra.
+        formula: '\|v - p\| = \sqrt{4 + 1} = \sqrt{5} \approx 2{,}24'
+    resultado: '$p = (2;\ 4)$ y la distancia de $v$ a la recta es $\sqrt{5}$.'
+  - tipo: formula
+    titulo: Bases ortonormales
+    latex: 'v = (\ca{v \cdot q_1})\, q_1 + (\cb{v \cdot q_2})\, q_2 \qquad \text{si } q_1 \cdot q_2 = 0,\ \|q_1\| = \|q_2\| = 1'
+    lectura: '«con una base ortonormal, cada coordenada es un producto punto».'
+    partes:
+      - {simbolo: 'q_1, q_2', significado: 'Una base **ortonormal**: vectores perpendiculares entre sí y de largo 1.'}
+      - {simbolo: 'v \cdot q_1', color: a, significado: 'La coordenada en la dirección $q_1$: la proyección de $v$ sobre $q_1$.'}
+      - {simbolo: 'v \cdot q_2', color: b, significado: 'La coordenada en la dirección $q_2$.'}
+    cuando: 'siempre que se pueda: con una base cualquiera hay que resolver un sistema; con una ortonormal alcanza con productos punto. Una matriz $Q$ cuyas columnas son ortonormales cumple $Q^T Q = I$, así que su inversa es su traspuesta.'
+  - tipo: ejemplo_resuelto
+    titulo: Coordenadas en una base girada
+    enunciado: 'Con $q_1 = (0{,}6;\ 0{,}8)$ y $q_2 = (-0{,}8;\ 0{,}6)$, encontrá las coordenadas de $v = (5;\ 10)$.'
+    pasos:
+      - texto: 'Verifico que es ortonormal: $q_1 \cdot q_2 = -0{,}48 + 0{,}48 = 0$, y los dos miden 1 ($0{,}36 + 0{,}64 = 1$).'
+      - texto: Coordenadas con productos punto.
+        formula: 'c_1 = v \cdot q_1 = 3 + 8 = 11 \qquad c_2 = v \cdot q_2 = -4 + 6 = 2'
+      - texto: Verifico.
+        formula: '11 \begin{pmatrix} 0{,}6 \\ 0{,}8 \end{pmatrix} + 2 \begin{pmatrix} -0{,}8 \\ 0{,}6 \end{pmatrix} = \begin{pmatrix} 6{,}6 - 1{,}6 \\ 8{,}8 + 1{,}2 \end{pmatrix} = \begin{pmatrix} 5 \\ 10 \end{pmatrix}'
+    resultado: 'Las coordenadas de $v$ en esa base son $(11;\ 2)$, sin resolver ningún sistema.'
+  - tipo: formula
+    titulo: Mínimos cuadrados (las ecuaciones normales)
+    latex: '\ca{A^T A}\, \hat{\mathbf{x}} = \cb{A^T \mathbf{b}}'
+    lectura: '«A traspuesta por A por x sombrero es igual a A traspuesta por b».'
+    partes:
+      - {simbolo: 'A', significado: 'La matriz de datos: una fila por dato, una columna por parámetro del modelo.'}
+      - {simbolo: '\mathbf{b}', significado: 'Los valores observados. Casi nunca están exactamente en el espacio columna de $A$.'}
+      - {simbolo: '\hat{\mathbf{x}}', significado: 'Los parámetros que hacen que $A\hat{\mathbf{x}}$ sea la proyección de $\mathbf{b}$: el error $\|A\mathbf{x} - \mathbf{b}\|^2$ es el menor posible.'}
+      - {simbolo: 'A^T A', color: a, significado: 'Una matriz cuadrada chica (parámetros × parámetros), invertible si las columnas de $A$ son independientes.'}
+    cuando: 'para ajustar un modelo lineal. Sale de pedir que el error $\mathbf{b} - A\hat{\mathbf{x}}$ sea perpendicular a **todas** las columnas de $A$: $A^T(\mathbf{b} - A\hat{\mathbf{x}}) = \mathbf{0}$.'
+  - tipo: ejemplo_resuelto
+    titulo: Ajustar una recta a tres puntos
+    enunciado: 'Encontrá la recta $\hat{y} = wx + b$ que mejor ajusta $(1;\ 2)$, $(2;\ 3)$ y $(3;\ 5)$ en el sentido de mínimos cuadrados.'
+    pasos:
+      - texto: 'Armo $A$ (una columna para $x$ y una columna de unos para $b$) y el vector de observaciones.'
+        formula: 'A = \begin{pmatrix} 1 & 1 \\ 2 & 1 \\ 3 & 1 \end{pmatrix} \qquad \mathbf{y} = \begin{pmatrix} 2 \\ 3 \\ 5 \end{pmatrix}'
+        por_que: 'La fila $i$ dice $w x_i + b \cdot 1 = y_i$. Tres ecuaciones, dos incógnitas: no hay solución exacta.'
+      - texto: Calculo $A^T A$ y $A^T \mathbf{y}$.
+        formula: 'A^T A = \begin{pmatrix} 14 & 6 \\ 6 & 3 \end{pmatrix} \qquad A^T \mathbf{y} = \begin{pmatrix} 23 \\ 10 \end{pmatrix}'
+      - texto: Resuelvo el sistema de $2 \times 2$.
+        formula: '\begin{cases} 14w + 6b = 23 \\ 6w + 3b = 10 \end{cases} \Rightarrow w = 1{,}5, \quad b = \tfrac{1}{3}'
+    resultado: 'La mejor recta es $\hat{y} = 1{,}5x + \frac{1}{3}$, con ECM $\approx 0{,}056$: exactamente el fondo del valle que buscabas a ojo en la unidad de gráficos.'
+  - tipo: grafico
+    titulo: La recta de mínimos cuadrados
+    texto: 'Los tres datos y una recta $\hat{y} = wx + b$. Los segmentos son los errores. Empieza en la solución de las ecuaciones normales.'
+    x: [0, 4]
+    y: [0, 7]
+    parametros:
+      - {nombre: w, etiqueta: 'w (pendiente)', min: 0, max: 3, paso: 0.05, valor: 1.5}
+      - {nombre: b, etiqueta: 'b (ordenada)', min: -2, max: 3, paso: 0.01, valor: 0.33}
+    funciones:
+      - {expr: 'w*x + b', etiqueta: 'ŷ = wx + b'}
+    puntos:
+      - {x: '1', y: '2'}
+      - {x: '2', y: '3'}
+      - {x: '3', y: '5'}
+    residuos: true
+    formula: '\text{ECM} = \tfrac{1}{3}\left[([[= w + b - 2|2]])^2 + ([[= 2*w + b - 3|2]])^2 + ([[= 3*w + b - 5|2]])^2\right] = [[= ((w + b - 2)^2 + (2*w + b - 3)^2 + (3*w + b - 5)^2)/3 | 4]]'
+    consigna: 'Mové $w$ o $b$ un poquito para cualquier lado: el ECM sube. Fijate también que los errores suman 0 ($-0{,}17 + 0{,}33 - 0{,}17$): es la condición «error perpendicular a la columna de unos».'
+  - tipo: codigo
+    titulo: Mínimos cuadrados con NumPy
+    texto: 'Tres formas de llegar a lo mismo: resolver las ecuaciones normales, usar `lstsq` (lo que conviene en la práctica) y verificar que el error es perpendicular a las columnas.'
+    codigo: |
+      import numpy as np
+
+      x = np.array([1, 2, 3])
+      y = np.array([2, 3, 5])
+      A = np.column_stack([x, np.ones(3)])        # columnas: x y unos
+
+      w_normal = np.linalg.solve(A.T @ A, A.T @ y)
+      w_lstsq, *_ = np.linalg.lstsq(A, y, rcond=None)
+      print(np.round(w_normal, 4), np.round(w_lstsq, 4))
+
+      error = y - A @ w_normal
+      print("A.T @ error:", np.round(A.T @ error, 10))   # ¡perpendicular!
+    consigna: 'Agregá un cuarto dato, por ejemplo $(4;\ 5)$: el código no cambia y la recta se ajusta a los cuatro.'
+ejemplo_vida:
+  titulo: El lugar más cercano a una ruta
+  texto: 'Una ruta recta pasa por el origen en la dirección $u = (4;\ 3)$ (en km). Tu casa está en $v = (2;\ 6)$. El punto de la ruta más cercano es la proyección, y la distancia es el largo de lo que sobra.'
+  calculo: 'p = \frac{8 + 18}{25}\begin{pmatrix} 4 \\ 3 \end{pmatrix} = \begin{pmatrix} 4{,}16 \\ 3{,}12 \end{pmatrix} \qquad \|v - p\| = \|(-2{,}16;\ 2{,}88)\| = 3{,}6 \text{ km}'
+ejemplo_empresa:
+  titulo: Estimar el costo fijo y el variable
+  texto: 'Una fábrica registró el costo total en tres meses con distintas producciones. El modelo es costo = (costo por unidad) × unidades + costo fijo. Los datos no caen sobre una recta exacta, así que se usan mínimos cuadrados para estimar los dos costos.'
+  calculo: '\text{(100 u.; 5200)}, \ (200;\ 6900), \ (300;\ 9100) \;\Rightarrow\; \text{por unidad} \approx 19{,}5, \ \text{fijo} \approx 3167'
+errores_comunes:
+  - error: 'Dividir por $\|u\|$ en lugar de $\|u\|^2$ al proyectar.'
+    correccion: 'La fórmula usa $u \cdot u = \|u\|^2$. Con $\|u\|$ se obtiene el largo de la proyección (con signo), no el vector proyección.'
+  - error: 'Usar la fórmula de coordenadas con productos punto en una base que no es ortonormal.'
+    correccion: 'Solo funciona si los vectores son perpendiculares y de largo 1. Si no, hay que resolver un sistema.'
+  - error: 'Intentar resolver $A\mathbf{x} = \mathbf{b}$ directamente con más datos que parámetros.'
+    correccion: 'Con más ecuaciones que incógnitas casi nunca hay solución exacta. Se resuelve $A^T A\hat{\mathbf{x}} = A^T \mathbf{b}$.'
+  - error: 'Olvidar la columna de unos al armar $A$.'
+    correccion: 'Sin ella el modelo es $\hat{y} = wx$: la recta queda obligada a pasar por el origen.'
+resumen:
+  - '$\operatorname{proy}_u v = \frac{u \cdot v}{u \cdot u}\,u$, y $v - \operatorname{proy}_u v \perp u$.'
+  - 'La proyección es el punto más cercano; la distancia es $\|v - p\|$.'
+  - 'Base ortonormal: coordenadas $c_i = v \cdot q_i$, y $Q^T Q = I$.'
+  - 'Mínimos cuadrados: $A^T A\hat{\mathbf{x}} = A^T \mathbf{b}$.'
+  - 'El error del ajuste es perpendicular a todas las columnas de $A$.'
+items_opcion_multiple:
+  - id: pr-01
+    pregunta: '¿Cuál es la proyección de $v = (3;\ 4)$ sobre $u = (1;\ 0)$?'
+    opciones:
+      - {id: a, texto: '$(3;\ 0)$'}
+      - {id: b, texto: '$(0;\ 4)$', por_que: 'Esa es la parte perpendicular a $u$.'}
+      - {id: c, texto: '$3$', por_que: 'La proyección es un vector; 3 es su coordenada.'}
+      - {id: d, texto: '$(3;\ 4)$', por_que: '$v$ no está sobre la recta de $u$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{3}{1}(1;\ 0) = (3;\ 0)$: la sombra sobre el eje $x$.'
+  - id: pr-02
+    pregunta: 'Si $p = \operatorname{proy}_u v$, entonces $v - p$'
+    opciones:
+      - {id: a, texto: 'es paralelo a $u$', por_que: 'Paralelo a $u$ es $p$.'}
+      - {id: b, texto: 'es perpendicular a $u$'}
+      - {id: c, texto: 'es siempre el vector nulo', por_que: 'Solo si $v$ está sobre la recta de $u$.'}
+      - {id: d, texto: 'mide lo mismo que $v$', por_que: 'Mide menos (o igual): es un cateto.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Por eso $p$ es el punto más cercano.'
+  - id: pr-03
+    pregunta: 'Si $Q$ tiene columnas ortonormales, $Q^T Q$ es'
+    opciones:
+      - {id: a, texto: 'la matriz identidad'}
+      - {id: b, texto: 'la matriz nula', por_que: 'Los productos de cada columna consigo misma dan 1.'}
+      - {id: c, texto: '$Q$', por_que: 'Cada entrada es un producto punto entre columnas.'}
+      - {id: d, texto: 'no se puede multiplicar', por_que: 'Siempre se puede: $Q^T$ tiene tantas columnas como filas tiene $Q$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Entrada $(i, j)$: $q_i \cdot q_j$, que es 1 si $i = j$ y 0 si no.'
+  - id: pr-04
+    pregunta: 'En mínimos cuadrados, el vector de errores $\mathbf{b} - A\hat{\mathbf{x}}$ es'
+    opciones:
+      - {id: a, texto: 'nulo', por_que: 'Solo si los datos se ajustan perfecto.'}
+      - {id: b, texto: 'perpendicular a todas las columnas de $A$'}
+      - {id: c, texto: 'paralelo a $\mathbf{b}$', por_que: 'No hay ninguna razón para eso.'}
+      - {id: d, texto: 'igual a $\hat{\mathbf{x}}$', por_que: 'Tienen tamaños distintos: uno por dato, otro por parámetro.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Es lo que dicen las ecuaciones normales: $A^T(\mathbf{b} - A\hat{\mathbf{x}}) = \mathbf{0}$.'
+  - id: pr-05
+    pregunta: 'Con 1000 datos y un modelo $\hat{y} = w_1 x_1 + w_2 x_2 + b$, la matriz $A^T A$ es de'
+    opciones:
+      - {id: a, texto: '$1000 \times 1000$', por_que: 'Esa sería $A A^T$.'}
+      - {id: b, texto: '$3 \times 3$'}
+      - {id: c, texto: '$1000 \times 3$', por_que: 'Ese es el tamaño de $A$.'}
+      - {id: d, texto: '$2 \times 2$', por_que: 'Hay tres parámetros contando $b$ (la columna de unos).'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Parámetros × parámetros: un sistema chico aunque haya muchos datos.'
+ejercicios:
+  - id: pr-proyectar
+    enunciado: 'Calculá la proyección de $v = ([[v1]];\ [[v2]])$ sobre $u = ([[u1]];\ [[u2]])$.'
+    parametros:
+      u1: {min: -3, max: 3}
+      u2: {min: -3, max: 3}
+      t: {min: -2, max: 3, excluir: [0]}
+      s: {min: -2, max: 2, excluir: [0]}
+    derivados:
+      v1: t*u1 - s*u2
+      v2: t*u2 + s*u1
+      uu: u1**2 + u2**2
+    condicion: uu != 0
+    respuestas:
+      - {nombre: p1, etiqueta: 'Primera componente', expr: t*u1, formato: entero}
+      - {nombre: p2, etiqueta: 'Segunda componente', expr: t*u2, formato: entero}
+    pistas:
+      - '$u \cdot v = [[= u1*v1 + u2*v2]]$ y $u \cdot u = [[uu]]$.'
+    solucion:
+      - texto: Productos punto.
+        formula: 'u \cdot v = [[u1]] \cdot ([[v1]]) + ([[u2]]) \cdot ([[v2]]) = [[= u1*v1 + u2*v2]] \qquad u \cdot u = [[uu]]'
+      - texto: Proyección.
+        formula: 'p = \frac{[[= u1*v1 + u2*v2]]}{[[uu]]} u = [[t]] \begin{pmatrix} [[u1]] \\ [[u2]] \end{pmatrix} = \begin{pmatrix} [[= t*u1]] \\ [[= t*u2]] \end{pmatrix}'
+    paso_clave: '$\frac{u \cdot v}{u \cdot u}$ dice cuántas veces $u$.'
+  - id: pr-distancia
+    enunciado: '¿A qué distancia está el punto $v = ([[v1]];\ [[v2]])$ de la recta que pasa por el origen en la dirección $u = ([[u1]];\ [[u2]])$?'
+    parametros:
+      u1: {min: -3, max: 3}
+      u2: {min: -3, max: 3}
+      t: {min: -2, max: 2}
+      s: {min: -2, max: 2, excluir: [0]}
+    derivados:
+      v1: t*u1 - s*u2
+      v2: t*u2 + s*u1
+      uu: u1**2 + u2**2
+    condicion: uu != 0
+    respuestas:
+      - {nombre: d, etiqueta: Distancia, expr: abs(s)*sqrt(uu)}
+    pistas:
+      - 'Calculá la proyección $p$ y después $\|v - p\|$.'
+    solucion:
+      - texto: Proyección.
+        formula: 'p = \frac{[[= u1*v1 + u2*v2]]}{[[uu]]} u = \begin{pmatrix} [[= t*u1]] \\ [[= t*u2]] \end{pmatrix}'
+      - texto: Lo que sobra y su largo.
+        formula: 'v - p = \begin{pmatrix} [[= -s*u2]] \\ [[= s*u1]] \end{pmatrix} \qquad \|v - p\| = \sqrt{[[= s**2*uu]]} \approx [[= abs(s)*sqrt(uu) | 3]]'
+    paso_clave: 'La distancia a la recta es el largo de la parte perpendicular.'
+  - id: pr-ortonormal
+    enunciado: 'Con la base ortonormal $q_1 = (0{,}6;\ 0{,}8)$, $q_2 = (-0{,}8;\ 0{,}6)$, encontrá las coordenadas de $v = ([[v1]];\ [[v2]])$.'
+    parametros:
+      c1: {min: -10, max: 10}
+      c2: {min: -10, max: 10}
+    derivados:
+      v1: 0.6*c1 - 0.8*c2
+      v2: 0.8*c1 + 0.6*c2
+    condicion: den(v1) == 1 and den(v2) == 1 and (c1 != 0 or c2 != 0)
+    respuestas:
+      - {nombre: c1, etiqueta: '$c_1$', expr: c1, formato: entero}
+      - {nombre: c2, etiqueta: '$c_2$', expr: c2, formato: entero}
+    pistas:
+      - 'En una base ortonormal, $c_1 = v \cdot q_1$ y $c_2 = v \cdot q_2$.'
+    solucion:
+      - texto: Productos punto.
+        formula: 'c_1 = 0{,}6 \cdot ([[v1]]) + 0{,}8 \cdot ([[v2]]) = [[c1]] \qquad c_2 = -0{,}8 \cdot ([[v1]]) + 0{,}6 \cdot ([[v2]]) = [[c2]]'
+    paso_clave: 'Con base ortonormal no hace falta resolver un sistema.'
+  - id: pr-normales
+    enunciado: 'Querés ajustar $\hat{y} = wx + b$ a los datos $(0;\ [[y0]])$, $(1;\ [[y1]])$ y $(2;\ [[y2]])$. Planteá las ecuaciones normales y encontrá $w$ y $b$.'
+    parametros:
+      y0: {min: -3, max: 6}
+      y1: {min: -3, max: 6}
+      y2: {min: -3, max: 6}
+    respuestas:
+      - {nombre: w, etiqueta: '$w$', expr: (y2 - y0) / 2}
+      - {nombre: b, etiqueta: '$b$', expr: (5*y0 + 2*y1 - y2) / 6}
+    pistas:
+      - '$A = \begin{pmatrix} 0 & 1 \\ 1 & 1 \\ 2 & 1 \end{pmatrix}$, así que $A^T A = \begin{pmatrix} 5 & 3 \\ 3 & 3 \end{pmatrix}$.'
+      - '$A^T \mathbf{y} = \begin{pmatrix} [[= y1 + 2*y2]] \\ [[= y0 + y1 + y2]] \end{pmatrix}$.'
+    solucion:
+      - texto: Ecuaciones normales.
+        formula: '\begin{cases} 5w + 3b = [[= y1 + 2*y2]] \\ 3w + 3b = [[= y0 + y1 + y2]] \end{cases}'
+      - texto: 'Restando: $2w = [[= y2 - y0]]$.'
+        formula: 'w = [[= (y2 - y0)/2]] \qquad b = \frac{[[= y0 + y1 + y2]] - 3 \cdot ([[= (y2 - y0)/2]])}{3} = [[= (5*y0 + 2*y1 - y2)/6 | tfrac]]'
+    paso_clave: '$A^T A\hat{\mathbf{x}} = A^T\mathbf{y}$: un sistema de $2 \times 2$.'
+  - id: pr-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      u = np.array([[[u1]], [[u2]]])
+      v = np.array([[[v1]], [[v2]]])
+      p = (u @ v) / (u @ u) * u
+      print(p[0])
+      print(p[1])
+      ```
+    parametros:
+      u1: {min: -3, max: 3}
+      u2: {min: -3, max: 3}
+      t: {min: -2, max: 3, excluir: [0]}
+      s: {min: -2, max: 2}
+    derivados:
+      v1: t*u1 - s*u2
+      v2: t*u2 + s*u1
+    condicion: u1 != 0 or u2 != 0
+    respuestas:
+      - {nombre: p1, etiqueta: 'Primera línea', expr: t*u1}
+      - {nombre: p2, etiqueta: 'Segunda línea', expr: t*u2}
+    pistas:
+      - '`u @ v` = [[= u1*v1 + u2*v2]] y `u @ u` = [[= u1**2 + u2**2]].'
+    solucion:
+      - texto: 'El cociente es $\frac{[[= u1*v1 + u2*v2]]}{[[= u1**2 + u2**2]]} = [[t]]$.'
+      - texto: '$p = [[t]] \cdot u = ([[= t*u1]];\ [[= t*u2]])$. NumPy lo imprime con punto decimal.'
+    paso_clave: 'La fórmula de la proyección, escrita tal cual con `@`.'
+ejercicios_papel:
+  - id: pr-papel-gram
+    enunciado: |
+      Gram–Schmidt: a partir de $a_1 = (1;\ 1;\ 0)$ y $a_2 = ([[p]];\ 0;\ 1)$ vas a armar dos vectores perpendiculares que generan el mismo plano.
+
+      1. Tomá $u_1 = a_1$.
+      2. Calculá $u_2 = a_2 - \operatorname{proy}_{u_1} a_2$.
+      3. Verificá que $u_1 \cdot u_2 = 0$.
+      4. Dividí cada uno por su norma para obtener una base ortonormal $q_1, q_2$.
+
+      Escribí la primera componente de $u_2$.
+    parametros:
+      p: {valores: [1, 2, 3, 4]}
+    respuestas:
+      - {nombre: u21, etiqueta: 'Primera componente de $u_2$', expr: p / 2}
+    pistas:
+      - '$\operatorname{proy}_{u_1} a_2 = \frac{[[p]]}{2}(1;\ 1;\ 0)$.'
+    solucion:
+      - texto: '$a_2 \cdot u_1 = [[p]]$ y $u_1 \cdot u_1 = 2$.'
+      - texto: '$u_2 = ([[p]];\ 0;\ 1) - \frac{[[p]]}{2}(1;\ 1;\ 0) = ([[= p/2]];\ [[= -p/2]];\ 1)$.'
+      - texto: '$u_1 \cdot u_2 = [[= p/2]] - [[= p/2]] + 0 = 0$.'
+    paso_clave: 'Restar la proyección deja solo la parte perpendicular.'

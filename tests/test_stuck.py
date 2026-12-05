@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
-
-from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.curriculum import find_unit_path, load_unit
 from app.session_flow import FailureFeedback, feedback_after_failure
@@ -55,19 +52,17 @@ def test_third_failure_shows_yaml_step_without_calling_tutor() -> None:
     assert feedback.paso_clave == exercise["paso_clave"]
     assert tutor.calls == []
 
-    template_dir = Path(__file__).resolve().parents[1] / "app" / "templates"
-    environment = Environment(
-        loader=FileSystemLoader(template_dir),
-        autoescape=select_autoescape(["html"]),
-    )
-    template = environment.get_template("sesion.html")
-    unit = load_unit(find_unit_path("probabilidad_condicional.yml"))
-    rendered = template.render(
-        unidad=unit,
-        respuestas={},
-        resultados=None,
-        feedback=feedback,
+
+
+def test_hint_prompt_includes_student_answer_and_unit_context() -> None:
+    tutor = MockTutor()
+    exercise = _paper_exercise()
+
+    feedback_after_failure(
+        tutor, exercise, respuesta_alumno="0,15", contexto="Unidad: Probabilidad condicional."
     )
 
-    assert "Paso clave" in rendered
-    assert exercise["paso_clave"] in rendered
+    prompt = tutor.calls[0]["prompt"] or ""
+    assert "Su respuesta fue: 0,15" in prompt
+    assert "Unidad: Probabilidad condicional." in prompt
+    assert "se equivocó" in prompt and "volvió a" not in prompt

@@ -1,0 +1,199 @@
+id: reglas_probabilidad
+titulo: Reglas de la probabilidad
+objetivos:
+  - 'Usar la regla del complemento: $P(\text{no } A) = 1 - P(A)$.'
+  - Calcular la probabilidad de «A o B» con la regla de la suma.
+  - Distinguir eventos mutuamente excluyentes de eventos que se superponen.
+  - Leer probabilidades en una tabla de doble entrada.
+intuicion: |
+  Las reglas de la probabilidad son las mismas que las de **contar conjuntos**, pero divididas por el total:
+
+  - «**no** A» es el complemento: lo que queda afuera de A.
+  - «A **o** B» es la unión: hay que restar la parte compartida para no contarla dos veces.
+  - «A **y** B» es la intersección.
+
+  Con estas tres ideas se resuelven la mayoría de los problemas, y muchas veces el truco es **calcular lo contrario**: es más fácil calcular «ninguno» y restarlo de 1 que contar «al menos uno».
+bloques:
+  - tipo: venn
+    titulo: Las reglas en un diagrama
+    texto: '100 clientes de un comercio: $A$ = compró online, $B$ = compró en el local.'
+    total: 100
+    a: 45
+    b: 35
+    ab: 15
+    etiquetas: {a: Online, b: Local}
+    regiones: ['A', 'B', 'A∩B', 'A∪B', 'no A', 'A sin B']
+    inicial: 'A∪B'
+    consigna: 'Tocá cada región y mirá la fórmula. Comprobá que $P(A \cup B) = 0{,}45 + 0{,}35 - 0{,}15$.'
+  - tipo: formula
+    titulo: Regla del complemento
+    latex: 'P(\ca{\text{no } A}) = 1 - P(\cb{A})'
+    lectura: «la probabilidad de que no pase A es uno menos la probabilidad de A».
+    partes:
+      - {simbolo: '\text{no } A', color: a, significado: 'El complemento: todo lo que no es $A$. También se escribe $A^c$ o $\bar{A}$.'}
+      - {simbolo: '1', significado: 'La probabilidad de todo el espacio muestral: algo seguro pasa.'}
+      - {simbolo: 'P(A)', color: b, significado: 'La probabilidad del evento original.'}
+    cuando: 'cuando calcular «no A» es más fácil que calcular $A$, o al revés. Clave para «al menos uno».'
+  - tipo: formula
+    titulo: Regla de la suma
+    latex: 'P(\ca{A} \cup \cb{B}) = P(\ca{A}) + P(\cb{B}) - P(\cc{A \cap B})'
+    lectura: «la probabilidad de A o B es la de A más la de B menos la de los dos a la vez».
+    partes:
+      - {simbolo: 'A \cup B', significado: 'Pasa $A$, o pasa $B$, o pasan los dos.'}
+      - {simbolo: 'P(A \cap B)', color: c, significado: 'La parte compartida. Se resta porque al sumar $P(A) + P(B)$ quedó contada dos veces.'}
+    cuando: 'para calcular «A o B». Si $A$ y $B$ no pueden pasar a la vez (son **excluyentes**), $P(A \cap B) = 0$ y solo se suma.'
+  - tipo: ejemplo_resuelto
+    titulo: Al menos uno, por el complemento
+    enunciado: 'Se tiran tres monedas. ¿Cuál es la probabilidad de obtener **al menos una** cara?'
+    pasos:
+      - texto: '«Al menos una» incluye 1, 2 o 3 caras: muchos casos. Lo contrario es un solo caso: **ninguna** cara (XXX).'
+        por_que: 'Cuando el evento tiene muchos casos y su contrario pocos, conviene el complemento.'
+      - texto: Probabilidad del contrario.
+        formula: 'P(\text{ninguna cara}) = \frac{1}{8}'
+      - texto: Complemento.
+        formula: 'P(\text{al menos una}) = 1 - \frac{1}{8} = \frac{7}{8}'
+    resultado: '$\frac{7}{8} = 0{,}875$'
+  - tipo: ejemplo_resuelto
+    titulo: Leer una tabla de doble entrada
+    enunciado: 'En una empresa de 200 personas se registró el área y si hacen teletrabajo. ¿Cuál es la probabilidad de que una persona al azar sea de Ventas **o** haga teletrabajo?'
+    pasos:
+      - texto: Miro la tabla.
+        formula: '\begin{array}{l|cc|c} & \text{Teletrabajo} & \text{Presencial} & \text{Total} \\ \hline \text{Ventas} & 30 & 50 & 80 \\ \text{Otras} & 70 & 50 & 120 \\ \hline \text{Total} & 100 & 100 & 200 \end{array}'
+      - texto: 'Probabilidades: $P(V) = \frac{80}{200}$, $P(T) = \frac{100}{200}$, $P(V \cap T) = \frac{30}{200}$.'
+      - texto: Regla de la suma.
+        formula: 'P(V \cup T) = \frac{80 + 100 - 30}{200} = \frac{150}{200} = 0{,}75'
+        por_que: 'Las 30 personas de Ventas que hacen teletrabajo están en la fila de Ventas y en la columna de Teletrabajo. Se restan una vez.'
+    resultado: '0,75'
+ejemplo_vida:
+  titulo: Llegar tarde
+  texto: 'Si la probabilidad de que el colectivo llegue a horario es 0,85, la de que llegue tarde es:'
+  calculo: '1 - 0{,}85 = 0{,}15'
+ejemplo_empresa:
+  titulo: Fallas en un sistema
+  texto: 'Un servidor falla por hardware con probabilidad 0,02 y por software con 0,05; las dos a la vez, 0,01. ¿Probabilidad de que falle por alguna causa?'
+  calculo: '0{,}02 + 0{,}05 - 0{,}01 = 0{,}06'
+errores_comunes:
+  - error: 'Sumar $P(A) + P(B)$ cuando $A$ y $B$ se pueden dar a la vez.'
+    correccion: 'Restá $P(A \cap B)$. Si te da más de 1, seguro te faltó restarla.'
+  - error: 'Calcular «al menos uno» sumando las probabilidades de cada uno.'
+    correccion: 'Usá el complemento: $1 - P(\text{ninguno})$.'
+  - error: 'Confundir excluyentes («no pueden pasar a la vez») con independientes («uno no afecta al otro»).'
+    correccion: 'Son ideas distintas. Excluyentes: $P(A \cap B) = 0$. Independientes: lo vemos en la próxima unidad.'
+resumen:
+  - '$P(\text{no } A) = 1 - P(A)$.'
+  - '$P(A \cup B) = P(A) + P(B) - P(A \cap B)$.'
+  - 'Si son excluyentes, $P(A \cup B) = P(A) + P(B)$.'
+  - '«Al menos uno» = 1 − «ninguno».'
+items_opcion_multiple:
+  - id: rp-01
+    pregunta: 'Si $P(A) = 0{,}3$, ¿cuánto es $P(\text{no } A)$?'
+    opciones:
+      - {id: a, texto: '0,3', por_que: 'Esa es $P(A)$.'}
+      - {id: b, texto: '0,7'}
+      - {id: c, texto: '-0,3', por_que: 'Una probabilidad no puede ser negativa.'}
+      - {id: d, texto: '1,3', por_que: 'Sumaste en lugar de restar de 1.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$1 - 0{,}3 = 0{,}7$.'
+  - id: rp-02
+    pregunta: '$P(A) = 0{,}5$, $P(B) = 0{,}4$ y $P(A \cap B) = 0{,}2$. ¿Cuánto es $P(A \cup B)$?'
+    opciones:
+      - {id: a, texto: '0,9', por_que: 'Faltó restar la intersección.'}
+      - {id: b, texto: '0,7'}
+      - {id: c, texto: '0,2', por_que: 'Esa es la intersección, no la unión.'}
+      - {id: d, texto: '1,1', por_que: 'Sumaste la intersección en lugar de restarla.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$0{,}5 + 0{,}4 - 0{,}2 = 0{,}7$.'
+  - id: rp-03
+    pregunta: 'Al tirar un dado, «sale 1» y «sale 6» son eventos'
+    opciones:
+      - {id: a, texto: 'excluyentes'}
+      - {id: b, texto: 'complementarios', por_que: 'Complementarios serían «sale 1» y «no sale 1». Entre los dos no cubren todo.'}
+      - {id: c, texto: 'iguales', por_que: 'Son resultados distintos.'}
+      - {id: d, texto: 'seguros', por_que: 'Cada uno tiene probabilidad $\frac{1}{6}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'No pueden pasar a la vez: $P(1 \cap 6) = 0$, y $P(1 \cup 6) = \frac{2}{6}$.'
+  - id: rp-04
+    pregunta: 'Se tiran 4 monedas. ¿Cuál es la forma más rápida de calcular P(al menos una cara)?'
+    opciones:
+      - {id: a, texto: 'Sumar P(1 cara) + P(2) + P(3) + P(4)', por_que: 'Funciona, pero hay que calcular cuatro cosas.'}
+      - {id: b, texto: '$1 - P(\text{ninguna cara}) = 1 - \frac{1}{16}$'}
+      - {id: c, texto: '$4 \cdot \frac{1}{2}$', por_que: 'Eso da 2, que no puede ser una probabilidad.'}
+      - {id: d, texto: '$\frac{1}{16}$', por_que: 'Esa es la probabilidad de ninguna cara.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$1 - \frac{1}{16} = \frac{15}{16}$.'
+ejercicios:
+  - id: rp-union
+    enunciado: 'En una ciudad, la probabilidad de que una persona tenga auto es [[pa]], la de que tenga bicicleta es [[pb]], y la de que tenga las dos cosas es [[pab]]. ¿Cuál es la probabilidad de que tenga auto o bicicleta?'
+    parametros:
+      pa: {min: 0.2, max: 0.7, paso: 0.05}
+      pb: {min: 0.1, max: 0.6, paso: 0.05}
+      pab: {min: 0.05, max: 0.3, paso: 0.05}
+    condicion: pab < pa and pab < pb and pa + pb - pab <= 1
+    respuestas:
+      - {nombre: p, etiqueta: 'P(auto o bicicleta)', expr: pa + pb - pab}
+    pistas:
+      - 'Es una unión. ¿Qué hay que restar?'
+      - 'Usá $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.'
+    solucion:
+      - texto: Regla de la suma.
+        formula: 'P(A \cup B) = [[pa]] + [[pb]] - [[pab]] = [[= pa + pb - pab]]'
+    paso_clave: 'Restar la intersección, que se contó dos veces.'
+  - id: rp-al-menos-uno
+    enunciado: 'Se tiran [[n]] monedas. ¿Cuál es la probabilidad de obtener al menos una cara?'
+    parametros:
+      n: {min: 2, max: 8}
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: 1 - 1 / 2**n}
+    pistas:
+      - 'Lo contrario de «al menos una cara» es «ninguna cara».'
+      - 'P(ninguna cara) = $\frac{1}{2^{[[n]]}} = \frac{1}{[[= 2**n]]}$.'
+    solucion:
+      - texto: Probabilidad del contrario.
+        formula: 'P(\text{ninguna}) = \left(\frac{1}{2}\right)^{[[n]]} = \frac{1}{[[= 2**n]]}'
+      - texto: Complemento.
+        formula: 'P(\text{al menos una}) = 1 - \frac{1}{[[= 2**n]]} = [[= 1 - 1 / 2**n | tfrac]] \approx [[= 1 - 1 / 2**n | 4]]'
+    paso_clave: '«Al menos uno» = 1 − «ninguno».'
+  - id: rp-tabla
+    enunciado: |
+      En un curso de [[t]] estudiantes:
+
+      $$\begin{array}{l|cc} & \text{Trabaja} & \text{No trabaja} \\ \hline \text{Mañana} & [[a]] & [[b]] \\ \text{Noche} & [[c]] & [[d]] \end{array}$$
+
+      Se elige un estudiante al azar. ¿Cuál es la probabilidad de que curse de noche **o** trabaje?
+    parametros:
+      a: {min: 5, max: 30}
+      b: {min: 10, max: 40}
+      c: {min: 10, max: 40}
+      d: {min: 2, max: 20}
+    derivados:
+      t: a + b + c + d
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: (a + c + d) / t}
+    pistas:
+      - 'Noche: [[= c + d]]. Trabaja: [[= a + c]]. Los dos: [[c]].'
+      - 'También podés usar el complemento: lo único que no cumple es «mañana y no trabaja».'
+    solucion:
+      - texto: Regla de la suma.
+        formula: 'P = \frac{[[= c + d]] + [[= a + c]] - [[c]]}{[[t]]} = \frac{[[= a + c + d]]}{[[t]]} \approx [[= (a + c + d) / t | 4]]'
+      - texto: 'Comprobación por complemento: no cumplen solo los [[b]] de la mañana que no trabajan. $1 - \frac{[[b]]}{[[t]]}$ da lo mismo.'
+    paso_clave: 'Sumar fila y columna y restar la celda compartida.'
+ejercicios_papel:
+  - id: rp-papel-cumple
+    enunciado: |
+      En un grupo de [[n]] personas, ¿cuál es la probabilidad de que **al menos dos** cumplan años el mismo día? (Suponé años de 365 días, todos igual de probables.)
+
+      1. Calculá la probabilidad de que **todos** cumplan en días distintos: la primera persona puede cumplir cualquier día, la segunda tiene 364 de 365 días libres, la tercera 363…
+      2. Usá el complemento.
+
+      Escribí la probabilidad con 2 decimales.
+    parametros:
+      n: {valores: [5, 10, 15, 20, 23, 30]}
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: '1 - perm(365, n) / 365**n'}
+    pistas:
+      - 'P(todos distintos) $= \frac{365}{365} \cdot \frac{364}{365} \cdots \frac{365 - [[n]] + 1}{365}$.'
+    solucion:
+      - texto: 'Todos distintos:'
+        formula: '\frac{365 \cdot 364 \cdots [[= 366 - n]]}{365^{[[n]]}} \approx [[= perm(365, n) / 365**n | 4]]'
+      - texto: 'Al menos dos coinciden: $1 - [[= perm(365, n) / 365**n | 4]] \approx [[= 1 - perm(365, n) / 365**n | 2]]$. ¡Con 23 personas ya es más de la mitad!'
+    paso_clave: 'Calcular «todos distintos» y usar el complemento.'

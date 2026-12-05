@@ -1,0 +1,814 @@
+id: autodiff
+titulo: Un motor de diferenciación automática en Python
+objetivos:
+  - 'Ver una cuenta como un **grafo de cómputo**: cada resultado recuerda de qué valores salió y con qué operación.'
+  - Escribir una clase `Valor` que hace las cuentas hacia adelante y guarda, para cada operación, cómo pasar el gradiente hacia atrás.
+  - Recorrer el grafo en orden topológico inverso para aplicar la regla de la cadena de la salida a las hojas.
+  - Entender por qué los gradientes se **acumulan** con `+=` y por qué hay que borrarlos antes de cada paso.
+  - Entrenar una red pequeña con tu propio motor y reconocer las mismas piezas en PyTorch.
+intuicion: |
+  En la unidad anterior escribiste a mano el paso hacia atrás de una red: `dW = X.T @ dZ` y compañía. Funciona, pero cada vez que cambiás la arquitectura hay que volver a deducir y programar las derivadas. Las bibliotecas modernas no hacen eso: usan **diferenciación automática**. Vos escribís solamente la cuenta hacia adelante y la biblioteca calcula sola todas las derivadas.
+
+  El truco es sorprendentemente simple. Cada número es un objeto que, además de su valor, recuerda **de qué números salió** y **con qué operación**. Al terminar la cuenta queda armado un grafo: las hojas son los datos y los parámetros; la raíz es la pérdida. Cada operación conoce su propia derivada, que es fácil: la de una suma es 1, la de un producto es el otro factor. La regla de la cadena hace el resto: se recorre el grafo de la raíz hacia las hojas y cada nodo le pasa a sus hijos su gradiente multiplicado por su derivada local.
+
+  En esta unidad vas a construir ese motor en unas 50 líneas de Python puro, sin NumPy. Con él vas a entrenar una red neuronal. Es la misma idea que está adentro de `loss.backward()` en PyTorch; la diferencia es que PyTorch trabaja con matrices enteras en lugar de números sueltos.
+bloques:
+  - tipo: tabla
+    titulo: Clases en Python, lo justo para esta unidad
+    columnas: ['Qué se escribe', 'Qué hace', 'Ejemplo']
+    filas:
+      - ['`class Valor:`', 'Define un tipo de objeto nuevo, como un molde.', '`a = Valor(2.0)` crea un objeto con ese molde.']
+      - ['`def __init__(self, dato):`', 'Se ejecuta al crear cada objeto. Prepara sus datos.', '`self.dato = dato` guarda el número adentro del objeto.']
+      - ['`self`', 'El objeto mismo. Cada método lo recibe primero.', 'En `a.dato`, Python usa `a` como `self`.']
+      - ['`def __add__(self, otro):`', 'Dice qué hace `+` con estos objetos (*sobrecarga de operadores*).', '`a + b` ejecuta `a.__add__(b)`.']
+      - ['`def __mul__(self, otro):`', 'Lo mismo para `*`.', '`a * b` ejecuta `a.__mul__(b)`.']
+      - ['`def __call__(self, x):`', 'Permite usar el objeto como si fuera una función.', '`neurona(x)` ejecuta `neurona.__call__(x)`.']
+      - ['Una función definida adentro de otra', 'Recuerda las variables de la función de afuera, aunque esa ya haya terminado (es un *cierre* o *closure*).', 'Cada `_atras` recuerda su `self`, su `otro` y su `out`.']
+    nota: 'No hace falta saber más de clases que esto: el resto de la unidad usa solo estas piezas.'
+  - tipo: codigo
+    titulo: Un número que es un objeto
+    texto: 'Primera versión: `Valor` solo guarda el número y sabe sumar y multiplicar. Seguí el programa paso a paso y mirá cómo `a * b + c` llama a los métodos.'
+    codigo: |
+      class Valor:
+          def __init__(self, dato):
+              self.dato = dato
+              self.grad = 0.0  # todavía no lo usamos
+
+          def __add__(self, otro):
+              return Valor(self.dato + otro.dato)
+
+          def __mul__(self, otro):
+              return Valor(self.dato * otro.dato)
+
+          def __repr__(self):  # cómo se muestra con print
+              return f"Valor({self.dato})"
+
+      a = Valor(2.0)
+      b = Valor(-3.0)
+      c = Valor(10.0)
+      d = a * b + c  # Python hace a.__mul__(b) y después .__add__(c)
+      print(d)
+    consigna: 'Primero se ejecuta `a * b`, que crea un `Valor(-6.0)` nuevo; después se le suma `c`. Al final, `d` vale 4, pero **no recuerda de dónde salió**: si quisiéramos su derivada respecto de `a`, no tendríamos de dónde sacarla. Eso es lo que agrega la versión siguiente.'
+  - tipo: grafo
+    titulo: El grafo de la cuenta L = (a·b + c)·f
+    texto: 'Cada caja es un `Valor`. Arriba, su nombre y la operación que lo creó; en el medio, su valor (calculado hacia adelante); abajo, su gradiente $\frac{\partial L}{\partial \cdot}$, que empieza desconocido. Con «Siguiente paso» recorrés el grafo **de la salida hacia las hojas**.'
+    nodos:
+      - {id: a, valor: 'a', x: 0, y: 0}
+      - {id: b, valor: 'b', x: 0, y: 1}
+      - {id: e, op: mul, entradas: [a, b], x: 1, y: 0.5}
+      - {id: c, valor: 'c', x: 1, y: 1.6}
+      - {id: d, op: suma, entradas: [e, c], x: 2, y: 1}
+      - {id: f, valor: 'f', x: 2, y: 2.1}
+      - {id: L, op: mul, entradas: [d, f], x: 3, y: 1.5}
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -4, max: 4, paso: 0.5, valor: 2}
+      - {nombre: b, etiqueta: 'b', min: -4, max: 4, paso: 0.5, valor: -3}
+      - {nombre: c, etiqueta: 'c', min: -10, max: 10, paso: 1, valor: 10}
+      - {nombre: f, etiqueta: 'f', min: -4, max: 4, paso: 0.5, valor: -2}
+    chequeo: true
+    consigna: 'El paso 1 es la **semilla**: $\frac{\partial L}{\partial L} = 1$. En el paso 2, el nodo $L = d \cdot f$ reparte: a $d$ le pasa $f \cdot 1 = -2$ y a $f$ le pasa $d \cdot 1 = 4$. En el paso 3, la suma le pasa a $e$ y a $c$ **lo mismo que recibió** ($-2$): la suma copia el gradiente. En el paso 4, el producto $e = a \cdot b$ cruza los factores: $a$ recibe $b \cdot (-2) = 6$ y $b$ recibe $a \cdot (-2) = -4$. Cada nodo usa solo dos cosas: su derivada local y el gradiente que le llegó. Al final, el chequeo numérico da los mismos números. Mové $f$ a 0 y fijate qué gradientes se anulan: si $f = 0$, ni $a$, ni $b$, ni $c$ pueden cambiar $L$.'
+  - tipo: formula
+    titulo: Lo que hace cada nodo hacia atrás
+    latex: '\cb{\texttt{hijo.grad}} \mathrel{+}= \ca{\frac{\partial\, \texttt{out}}{\partial\, \texttt{hijo}}} \cdot \cc{\texttt{out.grad}}'
+    lectura: '«el gradiente del hijo aumenta en la derivada local de la salida respecto del hijo, multiplicada por el gradiente de la salida».'
+    partes:
+      - {simbolo: '\texttt{out.grad}', color: c, significado: 'Lo que llegó desde arriba: $\frac{\partial L}{\partial\, \texttt{out}}$, cuánto cambia la pérdida si cambia la salida de esta operación.'}
+      - {simbolo: '\frac{\partial\, \texttt{out}}{\partial\, \texttt{hijo}}', color: a, significado: 'La derivada **local**: solo depende de esta operación. Para `out = self * otro`, respecto de `self` es `otro.dato`.'}
+      - {simbolo: '\texttt{hijo.grad}', color: b, significado: '$\frac{\partial L}{\partial\, \texttt{hijo}}$. Se **suma** (`+=`) porque un mismo valor puede usarse en varias operaciones y cada una le aporta una parte.'}
+    cuando: 'en el método `_atras` de cada operación. Es la regla de la cadena, $\frac{\partial L}{\partial x} = \frac{\partial L}{\partial u} \cdot \frac{\partial u}{\partial x}$, aplicada de a un eslabón.'
+  - tipo: tabla
+    titulo: La derivada local de cada operación
+    columnas: ['Operación', 'Hacia adelante', 'Hacia atrás (en `_atras`)']
+    filas:
+      - ['Suma', '`out = a + b`', '`a.grad += out.grad` y `b.grad += out.grad`']
+      - ['Producto', '`out = a * b`', '`a.grad += b.dato * out.grad` y `b.grad += a.dato * out.grad`']
+      - ['Potencia (con $k$ fijo)', '`out = a ** k`', '`a.grad += k * a.dato ** (k - 1) * out.grad`']
+      - ['Tangente hiperbólica', '`out = tanh(a)`', '`a.grad += (1 - out.dato ** 2) * out.grad`']
+      - ['Exponencial', '`out = exp(a)`', '`a.grad += out.dato * out.grad`']
+      - ['ReLU', '`out = max(0, a)`', '`a.grad += (a.dato > 0) * out.grad`']
+    nota: 'Con estas seis alcanza para muchísimo: la resta es `a + (-1) * b`, la división es `a * b ** -1`. Cada operación nueva que agregues necesita solo su derivada local; el resto lo hace el recorrido.'
+  - tipo: ejemplo_resuelto
+    titulo: Retropropagar a mano
+    enunciado: 'Con $a = 2$, $b = -3$, $c = 10$ y $f = -2$, calculá $L = (a \cdot b + c) \cdot f$ y los gradientes de $L$ respecto de $a$, $b$, $c$ y $f$, nodo por nodo.'
+    pasos:
+      - texto: 'Hacia adelante, guardando cada resultado intermedio.'
+        formula: 'e = a \cdot b = -6 \qquad d = e + c = 4 \qquad L = d \cdot f = -8'
+      - texto: 'La semilla: la derivada de $L$ respecto de sí misma.'
+        formula: '\frac{\partial L}{\partial L} = 1'
+      - texto: 'El nodo $L = d \cdot f$ es un producto: cada factor recibe el **otro** factor por el gradiente de $L$.'
+        formula: '\frac{\partial L}{\partial d} = f \cdot 1 = -2 \qquad \frac{\partial L}{\partial f} = d \cdot 1 = 4'
+      - texto: 'El nodo $d = e + c$ es una suma: copia su gradiente a los dos.'
+        formula: '\frac{\partial L}{\partial e} = 1 \cdot (-2) = -2 \qquad \frac{\partial L}{\partial c} = 1 \cdot (-2) = -2'
+        por_que: 'Si $c$ sube en 1, $d$ sube en 1 y $L$ cambia lo mismo que si $d$ hubiera subido en 1: $-2$.'
+      - texto: 'El nodo $e = a \cdot b$ es otro producto.'
+        formula: '\frac{\partial L}{\partial a} = b \cdot (-2) = 6 \qquad \frac{\partial L}{\partial b} = a \cdot (-2) = -4'
+    resultado: 'Los gradientes son $\frac{\partial L}{\partial a} = 6$, $\frac{\partial L}{\partial b} = -4$, $\frac{\partial L}{\partial c} = -2$ y $\frac{\partial L}{\partial f} = 4$. Comprobalo: si $a$ pasa de 2 a 2,01, $L = (2{,}01 \cdot (-3) + 10) \cdot (-2) = -7{,}94$, que sube $0{,}06 = 6 \cdot 0{,}01$. Ahora vas a programar exactamente estos pasos.'
+  - tipo: codigo
+    titulo: El motor completo (suma y producto)
+    texto: 'Cada operación crea un `Valor` nuevo que recuerda a sus hijos y define `_atras`: cómo pasarles el gradiente. `retropropagar` ordena el grafo (cada nodo después de sus hijos) y llama a los `_atras` del último al primero. Seguilo paso a paso: el orden de las llamadas es el del ejemplo resuelto.'
+    codigo: |
+      class Valor:
+          def __init__(self, dato, hijos=()):
+              self.dato = dato
+              self.grad = 0.0
+              self._hijos = hijos  # los valores de los que salió
+              self._atras = lambda: None  # cómo le pasa el gradiente a sus hijos
+
+          def __add__(self, otro):
+              out = Valor(self.dato + otro.dato, (self, otro))
+              def _atras():
+                  self.grad += 1.0 * out.grad
+                  otro.grad += 1.0 * out.grad
+              out._atras = _atras
+              return out
+
+          def __mul__(self, otro):
+              out = Valor(self.dato * otro.dato, (self, otro))
+              def _atras():
+                  self.grad += otro.dato * out.grad
+                  otro.grad += self.dato * out.grad
+              out._atras = _atras
+              return out
+
+          def retropropagar(self):
+              orden, vistos = [], set()
+              def visitar(v):
+                  if v not in vistos:
+                      vistos.add(v)
+                      for h in v._hijos:
+                          visitar(h)
+                      orden.append(v)  # un valor entra después de sus hijos
+              visitar(self)
+              self.grad = 1.0
+              for v in reversed(orden):
+                  v._atras()
+
+      a, b, c, f = Valor(2.0), Valor(-3.0), Valor(10.0), Valor(-2.0)
+      e = a * b
+      d = e + c
+      L = d * f
+      L.retropropagar()
+      print("L =", L.dato)
+      print("grad a:", a.grad, " b:", b.grad, " c:", c.grad, " f:", f.grad)
+    consigna: 'Fijate en tres cosas. Primero, `_atras` se **define** al ir hacia adelante pero se **ejecuta** recién en `retropropagar`: es un cierre que recuerda su `self`, su `otro` y su `out`. Segundo, `visitar` arma la lista `orden` con cada nodo después de sus hijos (un *orden topológico*); recorrerla al revés garantiza que un nodo pasa su gradiente cuando ya recibió todo lo que le tocaba. Tercero, las hojas (`a`, `b`, `c`, `f`) tienen el `_atras` vacío: no tienen a quién pasarle nada.'
+  - tipo: grafo
+    titulo: 'Un valor que se usa dos veces: L = a·b + a'
+    texto: 'Ahora $a$ entra en dos operaciones. Recorré el grafo y mirá qué le pasa a su gradiente.'
+    nodos:
+      - {id: a, valor: 'a', x: 0, y: 0}
+      - {id: b, valor: 'b', x: 0, y: 1}
+      - {id: m, op: mul, entradas: [a, b], x: 1, y: 0.9}
+      - {id: L, op: suma, entradas: [m, a], x: 2, y: 0.4}
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -4, max: 4, paso: 0.5, valor: 3}
+      - {nombre: b, etiqueta: 'b', min: -4, max: 4, paso: 0.5, valor: 2}
+    chequeo: true
+    consigna: 'En el paso 2, la suma le pasa 1 a $m$ y 1 a $a$. En el paso 3, el producto le pasa $b = 2$ a $a$, que ya tenía 1: el gradiente se **acumula** y queda $1 + 2 = 3$. Es lo correcto: $L = ab + a$, así que $\frac{\partial L}{\partial a} = b + 1 = 3$, y el chequeo numérico coincide. Si en `_atras` hubiéramos escrito `=` en vez de `+=`, el segundo aporte habría pisado al primero y $a$ terminaría con 2: un error silencioso, que no da ningún mensaje.'
+  - tipo: grafo
+    titulo: Una neurona con tanh
+    texto: 'Una neurona con una entrada: $o = \tanh(w \cdot x + b)$. El dato $x$ es fijo; $w$ y $b$ son los parámetros que se entrenan. Probá con valores grandes de $w$.'
+    nodos:
+      - {id: x, valor: 'x', x: 0, y: 0}
+      - {id: w, valor: 'w', x: 0, y: 1}
+      - {id: p, op: mul, entradas: [x, w], x: 1, y: 0.5}
+      - {id: b, valor: 'b', x: 1, y: 1.6}
+      - {id: n, op: suma, entradas: [p, b], x: 2, y: 1}
+      - {id: o, op: tanh, entradas: [n], x: 3, y: 1}
+    parametros:
+      - {nombre: x, etiqueta: 'x (el dato)', min: -2, max: 2, paso: 0.5, valor: 1}
+      - {nombre: w, etiqueta: 'w (peso)', min: -4, max: 4, paso: 0.25, valor: 0.5}
+      - {nombre: b, etiqueta: 'b (sesgo)', min: -3, max: 3, paso: 0.25, valor: 0}
+    chequeo: true
+    consigna: 'Con $w = 0{,}5$ y $b = 0$, la neurona da $o \approx 0{,}46$ y la derivada local de la tanh es $1 - o^2 \approx 0{,}79$: casi todo el gradiente pasa. Subí $w$ a 4: $o \approx 0{,}999$ y $1 - o^2$ baja a $0{,}001$. Los gradientes de $w$ y $b$ prácticamente desaparecen: la neurona está **saturada** y casi no puede aprender. Es el problema del gradiente que se desvanece, visto en un solo nodo. Fijate también que el gradiente de $w$ es el de $p$ multiplicado por $x$: con $x = 0$, el peso no recibe nada.'
+  - tipo: codigo
+    titulo: El motor ampliado y una red que aprende
+    texto: 'Se agregan la potencia y la tanh (cada una con su derivada local), se permiten números comunes en las cuentas y se arma una red con clases `Neurona`, `Capa` y `Red`. Después se entrena con descenso por el gradiente sobre cuatro ejemplos.'
+    paso_a_paso: false
+    codigo: |
+      import math
+      import random
+
+      class Valor:
+          def __init__(self, dato, hijos=()):
+              self.dato = dato
+              self.grad = 0.0
+              self._hijos = hijos
+              self._atras = lambda: None
+
+          def __add__(self, otro):
+              otro = otro if isinstance(otro, Valor) else Valor(otro)  # acepta números comunes
+              out = Valor(self.dato + otro.dato, (self, otro))
+              def _atras():
+                  self.grad += out.grad
+                  otro.grad += out.grad
+              out._atras = _atras
+              return out
+
+          def __mul__(self, otro):
+              otro = otro if isinstance(otro, Valor) else Valor(otro)
+              out = Valor(self.dato * otro.dato, (self, otro))
+              def _atras():
+                  self.grad += otro.dato * out.grad
+                  otro.grad += self.dato * out.grad
+              out._atras = _atras
+              return out
+
+          def __pow__(self, k):  # k es un número común
+              out = Valor(self.dato ** k, (self,))
+              def _atras():
+                  self.grad += k * self.dato ** (k - 1) * out.grad
+              out._atras = _atras
+              return out
+
+          def tanh(self):
+              t = math.tanh(self.dato)
+              out = Valor(t, (self,))
+              def _atras():
+                  self.grad += (1 - t ** 2) * out.grad
+              out._atras = _atras
+              return out
+
+          # Lo demás sale de lo anterior
+          def __neg__(self): return self * -1
+          def __sub__(self, otro): return self + (-otro)
+          def __truediv__(self, otro): return self * otro ** -1
+          def __radd__(self, otro): return self + otro  # para 3 + v
+          def __rmul__(self, otro): return self * otro  # para 3 * v
+
+          def retropropagar(self):
+              orden, vistos = [], set()
+              def visitar(v):
+                  if v not in vistos:
+                      vistos.add(v)
+                      for h in v._hijos:
+                          visitar(h)
+                      orden.append(v)
+              visitar(self)
+              self.grad = 1.0
+              for v in reversed(orden):
+                  v._atras()
+
+      class Neurona:
+          def __init__(self, n_entradas):
+              self.w = [Valor(random.uniform(-1, 1)) for _ in range(n_entradas)]
+              self.b = Valor(0.0)
+
+          def __call__(self, x):  # permite escribir neurona(x)
+              z = sum((wi * xi for wi, xi in zip(self.w, x)), self.b)
+              return z.tanh()
+
+          def parametros(self):
+              return self.w + [self.b]
+
+      class Capa:
+          def __init__(self, n_entradas, n_salidas):
+              self.neuronas = [Neurona(n_entradas) for _ in range(n_salidas)]
+
+          def __call__(self, x):
+              salidas = [n(x) for n in self.neuronas]
+              return salidas[0] if len(salidas) == 1 else salidas
+
+          def parametros(self):
+              return [p for n in self.neuronas for p in n.parametros()]
+
+      class Red:
+          def __init__(self, tamanos):
+              self.capas = [Capa(tamanos[i], tamanos[i + 1]) for i in range(len(tamanos) - 1)]
+
+          def __call__(self, x):
+              for capa in self.capas:
+                  x = capa(x)
+              return x
+
+          def parametros(self):
+              return [p for c in self.capas for p in c.parametros()]
+
+      random.seed(1)
+      X = [[2.0, 3.0, -1.0], [3.0, -1.0, 0.5], [0.5, 1.0, 1.0], [1.0, 1.0, -1.0]]
+      y = [1.0, -1.0, -1.0, 1.0]
+      red = Red([3, 4, 4, 1])  # 3 entradas, dos capas de 4, una salida
+      print("parámetros:", len(red.parametros()))
+      for paso in range(1, 41):
+          predicciones = [red(x) for x in X]
+          perdida = sum((p - yi) ** 2 for p, yi in zip(predicciones, y))
+          for p in red.parametros():
+              p.grad = 0.0  # ¡borrar los gradientes del paso anterior!
+          perdida.retropropagar()
+          for p in red.parametros():
+              p.dato -= 0.05 * p.grad
+          if paso in (1, 5, 10, 20, 40):
+              print(f"paso {paso:2d}  pérdida {perdida.dato:.4f}")
+      print("predicciones:", [round(red(x).dato, 2) for x in X])
+      print("objetivos:   ", y)
+    consigna: 'La red tiene 41 parámetros y en 40 pasos la pérdida baja de 4,5 a 0,02: las predicciones quedan muy cerca de $\pm 1$. En ningún lado se escribió una derivada de la red: solo las locales de `+`, `*`, `**` y `tanh`. Cada paso arma un grafo nuevo de unos cientos de nodos y lo recorre. Probá en tu editor sacar la línea `p.grad = 0.0`: los gradientes se acumulan de un paso al otro y el entrenamiento se vuelve errático.'
+  - tipo: tabla
+    titulo: Tu motor y PyTorch
+    columnas: ['Tu motor', 'PyTorch', 'Qué hace']
+    filas:
+      - ['`w = Valor(0.5)`', '`w = torch.tensor(0.5, requires_grad=True)`', 'Un número que recuerda sus operaciones.']
+      - ['`w.dato`, `w.grad`', '`w.data`, `w.grad`', 'El valor y la derivada de la pérdida respecto de él.']
+      - ['`perdida.retropropagar()`', '`loss.backward()`', 'Recorre el grafo de la salida a las hojas.']
+      - ['`p.grad = 0.0` para cada parámetro', '`optimizer.zero_grad()`', 'Borra los gradientes acumulados.']
+      - ['`p.dato -= 0.05 * p.grad`', '`optimizer.step()`', 'Da el paso de descenso.']
+      - ['Números sueltos', 'Tensores (matrices) enteros', 'PyTorch hace lo mismo, con una derivada local por operación de matrices: así es miles de veces más rápido.']
+    nota: 'PyTorch también recorre el grafo en orden topológico inverso y también acumula los gradientes con `+=`: por eso existe `zero_grad`.'
+ejemplo_vida:
+  titulo: Repartir la culpa en una cadena de favores
+  texto: 'Organizaste una cena con tres amigos: uno compra, otro cocina, otro sirve. La cena salió salada. ¿De quién es la culpa? El que sirvió dice: «yo serví lo que me dieron; el 100 % de lo salado vino de la cocina». La cocinera dice: «la mitad de la sal la puse yo y la otra mitad vino en la salsa que compraron». Cada uno solo sabe su parte (su derivada local), pero pasando la culpa hacia atrás y multiplicando se sabe cuánto aportó cada uno. Y si alguien participó dos veces, sus dos partes se suman.'
+  calculo: '\text{culpa del que compró} = \underbrace{1}_{\text{sirvió}} \cdot \underbrace{0{,}5}_{\text{cocinó}} = 0{,}5'
+ejemplo_empresa:
+  titulo: Del motor casero al framework
+  texto: 'Un grupo de investigación quería probar una función de activación nueva. Antes de los frameworks con diferenciación automática, eso significaba deducir a mano el paso hacia atrás de toda la red y programarlo: semanas de trabajo y errores sutiles. Con PyTorch escribieron solo la activación hacia adelante, en tres líneas, y `backward()` se encargó del resto. Probaron veinte variantes en una tarde. La diferenciación automática no hace nada que no se pueda hacer a mano; lo que cambia es que equivocarse deja de ser probable.'
+  calculo: '\text{derivadas a programar} = 1 \text{ por operación nueva}, \text{ no } 1 \text{ por arquitectura}'
+errores_comunes:
+  - error: 'Escribir `self.grad = ...` en vez de `self.grad += ...` en `_atras`.'
+    correccion: 'Cuando un valor se usa en dos operaciones, el segundo aporte pisa al primero. No da error: da un gradiente equivocado. Siempre se acumula con `+=`.'
+  - error: 'No borrar los gradientes antes de cada paso de entrenamiento.'
+    correccion: 'Como se acumulan, el paso 2 usaría la suma de los gradientes del paso 1 y del 2. Antes de retropropagar se pone `p.grad = 0.0` en todos los parámetros (en PyTorch, `optimizer.zero_grad()`).'
+  - error: 'Llamar a los `_atras` en cualquier orden.'
+    correccion: 'Un nodo solo puede pasar su gradiente cuando ya recibió **todo** lo que le corresponde. El orden topológico inverso lo garantiza.'
+  - error: 'Usar en `_atras` un valor que cambió después de la cuenta.'
+    correccion: 'Las derivadas locales usan los valores de cuando se hizo la cuenta hacia adelante. Por eso primero se retropropaga y recién después se actualizan los `dato`.'
+  - error: 'Pensar que la diferenciación automática es derivar numéricamente.'
+    correccion: 'No usa ningún $h$ chico: aplica la regla de la cadena con derivadas exactas. La derivada numérica sirve solo para **controlar** que el motor esté bien.'
+resumen:
+  - 'Cada `Valor` guarda su dato, su gradiente, sus hijos y una función `_atras`.'
+  - 'Cada operación crea un `Valor` nuevo y define cómo pasarle el gradiente a sus hijos: su derivada local por el gradiente que recibe.'
+  - 'La suma copia el gradiente; el producto lo multiplica por el **otro** factor.'
+  - '`retropropagar`: orden topológico, semilla 1 en la salida, y `_atras` de cada nodo del último al primero.'
+  - 'Los gradientes se acumulan con `+=` (un valor usado dos veces recibe dos aportes) y se borran antes de cada paso.'
+  - '`loss.backward()` de PyTorch es esta misma idea, con tensores.'
+items_opcion_multiple:
+  - id: af-01
+    pregunta: 'En el motor, ¿qué hace el `_atras` de un nodo `out = a * b`?'
+    opciones:
+      - {id: a, texto: '`a.grad += b.dato * out.grad` y `b.grad += a.dato * out.grad`.'}
+      - {id: b, texto: '`a.grad += a.dato * out.grad` y `b.grad += b.dato * out.grad`.', por_que: 'La derivada de $a \cdot b$ respecto de $a$ es $b$: el **otro** factor.'}
+      - {id: c, texto: '`a.grad += out.grad` y `b.grad += out.grad`.', por_que: 'Eso es lo que hace la suma, que copia el gradiente.'}
+      - {id: d, texto: '`out.grad += a.grad * b.grad`.', por_que: 'El gradiente va de la salida hacia los hijos, no al revés.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Cada factor recibe el otro factor (la derivada local) por el gradiente que llegó a la salida.'
+  - id: af-02
+    pregunta: 'En $L = a \cdot a$, con $a = 3$, ¿qué gradiente le queda a $a$ si el motor acumula con `+=`?'
+    opciones:
+      - {id: a, texto: '6'}
+      - {id: b, texto: '3', por_que: 'Eso pasaría con `=`: los dos aportes de 3 se pisarían. Con `+=` se suman.'}
+      - {id: c, texto: '9', por_que: 'Ese es el valor de $L$, no su derivada.'}
+      - {id: d, texto: '1', por_que: 'El 1 es la semilla de $L$; a $a$ le llega multiplicado por el otro factor.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'En el producto, `self` y `otro` son el mismo objeto: recibe $3 \cdot 1$ como `self` y otra vez $3 \cdot 1$ como `otro`. Total 6, que es $\frac{d}{da} a^2 = 2a$.'
+  - id: af-03
+    pregunta: '¿Por qué `retropropagar` recorre los nodos en orden topológico **inverso**?'
+    opciones:
+      - {id: a, texto: 'Para que cada nodo pase su gradiente recién cuando recibió todos los aportes de los nodos que lo usan.'}
+      - {id: b, texto: 'Porque así es más rápido.', por_que: 'Cualquier orden visita cada nodo una vez: el problema es que con otro orden el resultado es incorrecto.'}
+      - {id: c, texto: 'Para no visitar dos veces el mismo nodo.', por_que: 'Eso lo resuelve el conjunto `vistos`; el orden resuelve otra cosa.'}
+      - {id: d, texto: 'Para que las hojas se procesen primero.', por_que: 'Al revés: las hojas se procesan al final (y no hacen nada).'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Si un nodo pasara su gradiente antes de recibirlo completo, sus hijos recibirían una parte nada más.'
+  - id: af-04
+    pregunta: 'Te olvidaste de borrar los gradientes entre dos pasos de entrenamiento. ¿Qué pasa en el segundo paso?'
+    opciones:
+      - {id: a, texto: 'Se usa la suma de los gradientes del primer y del segundo paso.'}
+      - {id: b, texto: 'Python da un error.', por_que: 'No hay ningún error: `+=` suma sin quejarse.'}
+      - {id: c, texto: 'Se usan solo los gradientes del primer paso.', por_que: 'Los nuevos se suman a los viejos; no los reemplazan ni se pierden.'}
+      - {id: d, texto: 'Nada: la retropropagación los borra sola.', por_que: '`retropropagar` solo pone en 1 el de la salida. Los demás arrancan con lo que tenían.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es como dar el paso con un gradiente «viejo» extra. Por eso PyTorch tiene `zero_grad()`.'
+  - id: af-05
+    pregunta: 'Querés agregarle al motor la operación `exp`. ¿Qué necesitás programar?'
+    opciones:
+      - {id: a, texto: 'El valor $e^a$ y su `_atras`: `a.grad += out.dato * out.grad`.'}
+      - {id: b, texto: 'La derivada de toda la red respecto de cada parámetro.', por_que: 'Justamente eso es lo que la diferenciación automática hace sola.'}
+      - {id: c, texto: 'Solo el valor $e^a$: la derivada se calcula numéricamente.', por_que: 'El motor no deriva numéricamente: cada operación necesita su derivada local.'}
+      - {id: d, texto: 'Un orden topológico nuevo.', por_que: 'El recorrido es el mismo para cualquier operación.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La derivada de $e^a$ es $e^a$, que ya está guardado en `out.dato`. Cada operación nueva es una cuenta hacia adelante y una derivada local.'
+ejercicios:
+  - id: af-mano
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Es la retropropagación escrita a mano, sin clases, para $L = (a\,b + c)^2$.
+
+      ```python
+      a, b, c = [[a]], [[b]], [[c]]
+      e = a * b
+      d = e + c
+      L = d * d
+      # hacia atrás, de L a las hojas
+      dL_dd = 2 * d
+      dL_de = dL_dd * 1  # la suma copia
+      dL_dc = dL_dd * 1
+      dL_da = dL_de * b  # el producto: el otro factor
+      print(L)
+      print(dL_da)
+      print(dL_dc)
+      ```
+    parametros:
+      a: {min: -3, max: 3}
+      b: {min: -3, max: 3}
+      c: {min: -4, max: 4}
+    condicion: a != 0 and b != 0 and a*b + c != 0
+    respuestas:
+      - {nombre: L, etiqueta: 'Primera línea', expr: (a*b + c)**2}
+      - {nombre: da, etiqueta: 'Segunda línea', expr: 2*(a*b + c)*b}
+      - {nombre: dc, etiqueta: 'Tercera línea', expr: 2*(a*b + c)}
+    pistas:
+      - 'Hacia adelante: $e = [[= a*b]]$ y $d = [[= a*b + c]]$.'
+      - 'La derivada de $d^2$ es $2d$.'
+    solucion:
+      - formula: 'e = ([[a]])([[b]]) = [[= a*b]] \qquad d = [[= a*b]] [[c|signo]] = [[= a*b + c]] \qquad L = ([[= a*b + c]])^2 = [[= (a*b + c)**2]]'
+      - formula: '\frac{\partial L}{\partial d} = 2 \cdot ([[= a*b + c]]) = [[= 2*(a*b + c)]] = \frac{\partial L}{\partial e} = \frac{\partial L}{\partial c}'
+      - formula: '\frac{\partial L}{\partial a} = \frac{\partial L}{\partial e} \cdot b = [[= 2*(a*b + c)]] \cdot ([[b]]) = [[= 2*(a*b + c)*b]]'
+    paso_clave: 'Cada eslabón multiplica por su derivada local: la suma por 1, el producto por el otro factor.'
+  - id: af-acumular
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Usa el motor de la unidad (solo suma y producto).
+
+      ```python
+      class Valor:
+          def __init__(self, dato, hijos=()):
+              self.dato, self.grad, self._hijos = dato, 0.0, hijos
+              self._atras = lambda: None
+
+          def __add__(self, otro):
+              out = Valor(self.dato + otro.dato, (self, otro))
+              def _atras():
+                  self.grad += out.grad
+                  otro.grad += out.grad
+              out._atras = _atras
+              return out
+
+          def __mul__(self, otro):
+              out = Valor(self.dato * otro.dato, (self, otro))
+              def _atras():
+                  self.grad += otro.dato * out.grad
+                  otro.grad += self.dato * out.grad
+              out._atras = _atras
+              return out
+
+          def retropropagar(self):
+              orden, vistos = [], set()
+              def visitar(v):
+                  if v not in vistos:
+                      vistos.add(v)
+                      for h in v._hijos:
+                          visitar(h)
+                      orden.append(v)
+              visitar(self)
+              self.grad = 1.0
+              for v in reversed(orden):
+                  v._atras()
+
+      a, b = Valor([[a]]), Valor([[b]])
+      L = a * b + a * a
+      L.retropropagar()
+      print(a.grad)
+      print(b.grad)
+      ```
+    parametros:
+      a: {min: -4, max: 4}
+      b: {min: -4, max: 4}
+    condicion: a != 0 and b != 0 and b + 2*a != 0
+    respuestas:
+      - {nombre: ga, etiqueta: 'Primera línea', expr: b + 2*a}
+      - {nombre: gb, etiqueta: 'Segunda línea', expr: a}
+    pistas:
+      - '$a$ aparece tres veces: una en `a * b` y dos en `a * a`. Cada aparición le aporta algo.'
+      - 'En `a * a`, `self` y `otro` son el mismo objeto: los dos `+=` le suman a `a.grad`.'
+    solucion:
+      - formula: '\text{de } a \cdot b: \ b = [[b]] \qquad \text{de } a \cdot a: \ a + a = [[= 2*a]]'
+      - formula: '\frac{\partial L}{\partial a} = [[b]] [[= 2*a|signo]] = [[= b + 2*a]] \qquad \frac{\partial L}{\partial b} = a = [[a]]'
+    paso_clave: 'Un valor usado varias veces recibe un aporte por cada uso, y se suman.'
+  - id: af-bucle
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Usa el mismo motor, pero el grafo se arma con un bucle.
+
+      ```python
+      class Valor:
+          def __init__(self, dato, hijos=()):
+              self.dato, self.grad, self._hijos = dato, 0.0, hijos
+              self._atras = lambda: None
+
+          def __add__(self, otro):
+              out = Valor(self.dato + otro.dato, (self, otro))
+              def _atras():
+                  self.grad += out.grad
+                  otro.grad += out.grad
+              out._atras = _atras
+              return out
+
+          def __mul__(self, otro):
+              out = Valor(self.dato * otro.dato, (self, otro))
+              def _atras():
+                  self.grad += otro.dato * out.grad
+                  otro.grad += self.dato * out.grad
+              out._atras = _atras
+              return out
+
+          def retropropagar(self):
+              orden, vistos = [], set()
+              def visitar(v):
+                  if v not in vistos:
+                      vistos.add(v)
+                      for h in v._hijos:
+                          visitar(h)
+                      orden.append(v)
+              visitar(self)
+              self.grad = 1.0
+              for v in reversed(orden):
+                  v._atras()
+
+      x = Valor([[x]])
+      s = Valor(0.0)
+      for i in range([[n]]):
+          s = s + x * Valor(float(i))
+      s.retropropagar()
+      print(s.dato)
+      print(x.grad)
+      ```
+    parametros:
+      x: {min: -3, max: 4}
+      n: {min: 3, max: 7}
+    condicion: x != 0
+    respuestas:
+      - {nombre: sd, etiqueta: 'Primera línea', expr: x*n*(n - 1)/2}
+      - {nombre: gx, etiqueta: 'Segunda línea', expr: n*(n - 1)/2}
+    pistas:
+      - '`range([[n]])` recorre $i = 0, 1, \dots, [[= n - 1]]$.'
+      - '$s = x \cdot 0 + x \cdot 1 + \dots + x \cdot [[= n - 1]]$. Cada producto le aporta a `x.grad` el otro factor, $i$.'
+    solucion:
+      - formula: 's = [[x]] \cdot (0 + 1 + \dots + [[= n - 1]]) = [[x]] \cdot [[= n*(n - 1)/2]] = [[= x*n*(n - 1)/2]]'
+      - formula: '\frac{\partial s}{\partial x} = 0 + 1 + \dots + [[= n - 1]] = [[= n*(n - 1)/2]]'
+    paso_clave: 'Aunque el grafo lo arme un bucle, $x$ se usó $[[n]]$ veces y recibe un aporte por cada uso.'
+  - id: af-neurona
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Es una neurona $o = \tanh(x_1 w_1 + x_2 w_2 + b)$ con el motor ampliado.
+
+      ```python
+      import math
+
+      class Valor:
+          def __init__(self, dato, hijos=()):
+              self.dato, self.grad, self._hijos = dato, 0.0, hijos
+              self._atras = lambda: None
+
+          def __add__(self, otro):
+              out = Valor(self.dato + otro.dato, (self, otro))
+              def _atras():
+                  self.grad += out.grad
+                  otro.grad += out.grad
+              out._atras = _atras
+              return out
+
+          def __mul__(self, otro):
+              out = Valor(self.dato * otro.dato, (self, otro))
+              def _atras():
+                  self.grad += otro.dato * out.grad
+                  otro.grad += self.dato * out.grad
+              out._atras = _atras
+              return out
+
+          def tanh(self):
+              t = math.tanh(self.dato)
+              out = Valor(t, (self,))
+              def _atras():
+                  self.grad += (1 - t ** 2) * out.grad
+              out._atras = _atras
+              return out
+
+          def retropropagar(self):
+              orden, vistos = [], set()
+              def visitar(v):
+                  if v not in vistos:
+                      vistos.add(v)
+                      for h in v._hijos:
+                          visitar(h)
+                      orden.append(v)
+              visitar(self)
+              self.grad = 1.0
+              for v in reversed(orden):
+                  v._atras()
+
+      x1, w1 = Valor([[x1]]), Valor([[w1]])
+      x2, w2 = Valor([[x2]]), Valor([[w2]])
+      b = Valor([[b]])
+      o = (x1 * w1 + x2 * w2 + b).tanh()
+      o.retropropagar()
+      print(round(o.dato, 4))
+      print(round(w1.grad, 4))
+      ```
+    parametros:
+      x1: {valores: [-2, -1, 1, 2]}
+      w1: {min: -2, max: 2}
+      x2: {min: -2, max: 2}
+      w2: {min: -2, max: 2}
+      b: {min: -1, max: 1}
+    condicion: x1*w1 + x2*w2 + b != 0 and abs(x1*w1 + x2*w2 + b) <= 2 and w1 != 0 and x2*w2 != 0
+    respuestas:
+      - {nombre: o, etiqueta: 'Primera línea', expr: 'round((exp(2*(x1*w1 + x2*w2 + b)) - 1)/(exp(2*(x1*w1 + x2*w2 + b)) + 1), 4)'}
+      - {nombre: gw1, etiqueta: 'Segunda línea', expr: 'round((4*exp(2*(x1*w1 + x2*w2 + b))/(exp(2*(x1*w1 + x2*w2 + b)) + 1)**2)*x1, 4)'}
+    pistas:
+      - 'Primero calculá $n = x_1 w_1 + x_2 w_2 + b = [[= x1*w1 + x2*w2 + b]]$ y $o = \tanh(n)$.'
+      - 'Hacia atrás: la tanh multiplica por $1 - o^2$; las sumas copian; el producto $x_1 w_1$ le pasa a $w_1$ el otro factor, $x_1$.'
+    solucion:
+      - formula: 'n = ([[x1]])([[w1]]) + ([[x2]])([[w2]]) [[b|signo]] = [[= x1*w1 + x2*w2 + b]] \qquad o = \tanh([[= x1*w1 + x2*w2 + b]]) \approx [[= (exp(2*(x1*w1 + x2*w2 + b)) - 1)/(exp(2*(x1*w1 + x2*w2 + b)) + 1) | 4]]'
+      - formula: '\frac{\partial o}{\partial w_1} = (1 - o^2) \cdot x_1 \approx [[= 4*exp(2*(x1*w1 + x2*w2 + b))/(exp(2*(x1*w1 + x2*w2 + b)) + 1)**2 | 4]] \cdot ([[x1]]) \approx [[= (4*exp(2*(x1*w1 + x2*w2 + b))/(exp(2*(x1*w1 + x2*w2 + b)) + 1)**2)*x1 | 4]]'
+    paso_clave: 'El gradiente de un peso es lo que llega a su producto por la entrada que multiplica.'
+  - id: af-pisar
+    ejecutar: true
+    enunciado: |
+      Este motor tiene un error: en `_atras` usa `=` en vez de `+=`. ¿Qué imprime? (La respuesta correcta de $\frac{\partial L}{\partial a}$ sería $b + 1$.)
+
+      ```python
+      class Valor:
+          def __init__(self, dato, hijos=()):
+              self.dato, self.grad, self._hijos = dato, 0.0, hijos
+              self._atras = lambda: None
+
+          def __add__(self, otro):
+              out = Valor(self.dato + otro.dato, (self, otro))
+              def _atras():
+                  self.grad = out.grad   # ¡error!
+                  otro.grad = out.grad   # ¡error!
+              out._atras = _atras
+              return out
+
+          def __mul__(self, otro):
+              out = Valor(self.dato * otro.dato, (self, otro))
+              def _atras():
+                  self.grad = otro.dato * out.grad   # ¡error!
+                  otro.grad = self.dato * out.grad   # ¡error!
+              out._atras = _atras
+              return out
+
+          def retropropagar(self):
+              orden, vistos = [], set()
+              def visitar(v):
+                  if v not in vistos:
+                      vistos.add(v)
+                      for h in v._hijos:
+                          visitar(h)
+                      orden.append(v)
+              visitar(self)
+              self.grad = 1.0
+              for v in reversed(orden):
+                  v._atras()
+
+      a, b = Valor([[a]]), Valor([[b]])
+      L = a * b + a
+      L.retropropagar()
+      print(a.grad)
+      print(b.grad)
+      ```
+    parametros:
+      a: {min: -4, max: 4}
+      b: {min: -4, max: 4}
+    condicion: a != 0 and b != 0 and b != 1
+    respuestas:
+      - {nombre: ga, etiqueta: 'Primera línea (con el error)', expr: b}
+      - {nombre: gb, etiqueta: 'Segunda línea', expr: a}
+    pistas:
+      - 'El orden en que se llama a los `_atras` es: primero el de `L` (la suma), después el de `a * b`.'
+      - 'La suma pone `a.grad = 1`. Después el producto **reemplaza** ese valor.'
+    solucion:
+      - formula: '\text{suma: } \texttt{a.grad} = 1 \qquad \text{producto: } \texttt{a.grad} = b \cdot 1 = [[b]] \ (\text{pisa el } 1)'
+      - formula: '\text{imprime } [[b]] \text{ y } [[a]] \qquad \text{lo correcto: } \frac{\partial L}{\partial a} = [[b]] + 1 = [[= b + 1]]'
+    paso_clave: 'Con `=`, solo sobrevive el último aporte. El programa no da error: da un número equivocado.'
+  - id: af-borrar
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Entrena un solo peso $w$ para que $w \cdot x$ se parezca a $y$, con la pérdida $(w x - y)^2$, dos pasos y tasa $0{,}1$. La primera línea borra los gradientes antes de cada paso; la segunda, no.
+
+      ```python
+      class Valor:
+          def __init__(self, dato, hijos=()):
+              self.dato, self.grad, self._hijos = dato, 0.0, hijos
+              self._atras = lambda: None
+
+          def __add__(self, otro):
+              out = Valor(self.dato + otro.dato, (self, otro))
+              def _atras():
+                  self.grad += out.grad
+                  otro.grad += out.grad
+              out._atras = _atras
+              return out
+
+          def __mul__(self, otro):
+              out = Valor(self.dato * otro.dato, (self, otro))
+              def _atras():
+                  self.grad += otro.dato * out.grad
+                  otro.grad += self.dato * out.grad
+              out._atras = _atras
+              return out
+
+          def retropropagar(self):
+              orden, vistos = [], set()
+              def visitar(v):
+                  if v not in vistos:
+                      vistos.add(v)
+                      for h in v._hijos:
+                          visitar(h)
+                      orden.append(v)
+              visitar(self)
+              self.grad = 1.0
+              for v in reversed(orden):
+                  v._atras()
+
+      def entrenar(borrar):
+          w = Valor([[w0]])
+          for paso in range(2):
+              if borrar:
+                  w.grad = 0.0
+              e = w * Valor([[x]]) + Valor(-1.0) * Valor([[y]])  # w x - y
+              L = e * e
+              L.retropropagar()
+              w.dato = w.dato - 0.1 * w.grad
+          return w.dato
+
+      print(round(entrenar(True), 4))
+      print(round(entrenar(False), 4))
+      ```
+    parametros:
+      w0: {valores: [-1, 0, 1]}
+      x: {valores: [1, 2]}
+      y: {min: 1, max: 4}
+    condicion: w0*x != y
+    respuestas:
+      - {nombre: bien, etiqueta: 'Primera línea (borrando)', expr: 'round((w0 - 0.2*x*(w0*x - y)) - 0.2*x*((w0 - 0.2*x*(w0*x - y))*x - y), 4)'}
+      - {nombre: mal, etiqueta: 'Segunda línea (sin borrar)', expr: 'round((w0 - 0.2*x*(w0*x - y)) - 0.2*x*(w0*x - y) - 0.2*x*((w0 - 0.2*x*(w0*x - y))*x - y), 4)'}
+    pistas:
+      - 'La derivada de $(w x - y)^2$ respecto de $w$ es $2x(w x - y)$.'
+      - 'Paso 1 (igual en los dos casos): $g_1 = 2 \cdot [[x]] \cdot ([[w0]] \cdot [[x]] - [[y]]) = [[= 2*x*(w0*x - y)]]$ y $w_1 = [[w0]] - 0{,}1 \cdot ([[= 2*x*(w0*x - y)]]) = [[= w0 - 0.2*x*(w0*x - y)]]$.'
+      - 'Sin borrar, en el paso 2 `w.grad` vale $g_1 + g_2$.'
+    solucion:
+      - formula: 'w_1 = [[= w0 - 0.2*x*(w0*x - y)]] \qquad g_2 = 2 \cdot [[x]] \cdot ([[= w0 - 0.2*x*(w0*x - y)]] \cdot [[x]] - [[y]]) = [[= 2*x*((w0 - 0.2*x*(w0*x - y))*x - y)]]'
+      - formula: '\text{borrando: } w_2 = w_1 - 0{,}1 \cdot g_2 = [[= (w0 - 0.2*x*(w0*x - y)) - 0.2*x*((w0 - 0.2*x*(w0*x - y))*x - y)]]'
+      - formula: '\text{sin borrar: } w_2 = w_1 - 0{,}1 \cdot (g_1 + g_2) = [[= (w0 - 0.2*x*(w0*x - y)) - 0.2*x*(w0*x - y) - 0.2*x*((w0 - 0.2*x*(w0*x - y))*x - y)]]'
+    paso_clave: 'Sin borrar, cada paso arrastra los gradientes de todos los pasos anteriores.'
+ejercicios_papel:
+  - id: af-papel-dos-veces
+    ejecutar: true
+    enunciado: |
+      En papel: calculá el gradiente de $a$ que imprime este programa, con $L = (a\,b + c) \cdot a$. Dibujá el grafo, hacé la cuenta hacia adelante y recorrelo hacia atrás nodo por nodo. Ojo: $a$ se usa dos veces.
+
+      ```python
+      class Valor:
+          def __init__(self, dato, hijos=()):
+              self.dato, self.grad, self._hijos = dato, 0.0, hijos
+              self._atras = lambda: None
+
+          def __add__(self, otro):
+              out = Valor(self.dato + otro.dato, (self, otro))
+              def _atras():
+                  self.grad += out.grad
+                  otro.grad += out.grad
+              out._atras = _atras
+              return out
+
+          def __mul__(self, otro):
+              out = Valor(self.dato * otro.dato, (self, otro))
+              def _atras():
+                  self.grad += otro.dato * out.grad
+                  otro.grad += self.dato * out.grad
+              out._atras = _atras
+              return out
+
+          def retropropagar(self):
+              orden, vistos = [], set()
+              def visitar(v):
+                  if v not in vistos:
+                      vistos.add(v)
+                      for h in v._hijos:
+                          visitar(h)
+                      orden.append(v)
+              visitar(self)
+              self.grad = 1.0
+              for v in reversed(orden):
+                  v._atras()
+
+      a, b, c = Valor([[a]]), Valor([[b]]), Valor([[c]])
+      L = (a * b + c) * a
+      L.retropropagar()
+      print(a.grad)
+      ```
+    parametros:
+      a: {min: -3, max: 3}
+      b: {min: -3, max: 3}
+      c: {min: -4, max: 4}
+    condicion: a != 0 and b != 0 and c != 0 and a*b + c != 0
+    respuestas:
+      - {nombre: ga, etiqueta: 'Gradiente de a', expr: 2*a*b + c}
+    pistas:
+      - 'Llamá $e = a\,b$ y $d = e + c$. Entonces $L = d \cdot a$.'
+      - 'El último producto le pasa a $a$ el valor de $d$, y a $d$ el valor de $a$.'
+      - 'Después, por el camino $d \to e \to a$, a $a$ le llega $a \cdot b$ más.'
+    solucion:
+      - formula: 'e = [[= a*b]] \qquad d = [[= a*b + c]] \qquad L = [[= a*b + c]] \cdot ([[a]]) = [[= (a*b + c)*a]]'
+      - formula: '\text{de } L = d \cdot a: \quad \frac{\partial L}{\partial d} = a = [[a]], \quad \text{aporte directo a } a: \ d = [[= a*b + c]]'
+      - formula: '\text{por } d \to e \to a: \quad [[a]] \cdot b = ([[a]])([[b]]) = [[= a*b]]'
+      - formula: '\frac{\partial L}{\partial a} = [[= a*b + c]] [[= a*b|signo]] = [[= 2*a*b + c]] \qquad (\text{coincide con } \tfrac{d}{da}(a^2 b + a c) = 2ab + c)'
+    paso_clave: 'Por cada camino de $a$ hasta $L$ llega un aporte; el gradiente es la suma.'

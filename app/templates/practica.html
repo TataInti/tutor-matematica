@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block titulo %}Practicar · {{ unidad.titulo }}{% endblock %}
+{% block contenido %}
+  {% include "_cabecera.html" %}
+
+  {% if errores_recientes is defined and errores_recientes >= 3 and requisitos %}
+    <div class="aviso aviso-suave" role="note">
+      <p>Varios ejercicios seguidos salieron mal. A veces la dificultad está en un tema anterior: repasá
+      {% for r in requisitos %}<a href="/unidad/{{ r.unidad.id }}">{{ r.unidad.nombre }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+      o volvé a <a href="/unidad/{{ unidad_mapa.id }}">la teoría</a>.</p>
+    </div>
+  {% endif %}
+
+  <section class="bloque ejercicio" id="ejercicio">
+    <p class="etiqueta">Ejercicio</p>
+    <div class="enunciado">{{ instancia.enunciado | md }}</div>
+
+    <form method="post" action="/unidad/{{ unidad_mapa.id }}/practica#ejercicio">
+      <input type="hidden" name="ejercicio_id" value="{{ instancia.ejercicio_id }}">
+      <input type="hidden" name="semilla" value="{{ instancia.semilla }}">
+      <input type="hidden" name="pistas_vistas" value="{{ pistas_vistas }}">
+      <input type="hidden" name="vio_solucion" value="{{ '1' if vio_solucion else '0' }}">
+      <input type="hidden" name="intentos" value="{{ intentos }}">
+      <input type="hidden" name="ultima_respuesta" value="{{ ultima_respuesta or '' }}">
+
+      {% set resuelto = correccion and correccion.correcto %}
+      {{ m.campos(instancia, respuestas, correccion, deshabilitado=resuelto) }}
+
+      <div class="acciones">
+        {% if not resuelto %}
+          <button type="submit" name="accion" value="responder" class="boton">Comprobar</button>
+          {% if pistas_vistas < instancia.pistas | length %}
+            <button type="submit" name="accion" value="pista" class="boton-secundario" formnovalidate>Dame una pista ({{ pistas_vistas + 1 }}/{{ instancia.pistas | length }})</button>
+          {% endif %}
+          {% if not vio_solucion and (intentos >= 1 or pistas_vistas >= instancia.pistas | length) %}
+            <button type="submit" name="accion" value="solucion" class="boton-secundario" formnovalidate>Ver la solución paso a paso</button>
+          {% endif %}
+          {% if ia and intentos >= 1 %}
+            <button type="submit" name="accion" value="ayuda_ia" class="boton-secundario" formnovalidate>Explicámelo de otra manera</button>
+          {% endif %}
+        {% endif %}
+        <button type="submit" name="accion" value="otro" class="{{ 'boton' if resuelto else 'boton-terciario' }}" formnovalidate>Otro ejercicio →</button>
+      </div>
+    </form>
+
+    {% if correccion %}
+      <section class="resultado {% if correccion.correcto %}resultado-bien{% else %}resultado-revisar{% endif %}" aria-live="polite">
+        {% if correccion.correcto %}
+          <h2>¡Correcto!</h2>
+          {% for o in correccion.observaciones %}<p>{{ o }}</p>{% endfor %}
+          {% if recien_dominada %}
+            <p class="festejo">¡Dominaste «{{ unidad.titulo }}»! Mañana te la repregunto para afianzarla.</p>
+            {% if siguientes %}<p>Ahora se abren: {% for s in siguientes %}<a href="/unidad/{{ s.id }}">{{ s.nombre }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+          {% elif conto %}
+            <p>Llevás {{ [estado.practica_correctas, practica_meta] | min }} de {{ practica_meta }} ejercicios para dominar la unidad{% if not estado.test_aprobado %} (también falta aprobar el <a href="/unidad/{{ unidad_mapa.id }}/test">test</a>){% endif %}.</p>
+          {% elif vio_solucion %}
+            <p>Como miraste la solución, este no suma para dominar la unidad, pero sí para aprender. Probá con otro.</p>
+          {% endif %}
+        {% else %}
+          <h2>Todavía no</h2>
+          {% for o in correccion.observaciones %}<p class="observacion">{{ o }}</p>{% endfor %}
+          <p>Equivocarse es parte de aprender. {% if pistas_vistas %}Te muestro una pista abajo.{% endif %}</p>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if pistas_vistas %}
+      <section class="pistas" aria-live="polite">
+        <h3>Pistas</h3>
+        <ol>
+          {% for p in instancia.pistas[:pistas_vistas] %}<li>{{ p | md_inline }}</li>{% endfor %}
+        </ol>
+      </section>
+    {% endif %}
+
+    {% if error_ia %}<p class="aviso">{{ error_ia }}</p>{% endif %}
+    {{ m.ayuda_ia_bloque(ayuda_ia) }}
+
+    {% if vio_solucion or resuelto %}
+      {{ m.solucion(instancia, revelar=not resuelto) }}
+    {% endif %}
+  </section>
+
+  <p class="sutil">Cada ejercicio cambia los números, así practicás el método y no una respuesta de memoria.
+    Para dominar la unidad: test aprobado y {{ practica_meta }} ejercicios bien sin mirar la solución.</p>
+{% endblock %}

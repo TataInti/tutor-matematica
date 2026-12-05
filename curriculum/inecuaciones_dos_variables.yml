@@ -1,0 +1,282 @@
+id: inecuaciones_dos_variables
+titulo: 'Restricciones con dos variables: regiones del plano'
+objetivos:
+  - Representar una inecuación como $2x + y \le 6$ como un semiplano.
+  - Decidir de qué lado de la recta borde está la solución con un punto de prueba.
+  - Graficar la región que cumple varias restricciones a la vez y encontrar sus vértices.
+  - Buscar el mejor valor de una ganancia o un costo mirando solo los vértices (programación lineal).
+intuicion: |
+  Con una sola variable, «gasto como mucho 500» es un tramo de la recta numérica. Con **dos** variables las condiciones son del tipo «compro $x$ alfajores a 200 y $y$ gaseosas a 300, y no puedo gastar más de 1200»:
+
+  $$200x + 300y \le 1200$$
+
+  Ahora cada compra posible es un **punto** $(x;\ y)$ del plano. Las que se pueden pagar forman una **región**: todo un lado de una recta. La recta $200x + 300y = 1200$ es el **borde**: ahí gastás justo 1200.
+
+  Cuando hay varias condiciones (plata, tiempo, espacio), la región que las cumple todas es un polígono. Y si querés ganar lo máximo posible, alcanza con revisar sus **esquinas**.
+bloques:
+  - tipo: grafico
+    titulo: Una inecuación pinta medio plano
+    x: [-2, 10]
+    y: [-2, 10]
+    funciones:
+      - {expr: '(c - a*x)/b', etiqueta: 'borde'}
+    region: ['a*x + b*y <= c']
+    parametros:
+      - {nombre: a, etiqueta: 'a (coeficiente de x)', min: 1, max: 5, paso: 1, valor: 2}
+      - {nombre: b, etiqueta: 'b (coeficiente de y)', min: 1, max: 5, paso: 1, valor: 1}
+      - {nombre: c, etiqueta: 'c', min: 2, max: 20, paso: 1, valor: 6}
+      - {nombre: px, etiqueta: 'x del punto de prueba', min: -1, max: 9, paso: 1, valor: 1}
+      - {nombre: py, etiqueta: 'y del punto de prueba', min: -1, max: 9, paso: 1, valor: 1}
+    puntos:
+      - {x: px, y: py, etiqueta: 'P'}
+      - {x: '0', y: 'c/b'}
+      - {x: 'c/a', y: '0'}
+    formula: '[[= a | coef]]x + [[= b | coef]]y \le [[c]] \qquad \text{En } P = ([[px]];\ [[py]]):\ [[a]] \cdot [[px]] + [[b]] \cdot [[py]] = [[= a*px + b*py]]'
+    consigna: 'Lo pintado es lo que cumple la inecuación. Mové $P$: si la cuenta da **$c$ o menos**, $P$ cae en la zona pintada. Los dos puntos sobre los ejes son los cortes del borde.'
+  - tipo: tabla
+    titulo: Cómo dibujar cualquier inecuación lineal
+    columnas: ['Paso', 'Qué hacer', 'Ejemplo con $2x + y \le 6$']
+    filas:
+      - ['1', 'Cambiar el signo por $=$: es la recta borde.', '$2x + y = 6$']
+      - ['2', 'Buscar dos puntos fáciles: los cortes con los ejes.', '$x = 0 \Rightarrow y = 6$; $\ y = 0 \Rightarrow x = 3$']
+      - ['3', 'Trazar el borde: **lleno** si el signo es $\le$ o $\ge$; **punteado** si es $<$ o $>$.', 'lleno: el borde entra']
+      - ['4', 'Probar un punto que no esté en el borde (el origen es el más cómodo).', '$2 \cdot 0 + 0 = 0 \le 6$: se cumple']
+      - ['5', 'Pintar el lado del punto si se cumple; el otro lado si no.', 'se pinta el lado del origen']
+    nota: 'Si el borde pasa por el origen, probá con otro punto, por ejemplo $(1;\ 0)$.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿De qué lado queda la solución?
+    enunciado: 'Graficá $x - 2y > 4$.'
+    pasos:
+      - texto: 'Borde: $x - 2y = 4$. Cortes: con $x = 0$ queda $y = -2$; con $y = 0$ queda $x = 4$.'
+        formula: '(0;\ -2) \quad \text{y} \quad (4;\ 0)'
+      - texto: 'El signo es $>$ (sin igual): el borde va **punteado**, porque sus puntos no cumplen.'
+      - texto: Pruebo el origen.
+        formula: '0 - 2 \cdot 0 = 0 > 4 \quad \text{falso}'
+        por_que: 'Como el origen no cumple, ningún punto de su lado cumple: la recta divide el plano en «todos sí» y «todos no».'
+    resultado: 'Se pinta el lado del borde que **no** contiene al origen (abajo y a la derecha).'
+  - tipo: grafico
+    titulo: Varias restricciones a la vez y la mejor ganancia
+    x: [-1, 8]
+    y: [-1, 8]
+    funciones:
+      - {expr: '6 - x', etiqueta: 'horno: x + y = 6'}
+      - {expr: '10 - 2*x', etiqueta: 'harina: 2x + y = 10'}
+      - {expr: '(g - 3*x)/2', etiqueta: 'ganancia = g', punteada: true}
+    region: ['x + y <= 6', '2*x + y <= 10', 'x >= 0', 'y >= 0']
+    parametros:
+      - {nombre: g, etiqueta: 'ganancia g (miles de pesos)', min: 0, max: 20, paso: 1, valor: 9}
+    puntos:
+      - {x: '0', y: '0', etiqueta: '(0; 0)'}
+      - {x: '5', y: '0', etiqueta: '(5; 0)'}
+      - {x: '4', y: '2', etiqueta: '(4; 2)'}
+      - {x: '0', y: '6', etiqueta: '(0; 6)'}
+    formula: '3x + 2y = [[g]]'
+    consigna: 'Una panadería hace $x$ tortas y $y$ tartas por día. La zona pintada son los planes posibles. La línea punteada junta los planes que dan la misma ganancia $g$. Subí $g$: ¿cuál es la última esquina que toca antes de salirse de la zona?'
+  - tipo: ejemplo_resuelto
+    titulo: La mejor esquina
+    enunciado: 'Cada torta deja 3 mil pesos y cada tarta 2 mil. El horno alcanza para 6 productos por día ($x + y \le 6$) y la harina para $2x + y \le 10$. ¿Cuántas de cada una conviene hacer?'
+    pasos:
+      - texto: 'Las esquinas de la región son los cortes de los bordes entre sí y con los ejes.'
+        formula: 'x + y = 6 \ \text{y} \ 2x + y = 10 \Rightarrow x = 4,\ y = 2'
+        por_que: 'Restando la primera ecuación a la segunda se va la $y$: queda $x = 4$.'
+      - texto: 'Evalúo la ganancia $G = 3x + 2y$ en cada esquina.'
+        formula: 'G(0;0) = 0 \quad G(5;0) = 15 \quad G(4;2) = 16 \quad G(0;6) = 12'
+      - texto: 'La más alta es 16.'
+        por_que: 'Las rectas de ganancia constante son paralelas; al empujarlas, la última que todavía toca la región lo hace en una esquina.'
+    resultado: '4 tortas y 2 tartas: 16 mil pesos por día.'
+ejemplo_vida:
+  titulo: El ascensor
+  texto: 'Un ascensor carga como máximo 640 kg. Si suben $x$ adultos de 80 kg y $y$ chicos de 40 kg, la condición es $80x + 40y \le 640$, es decir, $2x + y \le 16$. Con 5 adultos pueden subir:'
+  calculo: '2 \cdot 5 + y \le 16 \Rightarrow y \le 6 \ \text{chicos}'
+ejemplo_empresa:
+  titulo: Planificar la producción
+  texto: 'Las empresas usan exactamente esta idea con cientos de variables (máquinas, horas, materia prima) y la llaman **programación lineal**. Las restricciones arman la región de planes posibles, y la computadora revisa sus vértices para encontrar el de mayor ganancia o menor costo.'
+  calculo: '\max\ G = 3x + 2y \quad \text{sujeto a} \quad x + y \le 6,\ \ 2x + y \le 10,\ \ x \ge 0,\ \ y \ge 0'
+errores_comunes:
+  - error: 'Pintar siempre «abajo» del borde cuando el signo es $\le$.'
+    correccion: 'Depende de cómo esté escrita: $-x - y \le -3$ es lo mismo que $x + y \ge 3$, que va arriba. Probá un punto y listo.'
+  - error: 'Elegir como punto de prueba uno que está sobre el borde.'
+    correccion: 'Sobre el borde la cuenta da justo el número de la derecha y no te dice de qué lado está la solución.'
+  - error: 'Olvidarse de $x \ge 0$ y $y \ge 0$ en problemas de cantidades.'
+    correccion: 'No se pueden hacer $-2$ tortas: esas dos restricciones casi siempre están, aunque no las digan.'
+  - error: 'Buscar el máximo en el medio de la región.'
+    correccion: 'En programación lineal el mejor valor siempre está en un vértice: alcanza con evaluar las esquinas.'
+resumen:
+  - 'Una inecuación lineal en $x$ e $y$ es un semiplano; su borde es la recta con $=$.'
+  - 'Borde lleno con $\le$ o $\ge$; punteado con $<$ o $>$.'
+  - 'Un punto de prueba (el origen, si se puede) dice qué lado pintar.'
+  - 'Varias restricciones: la región es la parte común. Sus vértices salen de resolver sistemas 2×2.'
+  - 'El máximo o el mínimo de $ax + by$ sobre la región está en un vértice.'
+items_opcion_multiple:
+  - id: i2v-01
+    pregunta: '¿Cuál de estos puntos cumple $3x + y \le 7$?'
+    opciones:
+      - {id: a, texto: '$(2;\ 2)$', por_que: '$3 \cdot 2 + 2 = 8$, que es mayor que 7.'}
+      - {id: b, texto: '$(1;\ 4)$'}
+      - {id: c, texto: '$(3;\ 0)$', por_que: '$3 \cdot 3 + 0 = 9 > 7$.'}
+      - {id: d, texto: '$(0;\ 8)$', por_que: '$0 + 8 = 8 > 7$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$3 \cdot 1 + 4 = 7 \le 7$: está justo sobre el borde, y como el signo es $\le$, cuenta.'
+  - id: i2v-02
+    pregunta: '¿Cómo se dibuja el borde de $x + 2y < 8$?'
+    opciones:
+      - {id: a, texto: 'Recta llena por $(0;\ 4)$ y $(8;\ 0)$', por_que: 'Con $<$ el borde no entra: va punteado.'}
+      - {id: b, texto: 'Recta punteada por $(0;\ 4)$ y $(8;\ 0)$'}
+      - {id: c, texto: 'Recta punteada por $(0;\ 8)$ y $(4;\ 0)$', por_que: 'Con $x = 0$ queda $2y = 8$, o sea $y = 4$, no 8.'}
+      - {id: d, texto: 'No tiene borde', por_que: 'Toda inecuación lineal tiene como borde la recta que sale de cambiar el signo por $=$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Cortes: $(0;\ 4)$ y $(8;\ 0)$. Punteada porque el signo es estricto.'
+  - id: i2v-03
+    pregunta: 'Para $2x - y \ge 4$, el origen da $0 \ge 4$, que es falso. ¿Qué se pinta?'
+    opciones:
+      - {id: a, texto: 'El lado del borde donde está el origen', por_que: 'Es al revés: el origen no cumple.'}
+      - {id: b, texto: 'El lado del borde donde no está el origen'}
+      - {id: c, texto: 'Solo la recta', por_que: 'Eso sería la ecuación $2x - y = 4$.'}
+      - {id: d, texto: 'Nada: no tiene solución', por_que: 'Tiene infinitas, por ejemplo $(5;\ 0)$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Si el punto de prueba falla, la solución es el otro semiplano.'
+  - id: i2v-04
+    pregunta: 'Una región tiene vértices $(0;0)$, $(4;0)$, $(3;2)$ y $(0;3)$. ¿Dónde es máxima $G = x + 2y$?'
+    opciones:
+      - {id: a, texto: '$(4;\ 0)$', por_que: 'Ahí $G = 4$; en $(3;\ 2)$ vale 7.'}
+      - {id: b, texto: '$(3;\ 2)$'}
+      - {id: c, texto: '$(0;\ 3)$', por_que: 'Ahí $G = 6$, menos que 7.'}
+      - {id: d, texto: 'En el centro de la región', por_que: 'El máximo de una expresión lineal siempre está en un vértice.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$G$ vale 0, 4, 7 y 6 en las esquinas: el máximo es 7 en $(3;\ 2)$.'
+  - id: i2v-05
+    pregunta: '«Tengo 1000 pesos para comprar $x$ cuadernos a 250 y $y$ lápices a 100.» ¿Qué inecuación lo describe?'
+    opciones:
+      - {id: a, texto: '$250x + 100y \ge 1000$', por_que: 'Eso dice que gastás 1000 **o más**.'}
+      - {id: b, texto: '$x + y \le 1000$', por_que: 'Falta multiplicar por los precios.'}
+      - {id: c, texto: '$250x + 100y \le 1000$'}
+      - {id: d, texto: '$100x + 250y \le 1000$', por_que: 'Cambiaste los precios de lugar.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Lo que gastás ($250x + 100y$) tiene que ser como mucho 1000.'
+ejercicios:
+  - id: i2v-punto
+    enunciado: '¿El punto $([[p]];\ [[q]])$ cumple la inecuación $[[= a | coef]]x [[= b | scoef]]y \le [[c]]$?'
+    parametros:
+      a: {min: 1, max: 5}
+      b: {valores: [-3, -2, -1, 1, 2, 3, 4]}
+      p: {min: -3, max: 6}
+      q: {min: -3, max: 6}
+      d: {valores: [-4, -2, -1, 0, 1, 3, 5]}
+    derivados:
+      c: a * p + b * q + d
+    respuestas:
+      - {nombre: r, etiqueta: '¿Cumple?', expr: "'sí' if d >= 0 else 'no'", formato: opcion, opciones: ['sí', 'no']}
+    pistas:
+      - 'Reemplazá $x = [[p]]$ e $y = [[q]]$ en el lado izquierdo y compará con [[c]].'
+    solucion:
+      - texto: Reemplazo.
+        formula: '[[a]] \cdot ([[p]]) [[= b | signo]] \cdot ([[q]]) = [[= a * p + b * q]]'
+      - texto: '[[= "Como " if d >= 0 else "Como no es cierto que "]]$[[= a * p + b * q]] \le [[c]]$[[= ", el punto cumple." if d >= 0 else ", el punto no cumple."]]'
+    paso_clave: 'Reemplazar las coordenadas y comparar.'
+  - id: i2v-cortes
+    enunciado: 'El borde de la inecuación $[[= a | coef]]x + [[= b | coef]]y \le [[c]]$ es la recta $[[= a | coef]]x + [[= b | coef]]y = [[c]]$. ¿En qué puntos corta a los ejes?'
+    parametros:
+      a: {min: 1, max: 6}
+      b: {min: 1, max: 6}
+      k: {min: 1, max: 3}
+    condicion: a != b
+    derivados:
+      c: a * b * k
+    respuestas:
+      - {nombre: cx, etiqueta: 'Corte con el eje x (valor de x)', expr: c / a}
+      - {nombre: cy, etiqueta: 'Corte con el eje y (valor de y)', expr: c / b}
+    pistas:
+      - 'En el eje $x$ los puntos tienen $y = 0$. En el eje $y$, $x = 0$.'
+    solucion:
+      - texto: 'Con $y = 0$:'
+        formula: '[[= a | coef]]x = [[c]] \Rightarrow x = [[= c / a]]'
+      - texto: 'Con $x = 0$:'
+        formula: '[[= b | coef]]y = [[c]] \Rightarrow y = [[= c / b]]'
+      - texto: 'El borde pasa por $([[= c / a]];\ 0)$ y $(0;\ [[= c / b]])$.'
+    paso_clave: 'Anular una variable por vez.'
+  - id: i2v-vertice
+    enunciado: 'Una región está limitada por las rectas $x + y = [[s]]$ y $[[k]]x + y = [[m]]$. ¿En qué punto se cortan (un vértice de la región)?'
+    parametros:
+      u: {min: 1, max: 8}
+      v: {min: 1, max: 8}
+      k: {valores: [2, 3, 4]}
+    derivados:
+      s: u + v
+      m: k * u + v
+    respuestas:
+      - {nombre: vx, etiqueta: 'x del vértice', expr: u, formato: entero}
+      - {nombre: vy, etiqueta: 'y del vértice', expr: v, formato: entero}
+    pistas:
+      - 'Es un sistema 2×2. Restá la primera ecuación a la segunda: se va la $y$.'
+    solucion:
+      - texto: Resto las ecuaciones.
+        formula: '([[k]]x + y) - (x + y) = [[m]] - [[s]] \Rightarrow [[= (k - 1) | coef]]x = [[= m - s]] \Rightarrow x = [[u]]'
+      - texto: Reemplazo en la primera.
+        formula: '[[u]] + y = [[s]] \Rightarrow y = [[v]]'
+    paso_clave: 'Los vértices son soluciones de sistemas 2×2.'
+  - id: i2v-maximo
+    enunciado: 'La región de planes posibles tiene vértices $(0;\ 0)$, $([[= m / k]];\ 0)$, $([[u]];\ [[v]])$ y $(0;\ [[s]])$. ¿Cuál es el valor máximo de $G = [[= p | coef]]x + [[= q | coef]]y$ en la región?'
+    parametros:
+      u: {min: 1, max: 6}
+      t: {min: 1, max: 3}
+      k: {valores: [2, 3]}
+      p: {min: 1, max: 6}
+      q: {min: 1, max: 6}
+    derivados:
+      v: k * t
+      s: u + v
+      m: k * u + v
+    respuestas:
+      - {nombre: g, etiqueta: 'Máximo de G', expr: 'max(p * m / k, p * u + q * v, q * s)', formato: entero}
+    pistas:
+      - 'Evaluá $G$ en los cuatro vértices y quedate con el más grande.'
+    solucion:
+      - texto: Evalúo en cada vértice.
+        formula: 'G(0;0) = 0 \quad G([[= m / k]];0) = [[= p * m / k]] \quad G([[u]];[[v]]) = [[= p * u + q * v]] \quad G(0;[[s]]) = [[= q * s]]'
+      - texto: 'El máximo es $[[= max(p * m / k, p * u + q * v, q * s)]]$.'
+    paso_clave: 'El óptimo está en un vértice.'
+  - id: i2v-ascensor
+    enunciado: 'Un ascensor carga como máximo [[C]] kg. Suben $x$ adultos de 80 kg y $y$ chicos de 40 kg, así que $80x + 40y \le [[C]]$. Si suben [[a]] adultos, ¿cuántos chicos pueden subir como máximo?'
+    parametros:
+      C: {valores: [480, 560, 600, 640, 720, 800]}
+      a: {min: 2, max: 5}
+    condicion: 80 * a < C
+    respuestas:
+      - {nombre: y, etiqueta: 'Chicos', expr: floor((C - 80 * a) / 40), formato: entero}
+    pistas:
+      - 'Reemplazá $x = [[a]]$ y despejá $y$. Recordá que los chicos se cuentan enteros.'
+    solucion:
+      - texto: Reemplazo y despejo.
+        formula: '80 \cdot [[a]] + 40y \le [[C]] \Rightarrow 40y \le [[= C - 80 * a]] \Rightarrow y \le [[= (C - 80 * a) / 40]]'
+      - texto: 'Como $y$ es un número entero de chicos, pueden subir hasta [[= floor((C - 80 * a) / 40)]].'
+    paso_clave: 'Reemplazar lo conocido y despejar como en una inecuación de una variable.'
+ejercicios_papel:
+  - id: i2v-papel-fabrica
+    enunciado: |
+      Un taller arma $x$ mesas y $y$ sillas por semana. Cada mesa lleva 2 horas de trabajo y cada silla 1 hora, y hay [[H]] horas disponibles. Además, no se pueden armar más de [[T]] muebles en total.
+
+      1. Escribí las cuatro restricciones (no te olvides de que $x \ge 0$ y $y \ge 0$).
+      2. En papel cuadriculado, graficá la región de planes posibles: dibujá cada borde con sus cortes y usá un punto de prueba.
+      3. Encontrá los cuatro vértices de la región.
+      4. Cada mesa deja una ganancia de [[p]] y cada silla de [[q]] (en miles de pesos). Evaluá la ganancia en cada vértice.
+
+      ¿Cuál es la ganancia máxima?
+    parametros:
+      u: {min: 2, max: 6}
+      v: {min: 2, max: 8}
+      p: {valores: [4, 5, 6]}
+      q: {valores: [2, 3]}
+    derivados:
+      H: 2 * u + v
+      T: u + v
+    respuestas:
+      - {nombre: g, etiqueta: 'Ganancia máxima (miles)', expr: 'max(p * H / 2, p * u + q * v, q * T)'}
+    pistas:
+      - 'Restricciones: $2x + y \le [[H]]$, $x + y \le [[T]]$, $x \ge 0$, $y \ge 0$.'
+      - 'Vértices: $(0;\ 0)$, $([[= H / 2]];\ 0)$, $(0;\ [[T]])$ y el corte de los dos bordes.'
+    solucion:
+      - texto: 'Corte de $2x + y = [[H]]$ con $x + y = [[T]]$: restando, $x = [[u]]$ e $y = [[v]]$.'
+      - texto: Ganancia en los vértices.
+        formula: 'G(0;0) = 0 \quad G([[= H / 2]];0) = [[= p * H / 2]] \quad G([[u]];[[v]]) = [[= p * u + q * v]] \quad G(0;[[T]]) = [[= q * T]]'
+      - texto: 'La ganancia máxima es [[= max(p * H / 2, p * u + q * v, q * T)]] mil pesos.'
+    paso_clave: 'Región, vértices y evaluar.'

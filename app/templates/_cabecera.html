@@ -1,0 +1,38 @@
+{# Encabezado común de las páginas de una unidad: ubicación, estado y fases. #}
+<header class="cabecera-unidad">
+  <p class="migas"><a href="/">Mapa</a> · Nivel {{ unidad_mapa.nivel }}: {{ nivel_nombre }} · {{ rama_nombre }}</p>
+  <h1>{{ unidad.titulo if unidad else unidad_mapa.nombre }}</h1>
+  <p class="estado-linea">
+    <span class="estado estado-{{ estado_mapa }}">{{ {"bloqueada": "Falta un tema previo", "disponible": "Lista para empezar", "en_curso": "En curso", "dominada": "Dominada", "repasar": "Toca repasar"}[estado_mapa] }}</span>
+    {% if estado.dominada and estado.proxima_revision %}<span class="sutil">Próximo repaso: {{ estado.proxima_revision.strftime("%d/%m") }}</span>{% endif %}
+  </p>
+
+  {% if requisitos_pendientes %}
+    <div class="aviso aviso-suave" role="note">
+      <p><strong>Antes de esta unidad te conviene dominar:</strong>
+      {% for r in requisitos_pendientes %}<a href="/unidad/{{ r.id }}">{{ r.nombre }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.
+      Podés mirarla igual, pero va a resultar más fácil en orden.</p>
+    </div>
+  {% endif %}
+
+  {% if unidad %}
+    <nav class="fases" aria-label="Fases de la unidad">
+      <ol>
+        {% for clave, nombre, ruta in fases %}
+          {% set hecho = (clave == "aprender" and estado.teoria_vista)
+                      or (clave == "comprobar" and estado.test_aprobado)
+                      or (clave == "practicar" and estado.practica_correctas >= practica_meta) %}
+          {% if clave == "papel" and not unidad.ejercicios_papel %}{% continue %}{% endif %}
+          <li class="{% if clave == fase %}actual{% endif %} {% if hecho %}hecho{% endif %}">
+            <a href="/unidad/{{ unidad_mapa.id }}{{ ruta }}" {% if clave == fase %}aria-current="step"{% endif %}>
+              <span class="fase-num">{{ loop.index }}</span>
+              <span class="fase-nombre">{{ nombre }}</span>
+              {% if clave == "practicar" %}<span class="fase-extra">{{ [estado.practica_correctas, practica_meta] | min }}/{{ practica_meta }}</span>{% endif %}
+              {% if clave == "comprobar" and estado.test_mejor is not none %}<span class="fase-extra">{{ estado.test_mejor | porcentaje }}</span>{% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+    </nav>
+  {% endif %}
+</header>

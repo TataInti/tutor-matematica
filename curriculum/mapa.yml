@@ -1,0 +1,227 @@
+# Mapa del temario: grafo de prerrequisitos.
+#
+# Cada unidad es un solo concepto (30 a 60 minutos de estudio). Una unidad se
+# desbloquea cuando todas las de `requiere` están dominadas. El orden de estudio
+# sale del grafo, no del orden de esta lista.
+#
+# Reglas que verifica app/mapa.py:
+#   - ids únicos, en minúsculas y con guion bajo;
+#   - `nivel` y `rama` declarados arriba;
+#   - cada prerrequisito existe y no es de un nivel mayor;
+#   - no hay ciclos;
+#   - si hay `archivo`, el YAML existe, es válido y su id coincide.
+#
+# Los niveles 0 y 1 siguen los Núcleos de Aprendizajes Prioritarios (NAP) de Matemática del
+# Consejo Federal de Educación para la secundaria (ciclo básico, Res. CFE 182/12, y ciclo
+# orientado). Solo las unidades con contenido tienen `archivo`.
+version: 1
+
+niveles:
+  0: "Secundaria: ciclo básico"
+  1: "Secundaria: ciclo orientado"
+  2: Fundamentos
+  3: Matemática para ML
+  4: ML clásico
+  5: Deep learning
+  6: ML avanzado
+
+ramas:
+  numeros: Números y operaciones
+  algebra: Álgebra y funciones
+  geometria: Geometría y medida
+  estadistica: Estadística
+  logica: Lógica y conjuntos
+  algebra_lineal: Álgebra lineal
+  calculo: Cálculo
+  probabilidad: Probabilidad y estadística
+  optimizacion: Optimización
+  programacion: Programación
+  ml: Aprendizaje automático
+  redes: Redes neuronales
+
+unidades:
+  # ---------------------------------------------------------------- Nivel 0
+  # Secundaria, ciclo básico (7.° primaria a 3.° año, según la provincia).
+  # Números y operaciones
+  - {id: numeros_naturales, nombre: "Números naturales: sistema decimal, jerarquía y propiedades", nivel: 0, rama: numeros, requiere: [], archivo: numeros_naturales.yml}
+  - {id: divisibilidad, nombre: "Múltiplos, divisores, primos, MCD y mcm", nivel: 0, rama: numeros, requiere: [numeros_naturales], archivo: divisibilidad.yml}
+  - {id: fracciones_decimales, nombre: "Fracciones y decimales: qué significan y cómo se representan", nivel: 0, rama: numeros, requiere: [numeros_naturales], archivo: fracciones_decimales.yml}
+  - {id: fracciones, nombre: "Fracciones y operaciones", nivel: 0, rama: numeros, requiere: [fracciones_decimales, divisibilidad], archivo: fracciones.yml}
+  - {id: numeros_enteros, nombre: "Números enteros: recta, orden y regla de los signos", nivel: 0, rama: numeros, requiere: [numeros_naturales], archivo: numeros_enteros.yml}
+  - {id: numeros_racionales, nombre: "Números racionales: el cociente y la densidad", nivel: 0, rama: numeros, requiere: [fracciones, numeros_enteros], archivo: numeros_racionales.yml}
+  - {id: potencias_raices, nombre: "Potencias y raíces", nivel: 0, rama: numeros, requiere: [fracciones, numeros_enteros], archivo: potencias_raices.yml}
+  - {id: notacion_cientifica, nombre: "Notación científica", nivel: 0, rama: numeros, requiere: [potencias_raices], archivo: notacion_cientifica.yml}
+  - {id: proporcionalidad, nombre: "Proporcionalidad directa e inversa", nivel: 0, rama: numeros, requiere: [fracciones], archivo: proporcionalidad.yml}
+  - {id: porcentajes, nombre: "Porcentajes y proporciones", nivel: 0, rama: numeros, requiere: [proporcionalidad], archivo: porcentajes.yml}
+  # Álgebra y funciones
+  - {id: lenguaje_algebraico, nombre: "Del lenguaje cotidiano al simbólico: fórmulas y regularidades", nivel: 0, rama: algebra, requiere: [numeros_enteros], archivo: lenguaje_algebraico.yml}
+  - {id: expresiones_equivalentes, nombre: "Expresiones equivalentes: distributiva y factor común", nivel: 0, rama: algebra, requiere: [lenguaje_algebraico], archivo: expresiones_equivalentes.yml}
+  - {id: ecuaciones_lineales, nombre: "Ecuaciones lineales", nivel: 0, rama: algebra, requiere: [expresiones_equivalentes, fracciones], archivo: ecuaciones_lineales.yml}
+  - {id: graficos_cartesianos, nombre: "Tablas y gráficos cartesianos", nivel: 0, rama: algebra, requiere: [numeros_enteros], archivo: graficos_cartesianos.yml}
+  - {id: funciones, nombre: "Concepto de función y gráfico", nivel: 0, rama: algebra, requiere: [graficos_cartesianos, ecuaciones_lineales], archivo: funciones.yml}
+  - {id: funcion_lineal, nombre: "Función lineal y pendiente", nivel: 0, rama: algebra, requiere: [funciones, proporcionalidad], archivo: funcion_lineal.yml}
+  # Geometría y medida
+  - {id: angulos, nombre: "Ángulos: medir, clasificar y ángulos entre paralelas", nivel: 0, rama: geometria, requiere: [numeros_naturales], archivo: angulos.yml}
+  - {id: triangulos_cuadrilateros, nombre: "Triángulos y cuadriláteros: propiedades y congruencia", nivel: 0, rama: geometria, requiere: [angulos], archivo: triangulos_cuadrilateros.yml}
+  - {id: construcciones, nombre: "Construcciones y lugares geométricos", nivel: 0, rama: geometria, requiere: [triangulos_cuadrilateros], archivo: construcciones.yml}
+  - {id: medida, nombre: "Medida: SIMELA, perímetros, áreas y volúmenes", nivel: 0, rama: geometria, requiere: [triangulos_cuadrilateros, fracciones_decimales], archivo: medida.yml}
+  - {id: pitagoras, nombre: "Teorema de Pitágoras", nivel: 0, rama: geometria, requiere: [medida, potencias_raices], archivo: pitagoras.yml}
+  - {id: tales_semejanza, nombre: "Teorema de Tales y semejanza", nivel: 0, rama: geometria, requiere: [construcciones, proporcionalidad], archivo: tales_semejanza.yml}
+  - {id: movimientos_plano, nombre: "Movimientos en el plano: traslación, rotación y simetría", nivel: 0, rama: geometria, requiere: [graficos_cartesianos, triangulos_cuadrilateros], archivo: movimientos_plano.yml}
+  # Estadística y probabilidad
+  - {id: estadistica_datos, nombre: "Datos, tablas de frecuencia y gráficos estadísticos", nivel: 0, rama: estadistica, requiere: [porcentajes], archivo: estadistica_datos.yml}
+  - {id: medidas_centrales, nombre: "Media, mediana y moda", nivel: 0, rama: estadistica, requiere: [estadistica_datos], archivo: medidas_centrales.yml}
+  - {id: azar_frecuencia, nombre: "Azar: frecuencia relativa y probabilidad clásica", nivel: 0, rama: probabilidad, requiere: [estadistica_datos], archivo: azar_frecuencia.yml}
+
+  # ---------------------------------------------------------------- Nivel 1
+  # Secundaria, ciclo orientado (3.°/4.° a 5.°/6.° año).
+  # Números
+  - {id: numeros_reales, nombre: "Números irracionales y reales: aproximación y error", nivel: 1, rama: numeros, requiere: [numeros_racionales, pitagoras], archivo: numeros_reales.yml}
+  - {id: radicales, nombre: "Radicales: operaciones y racionalización", nivel: 1, rama: numeros, requiere: [numeros_reales], archivo: radicales.yml}
+  - {id: inecuaciones, nombre: "Inecuaciones", nivel: 1, rama: algebra, requiere: [ecuaciones_lineales, numeros_reales], archivo: inecuaciones.yml}
+  - {id: valor_absoluto, nombre: "Valor absoluto, distancia e intervalos", nivel: 1, rama: numeros, requiere: [inecuaciones], archivo: valor_absoluto.yml}
+  - {id: sucesiones, nombre: "Sucesiones aritméticas y geométricas", nivel: 1, rama: numeros, requiere: [funcion_lineal, potencias_raices], archivo: sucesiones.yml}
+  - {id: sumatorias, nombre: "Notación Σ y sumatorias", nivel: 1, rama: numeros, requiere: [sucesiones], archivo: sumatorias.yml}
+  - {id: conjuntos, nombre: "Conjuntos y operaciones", nivel: 1, rama: logica, requiere: [numeros_reales], archivo: conjuntos.yml}
+  - {id: logica, nombre: "Lógica proposicional básica", nivel: 1, rama: logica, requiere: [conjuntos], archivo: logica.yml}
+  # Álgebra y funciones
+  - {id: sistemas_2x2, nombre: "Sistemas de ecuaciones 2×2", nivel: 1, rama: algebra, requiere: [funcion_lineal], archivo: sistemas_2x2.yml}
+  - {id: inecuaciones_dos_variables, nombre: "Restricciones con dos variables: regiones del plano", nivel: 1, rama: algebra, requiere: [inecuaciones, sistemas_2x2], archivo: inecuaciones_dos_variables.yml}
+  - {id: ecuacion_cuadratica, nombre: "Ecuación cuadrática", nivel: 1, rama: algebra, requiere: [ecuaciones_lineales, potencias_raices], archivo: ecuacion_cuadratica.yml}
+  - {id: funcion_cuadratica, nombre: "Función cuadrática", nivel: 1, rama: algebra, requiere: [funciones, ecuacion_cuadratica], archivo: funcion_cuadratica.yml}
+  - {id: polinomios, nombre: "Polinomios: operaciones, factorización y raíces", nivel: 1, rama: algebra, requiere: [ecuacion_cuadratica], archivo: polinomios.yml}
+  - {id: funciones_polinomicas, nombre: "Funciones polinómicas", nivel: 1, rama: algebra, requiere: [polinomios, funcion_cuadratica], archivo: funciones_polinomicas.yml}
+  - {id: funciones_racionales, nombre: "Proporcionalidad inversa y funciones racionales", nivel: 1, rama: algebra, requiere: [funciones_polinomicas], archivo: funciones_racionales.yml}
+  - {id: exponencial, nombre: "Función exponencial", nivel: 1, rama: algebra, requiere: [sucesiones], archivo: exponencial.yml}
+  - {id: composicion_inversa, nombre: "Composición y función inversa", nivel: 1, rama: algebra, requiere: [funcion_cuadratica], archivo: composicion_inversa.yml}
+  - {id: logaritmos, nombre: "Logaritmos y sus propiedades", nivel: 1, rama: algebra, requiere: [exponencial, composicion_inversa], archivo: logaritmos.yml}
+  - {id: funciones_por_partes, nombre: "Funciones por partes, valor absoluto y parte entera", nivel: 1, rama: algebra, requiere: [valor_absoluto, funcion_lineal], archivo: funciones_por_partes.yml}
+  # Geometría y trigonometría
+  - {id: trigonometria, nombre: "Trigonometría en el triángulo rectángulo", nivel: 1, rama: geometria, requiere: [tales_semejanza, pitagoras], archivo: trigonometria.yml}
+  - {id: circunferencia_trigonometrica, nombre: "Ángulos en radianes y circunferencia trigonométrica", nivel: 1, rama: geometria, requiere: [trigonometria, numeros_reales], archivo: circunferencia_trigonometrica.yml}
+  - {id: teoremas_seno_coseno, nombre: "Teoremas del seno y del coseno", nivel: 1, rama: geometria, requiere: [circunferencia_trigonometrica], archivo: teoremas_seno_coseno.yml}
+  - {id: funciones_trigonometricas, nombre: "Funciones seno, coseno y tangente", nivel: 1, rama: algebra, requiere: [circunferencia_trigonometrica, funciones], archivo: funciones_trigonometricas.yml}
+  - {id: geometria_analitica, nombre: "Geometría analítica: distancia, punto medio y recta", nivel: 1, rama: geometria, requiere: [pitagoras, sistemas_2x2], archivo: geometria_analitica.yml}
+  - {id: circunferencia_parabola, nombre: "Circunferencia y parábola como lugares geométricos", nivel: 1, rama: geometria, requiere: [geometria_analitica, funcion_cuadratica], archivo: circunferencia_parabola.yml}
+  # Estadística
+  - {id: dispersion, nombre: "Cuartiles, varianza y desviación estándar", nivel: 1, rama: estadistica, requiere: [medidas_centrales, potencias_raices], archivo: dispersion.yml}
+  - {id: correlacion_regresion, nombre: "Nube de puntos, correlación y recta de regresión", nivel: 1, rama: estadistica, requiere: [dispersion, funcion_lineal], archivo: correlacion_regresion.yml}
+
+  # ---------------------------------------------------------------- Nivel 2
+  # Álgebra lineal I
+  - {id: vectores, nombre: "Vectores y operaciones", nivel: 2, rama: algebra_lineal, requiere: [geometria_analitica], archivo: vectores.yml}
+  - {id: producto_punto, nombre: "Producto punto y ángulo", nivel: 2, rama: algebra_lineal, requiere: [vectores, teoremas_seno_coseno], archivo: producto_punto.yml}
+  - {id: norma, nombre: "Norma y distancia", nivel: 2, rama: algebra_lineal, requiere: [vectores], archivo: norma.yml}
+  - {id: matrices, nombre: "Matrices y operaciones", nivel: 2, rama: algebra_lineal, requiere: [vectores], archivo: matrices.yml}
+  - {id: producto_matricial, nombre: "Producto de matrices", nivel: 2, rama: algebra_lineal, requiere: [matrices, producto_punto], archivo: producto_matricial.yml}
+  - {id: eliminacion_gauss, nombre: "Sistemas lineales y eliminación gaussiana", nivel: 2, rama: algebra_lineal, requiere: [matrices], archivo: eliminacion_gauss.yml}
+  - {id: determinante, nombre: "Determinante", nivel: 2, rama: algebra_lineal, requiere: [matrices], archivo: determinante.yml}
+  - {id: inversa, nombre: "Matriz inversa", nivel: 2, rama: algebra_lineal, requiere: [producto_matricial, eliminacion_gauss, determinante], archivo: inversa.yml}
+
+  # Cálculo I
+  - {id: limites, nombre: "Límites", nivel: 2, rama: calculo, requiere: [sucesiones], archivo: limites.yml}
+  - {id: derivada, nombre: "Derivada como pendiente", nivel: 2, rama: calculo, requiere: [limites], archivo: derivada.yml}
+  - {id: reglas_derivacion, nombre: "Reglas de derivación", nivel: 2, rama: calculo, requiere: [derivada, logaritmos], archivo: reglas_derivacion.yml}
+  - {id: regla_cadena, nombre: "Regla de la cadena", nivel: 2, rama: calculo, requiere: [reglas_derivacion], archivo: regla_cadena.yml}
+  - {id: optimizacion_1d, nombre: "Máximos y mínimos en una variable", nivel: 2, rama: calculo, requiere: [regla_cadena], archivo: optimizacion_1d.yml}
+  - {id: integral, nombre: "Integral y área", nivel: 2, rama: calculo, requiere: [reglas_derivacion, sumatorias], archivo: integral.yml}
+
+  # Probabilidad I
+  - {id: conteo, nombre: "Técnicas de conteo", nivel: 2, rama: probabilidad, requiere: [potencias_raices], archivo: conteo.yml}
+  - {id: eventos, nombre: "Experimentos, eventos y probabilidad clásica", nivel: 2, rama: probabilidad, requiere: [conjuntos, azar_frecuencia], archivo: eventos.yml}
+  - {id: reglas_probabilidad, nombre: "Complemento y unión de eventos", nivel: 2, rama: probabilidad, requiere: [eventos, logica], archivo: reglas_probabilidad.yml}
+  - {id: probabilidad_condicional, nombre: "Probabilidad condicional", nivel: 2, rama: probabilidad, requiere: [reglas_probabilidad], archivo: probabilidad_condicional.yml}
+  - {id: independencia_eventos, nombre: "Independencia de eventos", nivel: 2, rama: probabilidad, requiere: [probabilidad_condicional], archivo: independencia_eventos.yml}
+  - {id: bayes, nombre: "Teorema de Bayes", nivel: 2, rama: probabilidad, requiere: [probabilidad_condicional], archivo: bayes.yml}
+  - {id: variables_discretas, nombre: "Variables aleatorias discretas", nivel: 2, rama: probabilidad, requiere: [reglas_probabilidad, funciones], archivo: variables_discretas.yml}
+  - {id: esperanza_varianza, nombre: "Esperanza y varianza", nivel: 2, rama: probabilidad, requiere: [variables_discretas, sumatorias, dispersion], archivo: esperanza_varianza.yml}
+  - {id: distribuciones_discretas, nombre: "Bernoulli, binomial y Poisson", nivel: 2, rama: probabilidad, requiere: [esperanza_varianza, conteo, independencia_eventos, exponencial], archivo: distribuciones_discretas.yml}
+
+  # Programación
+  - {id: python_basico, nombre: "Python: variables, funciones y bucles", nivel: 2, rama: programacion, requiere: [funciones], archivo: python_basico.yml}
+  - {id: python_colecciones, nombre: "Python: listas y diccionarios", nivel: 2, rama: programacion, requiere: [python_basico], archivo: python_colecciones.yml}
+  - {id: numpy_arrays, nombre: "NumPy: arrays y operaciones vectorizadas", nivel: 2, rama: programacion, requiere: [python_colecciones, vectores], archivo: numpy_arrays.yml}
+  - {id: graficos, nombre: "Gráficos de funciones y datos", nivel: 2, rama: programacion, requiere: [numpy_arrays], archivo: graficos.yml}
+  - {id: numpy_algebra, nombre: "Álgebra lineal con NumPy", nivel: 2, rama: programacion, requiere: [numpy_arrays, producto_matricial], archivo: numpy_algebra.yml}
+
+  # ---------------------------------------------------------------- Nivel 3
+  # Álgebra lineal II
+  - {id: espacio_generado, nombre: "Combinaciones lineales y espacio generado", nivel: 3, rama: algebra_lineal, requiere: [eliminacion_gauss], archivo: espacio_generado.yml}
+  - {id: independencia_lineal, nombre: "Independencia lineal y bases", nivel: 3, rama: algebra_lineal, requiere: [espacio_generado], archivo: independencia_lineal.yml}
+  - {id: rango, nombre: "Rango y espacio nulo", nivel: 3, rama: algebra_lineal, requiere: [independencia_lineal], archivo: rango.yml}
+  - {id: proyecciones, nombre: "Ortogonalidad y proyecciones", nivel: 3, rama: algebra_lineal, requiere: [producto_punto, norma, independencia_lineal], archivo: proyecciones.yml}
+  - {id: autovalores, nombre: "Autovalores y autovectores", nivel: 3, rama: algebra_lineal, requiere: [determinante, rango], archivo: autovalores.yml}
+  - {id: diagonalizacion, nombre: "Diagonalización y matrices simétricas", nivel: 3, rama: algebra_lineal, requiere: [autovalores, inversa, proyecciones], archivo: diagonalizacion.yml}
+  - {id: svd, nombre: "Descomposición en valores singulares", nivel: 3, rama: algebra_lineal, requiere: [diagonalizacion], archivo: svd.yml}
+
+  # Cálculo multivariable
+  - {id: funciones_varias_variables, nombre: "Funciones de varias variables", nivel: 3, rama: calculo, requiere: [vectores], archivo: funciones_varias_variables.yml}
+  - {id: derivadas_parciales, nombre: "Derivadas parciales", nivel: 3, rama: calculo, requiere: [funciones_varias_variables, regla_cadena], archivo: derivadas_parciales.yml}
+  - {id: gradiente, nombre: "Gradiente y derivada direccional", nivel: 3, rama: calculo, requiere: [derivadas_parciales, producto_punto], archivo: gradiente.yml}
+  - {id: jacobiano, nombre: "Matriz jacobiana", nivel: 3, rama: calculo, requiere: [derivadas_parciales, matrices], archivo: jacobiano.yml}
+  - {id: regla_cadena_multivariable, nombre: "Regla de la cadena multivariable", nivel: 3, rama: calculo, requiere: [jacobiano, gradiente, producto_matricial], archivo: regla_cadena_multivariable.yml}
+  - {id: hessiano, nombre: "Hessiano y curvatura", nivel: 3, rama: calculo, requiere: [gradiente, jacobiano, optimizacion_1d], archivo: hessiano.yml}
+  - {id: integrales_multiples, nombre: "Integrales múltiples", nivel: 3, rama: calculo, requiere: [integral, funciones_varias_variables], archivo: integrales_multiples.yml}
+
+  # Estadística
+  - {id: variables_continuas, nombre: "Variables continuas y densidad", nivel: 3, rama: probabilidad, requiere: [variables_discretas, integral], archivo: variables_continuas.yml}
+  - {id: distribucion_normal, nombre: "Distribución normal", nivel: 3, rama: probabilidad, requiere: [variables_continuas, esperanza_varianza], archivo: distribucion_normal.yml}
+  - {id: distribuciones_conjuntas, nombre: "Distribuciones conjuntas, covarianza y correlación", nivel: 3, rama: probabilidad, requiere: [variables_continuas, esperanza_varianza, integrales_multiples], archivo: distribuciones_conjuntas.yml}
+  - {id: normal_multivariada, nombre: "Normal multivariada", nivel: 3, rama: probabilidad, requiere: [distribucion_normal, distribuciones_conjuntas, inversa], archivo: normal_multivariada.yml}
+  - {id: grandes_numeros_tcl, nombre: "Ley de los grandes números y teorema central del límite", nivel: 3, rama: probabilidad, requiere: [distribucion_normal, distribuciones_discretas], archivo: grandes_numeros_tcl.yml}
+  - {id: estimacion_mle, nombre: "Estimación por máxima verosimilitud", nivel: 3, rama: probabilidad, requiere: [distribuciones_discretas, distribucion_normal, optimizacion_1d], archivo: estimacion_mle.yml}
+  - {id: estimacion_map, nombre: "Estimación bayesiana y MAP", nivel: 3, rama: probabilidad, requiere: [estimacion_mle, bayes], archivo: estimacion_map.yml}
+  - {id: intervalos_tests, nombre: "Intervalos de confianza y tests de hipótesis", nivel: 3, rama: probabilidad, requiere: [grandes_numeros_tcl], archivo: intervalos_tests.yml}
+  - {id: sesgo_varianza, nombre: "Sesgo y varianza de un estimador", nivel: 3, rama: probabilidad, requiere: [estimacion_mle], archivo: sesgo_varianza.yml}
+
+  # Optimización
+  - {id: convexidad, nombre: "Conjuntos y funciones convexas", nivel: 3, rama: optimizacion, requiere: [hessiano], archivo: convexidad.yml}
+  - {id: descenso_gradiente, nombre: "Descenso por gradiente", nivel: 3, rama: optimizacion, requiere: [gradiente, optimizacion_1d], archivo: descenso_gradiente.yml}
+  - {id: sgd, nombre: "Descenso por gradiente estocástico", nivel: 3, rama: optimizacion, requiere: [descenso_gradiente, esperanza_varianza], archivo: sgd.yml}
+  - {id: momentum_adam, nombre: "Momentum y Adam", nivel: 3, rama: optimizacion, requiere: [sgd], archivo: momentum_adam.yml}
+  - {id: lagrange, nombre: "Optimización con restricciones (Lagrange)", nivel: 3, rama: optimizacion, requiere: [gradiente], archivo: lagrange.yml}
+  - {id: descenso_gradiente_numpy, nombre: "Implementar descenso por gradiente con NumPy", nivel: 3, rama: programacion, requiere: [descenso_gradiente, numpy_algebra], archivo: descenso_gradiente_numpy.yml}
+
+  # ---------------------------------------------------------------- Nivel 4
+  # Aprendizaje supervisado: regresión
+  - {id: aprendizaje_supervisado, nombre: "Aprender de datos: modelo, pérdida y riesgo", nivel: 4, rama: ml, requiere: [funciones_varias_variables, esperanza_varianza, optimizacion_1d], archivo: aprendizaje_supervisado.yml}
+  - {id: regresion_lineal, nombre: "Regresión lineal y mínimos cuadrados", nivel: 4, rama: ml, requiere: [correlacion_regresion, aprendizaje_supervisado, proyecciones, descenso_gradiente], archivo: regresion_lineal.yml}
+  - {id: generalizacion, nombre: "Sobreajuste, validación y validación cruzada", nivel: 4, rama: ml, requiere: [regresion_lineal, sesgo_varianza], archivo: generalizacion.yml}
+  - {id: regularizacion, nombre: "Regularización: ridge y lasso", nivel: 4, rama: ml, requiere: [generalizacion, estimacion_map], archivo: regularizacion.yml}
+  # Clasificación
+  - {id: regresion_logistica, nombre: "Regresión logística", nivel: 4, rama: ml, requiere: [regresion_lineal, estimacion_mle, convexidad], archivo: regresion_logistica.yml}
+  - {id: metricas_clasificacion, nombre: "Métricas de clasificación y curva ROC", nivel: 4, rama: ml, requiere: [regresion_logistica, generalizacion], archivo: metricas_clasificacion.yml}
+  - {id: softmax_multiclase, nombre: "Clasificación multiclase y softmax", nivel: 4, rama: ml, requiere: [regresion_logistica, regla_cadena_multivariable], archivo: softmax_multiclase.yml}
+  - {id: naive_bayes, nombre: "Clasificador bayesiano ingenuo", nivel: 4, rama: ml, requiere: [aprendizaje_supervisado, estimacion_map], archivo: naive_bayes.yml}
+  - {id: knn, nombre: "Vecinos más cercanos (k-NN)", nivel: 4, rama: ml, requiere: [generalizacion], archivo: knn.yml}
+  - {id: arboles_decision, nombre: "Árboles de decisión", nivel: 4, rama: ml, requiere: [generalizacion], archivo: arboles_decision.yml}
+  - {id: ensambles, nombre: "Bosques aleatorios y boosting", nivel: 4, rama: ml, requiere: [arboles_decision], archivo: ensambles.yml}
+  - {id: svm, nombre: "Máquinas de vectores de soporte", nivel: 4, rama: ml, requiere: [regresion_logistica, regularizacion, lagrange], archivo: svm.yml}
+  # Aprendizaje no supervisado
+  - {id: kmeans, nombre: "Agrupamiento con k-means", nivel: 4, rama: ml, requiere: [aprendizaje_supervisado, norma], archivo: kmeans.yml}
+  - {id: pca, nombre: "Análisis de componentes principales (PCA)", nivel: 4, rama: ml, requiere: [svd, distribuciones_conjuntas, lagrange], archivo: pca.yml}
+  - {id: mezcla_gaussianas, nombre: "Mezclas gaussianas y algoritmo EM", nivel: 4, rama: ml, requiere: [kmeans, normal_multivariada, estimacion_mle, bayes], archivo: mezcla_gaussianas.yml}
+  # Programación
+  - {id: regresion_numpy, nombre: "Programar regresión lineal y logística con NumPy", nivel: 4, rama: programacion, requiere: [regresion_logistica, descenso_gradiente_numpy], archivo: regresion_numpy.yml}
+  - {id: evaluacion_numpy, nombre: "Evaluar modelos en código: escalado, validación cruzada y métricas", nivel: 4, rama: programacion, requiere: [regresion_numpy, metricas_clasificacion, regularizacion], archivo: evaluacion_numpy.yml}
+  - {id: no_supervisado_numpy, nombre: "Programar k-means y PCA con NumPy", nivel: 4, rama: programacion, requiere: [kmeans, pca, numpy_algebra], archivo: no_supervisado_numpy.yml}
+
+  # ---------------------------------------------------------------- Nivel 5
+  # Las redes y cómo aprenden
+  - {id: perceptron, nombre: "La neurona artificial y el perceptrón", nivel: 5, rama: redes, requiere: [regresion_logistica], archivo: perceptron.yml}
+  - {id: activaciones, nombre: "Funciones de activación", nivel: 5, rama: redes, requiere: [perceptron], archivo: activaciones.yml}
+  - {id: redes_multicapa, nombre: "Redes neuronales multicapa", nivel: 5, rama: redes, requiere: [activaciones, softmax_multiclase], archivo: redes_multicapa.yml}
+  - {id: retropropagacion, nombre: "Retropropagación", nivel: 5, rama: redes, requiere: [redes_multicapa], archivo: retropropagacion.yml}
+  - {id: inicializacion_normalizacion, nombre: "Inicialización y normalización de capas", nivel: 5, rama: redes, requiere: [retropropagacion], archivo: inicializacion_normalizacion.yml}
+  - {id: entrenar_redes, nombre: "Entrenar redes: lotes, tasa de aprendizaje y regularización", nivel: 5, rama: redes, requiere: [retropropagacion, momentum_adam, regularizacion], archivo: entrenar_redes.yml}
+  # Arquitecturas
+  - {id: convolucion, nombre: "Convoluciones y redes convolucionales", nivel: 5, rama: redes, requiere: [retropropagacion], archivo: convolucion.yml}
+  - {id: redes_recurrentes, nombre: "Redes recurrentes y secuencias", nivel: 5, rama: redes, requiere: [retropropagacion], archivo: redes_recurrentes.yml}
+  - {id: embeddings, nombre: "Embeddings: representar palabras y objetos con vectores", nivel: 5, rama: redes, requiere: [redes_multicapa], archivo: embeddings.yml}
+  - {id: atencion, nombre: "El mecanismo de atención", nivel: 5, rama: redes, requiere: [embeddings], archivo: atencion.yml}
+  - {id: transformers, nombre: "Transformers", nivel: 5, rama: redes, requiere: [atencion, inicializacion_normalizacion, redes_recurrentes], archivo: transformers.yml}
+  - {id: autoencoders, nombre: "Autoencoders y espacio latente", nivel: 5, rama: redes, requiere: [retropropagacion, pca], archivo: autoencoders.yml}
+  # Programación
+  - {id: red_numpy, nombre: "Una red neuronal desde cero con NumPy", nivel: 5, rama: programacion, requiere: [retropropagacion, regresion_numpy], archivo: red_numpy.yml}
+  - {id: autodiff, nombre: "Un motor de diferenciación automática en Python", nivel: 5, rama: programacion, requiere: [retropropagacion, python_colecciones], archivo: autodiff.yml}
+  - {id: conv_atencion_numpy, nombre: "Convolución y atención con NumPy", nivel: 5, rama: programacion, requiere: [convolucion, atencion, red_numpy], archivo: conv_atencion_numpy.yml}

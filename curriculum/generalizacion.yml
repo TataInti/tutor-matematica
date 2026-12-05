@@ -1,0 +1,350 @@
+id: generalizacion
+titulo: Sobreajuste, validación y validación cruzada
+objetivos:
+  - Reconocer subajuste y sobreajuste comparando el error de entrenamiento con el de prueba.
+  - Explicar la curva en U del error de prueba según la complejidad del modelo.
+  - Dividir los datos en entrenamiento, validación y prueba, y saber para qué sirve cada parte.
+  - Calcular el error de validación cruzada con $k$ pliegues y usarlo para elegir un modelo.
+  - Detectar fugas de información entre los datos de entrenamiento y los de prueba.
+intuicion: |
+  Dos estudiantes se preparan para un examen con los mismos 20 ejercicios resueltos. Uno los **memoriza**: si el examen trae esos mismos ejercicios, saca 10; si trae otros, no sabe qué hacer. El otro **entiende** el método: en los de práctica le va un poco peor, pero en el examen le va bien. El primero se **sobreajustó** a los ejemplos.
+
+  Con los modelos pasa lo mismo. Un modelo muy flexible puede pasar por todos los puntos de entrenamiento, incluido el ruido, y aun así predecir mal datos nuevos. Un modelo demasiado rígido se equivoca en todos lados (**subajuste**). El punto justo está en el medio.
+
+  Como lo que importa es el error con datos nuevos, y ese no se puede ver, hay que **simularlo**: separar datos que el modelo no ve al entrenar. Toda esta unidad trata de cómo hacer esa simulación sin hacer trampa.
+bloques:
+  - tipo: datos
+    titulo: Un polinomio que se ajusta a los datos
+    texto: 'Doce datos de entrenamiento (azules) salen de una curva (punteada) más ruido. El modelo es el polinomio de grado $g$ que minimiza el ECM en esos doce. Los datos de prueba (verdes, huecos) salen de la misma curva y el modelo **no los ve**. A la derecha, el error de entrenamiento y el de prueba para cada grado.'
+    x: [0, 6]
+    y: [-2, 2]
+    datos: {funcion: 'sin(x)', n: 12, n_prueba: 40, ruido: 0.3, desde: 0.2, hasta: 5.8, semilla: 5}
+    parametros:
+      - {nombre: g, etiqueta: 'g (grado)', min: 0, max: 11, paso: 1, valor: 1}
+    modelo: {tipo: polinomio, grado: 'g', verdad: true, max_grado: 11}
+    panel: true
+    formula: '\text{grado } [[grado]] \qquad \text{ECM de entrenamiento} = [[ecm|3]] \qquad \text{ECM de prueba} = [[ecm_prueba|3]]'
+    consigna: 'Empezá en grado 0 y subí de a uno. Con grado 0 y 1 el modelo es demasiado rígido: los dos errores son altos (subajuste). Alrededor de grado 3 a 5 el error de prueba es mínimo. Con grado 9 o más, el de entrenamiento casi llega a cero pero el de prueba se dispara: el polinomio pasa por los puntos haciendo ondas que no existen (sobreajuste). Tocá «Otra muestra al azar»: el grado óptimo cambia un poco, la forma de U no.'
+  - tipo: formula
+    titulo: La brecha de generalización
+    latex: '\underbrace{R(\hat{\theta})}_{\ca{\text{error con datos nuevos}}} = \underbrace{\hat{R}(\hat{\theta})}_{\cb{\text{error de entrenamiento}}} + \underbrace{\big(R(\hat{\theta}) - \hat{R}(\hat{\theta})\big)}_{\cc{\text{brecha}}}'
+    lectura: '«el error con datos nuevos es el de entrenamiento más una brecha, que casi siempre es positiva».'
+    partes:
+      - {simbolo: 'R(\hat{\theta})', color: a, significado: 'Lo que importa. Se estima con datos de prueba.'}
+      - {simbolo: '\hat{R}(\hat{\theta})', color: b, significado: 'Lo que se minimiza. Baja siempre al agregar flexibilidad al modelo.'}
+      - {simbolo: 'R - \hat{R}', color: c, significado: 'Cuánto se engaña el modelo a sí mismo. Crece con la flexibilidad y se achica con más datos.'}
+    cuando: 'para diagnosticar: error de entrenamiento alto → subajuste (falta capacidad). Entrenamiento bajo pero brecha grande → sobreajuste (sobra capacidad o faltan datos).'
+  - tipo: tabla
+    titulo: Diagnóstico y remedios
+    columnas: ['', 'Subajuste', 'Sobreajuste']
+    filas:
+      - ['Error de entrenamiento', 'alto', 'bajo']
+      - ['Error de prueba', 'alto, parecido al de entrenamiento', 'mucho más alto que el de entrenamiento']
+      - ['En términos de sesgo y varianza', 'sesgo alto', 'varianza alta']
+      - ['Remedios', 'modelo más flexible, mejores características, entrenar más', 'más datos, modelo más simple, regularización, parar antes']
+  - tipo: datos
+    titulo: Más datos domestican a un modelo flexible
+    texto: 'Ahora el grado queda fijo en 9 y lo que cambia es la cantidad de datos de entrenamiento.'
+    x: [0, 6]
+    y: [-2, 2]
+    datos: {funcion: 'sin(x)', n: 'n', n_prueba: 40, ruido: 0.3, desde: 0.2, hasta: 5.8, semilla: 5}
+    parametros:
+      - {nombre: n, etiqueta: 'n (datos de entrenamiento)', min: 11, max: 200, paso: 1, valor: 12}
+    modelo: {tipo: polinomio, grado: '9', verdad: true}
+    formula: 'n = [[n]] \qquad \text{ECM de entrenamiento} = [[ecm|3]] \qquad \text{ECM de prueba} = [[ecm_prueba|3]]'
+    consigna: 'Con 12 datos el polinomio de grado 9 enloquece. Con 100 o 200 casi coincide con la curva verdadera y los dos errores se acercan a $0{,}09$, la varianza del ruido ($0{,}3^2$): ningún modelo puede bajar de ahí.'
+  - tipo: grafico
+    titulo: Curvas de aprendizaje
+    texto: 'Para una regresión lineal con $p$ parámetros y ruido de varianza $\sigma^2$, el error esperado de entrenamiento es $\sigma^2\left(1 - \frac{p}{n}\right)$ y el de datos nuevos es aproximadamente $\sigma^2\left(1 + \frac{p}{n}\right)$.'
+    x: [0, 200]
+    y: [0, 2]
+    parametros:
+      - {nombre: p, etiqueta: 'p (parámetros)', min: 1, max: 40, paso: 1, valor: 10}
+      - {nombre: s, etiqueta: 'σ² (ruido)', min: 0.2, max: 1, paso: 0.1, valor: 1}
+    funciones:
+      - {expr: 's*(1 - p/x)', etiqueta: 'error de entrenamiento', desde: 'p', hasta: '200'}
+      - {expr: 's*(1 + p/x)', etiqueta: 'error con datos nuevos', desde: 'p', hasta: '200'}
+      - {expr: 's', etiqueta: 'σ² (piso del ruido)'}
+    formula: '\text{con } n = 50\text{: entrenamiento } [[= s*(1 - p/50) | 3]] \qquad \text{nuevos } [[= s*(1 + p/50) | 3]] \qquad \text{brecha } [[= 2*s*p/50 | 3]]'
+    consigna: 'La brecha es $2\sigma^2\,\frac{p}{n}$: se duplica si duplicás los parámetros y se reduce a la mitad si duplicás los datos. Una regla práctica que sale de acá: hacen falta bastantes más datos que parámetros.'
+  - tipo: formula
+    titulo: Tres partes de los datos
+    latex: '\underbrace{\ca{\text{entrenamiento}}}_{\approx 60\%} \quad \Big| \quad \underbrace{\cb{\text{validación}}}_{\approx 20\%} \quad \Big| \quad \underbrace{\cc{\text{prueba}}}_{\approx 20\%}'
+    lectura: '«se aprende con una parte, se elige con otra y se mide al final con la última».'
+    partes:
+      - {simbolo: '\text{entrenamiento}', color: a, significado: 'Para ajustar los parámetros $\theta$ (los pesos).'}
+      - {simbolo: '\text{validación}', color: b, significado: 'Para elegir los **hiperparámetros**: lo que no se aprende con el gradiente, como el grado del polinomio, la cantidad de vecinos o la fuerza de la regularización.'}
+      - {simbolo: '\text{prueba}', color: c, significado: 'Se mira **una sola vez**, al final, para reportar el error. Si se usa para decidir algo, deja de ser una estimación honesta.'}
+    cuando: 'cuando hay muchos datos. Con pocos datos, apartar el 40 % es caro: se usa validación cruzada.'
+  - tipo: texto
+    titulo: Validación cruzada con k pliegues
+    texto: |
+      Con pocos datos, una sola división en entrenamiento y validación es una lotería: depende de qué ejemplos cayeron en cada lado. La **validación cruzada** reparte la suerte:
+
+      1. Se mezclan los datos y se dividen en $k$ partes iguales (**pliegues**), típicamente $k = 5$ o $10$.
+      2. Para cada pliegue $j$: se entrena con los otros $k - 1$ y se mide el error en el pliegue $j$.
+      3. El error de validación cruzada es el **promedio** de los $k$ errores.
+
+      Cada dato se usa $k - 1$ veces para entrenar y exactamente una vez para validar. Con $k = n$ (un dato por pliegue) se llama *leave-one-out*. Para elegir entre modelos se calcula este promedio para cada uno y se elige el menor; después se reentrena el elegido con todos los datos de entrenamiento.
+  - tipo: formula
+    titulo: El error de validación cruzada
+    latex: '\operatorname{CV}_{\cc{k}} = \frac{1}{\cc{k}}\sum_{j=1}^{\cc{k}} \ca{\operatorname{err}_j} '
+    lectura: '«el error de validación cruzada es el promedio de los errores de cada pliegue, medidos con un modelo que no lo vio».'
+    partes:
+      - {simbolo: '\operatorname{err}_j', color: a, significado: 'El error en el pliegue $j$ del modelo entrenado **sin** el pliegue $j$: una estimación honesta, hecha con datos que ese modelo no vio.'}
+      - {simbolo: 'k', color: c, significado: 'La cantidad de pliegues: hay que entrenar $k$ veces.'}
+    cuando: 'para elegir hiperparámetros con pocos datos. Además de promediar, mirá cuánto varían los $k$ errores: da una idea de la incertidumbre.'
+  - tipo: ejemplo_resuelto
+    titulo: Elegir el grado con validación cruzada
+    enunciado: 'Con 5 pliegues, los ECM de validación de tres modelos fueron los de la tabla. ¿Cuál conviene?'
+    pasos:
+      - texto: 'Los errores por pliegue.'
+        formula: '\begin{array}{c|ccccc} & 1 & 2 & 3 & 4 & 5 \\ \hline \text{grado } 1 & 0{,}31 & 0{,}29 & 0{,}35 & 0{,}30 & 0{,}33 \\ \text{grado } 3 & 0{,}11 & 0{,}09 & 0{,}14 & 0{,}10 & 0{,}12 \\ \text{grado } 9 & 0{,}08 & 0{,}45 & 0{,}12 & 0{,}90 & 0{,}10 \end{array}'
+      - texto: 'Promedios.'
+        formula: '\operatorname{CV}_1 = \frac{1{,}58}{5} = 0{,}316 \qquad \operatorname{CV}_3 = \frac{0{,}56}{5} = 0{,}112 \qquad \operatorname{CV}_9 = \frac{1{,}65}{5} = 0{,}33'
+      - texto: 'Comparamos.'
+        formula: '0{,}112 < 0{,}316 < 0{,}33'
+        por_que: 'El de grado 9 tiene pliegues muy buenos (0,08) y otros desastrosos (0,90): varía muchísimo según los datos, que es la marca del sobreajuste.'
+    resultado: 'Conviene el grado 3: menor error promedio y errores parecidos en todos los pliegues. Después se reentrena con todos los datos de entrenamiento.'
+  - tipo: tabla
+    titulo: Fugas de información (data leakage)
+    columnas: ['Error', 'Por qué es trampa', 'Cómo se hace bien']
+    filas:
+      - ['Estandarizar con el promedio y el desvío de **todos** los datos antes de dividir', 'el modelo «vio» un resumen de los datos de prueba', 'calcular promedio y desvío solo con entrenamiento y aplicarlos a los demás']
+      - ['Elegir el grado mirando el error de prueba', 'la prueba ya no es independiente de las decisiones', 'elegir con validación; la prueba se mira al final']
+      - ['Mezclar datos de una misma persona en entrenamiento y prueba', 'el modelo reconoce a la persona, no aprende el patrón', 'dividir por persona (o por paciente, o por cliente)']
+      - ['Dividir al azar una serie de tiempo', 'se predice el pasado usando el futuro', 'entrenar con el pasado y probar con lo posterior']
+      - ['Usar una variable que se conoce recién después', 'por ejemplo, «fue reembolsado» para predecir fraude', 'usar solo lo que se sabe en el momento de predecir']
+    nota: 'Una fuga hace que el error de prueba sea optimista. El síntoma típico: un resultado demasiado bueno para ser cierto.'
+  - tipo: codigo
+    titulo: Validación cruzada a mano
+    texto: 'Elegimos el grado de un polinomio con 5 pliegues. `np.polyfit` ajusta por mínimos cuadrados y `np.polyval` evalúa.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(3)
+      n = 40
+      x = rng.uniform(0, 6, n)
+      y = np.sin(x) + rng.normal(0, 0.3, n)
+
+      k = 5
+      pliegues = np.array_split(rng.permutation(n), k)
+
+      def error_cv(grado):
+          errores = []
+          for j in range(k):
+              val = pliegues[j]
+              ent = np.concatenate(pliegues[:j] + pliegues[j + 1:])
+              coef = np.polyfit(x[ent], y[ent], grado)
+              errores.append(np.mean((np.polyval(coef, x[val]) - y[val]) ** 2))
+          return np.mean(errores)
+
+      for grado in [1, 3, 5, 7]:
+          print("grado", grado, "CV =", round(error_cv(grado), 4))
+    consigna: 'El mínimo aparece en un grado intermedio y queda cerca de $0{,}09$, la varianza del ruido. Fijate que `val` y `ent` nunca comparten índices: cada modelo se evalúa con datos que no vio.'
+ejemplo_vida:
+  titulo: El examen con preguntas repetidas
+  texto: 'Si practicás siempre con los mismos 20 ejercicios y medís tu progreso con esos mismos 20, en una semana vas a «saber» el 100 %. Para saber si de verdad aprendiste, necesitás ejercicios nuevos: guardá 5 sin mirarlos y usalos como prueba al final. Eso es separar datos de prueba.'
+  calculo: '\text{práctica: } 20/20 \qquad \text{ejercicios nuevos: } 12/20 \qquad \text{brecha} = 40\%'
+ejemplo_empresa:
+  titulo: Un modelo demasiado bueno
+  texto: 'Un equipo entrena un modelo para predecir qué clientes se van a dar de baja y obtiene 99 % de exactitud en prueba. Sospechoso. Revisan las variables y encuentran «fecha del último reclamo por la baja», que solo existe para quienes ya se dieron de baja: una fuga. Sin esa variable, la exactitud real es 81 %, que es lo que el modelo va a lograr en producción.'
+  calculo: '\text{con fuga: } 99\% \qquad \text{sin fuga: } 81\%'
+errores_comunes:
+  - error: 'Medir el modelo con los datos de entrenamiento.'
+    correccion: 'Ese error es optimista y no detecta el sobreajuste. Siempre se reporta el error en datos que el modelo no vio.'
+  - error: 'Usar el conjunto de prueba para elegir hiperparámetros.'
+    correccion: 'Entonces el error de prueba deja de ser honesto (se elige lo que mejor le va a ese conjunto en particular). Para elegir está la validación.'
+  - error: 'Estandarizar o rellenar datos faltantes usando todos los datos antes de dividir.'
+    correccion: 'Las estadísticas (promedio, desvío) se calculan solo con entrenamiento y se aplican iguales a validación y prueba.'
+  - error: 'Pensar que más complejidad siempre mejora el modelo.'
+    correccion: 'Mejora el error de entrenamiento, pero el de prueba tiene forma de U: después de un punto, empeora.'
+resumen:
+  - 'Subajuste: error de entrenamiento alto. Sobreajuste: entrenamiento bajo y prueba mucho más alta.'
+  - 'El error de prueba en función de la complejidad tiene forma de U.'
+  - 'Más datos achican la brecha; el piso es la varianza del ruido.'
+  - 'Entrenamiento para los parámetros, validación para los hiperparámetros, prueba una sola vez al final.'
+  - 'Validación cruzada: $k$ entrenamientos, cada pliegue valida una vez; se promedia.'
+  - 'Cuidado con las fugas: nada de los datos de prueba puede influir en el entrenamiento.'
+items_opcion_multiple:
+  - id: ge-01
+    pregunta: 'Un modelo tiene ECM 0,02 en entrenamiento y 0,85 en prueba. ¿Qué pasa?'
+    opciones:
+      - {id: a, texto: 'Sobreajuste.'}
+      - {id: b, texto: 'Subajuste.', por_que: 'En el subajuste el error de entrenamiento también es alto.'}
+      - {id: c, texto: 'Está bien: el de entrenamiento es casi cero.', por_que: 'Lo que importa es el error con datos nuevos, y es 40 veces más grande.'}
+      - {id: d, texto: 'Hay una fuga de información.', por_que: 'Una fuga haría que el error de **prueba** sea sospechosamente bajo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Aprendió los datos de entrenamiento (incluido el ruido) y no generaliza.'
+  - id: ge-02
+    pregunta: '¿Para qué se usa el conjunto de validación?'
+    opciones:
+      - {id: a, texto: 'Para elegir hiperparámetros, como el grado del polinomio.'}
+      - {id: b, texto: 'Para ajustar los pesos del modelo.', por_que: 'Eso se hace con entrenamiento.'}
+      - {id: c, texto: 'Para reportar el error final.', por_que: 'Eso es el conjunto de prueba: el de validación ya se usó para decidir.'}
+      - {id: d, texto: 'Para tener más datos de entrenamiento.', por_que: 'Justamente se aparta del entrenamiento.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Se compara cada opción en validación y se elige la mejor; la prueba queda intacta para el final.'
+  - id: ge-03
+    pregunta: 'Con validación cruzada de 5 pliegues, ¿cuántas veces se entrena el modelo para evaluar **un** valor del hiperparámetro?'
+    opciones:
+      - {id: a, texto: '5'}
+      - {id: b, texto: '1', por_que: 'Se entrena una vez por pliegue, dejándolo afuera.'}
+      - {id: c, texto: '4', por_que: 'Cada entrenamiento usa 4 pliegues, pero se hacen 5 entrenamientos.'}
+      - {id: d, texto: '25', por_que: 'Sería con 5 valores del hiperparámetro.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Uno por pliegue; después se promedian los 5 errores.'
+  - id: ge-04
+    pregunta: '¿Cuál de estas prácticas produce una fuga de información?'
+    opciones:
+      - {id: a, texto: 'Calcular el promedio para estandarizar con todos los datos y recién después dividir.'}
+      - {id: b, texto: 'Mezclar los datos antes de dividirlos.', por_que: 'Mezclar está bien (salvo en series de tiempo).'}
+      - {id: c, texto: 'Usar validación cruzada en el conjunto de entrenamiento.', por_que: 'Es lo recomendado.'}
+      - {id: d, texto: 'Reentrenar el modelo elegido con entrenamiento y validación juntos.', por_que: 'Es habitual y no toca la prueba.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El promedio incluye datos de prueba: el modelo recibe información que en la realidad no tendría.'
+  - id: ge-05
+    pregunta: 'Un modelo muy flexible sobreajusta. Si conseguís el triple de datos, lo esperable es que'
+    opciones:
+      - {id: a, texto: 'la brecha entre entrenamiento y prueba se achique'}
+      - {id: b, texto: 'el error de entrenamiento baje', por_que: 'Con más datos es más difícil pasar por todos: el de entrenamiento suele **subir** un poco.'}
+      - {id: c, texto: 'el sobreajuste empeore', por_que: 'Más datos es uno de los mejores remedios contra el sobreajuste.'}
+      - {id: d, texto: 'el error de prueba llegue a cero', por_que: 'El piso es el ruido de los datos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con más datos, el ruido de cada uno pesa menos y el modelo no puede memorizarlos todos.'
+ejercicios:
+  - id: ge-division
+    enunciado: 'Tenés $[[n]]$ ejemplos. (a) Si separás 60 % para entrenamiento, 20 % para validación y 20 % para prueba, ¿cuántos van a entrenamiento? (b) Si en cambio apartás el 20 % para prueba y con el resto hacés validación cruzada de $[[k]]$ pliegues, ¿con cuántos ejemplos se entrena en cada pliegue?'
+    parametros:
+      m: {min: 2, max: 12}
+      k: {valores: [4, 5, 8, 10]}
+    derivados:
+      n: 50*k*m
+    respuestas:
+      - {nombre: ent, etiqueta: '(a) entrenamiento', expr: n*60/100, formato: entero}
+      - {nombre: cv, etiqueta: '(b) entrenamiento en cada pliegue', expr: n*80/100*(k - 1)/k, formato: entero}
+    pistas:
+      - 'En (b), quedan $0{,}8 \cdot [[n]]$ para la validación cruzada; cada pliegue entrena con $\frac{k - 1}{k}$ de ellos.'
+    solucion:
+      - texto: '(a) $0{,}6 \cdot [[n]] = [[= n*60/100]]$.'
+      - texto: '(b) Para validación cruzada quedan $0{,}8 \cdot [[n]] = [[= n*80/100]]$. Cada pliegue tiene $\frac{[[= n*80/100]]}{[[k]]} = [[= n*80/100/k]]$ y se entrena con los otros $[[= k - 1]]$: $[[= n*80/100*(k - 1)/k]]$ ejemplos.'
+    paso_clave: 'En validación cruzada cada entrenamiento deja afuera un pliegue.'
+  - id: ge-cv
+    enunciado: 'Con 4 pliegues, el modelo A tuvo errores de validación $[[a1]],\ [[a2]],\ [[a3]],\ [[a4]]$ y el modelo B, $[[b1]],\ [[b2]],\ [[b3]],\ [[b4]]$. Calculá el error de validación cruzada de cada uno y decí cuál conviene.'
+    parametros:
+      a1: {min: 10, max: 30}
+      a2: {min: 10, max: 30}
+      a3: {min: 10, max: 30}
+      a4: {min: 10, max: 30}
+      b1: {min: 5, max: 20}
+      b2: {min: 5, max: 45}
+      b3: {min: 5, max: 20}
+      b4: {min: 5, max: 45}
+    condicion: a1 + a2 + a3 + a4 != b1 + b2 + b3 + b4
+    respuestas:
+      - {nombre: ca, etiqueta: 'CV de A', expr: (a1 + a2 + a3 + a4) / 4}
+      - {nombre: cb, etiqueta: 'CV de B', expr: (b1 + b2 + b3 + b4) / 4}
+      - {nombre: mejor, etiqueta: 'Conviene', formato: opcion, opciones: ['A', 'B'], expr: "'A' if a1 + a2 + a3 + a4 < b1 + b2 + b3 + b4 else 'B'"}
+    pistas:
+      - 'El error de validación cruzada es el promedio de los errores de los pliegues. Conviene el menor.'
+    solucion:
+      - formula: '\operatorname{CV}_A = \frac{[[a1]] + [[a2]] + [[a3]] + [[a4]]}{4} = [[= (a1 + a2 + a3 + a4)/4]] \qquad \operatorname{CV}_B = \frac{[[b1]] + [[b2]] + [[b3]] + [[b4]]}{4} = [[= (b1 + b2 + b3 + b4)/4]]'
+      - texto: 'Conviene el de menor promedio: [[= "A" if a1 + a2 + a3 + a4 < b1 + b2 + b3 + b4 else "B"]].'
+    paso_clave: 'Se compara el promedio de los pliegues, no el mejor pliegue.'
+  - id: ge-curva
+    enunciado: 'Una regresión lineal tiene $p = [[p]]$ parámetros y el ruido de los datos tiene varianza $\sigma^2 = [[s]]$. Con $n = [[n]]$ datos de entrenamiento, usá las aproximaciones $\sigma^2\left(1 - \frac{p}{n}\right)$ y $\sigma^2\left(1 + \frac{p}{n}\right)$ para estimar el error esperado de entrenamiento, el de datos nuevos y la brecha.'
+    parametros:
+      p: {valores: [5, 10, 20]}
+      s: {valores: [1, 2, 4]}
+      n: {valores: [40, 50, 100, 200]}
+    respuestas:
+      - {nombre: ent, etiqueta: 'entrenamiento', expr: s*(1 - p/n)}
+      - {nombre: nue, etiqueta: 'datos nuevos', expr: s*(1 + p/n)}
+      - {nombre: br, etiqueta: 'brecha', expr: 2*s*p/n}
+    pistas:
+      - 'Calculá primero $\frac{p}{n}$.'
+    solucion:
+      - texto: '$\frac{p}{n} = \frac{[[p]]}{[[n]]} = [[= p/n]]$.'
+      - formula: '\text{entrenamiento} = [[s]](1 - [[= p/n]]) = [[= s*(1 - p/n)]] \qquad \text{nuevos} = [[s]](1 + [[= p/n]]) = [[= s*(1 + p/n)]]'
+      - texto: 'Brecha: $[[= s*(1 + p/n)]] - [[= s*(1 - p/n)]] = [[= 2*s*p/n]]$.'
+    paso_clave: 'La brecha es $2\sigma^2\frac{p}{n}$: crece con los parámetros y baja con los datos.'
+  - id: ge-diagnostico
+    enunciado: 'Un modelo tiene error de entrenamiento $[[et]]$ y error de validación $[[ev]]$. Se sabe que el mejor error posible (el ruido) ronda $[[r]]$. ¿Qué diagnóstico corresponde?'
+    parametros:
+      caso: {valores: [0, 1, 2]}
+      r: {valores: [5, 10]}
+    derivados:
+      et: r*3 if caso == 0 else (r*2/10 if caso == 1 else r*11/10)
+      ev: r*33/10 if caso == 0 else (r*4 if caso == 1 else r*13/10)
+    respuestas:
+      - {nombre: d, etiqueta: 'Diagnóstico', formato: opcion, opciones: ['subajuste', 'sobreajuste', 'buen ajuste'], expr: "'subajuste' if caso == 0 else ('sobreajuste' if caso == 1 else 'buen ajuste')"}
+    pistas:
+      - 'Compará el error de entrenamiento con el piso del ruido, y el de validación con el de entrenamiento.'
+    solucion:
+      - texto: 'Entrenamiento $[[et]]$ contra el piso $[[r]]$; validación $[[ev]]$ contra entrenamiento.'
+      - texto: '[[= "Los dos errores son altos y parecidos, muy por encima del ruido: el modelo no alcanza a capturar el patrón (subajuste). Hace falta un modelo más flexible o mejores características." if caso == 0 else ("El de entrenamiento está por debajo del ruido (memorizó) y el de validación es mucho mayor: sobreajuste. Hacen falta más datos, un modelo más simple o regularización." if caso == 1 else "Los dos están cerca del piso del ruido y cerca entre sí: buen ajuste.")]]'
+    paso_clave: 'Error de entrenamiento alto → subajuste; brecha grande → sobreajuste.'
+  - id: ge-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (`np.array_split` reparte los índices en $k$ partes consecutivas; si no se puede en partes iguales, las primeras tienen un elemento más).
+
+      ```python
+      import numpy as np
+
+      n = [[n]]
+      k = [[k]]
+      pliegues = np.array_split(np.arange(n), k)
+      validacion = pliegues[[[j]]]
+      entrenamiento = np.concatenate(pliegues[:[[j]]] + pliegues[[[j1]]:])
+      print(len(validacion))
+      print(len(entrenamiento))
+      print(validacion[0])
+      ```
+    parametros:
+      n: {min: 20, max: 47}
+      k: {valores: [3, 4, 5, 6]}
+      j: {min: 0, max: 2}
+    derivados:
+      j1: j + 1
+      q: floor(n/k)
+      resto: n - k*floor(n/k)
+      tam: floor(n/k) + (1 if j < n - k*floor(n/k) else 0)
+    respuestas:
+      - {nombre: v, etiqueta: 'Primera línea', expr: tam, formato: entero}
+      - {nombre: e, etiqueta: 'Segunda línea', expr: n - tam, formato: entero}
+      - {nombre: i, etiqueta: 'Tercera línea', expr: 'j*q + min(j, resto)', formato: entero}
+    pistas:
+      - '$[[n]] = [[k]] \cdot [[q]] + [[resto]]$: los primeros $[[resto]]$ pliegues tienen $[[= q + 1]]$ elementos y el resto, $[[q]]$.'
+    solucion:
+      - texto: 'Tamaños de los pliegues: $[[n]] = [[k]] \cdot [[q]] + [[resto]]$, así que los primeros $[[resto]]$ tienen $[[= q + 1]]$ y los demás $[[q]]$. El pliegue $[[j]]$ tiene $[[tam]]$.'
+      - texto: 'Entrenamiento: todos los demás, $[[n]] - [[tam]] = [[= n - tam]]$.'
+      - texto: 'El primer índice del pliegue $[[j]]$ es la suma de los tamaños de los anteriores: $[[= j*q + min(j, resto)]]$.'
+    paso_clave: 'Cada pliegue valida una vez y los demás entrenan.'
+ejercicios_papel:
+  - id: ge-papel-loo
+    enunciado: |
+      Con los datos $[[y1]],\ [[y2]],\ [[y3]],\ [[y4]]$ y el modelo constante que predice el **promedio de los datos de entrenamiento**:
+
+      1. Calculá el ECM de entrenamiento (con los cuatro datos).
+      2. Hacé validación cruzada *leave-one-out*: para cada dato, predecilo con el promedio de los otros tres y anotá el error al cuadrado. Promediá los cuatro.
+      3. Mostrá que cada error de *leave-one-out* es $\frac{n}{n-1}$ veces el residuo de entrenamiento, así que el ECM de *leave-one-out* es $\left(\frac{4}{3}\right)^2$ veces el de entrenamiento.
+
+      Escribí el ECM de *leave-one-out*.
+    parametros:
+      y1: {min: 0, max: 3}
+      y2: {min: 2, max: 6}
+      y3: {min: 4, max: 9}
+      y4: {min: 6, max: 12}
+    derivados:
+      m: (y1 + y2 + y3 + y4) / 4
+      ent: ((y1 - m)**2 + (y2 - m)**2 + (y3 - m)**2 + (y4 - m)**2) / 4
+    respuestas:
+      - {nombre: loo, etiqueta: 'ECM leave-one-out', expr: ent*16/9}
+    pistas:
+      - 'El promedio de los otros tres es $\frac{4\bar{y} - y_i}{3}$. Restale $y_i$.'
+    solucion:
+      - texto: '$\bar{y} = [[m]]$ y el ECM de entrenamiento es $[[ent]]$.'
+      - texto: 'Predicción sin el dato $i$: $\frac{4\bar{y} - y_i}{3}$. Error: $y_i - \frac{4\bar{y} - y_i}{3} = \frac{4}{3}(y_i - \bar{y})$.'
+      - texto: 'Al cuadrado y promediando: $\left(\frac{4}{3}\right)^2 \cdot [[ent]] = [[= ent*16/9]]$.'
+    paso_clave: 'El error de entrenamiento subestima: el de validación es casi el doble ($\frac{16}{9}$) incluso para el modelo más simple.'

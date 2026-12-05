@@ -1,0 +1,411 @@
+id: mezcla_gaussianas
+titulo: Mezclas gaussianas y algoritmo EM
+objetivos:
+  - Escribir la densidad de una mezcla de normales y entender el papel de cada peso, media y varianza.
+  - Calcular con el teorema de Bayes la responsabilidad de cada componente sobre un punto.
+  - Ejecutar el algoritmo EM, con su paso E (responsabilidades) y su paso M (promedios ponderados).
+  - Ver a k-means como el caso límite de una mezcla con asignaciones «duras».
+  - Elegir la cantidad de componentes con el criterio BIC y reconocer los problemas del método.
+intuicion: |
+  Las alturas de un grupo de personas adultas no forman una campana sino una curva con dos jorobas suaves: es la **suma** de dos campanas, una para mujeres y otra para varones, cada una con su promedio, su dispersión y su proporción. Si alguien nos diera solo las alturas, sin decir quién es quién, ¿podríamos recuperar las dos campanas? Eso es ajustar una **mezcla gaussiana**.
+
+  El problema tiene una trampa circular. Si supiéramos a qué grupo pertenece cada persona, estimar cada campana sería fácil: promedio y varianza de cada grupo. Y si conociéramos las campanas, el teorema de Bayes diría la probabilidad de que cada persona venga de cada grupo. El algoritmo **EM** rompe el círculo alternando: con las campanas actuales calcula esas probabilidades (paso E, de *esperanza*), y con ellas reestima las campanas (paso M, de *maximización*).
+
+  Se parece mucho a k-means, pero con dos mejoras. Cada punto pertenece a cada grupo **con una probabilidad** (un punto en el borde puede ser 60 % de un grupo y 40 % del otro), y cada grupo tiene su propia forma: puede ser alargado, inclinado, grande o chico.
+bloques:
+  - tipo: formula
+    titulo: La densidad de una mezcla
+    latex: 'p(\mathbf{x}) = \sum_{k=1}^{K} \ca{\pi_k}\; \mathcal{N}\big(\mathbf{x} \mid \cb{\boldsymbol{\mu}_k},\ \cc{\Sigma_k}\big) \qquad \ca{\pi_k} \ge 0, \quad \sum_k \ca{\pi_k} = 1'
+    lectura: '«la densidad de la mezcla es la suma de K normales, cada una multiplicada por su peso; los pesos son positivos y suman uno».'
+    partes:
+      - {simbolo: '\pi_k', color: a, significado: 'El **peso** de la componente $k$: qué fracción de los datos viene de ella. Es la probabilidad previa de que un dato sea del grupo $k$.'}
+      - {simbolo: '\boldsymbol{\mu}_k', color: b, significado: 'La media (el centro) de la componente $k$.'}
+      - {simbolo: '\Sigma_k', color: c, significado: 'Su matriz de covarianza: la forma y la inclinación de la nube. En una dimensión, la varianza $\sigma_k^2$.'}
+    cuando: 'para describir datos con varios grupos o con formas que una sola normal no captura. Se puede pensar como un proceso de dos pasos: primero se sortea el grupo $z$ con probabilidades $\pi_k$ (una variable **oculta**), y después se genera $\mathbf{x}$ con la normal de ese grupo.'
+  - tipo: grafico
+    titulo: Dos campanas que se suman
+    texto: 'Una mezcla de dos normales en una dimensión. Las curvas finas son cada componente multiplicada por su peso; la gruesa es su suma, la densidad de la mezcla.'
+    x: [-4, 9]
+    y: [0, 0.5]
+    parametros:
+      - {nombre: pp, etiqueta: 'π₁ (peso de la componente 1)', min: 0.05, max: 0.95, paso: 0.05, valor: 0.4}
+      - {nombre: m1, etiqueta: 'μ₁', min: -3, max: 3, paso: 0.1, valor: 0}
+      - {nombre: m2, etiqueta: 'μ₂', min: 1, max: 8, paso: 0.1, valor: 4}
+      - {nombre: s1, etiqueta: 'σ₁', min: 0.3, max: 2.5, paso: 0.1, valor: 1}
+      - {nombre: s2, etiqueta: 'σ₂', min: 0.3, max: 2.5, paso: 0.1, valor: 1.5}
+      - {nombre: x0, etiqueta: 'x (un dato)', min: -4, max: 9, paso: 0.1, valor: 2}
+    funciones:
+      - {expr: 'pp*exp(-(x - m1)^2/(2*s1^2))/(s1*sqrt(2*pi))', etiqueta: 'componente 1 por su peso'}
+      - {expr: '(1 - pp)*exp(-(x - m2)^2/(2*s2^2))/(s2*sqrt(2*pi))', etiqueta: 'componente 2 por su peso'}
+      - {expr: 'pp*exp(-(x - m1)^2/(2*s1^2))/(s1*sqrt(2*pi)) + (1 - pp)*exp(-(x - m2)^2/(2*s2^2))/(s2*sqrt(2*pi))', etiqueta: 'mezcla p(x)'}
+    puntos:
+      - {x: 'x0', y: 'pp*exp(-(x0 - m1)^2/(2*s1^2))/(s1*sqrt(2*pi)) + (1 - pp)*exp(-(x0 - m2)^2/(2*s2^2))/(s2*sqrt(2*pi))'}
+    formula: 'p([[x0|1]]) = [[= pp*exp(-(x0 - m1)^2/(2*s1^2))/(s1*sqrt(2*pi)) + (1 - pp)*exp(-(x0 - m2)^2/(2*s2^2))/(s2*sqrt(2*pi)) | 3]] \qquad \gamma_1([[x0|1]]) = [[= pp*exp(-(x0 - m1)^2/(2*s1^2))/s1 / (pp*exp(-(x0 - m1)^2/(2*s1^2))/s1 + (1 - pp)*exp(-(x0 - m2)^2/(2*s2^2))/s2) | 3]]'
+    consigna: '$\gamma_1(x)$ es la probabilidad de que el dato venga de la componente 1 (la responsabilidad). Mové $x$ entre las dos jorobas: la responsabilidad pasa de casi 1 a casi 0, de forma gradual. Juntá las medias ($\mu_2 = 1{,}5$): la mezcla parece una sola campana algo deformada, y separar los grupos se vuelve difícil. Con $\sigma_1$ muy chico, la componente 1 se vuelve un pico angosto.'
+  - tipo: formula
+    titulo: Paso E - responsabilidades con Bayes
+    latex: '\gamma_{ik} = P(z_i = k \mid \mathbf{x}_i) = \frac{\ca{\pi_k}\; \cb{\mathcal{N}(\mathbf{x}_i \mid \boldsymbol{\mu}_k, \Sigma_k)}}{\cc{\sum_{j} \pi_j\; \mathcal{N}(\mathbf{x}_i \mid \boldsymbol{\mu}_j, \Sigma_j)}}'
+    lectura: '«la responsabilidad de la componente k sobre el punto i es su peso por su densidad en ese punto, dividido por la suma de lo mismo para todas las componentes».'
+    partes:
+      - {simbolo: '\pi_k', color: a, significado: 'La previa: qué tan común es el grupo.'}
+      - {simbolo: '\mathcal{N}(\mathbf{x}_i \mid \ldots)', color: b, significado: 'La verosimilitud: qué tan típico es el punto para ese grupo.'}
+      - {simbolo: '\sum_j \ldots', color: c, significado: 'La densidad de la mezcla en el punto: normaliza para que las responsabilidades de cada punto sumen 1.'}
+    cuando: 'es el teorema de Bayes, igual que en naive Bayes, pero ahora con parámetros que todavía estamos estimando. Cada punto reparte «un voto» entre las componentes.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿De qué componente viene este dato?
+    enunciado: 'Una mezcla tiene $\pi_1 = 0{,}3$ con $N(0,\ 1)$ y $\pi_2 = 0{,}7$ con $N(3,\ 1)$. Calculá la responsabilidad de cada componente sobre el dato $x = 1$.'
+    pasos:
+      - texto: 'Como las dos varianzas son iguales, la constante $\frac{1}{\sqrt{2\pi}}$ se cancela y alcanza con $e^{-(x - \mu)^2/2}$.'
+        formula: 'e^{-(1 - 0)^2/2} = e^{-0{,}5} \approx 0{,}607 \qquad e^{-(1 - 3)^2/2} = e^{-2} \approx 0{,}135'
+      - texto: 'Multiplicar por los pesos.'
+        formula: '0{,}3 \cdot 0{,}607 = 0{,}182 \qquad 0{,}7 \cdot 0{,}135 = 0{,}095'
+      - texto: 'Normalizar.'
+        formula: '\gamma_1 = \frac{0{,}182}{0{,}182 + 0{,}095} \approx 0{,}66 \qquad \gamma_2 \approx 0{,}34'
+        por_que: 'Las dos responsabilidades suman 1.'
+    resultado: 'Aunque la componente 2 es más común (70 %), el dato está más cerca de la media de la 1, y le asigna el 66 % de su peso. k-means lo habría asignado entero a la componente 1; la mezcla reconoce la duda.'
+  - tipo: formula
+    titulo: Paso M - promedios ponderados
+    latex: '\ca{N_k} = \sum_i \gamma_{ik} \qquad \cb{\boldsymbol{\mu}_k} = \frac{1}{\ca{N_k}} \sum_i \gamma_{ik}\, \mathbf{x}_i \qquad \cc{\Sigma_k} = \frac{1}{\ca{N_k}} \sum_i \gamma_{ik}\, (\mathbf{x}_i - \boldsymbol{\mu}_k)(\mathbf{x}_i - \boldsymbol{\mu}_k)^\top \qquad \cd{\pi_k} = \frac{\ca{N_k}}{n}'
+    lectura: '«cada componente se reestima con todos los puntos, pesados por su responsabilidad: la media es un promedio ponderado, la covarianza también, y el peso es la fracción de responsabilidad que acumuló».'
+    partes:
+      - {simbolo: 'N_k', color: a, significado: 'La «cantidad efectiva» de puntos de la componente $k$: la suma de sus responsabilidades. No tiene por qué ser entera.'}
+      - {simbolo: '\boldsymbol{\mu}_k', color: b, significado: 'La nueva media: un promedio donde cada punto pesa según cuánto pertenece al grupo.'}
+      - {simbolo: '\Sigma_k', color: c, significado: 'La nueva covarianza, con los mismos pesos.'}
+      - {simbolo: '\pi_k', color: d, significado: 'El nuevo peso de la componente.'}
+    cuando: 'son las estimaciones de máxima verosimilitud de una normal, pero con pesos. Si cada $\gamma_{ik}$ fuera 0 o 1, serían el promedio y la varianza de cada grupo, como en k-means.'
+  - tipo: ejemplo_resuelto
+    titulo: Un paso M a mano
+    enunciado: 'Cuatro datos: $x = 1, 2, 6, 7$. Las responsabilidades de la componente 1 son $0{,}9;\ 0{,}8;\ 0{,}2;\ 0{,}1$. Calculá $N_1$, $\mu_1$, $\pi_1$ y $\sigma_1^2$.'
+    pasos:
+      - texto: 'Cantidad efectiva y peso.'
+        formula: 'N_1 = 0{,}9 + 0{,}8 + 0{,}2 + 0{,}1 = 2 \qquad \pi_1 = \frac{2}{4} = 0{,}5'
+      - texto: 'Media ponderada.'
+        formula: '\mu_1 = \frac{0{,}9 \cdot 1 + 0{,}8 \cdot 2 + 0{,}2 \cdot 6 + 0{,}1 \cdot 7}{2} = \frac{4{,}4}{2} = 2{,}2'
+        por_que: 'Los datos 6 y 7 aportan poco: la componente 1 casi no se hace cargo de ellos.'
+      - texto: 'Varianza ponderada.'
+        formula: '\sigma_1^2 = \frac{0{,}9 \cdot 1{,}44 + 0{,}8 \cdot 0{,}04 + 0{,}2 \cdot 14{,}44 + 0{,}1 \cdot 23{,}04}{2} = \frac{6{,}52}{2} = 3{,}26'
+        por_que: 'Las diferencias al cuadrado con $\mu_1 = 2{,}2$ son $1{,}44$, $0{,}04$, $14{,}44$ y $23{,}04$.'
+    resultado: 'La componente 1 queda centrada en $2{,}2$, cerca de los datos 1 y 2. Su varianza todavía es grande por el poco peso que les da a 6 y 7; en las próximas iteraciones esas responsabilidades bajan y la varianza se achica.'
+  - tipo: formula
+    titulo: Por qué EM funciona
+    latex: '\ca{\ell(\theta)} = \sum_{i=1}^{n} \ln \Big( \sum_{k} \pi_k\, \mathcal{N}(\mathbf{x}_i \mid \boldsymbol{\mu}_k, \Sigma_k) \Big) \qquad \ell(\cb{\theta^{(t+1)}}) \ \ge \ \ell(\cb{\theta^{(t)}})'
+    lectura: '«la log-verosimilitud de la mezcla es la suma de los logaritmos de la densidad en cada dato; cada iteración de EM la sube o la deja igual».'
+    partes:
+      - {simbolo: '\ell(\theta)', color: a, significado: 'La log-verosimilitud: qué tan probables son los datos con los parámetros $\theta$ (todos los pesos, medias y covarianzas).'}
+      - {simbolo: '\theta^{(t)}', color: b, significado: 'Los parámetros después de $t$ iteraciones de EM.'}
+    cuando: 'maximizar $\ell$ directamente es difícil porque tiene un logaritmo de una suma. EM la sube en cada iteración y converge, pero a un máximo **local**: el resultado depende del punto de partida. Por eso se inicializa con k-means y se prueban varios comienzos.'
+  - tipo: campo
+    titulo: Una mezcla en el plano
+    texto: 'Dos componentes: una redonda y chica centrada en $(-1{,}5;\ -1)$, y otra más grande centrada en $(1{,}5;\ 1)$ con correlación $\rho$. El color es la densidad de la mezcla $p(\mathbf{x})$; las curvas son sus curvas de nivel.'
+    expr: 'pp*exp(-((x + 1.5)^2 + (y + 1)^2)/(2*0.49))/(2*pi*0.49) + (1 - pp)*exp(-((x - 1.5)^2 - 2*r*(x - 1.5)*(y - 1) + (y - 1)^2)/(2*1.44*(1 - r^2)))/(2*pi*1.44*sqrt(1 - r^2))'
+    x: [-4, 4]
+    y: [-4, 4]
+    niveles: [0.01, 0.03, 0.06, 0.1]
+    parametros:
+      - {nombre: pp, etiqueta: 'π₁ (peso de la nube chica)', min: 0.05, max: 0.95, paso: 0.05, valor: 0.3}
+      - {nombre: r, etiqueta: 'ρ (correlación de la nube grande)', min: -0.9, max: 0.9, paso: 0.05, valor: 0.7}
+      - {nombre: px, etiqueta: 'x₁ (un punto)', min: -4, max: 4, paso: 0.1, valor: 0}
+      - {nombre: py, etiqueta: 'x₂ (un punto)', min: -4, max: 4, paso: 0.1, valor: 0}
+    punto: {x: 'px', y: 'py'}
+    formula: 'p([[px|1]];\ [[py|1]]) = [[f|4]]'
+    consigna: 'Con $\rho = 0{,}7$ la nube grande es una elipse inclinada: k-means no puede representarla, porque sus grupos son siempre «redondos» (cada punto va al centro más cercano). Llevá $\rho$ a 0: la elipse se vuelve círculo. Subí $\pi_1$: la nube chica se vuelve más alta, porque concentra más datos en menos lugar.'
+  - tipo: tabla
+    titulo: k-means y mezclas gaussianas
+    columnas: ['', 'k-means', 'Mezcla gaussiana con EM']
+    filas:
+      - ['Asignación', 'dura: cada punto a un grupo', 'blanda: responsabilidades $\gamma_{ik}$ entre 0 y 1']
+      - ['Forma de los grupos', 'redondos, del mismo tamaño', 'elipses con cualquier orientación y tamaño ($\Sigma_k$)']
+      - ['Pesos de los grupos', 'no los modela', '$\pi_k$']
+      - ['Qué optimiza', 'la inercia', 'la log-verosimilitud']
+      - ['Costo', 'bajo', 'mayor (invertir matrices de $d \times d$)']
+      - ['Relación', 'es el límite de la mezcla con $\Sigma_k = \sigma^2 I$, $\sigma \to 0$ y pesos iguales', 'se suele inicializar con k-means']
+  - tipo: formula
+    titulo: Cuántas componentes - el criterio BIC
+    latex: '\text{BIC} = -2\,\ca{\ell(\hat{\theta})} + \cb{p}\, \ln \cc{n}'
+    lectura: '«el BIC es menos dos veces la log-verosimilitud alcanzada, más la cantidad de parámetros por el logaritmo de la cantidad de datos».'
+    partes:
+      - {simbolo: '\ell(\hat{\theta})', color: a, significado: 'La log-verosimilitud del modelo ajustado. Siempre sube al agregar componentes.'}
+      - {simbolo: 'p', color: b, significado: 'La cantidad de parámetros libres. En $d$ dimensiones con covarianzas completas: $K d$ medias, $K \frac{d(d+1)}{2}$ covarianzas y $K - 1$ pesos.'}
+      - {simbolo: 'n', color: c, significado: 'La cantidad de datos.'}
+    cuando: 'se ajustan mezclas con $K = 1, 2, 3, \ldots$ y se elige el **menor** BIC. El segundo término castiga la complejidad: es la misma idea que la regularización, aplicada a elegir el modelo.'
+  - tipo: codigo
+    titulo: EM en una dimensión, paso a paso
+    texto: 'Diez datos, dos componentes. En cada iteración: densidades, responsabilidades (paso E) y promedios ponderados (paso M).'
+    codigo: |
+      import numpy as np
+
+      x = np.array([1.0, 1.5, 2.0, 2.2, 3.0, 6.5, 7.0, 7.5, 8.0, 9.0])
+      pi = np.array([0.5, 0.5])
+      mu = np.array([2.0, 4.0])
+      s2 = np.array([1.0, 1.0])
+
+      def normal(x, m, v):
+          return np.exp(-(x - m) ** 2 / (2 * v)) / np.sqrt(2 * np.pi * v)
+
+      for it in range(6):
+          p = pi * normal(x[:, None], mu, s2)  # tabla 10 × 2
+          gamma = p / p.sum(axis=1, keepdims=True)  # paso E
+          Nk = gamma.sum(axis=0)  # paso M
+          mu = (gamma * x[:, None]).sum(axis=0) / Nk
+          s2 = (gamma * (x[:, None] - mu) ** 2).sum(axis=0) / Nk
+          pi = Nk / len(x)
+          print(it, "log-verosimilitud:", np.log(p.sum(axis=1)).sum().round(3), "medias:", mu.round(2))
+
+      print("pesos:", pi.round(2), "varianzas:", s2.round(2))
+    consigna: 'La segunda media arranca en 4, entre los dos grupos, y en pocas iteraciones llega a 7,6. La log-verosimilitud (calculada con los parámetros del comienzo de cada iteración) nunca baja. Mirá la tabla `gamma` en el paso a paso: al principio los datos del medio están repartidos; al final, casi todo es 0 o 1.'
+  - tipo: codigo
+    titulo: Mezcla contra k-means con una nube alargada
+    texto: 'Una nube alargada e inclinada y otra chica y redonda. EM con covarianzas completas recupera los grupos; k-means corta la nube alargada.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(7)
+      A = rng.multivariate_normal([0, 0], [[4, 1.8], [1.8, 1]], 200)  # alargada
+      B = rng.multivariate_normal([1, 3], [[0.3, 0], [0, 0.3]], 100)  # chica y redonda
+      X = np.vstack([A, B])
+      real = np.array([0] * 200 + [1] * 100)
+
+      def normal2(X, m, S):
+          D = X - m
+          q = np.einsum("ij,jk,ik->i", D, np.linalg.inv(S), D)
+          return np.exp(-q / 2) / (2 * np.pi * np.sqrt(np.linalg.det(S)))
+
+      K = 2
+      mu = X[rng.choice(len(X), K, replace=False)]
+      S = np.array([np.eye(2)] * K)
+      pi = np.full(K, 1 / K)
+      for it in range(100):
+          p = np.column_stack([pi[k] * normal2(X, mu[k], S[k]) for k in range(K)])
+          gamma = p / p.sum(axis=1, keepdims=True)  # paso E
+          Nk = gamma.sum(axis=0)  # paso M
+          mu = (gamma.T @ X) / Nk[:, None]
+          S = np.array([(gamma[:, k, None] * (X - mu[k])).T @ (X - mu[k]) / Nk[k] for k in range(K)])
+          pi = Nk / len(X)
+          if it in (0, 5, 20, 99):
+              print(f"iteración {it:2d}: log-verosimilitud {np.log(p.sum(axis=1)).sum():.1f}")
+
+      grupo_em = gamma.argmax(axis=1)
+
+      c = X[rng.choice(len(X), K, replace=False)]  # k-means, para comparar
+      for _ in range(100):
+          g = ((X[:, None] - c[None]) ** 2).sum(axis=2).argmin(axis=1)
+          c = np.array([X[g == k].mean(axis=0) for k in range(K)])
+
+      def acierto(g):  # los nombres de los grupos pueden estar invertidos
+          return max(np.mean(g == real), np.mean(g != real))
+
+      print("pesos:", pi.round(2))
+      print("acierto de la mezcla:", round(acierto(grupo_em), 3), " acierto de k-means:", round(acierto(g), 3))
+    consigna: 'La mezcla acierta casi todos los puntos y estima los pesos $\frac{1}{3}$ y $\frac{2}{3}$. k-means acierta mucho menos: para hacer grupos redondos, le pasa a la nube chica un pedazo de la alargada.'
+ejemplo_vida:
+  titulo: El tiempo de viaje al trabajo
+  texto: 'Si anotás durante un año cuánto tardás en llegar al trabajo, el histograma tiene dos jorobas: los días normales (25 minutos, con poca variación) y los días con lluvia o un corte (45 minutos, con mucha variación). Una mezcla de dos normales lo describe bien: el peso de la segunda dice qué fracción de días son «malos». Un día de 35 minutos queda en la duda: la responsabilidad de cada componente dice qué tan probable es que haya sido un día malo.'
+  calculo: 'p(t) = 0{,}8\; N(25,\ 3^2) + 0{,}2\; N(45,\ 8^2)'
+ejemplo_empresa:
+  titulo: Detectar transacciones raras
+  texto: 'Un banco ajusta una mezcla de 6 componentes a los montos y horarios (en escala logarítmica) de las compras con tarjeta de cada tipo de comercio. Cada componente captura un hábito: compras chicas de mañana, grandes los fines de semana… Una transacción con densidad $p(\mathbf{x})$ muy baja bajo la mezcla no se parece a ningún hábito conocido y se manda a revisar. La cantidad de componentes se eligió con el BIC.'
+  calculo: '\text{alerta si } \ln p(\mathbf{x}) < \text{umbral} \qquad p(\mathbf{x}) = \sum_{k=1}^{6} \pi_k\, \mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}_k, \Sigma_k)'
+errores_comunes:
+  - error: 'Pensar que cada punto pertenece a una sola componente.'
+    correccion: 'Las responsabilidades reparten cada punto; solo al final, si hace falta, se asigna a la de mayor $\gamma$.'
+  - error: 'Olvidar los pesos $\pi_k$ en el paso E.'
+    correccion: 'La responsabilidad es previa por verosimilitud: un grupo muy raro necesita que el punto esté muy cerca para quedárselo.'
+  - error: 'Elegir $K$ con la log-verosimilitud más alta.'
+    correccion: 'Siempre sube con más componentes. Se usa el BIC (o validación) para castigar la complejidad.'
+  - error: 'Dejar que una componente se pegue a un solo punto.'
+    correccion: 'Su varianza tiende a 0 y su densidad a infinito: la verosimilitud «explota». Se agrega un valor mínimo a la varianza (una pequeña regularización) o se reinicia esa componente.'
+  - error: 'Correr EM una sola vez.'
+    correccion: 'Converge a un máximo local. Se inicializa con k-means y se prueban varios comienzos, quedándose con la mayor log-verosimilitud.'
+resumen:
+  - 'Mezcla: $p(\mathbf{x}) = \sum_k \pi_k\, \mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}_k, \Sigma_k)$, con pesos que suman 1.'
+  - 'Paso E: responsabilidades por Bayes, $\gamma_{ik} \propto \pi_k\, \mathcal{N}(\mathbf{x}_i \mid \boldsymbol{\mu}_k, \Sigma_k)$.'
+  - 'Paso M: $N_k = \sum_i \gamma_{ik}$, medias y covarianzas como promedios ponderados, $\pi_k = \frac{N_k}{n}$.'
+  - 'EM nunca baja la log-verosimilitud, pero puede quedar en un máximo local.'
+  - 'k-means es el caso de asignaciones duras y grupos redondos.'
+  - 'Elegir $K$ con el BIC: $-2\ell + p \ln n$, el menor gana.'
+items_opcion_multiple:
+  - id: mg-01
+    pregunta: 'En una mezcla, ¿qué representa $\pi_k$?'
+    opciones:
+      - {id: a, texto: 'La fracción de los datos que viene de la componente $k$ (su probabilidad previa).'}
+      - {id: b, texto: 'El número 3,14…', por_que: 'Acá es una notación habitual para los pesos, no la constante.'}
+      - {id: c, texto: 'La varianza de la componente.', por_que: 'La varianza es $\Sigma_k$ o $\sigma_k^2$.'}
+      - {id: d, texto: 'La responsabilidad de un punto.', por_que: 'Esa es $\gamma_{ik}$, que depende del punto.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los pesos son probabilidades previas: suman 1 y dicen qué tan común es cada grupo.'
+  - id: mg-02
+    pregunta: '¿Qué se calcula en el paso E del algoritmo EM?'
+    opciones:
+      - {id: a, texto: 'Las responsabilidades $\gamma_{ik}$, con el teorema de Bayes y los parámetros actuales.'}
+      - {id: b, texto: 'Las nuevas medias.', por_que: 'Eso es el paso M.'}
+      - {id: c, texto: 'La cantidad de componentes.', por_que: '$K$ se fija antes; se elige comparando modelos.'}
+      - {id: d, texto: 'La asignación de cada punto al centro más cercano.', por_que: 'Esa es la asignación dura de k-means.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'E de esperanza: se calcula la probabilidad de cada grupo oculto para cada punto.'
+  - id: mg-03
+    pregunta: 'Tres datos tienen responsabilidades $0{,}5$, $1$ y $0$ para la componente 1, y valen $2$, $4$ y $10$. ¿Cuál es la nueva media de la componente 1?'
+    opciones:
+      - {id: a, texto: '$\frac{10}{3} \approx 3{,}33$'}
+      - {id: b, texto: '$5{,}33$', por_que: 'Ese es el promedio común de los tres; hay que ponderar.'}
+      - {id: c, texto: '3', por_que: 'Sería el promedio de 2 y 4 sin pesos, pero el 2 pesa la mitad.'}
+      - {id: d, texto: '$\frac{5}{3}$', por_que: 'Se divide por $N_1 = 1{,}5$, no por 3.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\mu_1 = \frac{0{,}5 \cdot 2 + 1 \cdot 4 + 0 \cdot 10}{0{,}5 + 1 + 0} = \frac{5}{1{,}5} = \frac{10}{3}$.'
+  - id: mg-04
+    pregunta: 'Al pasar de 3 a 4 componentes, la log-verosimilitud sube de $-1200$ a $-1195$. Hay 1000 datos y el modelo agrega 6 parámetros. Según el BIC, ¿conviene?'
+    opciones:
+      - {id: a, texto: 'No: el BIC sube, porque el castigo ($6 \ln 1000 \approx 41$) supera la mejora ($2 \cdot 5 = 10$).'}
+      - {id: b, texto: 'Sí: la log-verosimilitud subió.', por_que: 'Siempre sube; el BIC pregunta si sube lo suficiente.'}
+      - {id: c, texto: 'Sí: el BIC baja.', por_que: 'Cambia $-2 \cdot 5 + 41 = +31$: sube.'}
+      - {id: d, texto: 'No se puede saber.', por_que: 'Con $\ell$, $p$ y $n$ alcanza.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El BIC cambia en $-2 \cdot 5 + 6 \ln 1000 \approx 31 > 0$: el modelo más grande es peor según el BIC.'
+  - id: mg-05
+    pregunta: '¿Por qué EM puede dar resultados distintos al correrlo varias veces?'
+    opciones:
+      - {id: a, texto: 'Porque converge a un máximo local que depende de los parámetros iniciales.'}
+      - {id: b, texto: 'Porque es un algoritmo con ruido en cada paso.', por_que: 'Cada paso es determinista; lo que cambia es el comienzo.'}
+      - {id: c, texto: 'Porque la log-verosimilitud a veces baja.', por_que: 'Nunca baja en una iteración de EM.'}
+      - {id: d, texto: 'Porque no converge nunca.', por_que: 'Converge, pero no siempre al máximo global.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Como k-means, EM mejora siempre pero solo localmente. Se prueban varios comienzos.'
+ejercicios:
+  - id: mg-responsabilidad
+    enunciado: 'Una mezcla tiene $\pi_1 = [[= a/10]]$ con $N(0,\ 1)$ y $\pi_2 = [[= 1 - a/10]]$ con $N([[m]],\ 1)$. Para el dato $x = [[x0]]$, calculá la densidad de la mezcla $p(x)$ y la responsabilidad $\gamma_1$ de la primera componente.'
+    parametros:
+      a: {valores: [2, 3, 5, 6, 8]}
+      m: {valores: [2, 3, 4]}
+      x0: {valores: [0, 1, 2]}
+    derivados:
+      f1: a/10*exp(-x0**2/2)/sqrt(2*pi)
+      f2: (1 - a/10)*exp(-(x0 - m)**2/2)/sqrt(2*pi)
+    respuestas:
+      - {nombre: p, etiqueta: 'p(x)', expr: f1 + f2}
+      - {nombre: g, etiqueta: 'γ₁', expr: f1 / (f1 + f2)}
+    pistas:
+      - 'La densidad de $N(\mu, 1)$ en $x$ es $\frac{1}{\sqrt{2\pi}} e^{-(x - \mu)^2/2}$, y $\frac{1}{\sqrt{2\pi}} \approx 0{,}3989$.'
+      - 'La responsabilidad es la parte de la componente 1 sobre el total.'
+    solucion:
+      - formula: '\pi_1\, N([[x0]] \mid 0, 1) = [[= a/10]] \cdot 0{,}3989 \cdot e^{-[[= x0**2/2]]} \approx [[= round(f1, 4)]] \qquad \pi_2\, N([[x0]] \mid [[m]], 1) \approx [[= round(f2, 4)]]'
+      - formula: 'p([[x0]]) \approx [[= round(f1 + f2, 4)]] \qquad \gamma_1 = \frac{[[= round(f1, 4)]]}{[[= round(f1 + f2, 4)]]} \approx [[= round(f1/(f1 + f2), 4)]]'
+    paso_clave: 'La densidad de la mezcla suma; la responsabilidad divide.'
+  - id: mg-paso-m
+    enunciado: 'Cuatro datos valen $1, 3, 6, 8$ y sus responsabilidades para la componente 1 son $[[= g1/10]];\ [[= g2/10]];\ [[= g3/10]];\ [[= g4/10]]$. Calculá $N_1$, $\pi_1$, $\mu_1$ y $\sigma_1^2$.'
+    parametros:
+      g1: {valores: [8, 9, 10]}
+      g2: {valores: [6, 7, 8]}
+      g3: {valores: [1, 2, 3]}
+      g4: {valores: [0, 1]}
+    derivados:
+      n1: (g1 + g2 + g3 + g4)/10
+      mu: (g1*1 + g2*3 + g3*6 + g4*8)/10 / n1
+      v: (g1*(1 - mu)**2 + g2*(3 - mu)**2 + g3*(6 - mu)**2 + g4*(8 - mu)**2)/10 / n1
+    respuestas:
+      - {nombre: n1, etiqueta: 'N₁', expr: n1}
+      - {nombre: p1, etiqueta: 'π₁', expr: n1/4}
+      - {nombre: mu, etiqueta: 'μ₁', expr: mu}
+      - {nombre: v, etiqueta: 'σ₁²', expr: v}
+    pistas:
+      - '$N_1$ es la suma de las responsabilidades; $\pi_1 = \frac{N_1}{4}$.'
+      - 'La media y la varianza se calculan con cada dato pesado por su responsabilidad, dividiendo por $N_1$.'
+    solucion:
+      - formula: 'N_1 = [[n1]] \qquad \pi_1 = \frac{[[n1]]}{4} = [[= n1/4]]'
+      - formula: '\mu_1 = \frac{[[= g1/10]] \cdot 1 + [[= g2/10]] \cdot 3 + [[= g3/10]] \cdot 6 + [[= g4/10]] \cdot 8}{[[n1]]} \approx [[= round(mu, 4)]]'
+      - formula: '\sigma_1^2 = \frac{1}{[[n1]]} \sum_i \gamma_{i1} (x_i - [[= round(mu, 4)]])^2 \approx [[= round(v, 4)]]'
+    paso_clave: 'El paso M son las fórmulas de máxima verosimilitud con pesos.'
+  - id: mg-parametros
+    enunciado: 'Una mezcla de $K = [[k]]$ normales en $d = [[d]]$ dimensiones. ¿Cuántos parámetros libres tiene con covarianzas completas? ¿Y con covarianzas diagonales?'
+    parametros:
+      k: {valores: [2, 3, 5]}
+      d: {valores: [2, 3, 10]}
+    respuestas:
+      - {nombre: c, etiqueta: 'covarianzas completas', expr: k*d + k*d*(d + 1)/2 + k - 1, formato: entero}
+      - {nombre: g, etiqueta: 'covarianzas diagonales', expr: 2*k*d + k - 1, formato: entero}
+    pistas:
+      - 'Cada componente tiene $d$ medias. Una matriz de covarianza simétrica de $d \times d$ tiene $\frac{d(d+1)}{2}$ números libres; una diagonal, $d$. Los pesos aportan $K - 1$ (el último se deduce).'
+    solucion:
+      - formula: '\text{completas: } [[k]] \cdot [[d]] + [[k]] \cdot \tfrac{[[d]] \cdot [[= d + 1]]}{2} + [[= k - 1]] = [[= k*d + k*d*(d + 1)/2 + k - 1]]'
+      - formula: '\text{diagonales: } [[k]] \cdot [[d]] + [[k]] \cdot [[d]] + [[= k - 1]] = [[= 2*k*d + k - 1]]'
+      - texto: 'Con muchas dimensiones, las covarianzas completas crecen como $d^2$: con pocos datos conviene usar diagonales.'
+    paso_clave: 'Contar medias, covarianzas y pesos de cada componente.'
+  - id: mg-bic
+    enunciado: 'Con $n = [[n]]$ datos en una dimensión, una mezcla de 2 componentes (5 parámetros) alcanza log-verosimilitud $-[[la]]$, y una de 4 componentes (11 parámetros), $-[[lb]]$. Calculá el BIC de cada una e indicá cuál conviene (escribí 2 o 4).'
+    parametros:
+      n: {valores: [100, 500, 1000]}
+      la: {valores: [520, 540]}
+      lb: {valores: [500, 506, 515]}
+    derivados:
+      ba: 2*la + 5*ln(n)
+      bb: 2*lb + 11*ln(n)
+    respuestas:
+      - {nombre: ba, etiqueta: 'BIC con 2 componentes', expr: ba}
+      - {nombre: bb, etiqueta: 'BIC con 4 componentes', expr: bb}
+      - {nombre: k, etiqueta: 'componentes que conviene usar', expr: 2 if ba < bb else 4, formato: entero}
+    pistas:
+      - '$\text{BIC} = -2\ell + p \ln n$, con $\ln [[n]] \approx [[= round(ln(n), 4)]]$. Gana el menor.'
+    solucion:
+      - formula: '\text{BIC}_2 = 2 \cdot [[la]] + 5 \ln [[n]] \approx [[= round(ba, 2)]] \qquad \text{BIC}_4 = 2 \cdot [[lb]] + 11 \ln [[n]] \approx [[= round(bb, 2)]]'
+      - texto: 'Conviene la mezcla de $[[= 2 if ba < bb else 4]]$ componentes. La de 4 siempre tiene mejor verosimilitud; el BIC pregunta si la mejora paga los 6 parámetros extra.'
+    paso_clave: 'El BIC equilibra ajuste y cantidad de parámetros.'
+  - id: mg-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos componentes tienen varianza 1, así que la constante de la normal se cancela.)
+
+      ```python
+      import numpy as np
+
+      x = np.array([[[x1]], [[x2]]])
+      pi = np.array([0.5, 0.5])
+      mu = np.array([0, [[m]]])
+      p = pi * np.exp(-(x[:, None] - mu) ** 2 / 2)
+      gamma = p / p.sum(axis=1, keepdims=True)
+      print(gamma[0, 0])
+      print(gamma[1, 1])
+      ```
+    parametros:
+      x1: {valores: [0, 1]}
+      x2: {valores: [2, 3]}
+      m: {valores: [2, 3, 4]}
+    derivados:
+      a1: exp(-x1**2/2)
+      b1: exp(-(x1 - m)**2/2)
+      a2: exp(-x2**2/2)
+      b2: exp(-(x2 - m)**2/2)
+    respuestas:
+      - {nombre: g00, etiqueta: 'Primera línea', expr: a1/(a1 + b1)}
+      - {nombre: g11, etiqueta: 'Segunda línea', expr: b2/(a2 + b2)}
+    pistas:
+      - '`p` es una tabla de 2 × 2: fila = dato, columna = componente. `gamma[0, 0]` es la responsabilidad de la componente 0 sobre el primer dato.'
+      - 'Con pesos iguales, $\gamma = \frac{e^{-(x - \mu_0)^2/2}}{e^{-(x - \mu_0)^2/2} + e^{-(x - \mu_1)^2/2}}$.'
+    solucion:
+      - formula: '\gamma_{00} = \frac{e^{-[[= x1**2/2]]}}{e^{-[[= x1**2/2]]} + e^{-[[= (x1 - m)**2/2]]}} \approx [[= round(a1/(a1 + b1), 6)]]'
+      - formula: '\gamma_{11} = \frac{e^{-[[= (x2 - m)**2/2]]}}{e^{-[[= x2**2/2]]} + e^{-[[= (x2 - m)**2/2]]}} \approx [[= round(b2/(a2 + b2), 6)]]'
+    paso_clave: 'Paso E en una línea: pesos por densidades, divididos por la suma de cada fila.'
+ejercicios_papel:
+  - id: mg-papel-media
+    enunciado: |
+      En el paso M, la media de la componente $k$ maximiza $Q(\mu_k) = \sum_i \gamma_{ik} \ln \mathcal{N}(x_i \mid \mu_k, \sigma_k^2)$ (en una dimensión, con $\sigma_k$ fijo).
+
+      1. Escribí $\ln \mathcal{N}(x_i \mid \mu_k, \sigma_k^2)$ y quedate con los términos que dependen de $\mu_k$.
+      2. Derivá $Q$ respecto de $\mu_k$, igualá a cero y mostrá que $\mu_k = \frac{\sum_i \gamma_{ik}\, x_i}{\sum_i \gamma_{ik}}$.
+      3. ¿Qué pasa si todas las responsabilidades son 0 o 1?
+      4. Con datos $0, [[b]], [[c]]$ y responsabilidades $1;\ [[= r/10]];\ [[= s/10]]$, calculá $\mu_k$.
+
+      Escribí $\mu_k$.
+    parametros:
+      b: {valores: [2, 3, 4]}
+      c: {valores: [6, 8, 10]}
+      r: {valores: [4, 5, 8]}
+      s: {valores: [1, 2, 3]}
+    respuestas:
+      - {nombre: mu, etiqueta: 'μₖ', expr: (r/10*b + s/10*c)/(1 + r/10 + s/10)}
+    pistas:
+      - '$\ln \mathcal{N}(x \mid \mu, \sigma^2) = -\frac{(x - \mu)^2}{2\sigma^2} - \ln(\sigma\sqrt{2\pi})$.'
+    solucion:
+      - texto: 'Solo $-\frac{(x_i - \mu_k)^2}{2\sigma_k^2}$ depende de $\mu_k$.'
+      - texto: '$\frac{\partial Q}{\partial \mu_k} = \sum_i \gamma_{ik} \frac{x_i - \mu_k}{\sigma_k^2} = 0 \Rightarrow \sum_i \gamma_{ik} x_i = \mu_k \sum_i \gamma_{ik}$, de donde sale el promedio ponderado.'
+      - texto: 'Con responsabilidades 0 o 1 es el promedio común de los puntos del grupo: el paso de actualizar de k-means.'
+      - texto: 'Con los datos: $\mu_k = \frac{1 \cdot 0 + [[= r/10]] \cdot [[b]] + [[= s/10]] \cdot [[c]]}{1 + [[= r/10]] + [[= s/10]]} \approx [[= round((r/10*b + s/10*c)/(1 + r/10 + s/10), 4)]]$.'
+    paso_clave: 'La media ponderada sale de igualar a cero la derivada de la log-verosimilitud ponderada.'

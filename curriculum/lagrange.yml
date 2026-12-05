@@ -1,0 +1,300 @@
+id: lagrange
+titulo: Optimización con restricciones (Lagrange)
+objetivos:
+  - Entender por qué en el óptimo con restricción los gradientes de $f$ y de $g$ son paralelos.
+  - Plantear y resolver el sistema de Lagrange $\nabla f = \lambda\nabla g$, $g = 0$.
+  - Interpretar el multiplicador $\lambda$ como «cuánto mejora el óptimo si aflojo la restricción».
+  - 'Reconocer Lagrange en ML: el PCA sale de maximizar la varianza con $\|\mathbf{w}\| = 1$.'
+intuicion: |
+  Hasta ahora buscábamos el punto más alto de una montaña sin ninguna regla. Pero muchas veces hay una **restricción**: tenés que caminar por un sendero marcado y querés saber cuál es el punto más alto **del sendero**.
+
+  Imaginá el mapa con las curvas de nivel de la montaña y el sendero dibujado encima. Mientras el sendero **cruza** curvas de nivel, todavía podés subir (o bajar) siguiéndolo. El punto más alto del sendero es donde el sendero deja de cruzar curvas y las **toca de costado**: ahí el sendero es tangente a una curva de nivel.
+
+  Como el gradiente es perpendicular a las curvas de nivel, «tangentes» se traduce en «gradientes paralelos»: $\nabla f = \lambda\,\nabla g$. Esa sola ecuación, junto con la restricción, alcanza para encontrar los candidatos. Y el número $\lambda$ no es un simple auxiliar: dice cuánto ganarías si te dejaran correr un poquito la restricción.
+bloques:
+  - tipo: formula
+    titulo: Las condiciones de Lagrange
+    latex: '\ca{\nabla f(x, y)} = \cc{\lambda}\,\cb{\nabla g(x, y)} \qquad \text{y} \qquad g(x, y) = 0'
+    lectura: '«en el óptimo, el gradiente de f es un múltiplo del gradiente de g, y el punto cumple la restricción».'
+    partes:
+      - {simbolo: '\nabla f', color: a, significado: 'Hacia dónde crece más rápido lo que queremos optimizar.'}
+      - {simbolo: '\nabla g', color: b, significado: 'Perpendicular a la curva de la restricción $g = 0$.'}
+      - {simbolo: '\lambda', color: c, significado: 'El multiplicador de Lagrange: una incógnita más. Puede ser positivo o negativo.'}
+    cuando: 'para maximizar o minimizar $f$ sobre una curva (o superficie) $g = 0$. Son 3 ecuaciones ($f_x = \lambda g_x$, $f_y = \lambda g_y$, $g = 0$) con 3 incógnitas ($x$, $y$, $\lambda$). Dan **candidatos**: después se evalúa $f$ en cada uno para ver cuál es el máximo y cuál el mínimo.'
+  - tipo: campo
+    titulo: Recorrer la restricción
+    texto: 'Las curvas de nivel de $f(x, y) = x + 2y$ y la restricción $x^2 + y^2 = 5$ (el círculo). El punto recorre el círculo; la flecha azul es $\nabla f$ y la verde, $\nabla g$.'
+    expr: 'x + 2*y'
+    x: [-3.2, 3.2]
+    y: [-3.2, 3.2]
+    restriccion: 'x^2 + y^2 - 5'
+    niveles: 14
+    parametros:
+      - {nombre: t, etiqueta: 't (ángulo)', min: 0, max: 6.28, paso: 0.01, valor: 0.3}
+    animar: t
+    punto: {x: 'sqrt(5)*cos(t)', y: 'sqrt(5)*sin(t)'}
+    gradiente: {escala: 0.4}
+    formula: '\begin{gathered} (x;\ y) = ([[px|2]];\ [[py|2]]) \qquad f = [[f|3]] \\[2pt] \ca{\nabla f} = (1;\ 2) \qquad \cc{\nabla g} = ([[gx|2]];\ [[gy|2]]) \qquad f_x\,g_y - f_y\,g_x = [[= fx*gy - fy*gx | 2]] \end{gathered}'
+    consigna: 'La última cuenta vale 0 exactamente cuando las dos flechas son paralelas. Buscá esos puntos: en $t \approx 1{,}11$ el punto es $(1;\ 2)$ y $f = 5$ es el **máximo**; en $t \approx 4{,}25$ el punto es $(-1;\ -2)$ y $f = -5$ es el **mínimo**. En cualquier otro lugar el círculo cruza las curvas de nivel y todavía se puede mejorar.'
+  - tipo: grafico
+    titulo: El mismo problema con una sola variable
+    texto: 'Sobre el círculo, $x = \sqrt{5}\cos t$ e $y = \sqrt{5}\sin t$. Entonces $f$ pasa a ser una función de $t$ sola: $h(t) = \sqrt{5}\cos t + 2\sqrt{5}\sin t$.'
+    x: [0, 6.28]
+    y: [-6, 6]
+    parametros:
+      - {nombre: t, etiqueta: 't', min: 0, max: 6.28, paso: 0.01, valor: 0.3}
+    funciones:
+      - {expr: 'sqrt(5)*cos(x) + 2*sqrt(5)*sin(x)', etiqueta: 'h(t)'}
+    tangente: {funcion: 0, en: 't'}
+    puntos:
+      - {x: 't', y: 'sqrt(5)*cos(t) + 2*sqrt(5)*sin(t)'}
+    formula: 'h(t) = [[= sqrt(5)*cos(t) + 2*sqrt(5)*sin(t) | 3]] \qquad h''(t) = [[pendiente|3]]'
+    consigna: 'Los $t$ donde $h''(t) = 0$ son los mismos donde los gradientes eran paralelos. Cuando la restricción se puede **parametrizar** fácil, esto es lo más directo; Lagrange sirve también cuando no se puede.'
+  - tipo: ejemplo_resuelto
+    titulo: El corral de mayor área
+    enunciado: 'Con 20 metros de alambre querés cercar un rectángulo de lados $x$ e $y$ con la mayor área posible: maximizar $f = xy$ con $g = 2x + 2y - 20 = 0$.'
+    pasos:
+      - texto: Gradientes.
+        formula: '\nabla f = (y;\ x) \qquad \nabla g = (2;\ 2)'
+      - texto: 'Condición de Lagrange: $\nabla f = \lambda\nabla g$.'
+        formula: 'y = 2\lambda \qquad x = 2\lambda \quad \Rightarrow \quad x = y'
+      - texto: 'Reemplazamos en la restricción.'
+        formula: '2x + 2x = 20 \;\Rightarrow\; x = y = 5, \qquad \lambda = \tfrac{5}{2}, \qquad f = 25'
+      - texto: 'Interpretación de $\lambda$: si tuvieras 1 metro más de alambre, el área máxima crecería aproximadamente $\lambda = 2{,}5$ m².'
+        formula: 'f^*(P) = \frac{P^2}{16} \;\Rightarrow\; \frac{df^*}{dP} = \frac{P}{8} = \frac{20}{8} = 2{,}5 = \lambda'
+        por_que: 'En general, si la restricción es $g = c$, entonces $\lambda = \frac{df^*}{dc}$: el multiplicador mide el «precio» de la restricción. En economía se lo llama **precio sombra**.'
+  - tipo: formula
+    titulo: El lagrangiano
+    latex: '\begin{gathered} \mathcal{L}(x, y, \lambda) = f(x, y) - \lambda\,g(x, y) \\[4pt] \nabla\mathcal{L} = \mathbf{0} \;\Longleftrightarrow\; \nabla f = \lambda\,\nabla g \ \text{ y } \ g = 0 \end{gathered}'
+    lectura: '«armamos una sola función con la restricción adentro; sus puntos críticos son las condiciones de Lagrange».'
+    partes:
+      - {simbolo: '\mathcal{L}', significado: 'El lagrangiano: una función de $x$, $y$ y $\lambda$.'}
+      - {simbolo: '\frac{\partial\mathcal{L}}{\partial\lambda} = -g = 0', significado: 'Derivar respecto de $\lambda$ devuelve la restricción.'}
+    cuando: 'para escribir todo en forma compacta, sobre todo con muchas variables o varias restricciones (un $\lambda$ por restricción). Con restricciones de desigualdad ($g \leq 0$) se generaliza a las **condiciones KKT**, que usan las máquinas de vectores soporte.'
+  - tipo: formula
+    titulo: El PCA es un problema de Lagrange
+    latex: '\begin{gathered} \max_{\mathbf{w}}\ \mathbf{w}^T\Sigma\,\mathbf{w} \ \text{ con } \ \mathbf{w}^T\mathbf{w} = 1 \\[4pt] \Rightarrow\; 2\Sigma\mathbf{w} = \lambda\cdot 2\mathbf{w} \;\Rightarrow\; \ca{\Sigma\mathbf{w} = \lambda\mathbf{w}} \end{gathered}'
+    lectura: '«buscar la dirección de máxima varianza con norma 1 lleva directo a la ecuación de autovectores».'
+    partes:
+      - {simbolo: '\mathbf{w}^T\Sigma\,\mathbf{w}', significado: 'La varianza de los datos proyectados sobre la dirección $\mathbf{w}$.'}
+      - {simbolo: '\Sigma\mathbf{w} = \lambda\mathbf{w}', color: a, significado: 'La condición de Lagrange: $\mathbf{w}$ es autovector de $\Sigma$. Además la varianza vale $\mathbf{w}^T\Sigma\mathbf{w} = \lambda$, así que el máximo es el **mayor autovalor**.'}
+    cuando: 'para entender de dónde salen las componentes principales: son las direcciones que maximizan la varianza con norma fija.'
+  - tipo: codigo
+    titulo: Verificar con una búsqueda en la restricción
+    texto: 'Recorremos el círculo con muchos puntos (todo con vectores) y comparamos con lo que da Lagrange. Después, lo mismo para el PCA.'
+    codigo: |
+      import numpy as np
+
+      t = np.linspace(0, 2 * np.pi, 10001)
+      x, y = np.sqrt(5) * np.cos(t), np.sqrt(5) * np.sin(t)
+      f = x + 2 * y
+      i = f.argmax()
+      print("máximo en", (x[i].round(3), y[i].round(3)), "con f =", f[i].round(4))
+
+      # PCA: maximizar w^T S w con ||w|| = 1
+      S = np.array([[3.0, 1.0], [1.0, 2.0]])
+      W = np.column_stack([np.cos(t), np.sin(t)])     # todas las direcciones
+      varianzas = np.einsum("ij,jk,ik->i", W, S, W)    # w^T S w para cada fila
+      print("mayor varianza:", varianzas.max().round(4))
+      print("mayor autovalor:", np.linalg.eigvalsh(S).max().round(4))
+    consigna: 'La búsqueda da $(1;\ 2)$ con $f = 5$, como Lagrange. Y la máxima varianza coincide con el mayor autovalor de $S$.'
+ejemplo_vida:
+  titulo: Un presupuesto para el súper
+  texto: 'Querés repartir 10 000 pesos entre dos cosas para que te rindan lo más posible. Mientras gastar un peso más en una cosa te dé más satisfacción que en la otra, conviene mover plata hacia esa. El reparto óptimo es cuando el último peso rinde lo mismo en las dos: los gradientes son paralelos.'
+  calculo: '\frac{\partial f / \partial x}{\text{precio}_x} = \frac{\partial f / \partial y}{\text{precio}_y} = \lambda'
+ejemplo_empresa:
+  titulo: Regularización como restricción
+  texto: 'Ajustar una regresión pidiendo que los coeficientes no sean muy grandes, $\|\mathbf{w}\|^2 \leq t$, es un problema con restricción. Con Lagrange se transforma en minimizar el error más $\lambda\|\mathbf{w}\|^2$: la regresión ridge. El $\lambda$ de la penalización es el multiplicador de Lagrange de la restricción.'
+  calculo: '\min_{\mathbf{w}} \|X\mathbf{w} - \mathbf{y}\|^2 + \lambda\|\mathbf{w}\|^2'
+errores_comunes:
+  - error: 'Olvidar la ecuación de la restricción y resolver solo $\nabla f = \lambda\nabla g$.'
+    correccion: 'Sin $g = 0$ faltan ecuaciones: son 3 incógnitas y hacen falta 3 ecuaciones.'
+  - error: 'Suponer que todo candidato de Lagrange es un máximo.'
+    correccion: 'Las condiciones dan candidatos a máximo **y** a mínimo. Hay que evaluar $f$ en cada uno y comparar.'
+  - error: 'Dividir por una variable que puede valer cero.'
+    correccion: 'Al despejar, separá los casos: por ejemplo, $x = 0$ por un lado y $x \neq 0$ por otro.'
+  - error: 'Igualar $\nabla f = \mathbf{0}$ como si no hubiera restricción.'
+    correccion: 'Con restricción, el gradiente en el óptimo casi nunca es cero: es perpendicular a la restricción.'
+resumen:
+  - 'En el óptimo con restricción, la curva $g = 0$ es tangente a una curva de nivel de $f$.'
+  - 'Condiciones: $\nabla f = \lambda\nabla g$ y $g = 0$.'
+  - 'Dan candidatos; se comparan los valores de $f$.'
+  - '$\lambda$ mide cuánto cambia el óptimo al aflojar la restricción.'
+  - 'El PCA sale de maximizar $\mathbf{w}^T\Sigma\mathbf{w}$ con $\|\mathbf{w}\| = 1$.'
+items_opcion_multiple:
+  - id: lr-01
+    pregunta: 'En el máximo de $f$ sobre la curva $g = 0$, ¿cómo son $\nabla f$ y $\nabla g$?'
+    opciones:
+      - {id: a, texto: 'Paralelos.'}
+      - {id: b, texto: 'Perpendiculares.', por_que: '$\nabla f$ es perpendicular a la curva de nivel, que es tangente a la restricción: queda paralelo a $\nabla g$.'}
+      - {id: c, texto: '$\nabla f = \mathbf{0}$.', por_que: 'Eso es sin restricción.'}
+      - {id: d, texto: 'No tienen relación.', por_que: 'Justamente la relación entre ellos es la clave.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Si $\nabla f$ tuviera una componente a lo largo de la curva, moverse por la curva mejoraría $f$.'
+  - id: lr-02
+    pregunta: '¿Cuántas ecuaciones tiene el sistema de Lagrange con 2 variables y 1 restricción?'
+    opciones:
+      - {id: a, texto: '3'}
+      - {id: b, texto: '2', por_que: 'Falta la restricción $g = 0$.'}
+      - {id: c, texto: '1', por_que: '$\nabla f = \lambda\nabla g$ ya son dos ecuaciones.'}
+      - {id: d, texto: '4', por_que: 'Son 3 incógnitas: $x$, $y$, $\lambda$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$f_x = \lambda g_x$, $f_y = \lambda g_y$ y $g = 0$.'
+  - id: lr-03
+    pregunta: 'En un problema con restricción $g(x, y) = c$ resulta $\lambda = 3$ en el máximo. Si $c$ aumenta en $0{,}1$, el valor máximo de $f$'
+    opciones:
+      - {id: a, texto: 'aumenta aproximadamente $0{,}3$'}
+      - {id: b, texto: 'aumenta exactamente 3', por_que: '$\lambda$ es una derivada: se multiplica por el cambio $0{,}1$.'}
+      - {id: c, texto: 'no cambia', por_que: 'Cambiaría solo si $\lambda = 0$.'}
+      - {id: d, texto: 'baja $0{,}3$', por_que: 'Con $\lambda > 0$, aflojar la restricción mejora el máximo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\lambda = \frac{df^*}{dc}$, así que $\Delta f^* \approx 3 \cdot 0{,}1$.'
+  - id: lr-04
+    pregunta: 'Maximizar $\mathbf{w}^T\Sigma\mathbf{w}$ con $\|\mathbf{w}\| = 1$ da como solución'
+    opciones:
+      - {id: a, texto: 'el autovector de $\Sigma$ con mayor autovalor'}
+      - {id: b, texto: 'cualquier vector de norma 1', por_que: 'La varianza depende de la dirección.'}
+      - {id: c, texto: 'el autovector con menor autovalor', por_que: 'Ese da el **mínimo**.'}
+      - {id: d, texto: 'el vector $(1, 1, \dots, 1)$', por_que: 'Ni siquiera tiene norma 1 en general.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Lagrange da $\Sigma\mathbf{w} = \lambda\mathbf{w}$ y la varianza vale $\lambda$.'
+  - id: lr-05
+    pregunta: 'Las condiciones de Lagrange para $f$ sobre un círculo dan dos puntos, con $f = 7$ y $f = -2$. Entonces'
+    opciones:
+      - {id: a, texto: 'el máximo es 7 y el mínimo es $-2$'}
+      - {id: b, texto: 'los dos son máximos', por_que: 'Se comparan los valores.'}
+      - {id: c, texto: 'hay que mirar el signo de $\lambda$ para saberlo', por_que: 'Más simple: el círculo es cerrado y acotado, así que el máximo y el mínimo existen y están entre los candidatos.'}
+      - {id: d, texto: 'no hay máximo', por_que: 'Una función continua en un círculo tiene máximo y mínimo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Sobre una curva cerrada el máximo y el mínimo existen; están entre los candidatos y se identifican comparando $f$.'
+ejercicios:
+  - id: lr-lineal
+    enunciado: 'Maximizá $f(x, y) = [[a]]x + [[b]]y$ sobre el círculo $x^2 + y^2 = [[= r**2]]$. Calculá el punto óptimo $(x^*;\ y^*)$ y el valor de $\lambda$.'
+    parametros:
+      a: {valores: [3, 6]}
+      b: {valores: [4, 8]}
+      r: {valores: [1, 2, 5, 10]}
+    condicion: 4*a == 3*b
+    derivados:
+      n: sqrt(a**2 + b**2)
+    respuestas:
+      - {nombre: x, etiqueta: '$x^*$', expr: r*a/n}
+      - {nombre: y, etiqueta: '$y^*$', expr: r*b/n}
+      - {nombre: lam, etiqueta: '$\lambda$', expr: n / (2*r)}
+    pistas:
+      - '$\nabla f = ([[a]];\ [[b]])$ y $\nabla g = (2x;\ 2y)$. De la condición, $x = \frac{[[a]]}{2\lambda}$ e $y = \frac{[[b]]}{2\lambda}$.'
+    solucion:
+      - texto: 'Condición de Lagrange.'
+        formula: '[[a]] = 2\lambda x, \quad [[b]] = 2\lambda y \quad \Rightarrow \quad x = \frac{[[a]]}{2\lambda},\ y = \frac{[[b]]}{2\lambda}'
+      - texto: 'En la restricción.'
+        formula: '\frac{[[= a**2]] + [[= b**2]]}{4\lambda^2} = [[= r**2]] \;\Rightarrow\; \lambda = \pm\frac{[[n]]}{2 \cdot [[r]]}'
+      - texto: 'Con $\lambda > 0$ (el máximo):'
+        formula: '\lambda = [[= n/(2*r)]] \qquad (x^*;\ y^*) = ([[= r*a/n]];\ [[= r*b/n]]) \qquad f^* = [[= r*n]]'
+      - texto: 'El punto óptimo apunta en la dirección de $\nabla f$, como se veía en el gráfico.'
+    paso_clave: 'Despejar $x$ e $y$ en función de $\lambda$ y reemplazar en la restricción.'
+  - id: lr-corral
+    enunciado: 'Maximizá el área $f = xy$ con la restricción $x + [[c]]y = [[S]]$ (por ejemplo, un corral contra una pared donde un tipo de alambre cuesta más). Calculá $x^*$, $y^*$ y $\lambda$.'
+    parametros:
+      c: {valores: [2, 3, 4]}
+      S: {valores: [12, 24, 36, 48]}
+    respuestas:
+      - {nombre: x, etiqueta: '$x^*$', expr: S/2}
+      - {nombre: y, etiqueta: '$y^*$', expr: S/(2*c)}
+      - {nombre: lam, etiqueta: '$\lambda$', expr: S/(2*c)}
+    pistas:
+      - '$\nabla f = (y;\ x)$ y $\nabla g = (1;\ [[c]])$.'
+    solucion:
+      - texto: 'Condición de Lagrange.'
+        formula: 'y = \lambda, \qquad x = [[c]]\lambda'
+      - texto: 'En la restricción.'
+        formula: '[[c]]\lambda + [[c]]\lambda = [[S]] \;\Rightarrow\; \lambda = [[= S/(2*c)]], \quad x^* = [[= S/2]], \quad y^* = [[= S/(2*c)]]'
+      - texto: 'Área máxima: $[[= S/2]] \cdot [[= S/(2*c)]] = [[= S**2/(4*c)]]$. Fijate que la mitad del «presupuesto» se gasta en cada lado.'
+    paso_clave: 'De $\nabla f = \lambda\nabla g$ sale la relación $x = [[c]]y$.'
+  - id: lr-distancia
+    enunciado: 'Encontrá el punto de la recta $[[a|coef]]x [[b|scoef]]y = [[c]]$ más cercano al origen minimizando $f = x^2 + y^2$. Calculá el punto y el valor mínimo de $f$ (la distancia al cuadrado).'
+    parametros:
+      a: {valores: [1, 2, 3]}
+      b: {valores: [-2, -1, 1, 2, 4]}
+      c: {valores: [5, 10, 15]}
+    derivados:
+      q: a**2 + b**2
+    respuestas:
+      - {nombre: x, etiqueta: '$x^*$', expr: c*a/q}
+      - {nombre: y, etiqueta: '$y^*$', expr: c*b/q}
+      - {nombre: d2, etiqueta: '$f$ mínimo', expr: c**2/q}
+    pistas:
+      - '$\nabla f = (2x;\ 2y)$ y $\nabla g = ([[a]];\ [[b]])$: el punto es un múltiplo de $([[a]];\ [[b]])$.'
+    solucion:
+      - texto: 'Condición: $(2x;\ 2y) = \lambda([[a]];\ [[b]])$, así que $(x;\ y) = t\,([[a]];\ [[b]])$ con $t = \frac{\lambda}{2}$.'
+      - texto: 'En la recta.'
+        formula: '[[a]] \cdot ([[a]]t) + ([[b]]) \cdot ([[b]]t) = [[c]] \;\Rightarrow\; [[q]]\,t = [[c]] \;\Rightarrow\; t = [[= c/q | frac]]'
+      - texto: 'Punto y valor.'
+        formula: '(x^*;\ y^*) = \left([[= c*a/q | frac]];\ [[= c*b/q | frac]]\right) \qquad f = [[= c**2/q | frac]]'
+      - texto: 'El segmento del origen al punto es perpendicular a la recta: es la proyección que ya conocés.'
+    paso_clave: 'El punto más cercano está en la dirección del vector normal de la recta.'
+  - id: lr-pca
+    enunciado: 'Sea $\Sigma = \begin{pmatrix} [[a]] & [[b]] \\ [[b]] & [[a]] \end{pmatrix}$. Maximizá $\mathbf{w}^T\Sigma\mathbf{w}$ con $\|\mathbf{w}\| = 1$: calculá el valor máximo y decidí en qué dirección se alcanza.'
+    parametros:
+      a: {min: 3, max: 6}
+      b: {valores: [-2, -1, 1, 2]}
+    derivados:
+      dir: "'(1; 1)' if b > 0 else '(1; -1)'"
+    respuestas:
+      - {nombre: m, etiqueta: 'valor máximo', expr: a + abs(b), formato: entero}
+      - {nombre: dir, etiqueta: 'dirección (sin normalizar)', expr: dir, formato: opcion, opciones: ['(1; 1)', '(1; -1)']}
+    pistas:
+      - 'Lagrange da $\Sigma\mathbf{w} = \lambda\mathbf{w}$. Probá con $(1;\ 1)$ y con $(1;\ -1)$.'
+    solucion:
+      - texto: 'Autovectores.'
+        formula: '\Sigma\begin{pmatrix} 1 \\ 1 \end{pmatrix} = [[= a + b]]\begin{pmatrix} 1 \\ 1 \end{pmatrix} \qquad \Sigma\begin{pmatrix} 1 \\ -1 \end{pmatrix} = [[= a - b]]\begin{pmatrix} 1 \\ -1 \end{pmatrix}'
+      - texto: 'El máximo de la varianza es el mayor autovalor, $[[= a + abs(b)]]$, en la dirección $[[dir]]$ (normalizada, dividida por $\sqrt{2}$).'
+    paso_clave: 'Con norma fija, el máximo de una forma cuadrática es su mayor autovalor.'
+  - id: lr-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      t = np.linspace(0, 2 * np.pi, 3601)
+      x, y = [[r]] * np.cos(t), [[r]] * np.sin(t)
+      f = [[a]] * x + [[b]] * y
+      print(round(f.max(), 2))
+      ```
+    parametros:
+      r: {valores: [1, 2, 3]}
+      a: {valores: [3, 5]}
+      b: {valores: [4, 12]}
+    condicion: (a == 3 and b == 4) or (a == 5 and b == 12)
+    respuestas:
+      - {nombre: m, etiqueta: 'Lo que imprime', expr: r*sqrt(a**2 + b**2)}
+    pistas:
+      - 'El programa busca el máximo de $[[a]]x + [[b]]y$ sobre el círculo de radio $[[r]]$. Por Lagrange, es el radio por la norma de $([[a]];\ [[b]])$.'
+    solucion:
+      - texto: '$\sqrt{[[= a**2]] + [[= b**2]]} = [[= sqrt(a**2 + b**2)]]$.'
+      - texto: 'Máximo: $[[r]] \cdot [[= sqrt(a**2 + b**2)]] = [[= r*sqrt(a**2 + b**2)]]$. La grilla es tan fina que el redondeo da exacto.'
+    paso_clave: 'El máximo de una función lineal sobre un círculo es radio por norma del gradiente.'
+ejercicios_papel:
+  - id: lr-papel-elipse
+    enunciado: |
+      Maximizá $f(x, y) = xy$ sobre la elipse $x^2 + 4y^2 = [[= 8*s**2]]$, con $x > 0$ e $y > 0$.
+
+      1. Escribí las condiciones de Lagrange.
+      2. De las dos primeras ecuaciones, mostrá que $x = 2y$ (separá el caso $y = 0$ y descartalo).
+      3. Reemplazá en la restricción y encontrá el punto.
+      4. Calculá $\lambda$ y el valor máximo.
+
+      Escribí el valor máximo de $f$.
+    parametros:
+      s: {valores: [1, 2, 3]}
+    respuestas:
+      - {nombre: m, etiqueta: 'Máximo de $f$', expr: 2*s**2, formato: entero}
+    pistas:
+      - '$y = 2\lambda x$ y $x = 8\lambda y$. Multiplicá: $xy = 16\lambda^2 xy$.'
+    solucion:
+      - texto: 'Condiciones: $y = 2\lambda x$, $x = 8\lambda y$, $x^2 + 4y^2 = [[= 8*s**2]]$.'
+      - texto: 'Con $x, y > 0$: $xy = 16\lambda^2 xy$ da $\lambda = \frac{1}{4}$, y entonces $y = \frac{x}{2}$, o sea $x = 2y$.'
+      - texto: 'En la restricción: $4y^2 + 4y^2 = [[= 8*s**2]]$, así que $y = [[s]]$, $x = [[= 2*s]]$.'
+      - texto: 'Máximo: $f = [[= 2*s]] \cdot [[s]] = [[= 2*s**2]]$, con $\lambda = \frac{1}{4}$.'
+    paso_clave: 'Combinar las dos ecuaciones para eliminar $\lambda$.'

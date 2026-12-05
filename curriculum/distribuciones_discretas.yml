@@ -1,0 +1,262 @@
+id: distribuciones_discretas
+titulo: Bernoulli, binomial y Poisson
+objetivos:
+  - Reconocer cuándo un problema sigue un modelo de Bernoulli, binomial o Poisson.
+  - Calcular probabilidades con la fórmula binomial y con la de Poisson.
+  - Usar las medias y varianzas de cada modelo sin hacer la tabla.
+  - Entender de dónde sale cada fórmula (no solo memorizarla).
+intuicion: |
+  Algunas situaciones se repiten tanto que vale la pena tener la fórmula lista:
+
+  - **Bernoulli**: un solo intento que sale bien (1) o mal (0). Una moneda, un cliente que compra o no, un mail que es spam o no.
+  - **Binomial**: $n$ intentos de Bernoulli **independientes** y con la **misma** probabilidad $p$; contamos cuántos salen bien. ¿Cuántos de 20 clientes compran?
+  - **Poisson**: contamos cuántas veces pasa algo **raro** en un intervalo (de tiempo, de espacio) cuando sabemos el promedio $\lambda$. ¿Cuántos llamados llegan en un minuto?
+
+  En Machine Learning, Bernoulli es la base de la regresión logística (predice $p$), la binomial aparece al evaluar la exactitud de un modelo y Poisson modela conteos (visitas, clics, fallas).
+bloques:
+  - tipo: formula
+    titulo: Bernoulli
+    latex: 'P(X = 1) = \ca{p} \qquad P(X = 0) = 1 - \ca{p} \qquad E[X] = \ca{p} \qquad \operatorname{Var}(X) = \ca{p}(1 - \ca{p})'
+    lectura: «X vale uno con probabilidad p y cero si no».
+    partes:
+      - {simbolo: 'p', color: a, significado: 'La probabilidad de éxito en el único intento.'}
+      - {simbolo: 'E[X] = p', significado: 'Sale de $1 \cdot p + 0 \cdot (1 - p)$.'}
+      - {simbolo: 'p(1 - p)', significado: 'La varianza es máxima con $p = 0{,}5$ (más incertidumbre) y vale 0 si $p$ es 0 o 1 (no hay azar).'}
+    cuando: 'para cualquier resultado de sí o no.'
+  - tipo: formula
+    titulo: Binomial
+    latex: 'P(X = k) = \ca{\binom{n}{k}} \, \cb{p^k} \, \cc{(1 - p)^{n - k}}'
+    lectura: «la probabilidad de exactamente k éxitos en n intentos».
+    partes:
+      - {simbolo: '\binom{n}{k}', color: a, significado: 'De cuántas formas se pueden elegir **cuáles** $k$ intentos son los éxitos.'}
+      - {simbolo: 'p^k', color: b, significado: 'Probabilidad de que esos $k$ salgan bien (son independientes: se multiplica).'}
+      - {simbolo: '(1 - p)^{n - k}', color: c, significado: 'Probabilidad de que los otros $n - k$ salgan mal.'}
+    cuando: '$n$ intentos fijos, independientes, con la misma $p$, y contás los éxitos. Se escribe $X \sim \operatorname{Bin}(n,\ p)$.'
+  - tipo: arbol
+    titulo: De dónde sale la fórmula
+    texto: 'Dos intentos con $p = 0{,}3$. Exactamente un éxito se puede dar de dos formas: éxito-fracaso o fracaso-éxito.'
+    ramas:
+      - etiqueta: Éxito
+        p: 0.3
+        hijos:
+          - {etiqueta: Éxito, p: 0.3}
+          - {etiqueta: Fracaso, p: 0.7}
+      - etiqueta: Fracaso
+        p: 0.7
+        hijos:
+          - {etiqueta: Éxito, p: 0.3}
+          - {etiqueta: Fracaso, p: 0.7}
+    marcadas: ['Éxito|Fracaso', 'Fracaso|Éxito']
+    consigna: 'Cada camino con un éxito vale $0{,}3 \cdot 0{,}7 = 0{,}21$, y hay $\binom{2}{1} = 2$ caminos: $P(X = 1) = 0{,}42$.'
+  - tipo: distribucion
+    titulo: La binomial en vivo
+    texto: 'Mové $n$ y $p$. Las barras marcadas son $P(X \le c)$.'
+    termino: 'comb(n, k) * p^k * (1 - p)^(n - k)'
+    desde: 0
+    hasta: 'n'
+    parametros:
+      - {nombre: n, etiqueta: 'n (intentos)', min: 1, max: 30, paso: 1, valor: 10}
+      - {nombre: p, etiqueta: 'p (éxito)', min: 0.05, max: 0.95, paso: 0.05, valor: 0.3}
+      - {nombre: c, etiqueta: 'c', min: 0, max: 30, paso: 1, valor: 3}
+    animar: p
+    acumulada: 'c'
+    formula: '\mu = np = [[= n * p | 2]] \qquad \sigma^2 = np(1 - p) = [[= n * p * (1 - p) | 2]] \qquad P(X \le [[c]]) = [[acum|4]]'
+    consigna: 'Animá $p$: la montaña se corre de izquierda a derecha y la media sigue a $np$. Con $p = 0{,}5$ queda simétrica. Subí $n$: cada vez se parece más a una campana.'
+  - tipo: ejemplo_resuelto
+    titulo: Clientes que compran
+    enunciado: 'El 20 % de los visitantes de una tienda compra algo. Entran 5 personas (independientes). ¿Cuál es la probabilidad de que compren exactamente 2? ¿Y al menos 1?'
+    pasos:
+      - texto: 'Es binomial: $n = 5$ intentos, $p = 0{,}2$, contamos compras.'
+      - texto: Exactamente 2.
+        formula: 'P(X = 2) = \binom{5}{2} \, 0{,}2^2 \, 0{,}8^3 = 10 \cdot 0{,}04 \cdot 0{,}512 = 0{,}2048'
+        por_que: '$\binom{5}{2} = 10$ formas de elegir quiénes compran.'
+      - texto: 'Al menos 1: complemento de «ninguno».'
+        formula: 'P(X \ge 1) = 1 - 0{,}8^5 = 1 - 0{,}32768 \approx 0{,}672'
+    resultado: '$P(X = 2) \approx 0{,}205$ y $P(X \ge 1) \approx 0{,}672$.'
+  - tipo: formula
+    titulo: Media y varianza de la binomial
+    latex: 'E[X] = \ca{n}\cb{p} \qquad \operatorname{Var}(X) = \ca{n}\cb{p}(1 - \cb{p})'
+    lectura: «la media es n por p».
+    partes:
+      - {simbolo: 'n', color: a, significado: 'La binomial es una suma de $n$ Bernoulli independientes.'}
+      - {simbolo: 'p', color: b, significado: 'Cada una aporta $p$ a la media y $p(1 - p)$ a la varianza; como son independientes, se suman.'}
+    cuando: 'para saber cuántos éxitos esperar sin hacer ninguna tabla.'
+  - tipo: formula
+    titulo: Poisson
+    latex: 'P(X = k) = \frac{\ca{\lambda}^k \, \cb{e^{-\lambda}}}{\cc{k!}} \qquad E[X] = \operatorname{Var}(X) = \ca{\lambda}'
+    lectura: «la probabilidad de k ocurrencias cuando en promedio hay lambda».
+    partes:
+      - {simbolo: '\lambda', color: a, significado: 'La cantidad **promedio** de ocurrencias en el intervalo (por minuto, por página, por día).'}
+      - {simbolo: 'e^{-\lambda}', color: b, significado: 'Es $P(X = 0)$: la probabilidad de que no pase nada. Viene de la función exponencial.'}
+      - {simbolo: 'k!', color: c, significado: 'Hace que las probabilidades bajen rápido para $k$ grandes y que todo sume 1.'}
+    cuando: 'conteos de sucesos raros e independientes en un intervalo: llamados, errores, accidentes, visitas por minuto.'
+  - tipo: distribucion
+    titulo: Poisson en vivo
+    termino: 'lam^k * exp(-lam) / factorial(k)'
+    desde: 0
+    hasta: 20
+    parametros:
+      - {nombre: lam, etiqueta: '\lambda (promedio)', min: 0.5, max: 10, paso: 0.5, valor: 3}
+    animar: lam
+    formula: 'P(X = 0) = e^{-[[lam]]} = [[= exp(-lam) | 4]] \qquad \mu = [[media|2]] \qquad \sigma^2 = [[varianza|2]]'
+    consigna: 'Con $\lambda$ chico casi siempre sale 0 o 1. Animá $\lambda$: la distribución se corre y se ensancha, y la media y la varianza quedan iguales.'
+  - tipo: tabla
+    titulo: ¿Qué modelo uso?
+    columnas: ['Modelo', 'Situación', 'Parámetros', 'Media', 'Varianza']
+    filas:
+      - ['Bernoulli', 'un intento de sí o no', '$p$', '$p$', '$p(1 - p)$']
+      - ['Binomial', '$n$ intentos iguales e independientes, cuento éxitos', '$n$, $p$', '$np$', '$np(1 - p)$']
+      - ['Poisson', 'cuento sucesos en un intervalo, sin tope fijo', '$\lambda$', '$\lambda$', '$\lambda$']
+    nota: 'Si $n$ es grande y $p$ chico, la binomial se parece a una Poisson con $\lambda = np$.'
+ejemplo_vida:
+  titulo: Un examen adivinando
+  texto: 'Un examen tiene 10 preguntas de 4 opciones. Si contestás todo al azar, la cantidad de aciertos es $\operatorname{Bin}(10;\ 0{,}25)$. En promedio acertás'
+  calculo: 'E[X] = 10 \cdot 0{,}25 = 2{,}5 \text{ preguntas}'
+ejemplo_empresa:
+  titulo: Llamados a un centro de atención
+  texto: 'Llegan en promedio 4 llamados por minuto (Poisson con $\lambda = 4$). La probabilidad de un minuto sin llamados es'
+  calculo: 'P(X = 0) = e^{-4} \approx 0{,}018'
+errores_comunes:
+  - error: 'Olvidarse del $\binom{n}{k}$ en la binomial.'
+    correccion: '$p^k (1 - p)^{n - k}$ es la probabilidad de **un** orden en particular. Hay $\binom{n}{k}$ órdenes posibles.'
+  - error: 'Usar la binomial cuando los intentos no son independientes o $p$ cambia.'
+    correccion: 'Si sacás bolillas **sin reposición**, la probabilidad cambia en cada extracción: no es binomial.'
+  - error: 'Calcular «al menos uno» sumando muchos términos.'
+    correccion: 'Usá el complemento: $P(X \ge 1) = 1 - P(X = 0)$.'
+  - error: 'Usar Poisson con un $\lambda$ de otro intervalo.'
+    correccion: 'Si hay 6 por hora y te preguntan por 10 minutos, $\lambda = 1$.'
+resumen:
+  - 'Bernoulli: un intento, media $p$, varianza $p(1 - p)$.'
+  - 'Binomial: $P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}$, media $np$, varianza $np(1 - p)$.'
+  - 'Poisson: $P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}$, media y varianza $\lambda$.'
+  - '«Al menos uno» = 1 − «ninguno».'
+items_opcion_multiple:
+  - id: dd-01
+    pregunta: 'Se revisan 50 piezas y cada una es defectuosa con probabilidad 0,02, independientemente. La cantidad de defectuosas es'
+    opciones:
+      - {id: a, texto: 'binomial con $n = 50$ y $p = 0{,}02$'}
+      - {id: b, texto: 'Bernoulli con $p = 0{,}02$', por_que: 'Bernoulli es una sola pieza; acá se cuentan 50.'}
+      - {id: c, texto: 'Poisson con $\lambda = 50$', por_que: 'Si se aproximara con Poisson sería $\lambda = np = 1$.'}
+      - {id: d, texto: 'binomial con $n = 0{,}02$ y $p = 50$', por_que: '$n$ es la cantidad de intentos y $p$ una probabilidad.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Intentos fijos, independientes y con igual $p$: binomial.'
+  - id: dd-02
+    pregunta: 'Si $X \sim \operatorname{Bin}(20;\ 0{,}4)$, ¿cuánto vale $E[X]$?'
+    opciones:
+      - {id: a, texto: '8'}
+      - {id: b, texto: '4,8', por_que: 'Eso es la varianza $np(1 - p)$.'}
+      - {id: c, texto: '0,4', por_que: 'Esa es la media de un solo intento.'}
+      - {id: d, texto: '12', por_que: 'Usaste $1 - p$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$np = 20 \cdot 0{,}4 = 8$.'
+  - id: dd-03
+    pregunta: 'En una Poisson con $\lambda = 5$, la varianza es'
+    opciones:
+      - {id: a, texto: '25', por_que: 'No se eleva al cuadrado: en Poisson la varianza es $\lambda$.'}
+      - {id: b, texto: '$\sqrt{5}$', por_que: 'Ese es el desvío estándar.'}
+      - {id: c, texto: '5'}
+      - {id: d, texto: 'no se puede saber', por_que: 'En Poisson alcanza con $\lambda$.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Media y varianza son iguales a $\lambda$.'
+  - id: dd-04
+    pregunta: '¿Para qué valor de $p$ es máxima la varianza de una Bernoulli?'
+    opciones:
+      - {id: a, texto: '$p = 1$', por_que: 'Con $p = 1$ siempre sale 1: no hay variación.'}
+      - {id: b, texto: '$p = 0{,}5$'}
+      - {id: c, texto: '$p = 0$', por_que: 'Con $p = 0$ siempre sale 0.'}
+      - {id: d, texto: '$p = 0{,}25$', por_que: 'Probá: $0{,}25 \cdot 0{,}75 = 0{,}1875 < 0{,}25$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$p(1 - p)$ es una parábola con máximo en $p = 0{,}5$, donde vale $0{,}25$.'
+ejercicios:
+  - id: dd-binomial
+    enunciado: 'Un tirador acierta con probabilidad [[p]] en cada tiro (independientes). Tira [[n]] veces. ¿Cuál es la probabilidad de que acierte **exactamente** [[k]]? (Redondeá a 4 decimales.)'
+    parametros:
+      n: {min: 3, max: 8}
+      k: {min: 0, max: 8}
+      p: {valores: [0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9]}
+    condicion: k <= n and comb(n, k) * p**k * (1 - p)**(n - k) >= 0.001
+    respuestas:
+      - {nombre: r, etiqueta: '$P(X = [[k]])$', expr: 'comb(n, k) * p**k * (1 - p)**(n - k)'}
+    pistas:
+      - 'Es binomial con $n = [[n]]$ y $p = [[p]]$.'
+      - '$\binom{[[n]]}{[[k]]} \cdot [[p]]^{[[k]]} \cdot [[= 1 - p]]^{[[= n - k]]}$'
+    solucion:
+      - texto: 'Formas de elegir cuáles tiros aciertan.'
+        formula: '\binom{[[n]]}{[[k]]} = [[= comb(n, k)]]'
+      - texto: Aplico la fórmula.
+        formula: 'P(X = [[k]]) = [[= comb(n, k)]] \cdot [[p]]^{[[k]]} \cdot [[= 1 - p]]^{[[= n - k]]} \approx [[= comb(n, k) * p**k * (1 - p)**(n - k) | 4]]'
+    paso_clave: 'Combinatorio × éxitos × fracasos.'
+  - id: dd-media
+    enunciado: 'Una campaña manda [[n]] mails y cada uno se abre con probabilidad [[p]], de forma independiente. Sea $X$ la cantidad de mails abiertos. Calculá $E[X]$ y $\operatorname{Var}(X)$.'
+    parametros:
+      n: {valores: [20, 40, 50, 100, 200, 500]}
+      p: {valores: [0.1, 0.2, 0.25, 0.3, 0.4, 0.5]}
+    respuestas:
+      - {nombre: m, etiqueta: '$E[X]$', expr: n * p}
+      - {nombre: v, etiqueta: '$\operatorname{Var}(X)$', expr: n * p * (1 - p)}
+    pistas:
+      - 'Es binomial: media $np$, varianza $np(1 - p)$.'
+    solucion:
+      - texto: Media.
+        formula: 'E[X] = [[n]] \cdot [[p]] = [[= n * p]]'
+      - texto: Varianza.
+        formula: '\operatorname{Var}(X) = [[n]] \cdot [[p]] \cdot [[= 1 - p]] = [[= n * p * (1 - p)]]'
+    paso_clave: 'No hace falta la tabla: $np$ y $np(1 - p)$.'
+  - id: dd-al-menos-uno
+    enunciado: 'Cada uno de [[n]] servidores falla en un día con probabilidad [[p]], independientemente. ¿Cuál es la probabilidad de que falle **al menos uno**? (Redondeá a 4 decimales.)'
+    parametros:
+      n: {min: 2, max: 12}
+      p: {valores: [0.01, 0.02, 0.05, 0.1, 0.2]}
+    respuestas:
+      - {nombre: r, etiqueta: Probabilidad, expr: 1 - (1 - p)**n}
+    pistas:
+      - '«Al menos uno» es el complemento de «ninguno».'
+      - 'Que no falle ninguno: $[[= 1 - p]]^{[[n]]}$.'
+    solucion:
+      - texto: Ninguno falla.
+        formula: 'P(X = 0) = [[= 1 - p]]^{[[n]]} \approx [[= (1 - p)**n | 4]]'
+      - texto: Complemento.
+        formula: 'P(X \ge 1) = 1 - [[= (1 - p)**n | 4]] \approx [[= 1 - (1 - p)**n | 4]]'
+    paso_clave: '$P(X \ge 1) = 1 - (1 - p)^n$.'
+  - id: dd-poisson
+    enunciado: 'A una ventanilla llegan en promedio [[lam]] personas por minuto (Poisson). ¿Cuál es la probabilidad de que en un minuto lleguen exactamente [[k]]? (Redondeá a 4 decimales.)'
+    parametros:
+      lam: {valores: [1, 2, 3, 4, 5]}
+      k: {min: 0, max: 5}
+    respuestas:
+      - {nombre: r, etiqueta: '$P(X = [[k]])$', expr: 'lam**k * exp(-lam) / factorial(k)'}
+    pistas:
+      - 'Poisson con $\lambda = [[lam]]$.'
+      - '$\frac{[[lam]]^{[[k]]} e^{-[[lam]]}}{[[k]]!}$'
+    solucion:
+      - texto: Calculo cada parte.
+        formula: '[[lam]]^{[[k]]} = [[= lam**k]] \qquad e^{-[[lam]]} \approx [[= exp(-lam) | 4]] \qquad [[k]]! = [[= factorial(k)]]'
+      - texto: Armo la fórmula.
+        formula: 'P(X = [[k]]) = \frac{[[= lam**k]] \cdot [[= exp(-lam) | 4]]}{[[= factorial(k)]]} \approx [[= lam**k * exp(-lam) / factorial(k) | 4]]'
+    paso_clave: 'Potencia de $\lambda$ por $e^{-\lambda}$, dividido por $k!$.'
+ejercicios_papel:
+  - id: dd-papel-examen
+    enunciado: |
+      Un examen tiene [[n]] preguntas de opción múltiple con 4 opciones cada una. Para aprobar hay que acertar al menos [[a]]. Alguien contesta todo al azar.
+
+      1. ¿Qué modelo sigue la cantidad de aciertos? Indicá los parámetros.
+      2. Calculá la media y el desvío estándar.
+      3. Calculá la probabilidad de aprobar sumando los términos de la binomial.
+
+      Escribí el resultado del punto 3 (4 decimales).
+    parametros:
+      n: {min: 4, max: 6}
+      a: {min: 3, max: 4}
+    derivados:
+      fav: '(comb(n, 3) * 3**(n - 3) if a <= 3 else 0) + comb(n, 4) * 3**(n - 4) + (comb(n, 5) * 3**(n - 5) if n >= 5 else 0) + (1 if n >= 6 else 0)'
+    condicion: a < n
+    respuestas:
+      - {nombre: r, etiqueta: Probabilidad de aprobar, expr: fav / 4**n}
+    pistas:
+      - 'Binomial con $p = 0{,}25$.'
+      - 'Sumá $P(X = k)$ para $k$ desde [[a]] hasta [[n]].'
+    solucion:
+      - texto: '$X \sim \operatorname{Bin}([[n]];\ 0{,}25)$; media $[[= n / 4]]$ y desvío $\sqrt{[[= n * 3 / 16]]} \approx [[= sqrt(n * 3 / 16) | 2]]$.'
+      - texto: 'Cada término es $\binom{[[n]]}{k} \frac{3^{[[n]] - k}}{4^{[[n]]}}$. Sumo los numeradores desde $k = [[a]]$ hasta $k = [[n]]$.'
+        formula: 'P(X \ge [[a]]) = \frac{[[fav]]}{[[= 4**n]]} \approx [[= fav / 4**n | 4]]'
+    paso_clave: '«Al menos» es una suma de términos de la binomial.'

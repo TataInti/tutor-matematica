@@ -1,0 +1,250 @@
+id: derivada
+titulo: La derivada
+objetivos:
+  - Entender la derivada como tasa de cambio instantánea y como pendiente de la recta tangente.
+  - Pasar de la pendiente de una secante (tasa media) a la tangente con un límite.
+  - Calcular derivadas sencillas con la definición.
+  - Escribir la ecuación de la recta tangente y leer el signo de la derivada.
+intuicion: |
+  En una recta la pendiente es siempre la misma: «cuánto sube $y$ por cada unidad que avanza $x$». Pero una curva sube más rápido en algunos lugares que en otros. ¿Cuál es la pendiente **en un punto**?
+
+  La idea: tomá dos puntos de la curva, $a$ y $a + h$, y calculá la pendiente de la recta que los une (una **secante**). Después acercá el segundo punto al primero ($h \to 0$). La secante se va convirtiendo en la **tangente**: la recta que «toca» la curva en ese punto. Su pendiente es la **derivada**.
+
+  En palabras cotidianas, la derivada es una **velocidad**: cuánto cambia algo por cada pequeño cambio de otra cosa. En Machine Learning, la derivada del error respecto de cada parámetro dice **hacia dónde moverlo** para equivocarse menos. Así aprende una red neuronal.
+bloques:
+  - tipo: formula
+    titulo: Tasa de cambio media (pendiente de la secante)
+    latex: '\frac{\Delta y}{\Delta x} = \frac{\cb{f(a + h)} - \ca{f(a)}}{\cc{h}}'
+    lectura: «cuánto cambió f dividido cuánto cambió x».
+    partes:
+      - {simbolo: 'f(a)', color: a, significado: 'La altura de la curva en el punto de partida.'}
+      - {simbolo: 'f(a + h)', color: b, significado: 'La altura un poco más adelante.'}
+      - {simbolo: 'h', color: c, significado: 'Cuánto avanzamos en $x$. Es la base del «triangulito» de la pendiente.'}
+    cuando: 'para velocidades promedio: kilómetros por hora en un viaje, aumento promedio por mes.'
+  - tipo: grafico
+    titulo: De la secante a la tangente
+    texto: 'La curva es $f(x) = \frac{x^2}{2}$. El punto blanco está en $a$ y el anillo naranja en $a + h$. La recta naranja punteada (la secante) pasa por los dos.'
+    x: [-1, 5]
+    y: [-1, 9]
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -1, max: 3, paso: 0.25, valor: 1}
+      - {nombre: h, etiqueta: 'h', min: 0.05, max: 3, paso: 0.05, valor: 2}
+    animar: h
+    funciones:
+      - {expr: 'x^2 / 2', etiqueta: 'f(x) = x²/2'}
+    tangente: {funcion: 0, en: 'a', h: 'h'}
+    formula: '\frac{f([[= a + h | 2]]) - f([[a]])}{[[h]]} = [[pendiente|3]] \qquad \text{(la derivada en } [[a]] \text{ es } [[a]])'
+    consigna: 'Animá $h$: cuando se acerca a 0, la secante se convierte en la tangente y su pendiente se acerca a $f''(a) = a$. Cambiá $a$ y volvé a animar.'
+  - tipo: formula
+    titulo: La derivada
+    latex: 'f''(a) = \lim_{\cc{h \to 0}} \frac{\cb{f(a + h)} - \ca{f(a)}}{\cc{h}}'
+    lectura: «f prima de a es el límite de la tasa media cuando h tiende a cero».
+    partes:
+      - {simbolo: 'f''(a)', significado: 'Se lee «f prima de a». También se escribe $\frac{df}{dx}(a)$ («de f de x»).'}
+      - {simbolo: 'h \to 0', color: c, significado: 'El intervalo se achica hasta un instante: de tasa media a tasa **instantánea**.'}
+      - {simbolo: '\frac{f(a + h) - f(a)}{h}', significado: 'Siempre da $\frac{0}{0}$ si reemplazás $h = 0$: por eso hace falta el límite (y simplificar).'}
+    cuando: 'para obtener la velocidad en un instante o la pendiente en un punto.'
+  - tipo: ejemplo_resuelto
+    titulo: La derivada de x² con la definición
+    enunciado: 'Calculá $f''(x)$ para $f(x) = x^2$.'
+    pasos:
+      - texto: Armo el cociente.
+        formula: '\frac{(x + h)^2 - x^2}{h}'
+      - texto: Desarrollo el cuadrado.
+        formula: '= \frac{x^2 + 2xh + h^2 - x^2}{h} = \frac{2xh + h^2}{h}'
+        por_que: 'El $x^2$ se cancela siempre: lo que queda tiene $h$ en todos los términos.'
+      - texto: 'Simplifico $h$ (vale porque $h \ne 0$).'
+        formula: '= 2x + h'
+      - texto: Tomo el límite.
+        formula: 'f''(x) = \lim_{h \to 0} (2x + h) = 2x'
+    resultado: 'La derivada de $x^2$ es $2x$. En $x = 3$ la pendiente es 6; en $x = -1$, es $-2$.'
+  - tipo: grafico
+    titulo: La derivada también es una función
+    texto: 'Arriba, $f(x) = \frac{x^3}{3} - x$ con su tangente en $a$. La otra curva es $f''(x) = x^2 - 1$: en cada $x$, su altura es la pendiente de $f$.'
+    x: [-3, 3]
+    y: [-3, 5]
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -2.5, max: 2.5, paso: 0.1, valor: -2}
+    animar: a
+    funciones:
+      - {expr: 'x^3 / 3 - x', etiqueta: 'f(x)'}
+      - {expr: 'x^2 - 1', etiqueta: 'f''(x)'}
+    tangente: {funcion: 0, en: 'a'}
+    puntos:
+      - {x: 'a', y: 'a^2 - 1', etiqueta: 'f''([[a]]) = [[= a^2 - 1 | 2]]'}
+    formula: 'f''([[a]]) = [[= a^2 - 1 | 2]] \qquad \text{pendiente de la tangente} = [[pendiente|2]]'
+    consigna: 'Animá $a$. Cuando $f$ sube, $f''$ es positiva; cuando baja, negativa; en la cima y en el valle ($x = \pm 1$) la tangente es horizontal y $f''$ vale 0.'
+  - tipo: tabla
+    titulo: Qué dice la derivada
+    columnas: ['Si…', 'Entonces $f$…', 'Ejemplo']
+    filas:
+      - ['$f''(a) > 0$', 'crece en $a$ (la tangente sube)', 'una ganancia que aumenta']
+      - ['$f''(a) < 0$', 'decrece en $a$', 'un error que baja durante el entrenamiento']
+      - ['$f''(a) = 0$', 'tiene tangente horizontal: posible máximo o mínimo', 'la cima de una montaña']
+      - ['$|f''(a)|$ grande', 'cambia muy rápido', 'una pendiente empinada']
+  - tipo: formula
+    titulo: Recta tangente
+    latex: 'y = \ca{f(a)} + \cb{f''(a)}\,(x - a)'
+    lectura: «la recta que pasa por el punto (a; f(a)) con pendiente f prima de a».
+    partes:
+      - {simbolo: 'f(a)', color: a, significado: 'La altura del punto de contacto.'}
+      - {simbolo: 'f''(a)', color: b, significado: 'La pendiente.'}
+      - {simbolo: 'x - a', significado: 'Cuánto te alejás del punto. Cerca de $a$, la recta es una muy buena aproximación de la curva.'}
+    cuando: 'para aproximar una función complicada por una recta cerca de un punto (aproximación lineal).'
+ejemplo_vida:
+  titulo: Velocidad de un auto
+  texto: 'Si la posición de un auto es $s(t) = 5t^2$ metros a los $t$ segundos, su velocidad en el instante $t$ es la derivada, $s''(t) = 10t$. A los 3 segundos va a'
+  calculo: 's''(3) = 30 \text{ m/s}'
+ejemplo_empresa:
+  titulo: Costo marginal
+  texto: 'Si producir $q$ unidades cuesta $C(q) = 1000 + 2q^2$ pesos, el costo de producir **una unidad más** cuando ya hacés 50 es aproximadamente la derivada, $C''(q) = 4q$:'
+  calculo: 'C''(50) = 200 \text{ pesos por unidad}'
+errores_comunes:
+  - error: 'Confundir $f''(a)$ con $f(a)$.'
+    correccion: '$f(a)$ es la **altura** de la curva; $f''(a)$ es su **pendiente** en ese punto.'
+  - error: 'Reemplazar $h = 0$ directamente en el cociente.'
+    correccion: 'Da $\frac{0}{0}$: primero hay que simplificar, después tomar el límite.'
+  - error: 'Pensar que derivada cero significa que la función vale cero.'
+    correccion: 'Significa que está «plana» en ese punto: la función puede valer cualquier cosa.'
+resumen:
+  - 'Tasa media: $\frac{f(a + h) - f(a)}{h}$ (pendiente de la secante).'
+  - '$f''(a) = \lim_{h \to 0} \frac{f(a + h) - f(a)}{h}$: pendiente de la tangente, tasa instantánea.'
+  - '$(x^2)'' = 2x$.'
+  - 'Tangente: $y = f(a) + f''(a)(x - a)$. Signo de $f''$: crece o decrece.'
+items_opcion_multiple:
+  - id: dv-01
+    pregunta: 'La derivada $f''(a)$ es'
+    opciones:
+      - {id: a, texto: 'el valor de $f$ en $a$', por_que: 'Eso es $f(a)$, la altura.'}
+      - {id: b, texto: 'la pendiente de la recta tangente a $f$ en $a$'}
+      - {id: c, texto: 'el área bajo $f$ hasta $a$', por_que: 'Eso es una integral.'}
+      - {id: d, texto: 'la pendiente de cualquier secante', por_que: 'Es el límite de las secantes cuando $h \to 0$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Es la tasa de cambio instantánea.'
+  - id: dv-02
+    pregunta: 'Para $f(x) = x^2$, ¿cuál es la tasa de cambio media entre $x = 1$ y $x = 3$?'
+    opciones:
+      - {id: a, texto: '4'}
+      - {id: b, texto: '8', por_que: 'Eso es $f(3) - f(1)$; falta dividir por $3 - 1$.'}
+      - {id: c, texto: '6', por_que: 'Eso es la derivada en 3, no la tasa media.'}
+      - {id: d, texto: '2', por_que: 'Es $\frac{9 - 1}{2}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{9 - 1}{3 - 1} = 4$.'
+  - id: dv-03
+    pregunta: 'Si $f''(2) = -3$, entonces cerca de $x = 2$ la función'
+    opciones:
+      - {id: a, texto: 'crece', por_que: 'Derivada negativa: decrece.'}
+      - {id: b, texto: 'vale $-3$', por_que: 'La derivada no dice la altura.'}
+      - {id: c, texto: 'decrece, bajando unas 3 unidades por cada unidad de $x$'}
+      - {id: d, texto: 'tiene un mínimo', por_que: 'Un mínimo tiene derivada 0.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'La pendiente es $-3$.'
+  - id: dv-04
+    pregunta: 'La recta tangente a $f(x) = x^2$ en $x = 3$ es'
+    opciones:
+      - {id: a, texto: '$y = 6x - 9$'}
+      - {id: b, texto: '$y = 6x + 9$', por_que: 'Probá $x = 3$: tiene que dar $f(3) = 9$.'}
+      - {id: c, texto: '$y = 9x - 3$', por_que: 'La pendiente es $f''(3) = 6$.'}
+      - {id: d, texto: '$y = 2x$', por_que: 'Esa es la derivada como función, no la tangente.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$y = 9 + 6(x - 3) = 6x - 9$.'
+ejercicios:
+  - id: dv-media
+    enunciado: 'Para $f(x) = [[p|coef]]x^2 [[q|signo]]$, calculá la tasa de cambio media entre $x = [[a]]$ y $x = [[b]]$.'
+    parametros:
+      p: {valores: [-2, -1, 1, 2, 3]}
+      q: {min: -9, max: 9}
+      a: {min: -4, max: 3}
+      d: {min: 1, max: 4}
+    derivados:
+      b: a + d
+    respuestas:
+      - {nombre: m, etiqueta: Tasa media, expr: p * (a + b)}
+    pistas:
+      - 'Tasa media = $\frac{f([[b]]) - f([[a]])}{[[b]] - ([[a]])}$.'
+    solucion:
+      - texto: Calculo las alturas.
+        formula: 'f([[b]]) = [[= p*b**2 + q]] \qquad f([[a]]) = [[= p*a**2 + q]]'
+      - texto: Divido la diferencia por el avance.
+        formula: '\frac{[[= p*b**2 + q]] - ([[= p*a**2 + q]])}{[[d]]} = [[= p * (a + b)]]'
+    paso_clave: 'Cambio en $y$ sobre cambio en $x$.'
+  - id: dv-definicion
+    enunciado: 'Usando que $(x^2)'' = 2x$ y que la derivada de $mx + n$ es $m$, calculá $f''([[a]])$ para $f(x) = [[p|coef]]x^2 [[q|scoef]]x [[r|signo]]$.'
+    parametros:
+      p: {valores: [-3, -2, -1, 1, 2, 3, 4]}
+      q: {min: -6, max: 6, excluir: [0]}
+      r: {min: -9, max: 9}
+      a: {min: -4, max: 4}
+    respuestas:
+      - {nombre: d, etiqueta: '$f''([[a]])$', expr: 2 * p * a + q}
+    pistas:
+      - 'Las derivadas se pueden hacer término a término; un número suelto tiene derivada 0.'
+      - '$f''(x) = [[= 2*p]]x [[q|signo]]$'
+    solucion:
+      - texto: Derivo término a término.
+        formula: 'f''(x) = [[p]] \cdot 2x [[q|signo]] = [[= 2*p|coef]]x [[q|signo]]'
+        por_que: 'La constante [[r]] no cambia: su pendiente es 0.'
+      - texto: Evalúo en $x = [[a]]$.
+        formula: 'f''([[a]]) = [[= 2*p]] \cdot ([[a]]) [[q|signo]] = [[= 2*p*a + q]]'
+    paso_clave: 'Derivar y recién después reemplazar.'
+  - id: dv-tangente
+    enunciado: 'Encontrá la recta tangente a $f(x) = [[p|coef]]x^2$ en $x = [[a]]$. Escribila como $y = mx + b$.'
+    parametros:
+      p: {valores: [-2, -1, 1, 2, 3]}
+      a: {min: -4, max: 4, excluir: [0]}
+    respuestas:
+      - {nombre: m, etiqueta: '$m$', expr: 2 * p * a}
+      - {nombre: b, etiqueta: '$b$', expr: -p * a**2}
+    pistas:
+      - 'Pendiente: $f''([[a]])$ con $f''(x) = [[= 2*p | coef]]x$.'
+      - 'La recta pasa por $([[a]];\ [[= p*a**2]])$.'
+    solucion:
+      - texto: Punto y pendiente.
+        formula: 'f([[a]]) = [[= p*a**2]] \qquad f''([[a]]) = [[= 2*p*a]]'
+      - texto: Recta tangente.
+        formula: 'y = [[= p*a**2]] + ([[= 2*p*a]])(x [[= -a | signo]]) = [[= 2*p*a | coef]]x [[= -p*a**2 | signo]]'
+    paso_clave: '$y = f(a) + f''(a)(x - a)$.'
+  - id: dv-crece
+    enunciado: 'La función $f(x) = x^2 [[b|scoef]]x [[c|signo]]$, en $x = [[a]]$,'
+    parametros:
+      b: {min: -6, max: 6, excluir: [0]}
+      c: {min: -5, max: 5}
+      a: {min: -5, max: 5}
+    derivados:
+      d: 2 * a + b
+    respuestas:
+      - nombre: r
+        etiqueta: Comportamiento
+        expr: "'crece' if d > 0 else 'decrece' if d < 0 else 'tiene tangente horizontal'"
+        formato: opcion
+        opciones: ['crece', 'decrece', 'tiene tangente horizontal']
+    pistas:
+      - 'Mirá el signo de $f''([[a]])$.'
+      - '$f''(x) = 2x [[b|signo]]$'
+    solucion:
+      - texto: Derivada.
+        formula: 'f''([[a]]) = 2 \cdot ([[a]]) [[b|signo]] = [[d]]'
+      - texto: 'Positiva: crece. Negativa: decrece. Cero: tangente horizontal.'
+    paso_clave: 'El signo de la derivada dice si sube o baja.'
+ejercicios_papel:
+  - id: dv-papel-cubo
+    enunciado: |
+      Usando la definición de derivada:
+
+      1. Desarrollá $(x + h)^3$.
+      2. Calculá $\frac{(x + h)^3 - x^3}{h}$ y simplificá.
+      3. Tomá el límite $h \to 0$ para obtener la derivada de $x^3$.
+      4. Evaluala en $x = [[a]]$.
+
+      Escribí el resultado del punto 4.
+    parametros:
+      a: {min: -5, max: 5, excluir: [0]}
+    respuestas:
+      - {nombre: d, etiqueta: 'Derivada en [[a]]', expr: 3 * a**2, formato: entero}
+    pistas:
+      - '$(x + h)^3 = x^3 + 3x^2h + 3xh^2 + h^3$.'
+    solucion:
+      - texto: '$\frac{3x^2h + 3xh^2 + h^3}{h} = 3x^2 + 3xh + h^2$.'
+      - texto: 'Con $h \to 0$ queda $3x^2$.'
+      - texto: 'En $x = [[a]]$: $3 \cdot ([[a]])^2 = [[= 3*a**2]]$.'
+    paso_clave: 'Desarrollar, simplificar la $h$ y tomar el límite.'

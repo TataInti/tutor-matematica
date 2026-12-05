@@ -1,0 +1,316 @@
+id: diagonalizacion
+titulo: Diagonalización y matrices simétricas
+objetivos:
+  - Escribir $A = PDP^{-1}$ usando los autovectores como nueva base.
+  - Calcular potencias $A^k$ con la diagonalización.
+  - Saber que una matriz simétrica tiene autovalores reales y autovectores perpendiculares ($A = Q\Lambda Q^T$).
+  - Decidir si una matriz simétrica es definida positiva mirando sus autovalores.
+intuicion: |
+  En la unidad anterior viste que, en la dirección de un autovector, una matriz solo estira. **Diagonalizar** es aprovechar eso al máximo: si usás los autovectores como ejes, la matriz se vuelve una lista de estiramientos, uno por eje. Esa lista es una matriz **diagonal**, con los autovalores.
+
+  Es como girar una foto para que el horizonte quede derecho: el contenido es el mismo, pero en los ejes correctos todo se ve simple. Para aplicar $A$ conviene (1) pasar a los ejes de los autovectores, (2) estirar cada eje por su autovalor y (3) volver a los ejes de siempre.
+
+  Las matrices **simétricas** ($A^T = A$) son las más importantes en ML: las matrices de covarianza, los hessianos y $X^TX$ en mínimos cuadrados son simétricas. Y tienen la mejor propiedad posible: sus autovalores son reales y sus autovectores son **perpendiculares**. Los ejes nuevos son una base ortonormal, simplemente girada respecto de la de siempre.
+bloques:
+  - tipo: formula
+    titulo: Diagonalizar
+    latex: 'A = \ca{P}\, \cb{D}\, \ca{P^{-1}}'
+    lectura: '«A es P por D por P inversa».'
+    partes:
+      - {simbolo: 'P', color: a, significado: 'La matriz cuyas **columnas son los autovectores**. Cambia de los ejes de los autovectores a los ejes de siempre.'}
+      - {simbolo: 'D', color: b, significado: 'La matriz diagonal con los **autovalores**, en el mismo orden que las columnas de $P$.'}
+      - {simbolo: 'P^{-1}', color: a, significado: 'El camino de vuelta: lleva un vector a sus coordenadas en la base de autovectores.'}
+    cuando: 'cuando $A$ tiene tantos autovectores independientes como su tamaño (por ejemplo, si sus autovalores son todos distintos). Se lee de derecha a izquierda: coordenadas en autovectores, estirar, volver.'
+  - tipo: ejemplo_resuelto
+    titulo: Diagonalizar una matriz
+    enunciado: 'Diagonalizá $A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$, cuyos autovalores son 5 y 2 con autovectores $(1;\ 1)$ y $(1;\ -2)$.'
+    pasos:
+      - texto: Armo $P$ con los autovectores como columnas y $D$ con los autovalores.
+        formula: 'P = \begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix} \qquad D = \begin{pmatrix} 5 & 0 \\ 0 & 2 \end{pmatrix}'
+      - texto: 'Inversa de $P$ ($\det P = -3$).'
+        formula: 'P^{-1} = \frac{1}{-3}\begin{pmatrix} -2 & -1 \\ -1 & 1 \end{pmatrix} = \frac{1}{3}\begin{pmatrix} 2 & 1 \\ 1 & -1 \end{pmatrix}'
+      - texto: Verifico multiplicando.
+        formula: 'PD = \begin{pmatrix} 5 & 2 \\ 5 & -4 \end{pmatrix} \qquad PDP^{-1} = \frac{1}{3}\begin{pmatrix} 12 & 3 \\ 6 & 9 \end{pmatrix} = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix} \;\checkmark'
+    resultado: '$A = PDP^{-1}$: en la base $(1;\ 1)$, $(1;\ -2)$, la matriz $A$ es simplemente «estirar ×5 el primer eje y ×2 el segundo».'
+  - tipo: formula
+    titulo: Potencias fáciles
+    latex: 'A^k = P\, \cb{D^k}\, P^{-1} \qquad \cb{D^k} = \begin{pmatrix} \lambda_1^k & 0 \\ 0 & \lambda_2^k \end{pmatrix}'
+    lectura: '«A a la k es P por D a la k por P inversa».'
+    partes:
+      - {simbolo: 'D^k', color: b, significado: 'Elevar una diagonal es elevar cada número de la diagonal.'}
+      - {simbolo: 'P^{-1}P', significado: 'En $A \cdot A = PD\,P^{-1}P\,DP^{-1}$, los $P^{-1}P$ del medio se cancelan.'}
+    cuando: 'para predecir muchos pasos de un proceso lineal (poblaciones, cadenas de Markov, recurrencias como Fibonacci) sin multiplicar la matriz $k$ veces.'
+  - tipo: formula
+    titulo: El teorema espectral
+    latex: 'A = A^T \;\Rightarrow\; A = \ca{Q}\, \cb{\Lambda}\, \ca{Q^T}, \qquad Q^TQ = I'
+    lectura: '«si A es simétrica, A es Q por lambda por Q traspuesta».'
+    partes:
+      - {simbolo: 'A = A^T', significado: 'Simétrica: la entrada $(i, j)$ es igual a la $(j, i)$.'}
+      - {simbolo: 'Q', color: a, significado: 'Columnas: autovectores **perpendiculares y de largo 1**. Es una rotación (o rotación con espejo).'}
+      - {simbolo: '\Lambda', color: b, significado: 'Diagonal con los autovalores, que son todos **reales**.'}
+      - {simbolo: 'Q^T', color: a, significado: 'La inversa de $Q$ es su traspuesta: no hay que invertir nada.'}
+    cuando: 'con cualquier matriz simétrica: covarianzas, hessianos, $X^TX$. Siempre se puede diagonalizar así, aunque haya autovalores repetidos.'
+  - tipo: vectores
+    titulo: Simétrica = ejes perpendiculares
+    texto: 'Una matriz simétrica: el deslizador «b = c» mueve las dos entradas de afuera de la diagonal juntas. Las rectas punteadas son los autovectores.'
+    modo: transformacion
+    matriz: [[2, 1], [1, 2]]
+    x: [1, 0]
+    simetrica: true
+    autovectores: true
+    numpy: true
+    consigna: 'Mové cualquier deslizador: las dos rectas punteadas siempre forman un ángulo de 90°. Apretá «Girar x» y fijate que se detiene dos veces por vuelta en cada recta. Con $b = c = 0$ los autovectores son los ejes.'
+  - tipo: campo
+    titulo: Las curvas de nivel de una forma cuadrática
+    texto: 'La función $f(x, y) = \mathbf{x}^T A\mathbf{x} = a x^2 + 2b\,xy + c\,y^2$ con $A = \begin{pmatrix} a & b \\ b & c \end{pmatrix}$ simétrica. Sus curvas de nivel son elipses cuyos ejes apuntan en la dirección de los autovectores de $A$.'
+    expr: 'a*x^2 + 2*b*x*y + c*y^2'
+    x: [-2, 2]
+    y: [-2, 2]
+    z: [-10, 16]
+    vista3d: true
+    niveles: 14
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -2, max: 3, paso: 0.25, valor: 2}
+      - {nombre: b, etiqueta: 'b', min: -2, max: 2, paso: 0.25, valor: 1}
+      - {nombre: c, etiqueta: 'c', min: -2, max: 3, paso: 0.25, valor: 2}
+    formula: '\lambda_1 = [[= (a + c)/2 + sqrt(((a - c)/2)^2 + b^2) | 2]] \qquad \lambda_2 = [[= (a + c)/2 - sqrt(((a - c)/2)^2 + b^2) | 2]]'
+    consigna: 'Con $a = c = 2$ y $b = 1$ los autovalores son 3 y 1: el cuenco es más empinado en la dirección $(1;\ 1)$ (autovalor 3) y más suave en $(1;\ -1)$ (autovalor 1). Subí $b$ hasta que $\lambda_2$ sea negativo: el cuenco se convierte en silla. **Definida positiva** = todos los autovalores positivos = un cuenco.'
+  - tipo: tabla
+    titulo: Autovalores y forma de una matriz simétrica
+    texto: 'El signo de los autovalores de una matriz simétrica dice qué forma tiene $\mathbf{x}^TA\mathbf{x}$. Es el mismo criterio que el del hessiano.'
+    columnas: ['Autovalores', 'Nombre', '$\mathbf{x}^TA\mathbf{x}$', 'Forma']
+    filas:
+      - ['todos $> 0$', 'definida positiva', '$> 0$ si $\mathbf{x} \neq \mathbf{0}$', 'cuenco (mínimo)']
+      - ['todos $< 0$', 'definida negativa', '$< 0$ si $\mathbf{x} \neq \mathbf{0}$', 'cima (máximo)']
+      - ['de los dos signos', 'indefinida', 'positiva y negativa', 'silla']
+      - ['$\geq 0$, alguno $= 0$', 'semidefinida positiva', '$\geq 0$', 'canaleta']
+  - tipo: codigo
+    titulo: Diagonalizar con NumPy
+    texto: 'Para matrices simétricas se usa `np.linalg.eigh`: devuelve autovalores reales ordenados de menor a mayor y una $Q$ ortonormal.'
+    codigo: |
+      import numpy as np
+
+      A = np.array([[2.0, 1.0],
+                    [1.0, 2.0]])
+      valores, Q = np.linalg.eigh(A)
+      print("autovalores:", valores)
+      print("Q:\n", np.round(Q, 4))
+      print("Q^T Q:\n", np.round(Q.T @ Q, 10))          # identidad
+
+      L = np.diag(valores)
+      print("Q Λ Q^T:\n", Q @ L @ Q.T)                   # vuelve a dar A
+
+      # Potencia 10 sin multiplicar 10 veces
+      A10 = Q @ np.diag(valores ** 10) @ Q.T
+      print(np.allclose(A10, np.linalg.matrix_power(A, 10)))
+    consigna: 'Cambiá $A$ por una matriz no simétrica y usá `np.linalg.eig`: $P$ ya no cumple $P^TP = I$.'
+ejemplo_vida:
+  titulo: Fibonacci sin sumar
+  texto: 'La sucesión de Fibonacci (1, 1, 2, 3, 5, 8, …) cumple $(F_{n+1};\ F_n) = A\,(F_n;\ F_{n-1})$ con $A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$. Sus autovalores son $\varphi \approx 1{,}618$ (el número de oro) y $-0{,}618$. Diagonalizando, cada término sale directo. A largo plazo manda $\varphi$: cada número es unas 1,618 veces el anterior.'
+  calculo: 'F_n = \frac{\varphi^n - (-0{,}618)^n}{\sqrt{5}} \qquad F_{30} = \frac{1{,}618^{30}}{\sqrt 5} \approx 832\,040'
+ejemplo_empresa:
+  titulo: Las direcciones principales de los datos
+  texto: 'La matriz de covarianza de dos variables (por ejemplo, gasto en publicidad y ventas) es simétrica. Sus autovectores son perpendiculares y señalan las direcciones donde los datos más varían; sus autovalores dicen cuánto. Esa es la base del análisis de componentes principales (PCA), que vas a ver en la unidad de SVD.'
+  calculo: '\Sigma = \begin{pmatrix} 5 & 4 \\ 4 & 5 \end{pmatrix} \Rightarrow \lambda = 9 \text{ en } (1;\ 1), \quad \lambda = 1 \text{ en } (1;\ -1)'
+errores_comunes:
+  - error: 'Poner los autovalores en $D$ en un orden distinto al de los autovectores en $P$.'
+    correccion: 'La columna $i$ de $P$ va con el elemento $i$ de la diagonal de $D$. Si cambiás el orden en una, cambialo en la otra.'
+  - error: 'Escribir $A = P^{-1}DP$.'
+    correccion: 'Con $P$ = autovectores en columnas, es $A = PDP^{-1}$. Verificalo con $AP = PD$: cada columna dice $A\mathbf{v}_i = \lambda_i\mathbf{v}_i$.'
+  - error: 'Creer que toda matriz se puede diagonalizar.'
+    correccion: '$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ tiene un solo autovector (salvo múltiplos): no alcanza para armar $P$. Las simétricas, en cambio, siempre se pueden.'
+  - error: 'Usar $Q^{-1}$ calculándola con la fórmula de la inversa en el caso simétrico.'
+    correccion: 'Si las columnas de $Q$ son ortonormales, $Q^{-1} = Q^T$. Ojo: hay que normalizar los autovectores (largo 1).'
+resumen:
+  - '$A = PDP^{-1}$: columnas de $P$ = autovectores, diagonal de $D$ = autovalores.'
+  - '$A^k = PD^kP^{-1}$: las potencias se calculan elevando la diagonal.'
+  - 'Simétrica: autovalores reales, autovectores perpendiculares, $A = Q\Lambda Q^T$.'
+  - 'Definida positiva = todos los autovalores positivos = $\mathbf{x}^TA\mathbf{x}$ es un cuenco.'
+  - 'Covarianzas, hessianos y $X^TX$ son simétricas.'
+items_opcion_multiple:
+  - id: dg-01
+    pregunta: 'En $A = PDP^{-1}$, las columnas de $P$ son'
+    opciones:
+      - {id: a, texto: 'los autovectores de $A$'}
+      - {id: b, texto: 'los autovalores de $A$', por_que: 'Los autovalores van en la diagonal de $D$.'}
+      - {id: c, texto: 'las columnas de $A$', por_que: 'Entonces $P = A$, y en general no lo es.'}
+      - {id: d, texto: 'vectores perpendiculares siempre', por_que: 'Solo si $A$ es simétrica (y se eligen así).'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$AP = PD$ dice, columna por columna, $A\mathbf{v}_i = \lambda_i\mathbf{v}_i$.'
+  - id: dg-02
+    pregunta: 'Si $D = \begin{pmatrix} 2 & 0 \\ 0 & -1 \end{pmatrix}$, entonces $D^4$ es'
+    opciones:
+      - {id: a, texto: '$\begin{pmatrix} 16 & 0 \\ 0 & 1 \end{pmatrix}$'}
+      - {id: b, texto: '$\begin{pmatrix} 8 & 0 \\ 0 & -4 \end{pmatrix}$', por_que: 'Eso es $4D$, no $D^4$.'}
+      - {id: c, texto: '$\begin{pmatrix} 16 & 0 \\ 0 & -1 \end{pmatrix}$', por_que: '$(-1)^4 = 1$.'}
+      - {id: d, texto: 'hay que multiplicar cuatro veces', por_que: 'Con una diagonal alcanza con elevar cada entrada.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Elevar una diagonal es elevar cada elemento: $2^4 = 16$ y $(-1)^4 = 1$.'
+  - id: dg-03
+    pregunta: 'Una matriz simétrica real tiene autovectores $(1;\ 2)$ y $\mathbf{w}$ para autovalores distintos. ¿Cuál puede ser $\mathbf{w}$?'
+    opciones:
+      - {id: a, texto: '$(2;\ -1)$'}
+      - {id: b, texto: '$(2;\ 4)$', por_que: 'Está en la misma recta que $(1;\ 2)$: sería el mismo autovalor.'}
+      - {id: c, texto: '$(1;\ 1)$', por_que: 'No es perpendicular: $1 + 2 \neq 0$.'}
+      - {id: d, texto: 'cualquiera', por_que: 'En una simétrica son perpendiculares.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(1;\ 2) \cdot (2;\ -1) = 2 - 2 = 0$: perpendiculares, como exige el teorema espectral.'
+  - id: dg-04
+    pregunta: 'Si $Q$ tiene columnas ortonormales, $Q^{-1}$ es'
+    opciones:
+      - {id: a, texto: '$Q^T$'}
+      - {id: b, texto: '$Q$', por_que: 'Solo para algunas, como un espejo.'}
+      - {id: c, texto: '$-Q$', por_que: '$Q(-Q) = -Q^2$, que en general no es $I$.'}
+      - {id: d, texto: 'no existe', por_que: 'Columnas independientes: siempre es invertible.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$Q^TQ = I$ porque cada entrada es un producto punto entre columnas ortonormales.'
+  - id: dg-05
+    pregunta: 'Una matriz de covarianza tiene autovalores 4 y 0. Entonces'
+    opciones:
+      - {id: a, texto: 'es definida positiva', por_que: 'Tiene un autovalor 0: es semidefinida.'}
+      - {id: b, texto: 'es semidefinida positiva: los datos están sobre una recta'}
+      - {id: c, texto: 'es indefinida', por_que: 'No tiene autovalores negativos.'}
+      - {id: d, texto: 'no es simétrica', por_que: 'Toda covarianza es simétrica.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Autovalor 0 = varianza 0 en esa dirección: todos los datos caen sobre la recta del otro autovector.'
+ejercicios:
+  - id: dg-potencia
+    enunciado: 'La matriz $A$ tiene autovectores $\mathbf{v}_1 = (1;\ 1)$ con $\lambda_1 = [[l1]]$ y $\mathbf{v}_2 = (1;\ -1)$ con $\lambda_2 = [[l2]]$. Calculá $A^{[[k]]}\mathbf{x}$ para $\mathbf{x} = ([[x1]];\ [[x2]])$.'
+    parametros:
+      l1: {valores: [-2, 2, 3]}
+      l2: {valores: [-1, 1, 2]}
+      k: {min: 2, max: 3}
+      c1: {min: -2, max: 3, excluir: [0]}
+      c2: {min: -3, max: 2, excluir: [0]}
+    derivados:
+      x1: c1 + c2
+      x2: c1 - c2
+      r1: c1*l1**k
+      r2: c2*l2**k
+    condicion: l1 != l2
+    respuestas:
+      - {nombre: y1, etiqueta: 'Primera componente', expr: r1 + r2, formato: entero}
+      - {nombre: y2, etiqueta: 'Segunda componente', expr: r1 - r2, formato: entero}
+    pistas:
+      - 'Escribí $\mathbf{x} = c_1\mathbf{v}_1 + c_2\mathbf{v}_2$: sumando y restando las componentes, $c_1 = [[c1]]$ y $c_2 = [[c2]]$.'
+      - 'Después, $A^{[[k]]}\mathbf{x} = c_1\lambda_1^{[[k]]}\mathbf{v}_1 + c_2\lambda_2^{[[k]]}\mathbf{v}_2$.'
+    solucion:
+      - texto: 'Coordenadas en la base de autovectores.'
+        formula: 'c_1 = \frac{[[x1]] + ([[x2]])}{2} = [[c1]] \qquad c_2 = \frac{[[x1]] - ([[x2]])}{2} = [[c2]]'
+      - texto: 'Cada parte se multiplica por su autovalor elevado a la [[k]].'
+        formula: 'A^{[[k]]}\mathbf{x} = [[c1]] \cdot ([[l1]])^{[[k]]}\begin{pmatrix} 1 \\ 1 \end{pmatrix} + ([[c2]]) \cdot ([[l2]])^{[[k]]}\begin{pmatrix} 1 \\ -1 \end{pmatrix} = [[r1]]\begin{pmatrix} 1 \\ 1 \end{pmatrix} + ([[r2]])\begin{pmatrix} 1 \\ -1 \end{pmatrix}'
+      - texto: Sumo.
+        formula: 'A^{[[k]]}\mathbf{x} = \begin{pmatrix} [[= r1 + r2]] \\ [[= r1 - r2]] \end{pmatrix}'
+    paso_clave: 'En la base de autovectores, aplicar $A^k$ es multiplicar cada coordenada por $\lambda_i^k$.'
+  - id: dg-armar
+    enunciado: 'Una matriz simétrica $A$ tiene autovalor $[[l1]]$ en la dirección $(1;\ 1)$ y autovalor $[[l2]]$ en la dirección $(1;\ -1)$. Encontrá $A = \begin{pmatrix} p & q \\ q & p \end{pmatrix}$.'
+    parametros:
+      l1: {min: -4, max: 6}
+      l2: {min: -4, max: 6}
+    derivados:
+      p: (l1 + l2) / 2
+      q: (l1 - l2) / 2
+    condicion: l1 != l2 and (l1 - l2) % 2 == 0
+    respuestas:
+      - {nombre: p, etiqueta: '$p$ (la diagonal)', expr: p, formato: entero}
+      - {nombre: q, etiqueta: '$q$ (fuera de la diagonal)', expr: q, formato: entero}
+    pistas:
+      - '$A(1;\ 1) = (p + q;\ p + q)$ tiene que ser $[[l1]](1;\ 1)$, y $A(1;\ -1) = (p - q;\ q - p)$ tiene que ser $[[l2]](1;\ -1)$.'
+    solucion:
+      - texto: 'Las dos condiciones dan un sistema.'
+        formula: '\begin{cases} p + q = [[l1]] \\ p - q = [[l2]] \end{cases}'
+      - texto: Sumando y restando.
+        formula: 'p = \frac{[[l1]] + ([[l2]])}{2} = [[p]] \qquad q = \frac{[[l1]] - ([[l2]])}{2} = [[q]]'
+      - texto: 'Con $Q\Lambda Q^T$ se llega a lo mismo: $Q = \frac{1}{\sqrt2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$.'
+    paso_clave: 'Cada par autovalor–autovector es una condición $A\mathbf{v} = \lambda\mathbf{v}$.'
+  - id: dg-definida
+    enunciado: 'Clasificá la matriz simétrica $A = \begin{pmatrix} [[a]] & [[b]] \\ [[b]] & [[d]] \end{pmatrix}$ según el signo de sus autovalores.'
+    parametros:
+      a: {min: -4, max: 4, excluir: [0]}
+      b: {min: -3, max: 3}
+      d: {min: -4, max: 4, excluir: [0]}
+    derivados:
+      dt: a*d - b**2
+      tr: a + d
+      tipo: "'indefinida' if dt < 0 else ('semidefinida' if dt == 0 else ('definida positiva' if tr > 0 else 'definida negativa'))"
+    respuestas:
+      - {nombre: tipo, etiqueta: 'La matriz es', expr: tipo, formato: opcion, opciones: ['definida positiva', 'definida negativa', 'indefinida', 'semidefinida']}
+    pistas:
+      - 'El determinante es el producto de los autovalores y la traza es su suma.'
+      - '$\det A = [[dt]]$ y $\operatorname{tr} A = [[tr]]$.'
+    solucion:
+      - texto: Determinante y traza.
+        formula: '\det A = [[a]] \cdot ([[d]]) - ([[b]])^2 = [[dt]] \qquad \operatorname{tr} A = [[tr]]'
+      - texto: 'Si $\det < 0$, los autovalores tienen signos distintos: indefinida. Si $\det > 0$, tienen el mismo signo, que es el de la traza. Si $\det = 0$, uno de los dos es 0.'
+      - texto: 'Conclusión: la matriz es **[[tipo]]**.'
+    paso_clave: 'Producto (det) y suma (traza) de los autovalores alcanzan para saber sus signos.'
+  - id: dg-det-potencia
+    enunciado: 'Una matriz $A$ de $2 \times 2$ tiene autovalores $[[l1]]$ y $[[l2]]$. Calculá $\det(A^{[[k]]})$ y $\operatorname{tr}(A^2)$.'
+    parametros:
+      l1: {min: -3, max: 4, excluir: [0]}
+      l2: {min: -3, max: 4, excluir: [0]}
+      k: {min: 2, max: 3}
+    condicion: l1 != l2
+    respuestas:
+      - {nombre: det, etiqueta: '$\det(A^{[[k]]})$', expr: (l1*l2)**k, formato: entero}
+      - {nombre: tr, etiqueta: '$\operatorname{tr}(A^2)$', expr: l1**2 + l2**2, formato: entero}
+    pistas:
+      - 'Los autovalores de $A^k$ son $\lambda_1^k$ y $\lambda_2^k$.'
+    solucion:
+      - texto: '$A^{[[k]]} = PD^{[[k]]}P^{-1}$ tiene autovalores $([[l1]])^{[[k]]} = [[= l1**k]]$ y $([[l2]])^{[[k]]} = [[= l2**k]]$.'
+      - texto: 'Determinante = producto.'
+        formula: '\det(A^{[[k]]}) = [[= l1**k]] \cdot ([[= l2**k]]) = [[= (l1*l2)**k]]'
+      - texto: 'Traza de $A^2$ = suma de los cuadrados.'
+        formula: '\operatorname{tr}(A^2) = ([[l1]])^2 + ([[l2]])^2 = [[= l1**2 + l2**2]]'
+    paso_clave: '$A^k$ tiene los mismos autovectores y autovalores $\lambda^k$.'
+  - id: dg-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.) Recordá que `eigh` ordena los autovalores de menor a mayor.
+
+      ```python
+      import numpy as np
+
+      A = np.array([[[[a]], [[b]]], [[[b]], [[a]]]])
+      valores, Q = np.linalg.eigh(A)
+      print(valores[0])
+      print(valores[1])
+      ```
+    parametros:
+      a: {min: -3, max: 5}
+      b: {min: -3, max: 3, excluir: [0]}
+    condicion: a != abs(b) and a != -abs(b)
+    respuestas:
+      - {nombre: menor, etiqueta: 'Primera línea', expr: a - abs(b)}
+      - {nombre: mayor, etiqueta: 'Segunda línea', expr: a + abs(b)}
+    pistas:
+      - 'Las direcciones $(1;\ 1)$ y $(1;\ -1)$ son autovectores de cualquier matriz de la forma $\begin{pmatrix} a & b \\ b & a \end{pmatrix}$.'
+    solucion:
+      - texto: '$A(1;\ 1) = ([[= a + b]];\ [[= a + b]])$: autovalor $[[= a + b]]$. $A(1;\ -1) = ([[= a - b]];\ [[= b - a]])$: autovalor $[[= a - b]]$.'
+      - texto: 'Ordenados de menor a mayor: $[[= a - abs(b)]]$ y $[[= a + abs(b)]]$. NumPy los imprime como decimales.'
+    paso_clave: 'Probá con los autovectores típicos de una matriz simétrica con diagonal constante.'
+ejercicios_papel:
+  - id: dg-papel-potencia
+    enunciado: |
+      Sea $A = \begin{pmatrix} [[a]] & [[b]] \\ [[b]] & [[a]] \end{pmatrix}$.
+
+      1. Verificá que $(1;\ 1)$ y $(1;\ -1)$ son autovectores y encontrá sus autovalores.
+      2. Escribí $A = Q\Lambda Q^T$ con $Q = \frac{1}{\sqrt 2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$.
+      3. Calculá $A^{[[n]]} = Q\Lambda^{[[n]]}Q^T$.
+
+      ¿Cuánto vale la entrada de arriba a la izquierda de $A^{[[n]]}$?
+    parametros:
+      a: {min: 2, max: 4}
+      b: {min: 1, max: 2}
+      n: {min: 3, max: 5}
+    condicion: a != b
+    respuestas:
+      - {nombre: e11, etiqueta: 'Entrada (1, 1) de $A^{[[n]]}$', expr: ((a + b)**n + (a - b)**n) / 2, formato: entero}
+    pistas:
+      - 'Autovalores: $[[= a + b]]$ y $[[= a - b]]$.'
+      - 'La entrada $(1, 1)$ de $Q\Lambda^{[[n]]}Q^T$ es $\frac{1}{2}\left(\lambda_1^{[[n]]} + \lambda_2^{[[n]]}\right)$.'
+    solucion:
+      - texto: '$\lambda_1 = [[= a + b]]$ en $(1;\ 1)$ y $\lambda_2 = [[= a - b]]$ en $(1;\ -1)$.'
+      - texto: '$\Lambda^{[[n]]} = \operatorname{diag}([[= (a + b)**n]];\ [[= (a - b)**n]])$.'
+      - texto: 'Multiplicando: la entrada $(1, 1)$ es $\frac{[[= (a + b)**n]] + ([[= (a - b)**n]])}{2} = [[= ((a + b)**n + (a - b)**n)/2]]$.'
+    paso_clave: 'Con la diagonalización, una potencia alta es tan fácil como una potencia de números.'

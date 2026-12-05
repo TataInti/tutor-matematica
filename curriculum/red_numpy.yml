@@ -1,0 +1,670 @@
+id: red_numpy
+titulo: Una red neuronal desde cero con NumPy
+objetivos:
+  - Escribir el paso hacia adelante de una red de dos capas con matrices, para un lote entero de ejemplos a la vez.
+  - Programar la softmax estable y la entropía cruzada, y saber por qué se resta el máximo.
+  - Escribir el paso hacia atrás con `X.T @ dZ`, `dZ.sum(axis=0)` y `dZ @ W.T`, deduciéndolo de las formas.
+  - Verificar los gradientes con el chequeo numérico antes de confiar en ellos.
+  - Entrenar con mini-lotes y organizar la red en capas con `adelante`, `atras` y `actualizar`, como lo hacen las bibliotecas.
+intuicion: |
+  En las unidades anteriores viste la retropropagación con lápiz y papel, una neurona a la vez. Una red de verdad tiene miles de neuronas y procesa cientos de ejemplos por paso: hacerlo con bucles sería lentísimo. La solución es escribir todo con **matrices**. Cada fila de `X` es un ejemplo; cada columna de `W` es una neurona. Una sola multiplicación `X @ W` calcula todas las neuronas para todos los ejemplos.
+
+  El paso hacia atrás también son tres multiplicaciones de matrices por capa, y hay un truco para no equivocarse nunca: **las formas**. El gradiente de `W` tiene que tener la misma forma que `W`; el de `X`, la misma que `X`. Solo hay una manera de combinar las matrices que tenés para que las formas den bien, y esa es la fórmula correcta.
+
+  Igual te vas a equivocar alguna vez (todos lo hacen). Por eso existe el **chequeo de gradientes**: se mueve cada peso un poquito, se mide cuánto cambia la pérdida y se compara con lo que calculó la retropropagación. Si coinciden en 7 u 8 cifras, el código está bien.
+
+  Al final de la unidad vas a tener una red que aprende a separar una espiral de tres brazos, escrita en unas 60 líneas que entendés de punta a punta. Las bibliotecas como PyTorch hacen exactamente esto, con más velocidad y menos líneas.
+bloques:
+  - tipo: tabla
+    titulo: La forma de cada matriz
+    columnas: ['Nombre', 'Forma', 'Qué guarda']
+    filas:
+      - ['`X`', '$n \times d$', 'Los datos: una fila por ejemplo, una columna por variable.']
+      - ['`W1`, `b1`', '$d \times h$, $\ h$', 'Los pesos de la capa oculta: una columna por neurona.']
+      - ['`Z1 = X @ W1 + b1`', '$n \times h$', 'Las entradas de cada neurona oculta, para cada ejemplo.']
+      - ['`H = np.maximum(0, Z1)`', '$n \times h$', 'Las activaciones ocultas (después de la ReLU).']
+      - ['`W2`, `b2`', '$h \times k$, $\ k$', 'Los pesos de la capa de salida: una columna por clase.']
+      - ['`Z2 = H @ W2 + b2`', '$n \times k$', 'Los puntajes (*logits*) de cada clase.']
+      - ['`P = softmax(Z2)`', '$n \times k$', 'Las probabilidades: cada fila suma 1.']
+    nota: 'Con $n = 300$ ejemplos, $d = 2$ variables, $h = 64$ neuronas y $k = 3$ clases, `X @ W1` multiplica una matriz de $300 \times 2$ por una de $2 \times 64$ y da $300 \times 64$. El vector `b1` (forma $64$) se suma a **cada fila** por *broadcasting*.'
+  - tipo: codigo
+    titulo: Una capa densa, de una vez
+    texto: 'Tres ejemplos con dos variables entran a una capa de tres neuronas. Seguí el programa paso a paso y mirá la forma de cada resultado.'
+    codigo: |
+      import numpy as np
+
+      X = np.array([[1.0, 2.0],
+                    [0.0, -1.0],
+                    [3.0, 1.0]])  # 3 ejemplos, 2 variables
+      W = np.array([[1.0, -1.0, 0.5],
+                    [2.0, 0.0, -1.0]])  # 2 entradas -> 3 neuronas
+      b = np.array([0.0, 1.0, -0.5])  # un sesgo por neurona
+      Z = X @ W + b  # (3, 2) @ (2, 3) + (3,) -> (3, 3)
+      H = np.maximum(0, Z)  # ReLU, número a número
+      print(Z.shape)
+      print(Z)
+      print(H)
+    consigna: 'El primer número de `Z` es la primera neurona con el primer ejemplo: $1 \cdot 1 + 2 \cdot 2 + 0 = 5$. La fila 1 de `Z` es el ejemplo 1 visto por las tres neuronas; la columna 1 es la neurona 1 mirando los tres ejemplos. La ReLU deja los positivos y pone en 0 los negativos: el $-2$ y el $-0{,}5$ desaparecen.'
+  - tipo: codigo
+    titulo: Softmax estable y entropía cruzada
+    texto: 'La softmax convierte puntajes en probabilidades. Antes de exponenciar se resta el máximo de cada fila: el resultado no cambia, pero se evita calcular $e^{1000}$.'
+    codigo: |
+      import numpy as np
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=1, keepdims=True)  # el mayor de cada fila pasa a ser 0
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      Z = np.array([[2.0, 1.0, 0.0],
+                    [1000.0, 1001.0, 1002.0]])
+      P = softmax(Z)
+      y = np.array([0, 2])  # la clase correcta de cada ejemplo
+      correctas = P[np.arange(2), y]  # de cada fila, la probabilidad de su clase
+      perdida = -np.mean(np.log(correctas))
+      print(P.round(3))
+      print(correctas.round(3))
+      print(round(perdida, 4))
+      with np.errstate(over="ignore"):
+          print(np.exp(1000.0))  # lo que pasaría sin restar el máximo
+    consigna: 'Las dos filas dan las mismas probabilidades (en orden inverso), porque la softmax solo mira las **diferencias** entre puntajes: sumarle 1000 a todos no cambia nada. Sin restar el máximo, $e^{1000}$ da `inf` y la división da `nan`. `P[np.arange(2), y]` es *indexación elegante*: toma el elemento `(0, y[0])` y el `(1, y[1])`. La pérdida es el promedio de $-\ln$ de esas probabilidades: $-\ln 0{,}665 \approx 0{,}408$.'
+  - tipo: formula
+    titulo: El gradiente de softmax con entropía cruzada
+    latex: '\frac{\partial L}{\partial Z_2} = \frac{1}{\cc{n}} \big(\ca{P} - \cb{Y}\big)'
+    lectura: '«la derivada de la pérdida respecto de los puntajes es la matriz de probabilidades menos la matriz de etiquetas, dividida por la cantidad de ejemplos».'
+    partes:
+      - {simbolo: 'P', color: a, significado: 'Las probabilidades que dio la red, $n \times k$.'}
+      - {simbolo: 'Y', color: b, significado: 'Las etiquetas en *one-hot*: en cada fila, un 1 en la clase correcta y 0 en las demás. En código no hace falta armarla: se resta 1 en `dZ[np.arange(n), y]`.'}
+      - {simbolo: 'n', color: c, significado: 'La cantidad de ejemplos del lote. Aparece porque la pérdida es un **promedio**.'}
+    cuando: 'siempre que la salida sea softmax y la pérdida entropía cruzada. Es la razón por la que se usan juntas: la derivada queda tan simple como «lo que dijo la red menos lo que debía decir». Si la red le dio 0,7 a la clase correcta, ese puntaje recibe $0{,}7 - 1 = -0{,}3$ (hay que subirlo); si le dio 0,2 a una incorrecta, recibe $+0{,}2$ (hay que bajarlo).'
+  - tipo: formula
+    titulo: Hacia atrás por una capa densa
+    latex: '\cb{dW} = X^{\top} \, \ca{dZ} \qquad \cb{db} = \textstyle\sum_{\text{filas}} \ca{dZ} \qquad \cc{dX} = \ca{dZ} \, W^{\top}'
+    lectura: '«el gradiente de los pesos es la transpuesta de la entrada por el gradiente de la salida; el del sesgo es la suma por filas del gradiente de la salida; el de la entrada es el gradiente de la salida por la transpuesta de los pesos».'
+    partes:
+      - {simbolo: 'dZ', color: a, significado: 'Lo que llega desde arriba: cuánto cambia la pérdida con cada salida de la capa, $n \times h$.'}
+      - {simbolo: 'dW,\ db', color: b, significado: 'Los gradientes de los parámetros de esta capa, con la misma forma que $W$ ($d \times h$) y que $b$ ($h$). Se usan para actualizar.'}
+      - {simbolo: 'dX', color: c, significado: 'Lo que se pasa a la capa de abajo, con la misma forma que $X$ ($n \times d$). Si abajo hay una ReLU, se multiplica por `(Z > 0)`.'}
+    cuando: 'en cada capa densa, de la última a la primera. Las tres fórmulas salen de la regla de la cadena, pero también de pedir que las formas den bien (mirá el ejemplo resuelto).'
+  - tipo: ejemplo_resuelto
+    titulo: Deducir dW mirando las formas
+    enunciado: 'Una capa recibe `X` de forma $5 \times 3$ y tiene `W` de $3 \times 4$, así que `Z = X @ W` es $5 \times 4$. Desde arriba llega `dZ`, de $5 \times 4$. ¿Cómo se calcula `dW`?'
+    pasos:
+      - texto: '`dW` tiene que tener la forma de `W`, porque se va a restar: `W -= eta * dW`.'
+        formula: 'dW: \ 3 \times 4'
+      - texto: 'Las matrices disponibles son `X` ($5 \times 3$) y `dZ` ($5 \times 4$). Para que el resultado sea $3 \times 4$, el 3 tiene que quedar afuera a la izquierda y el 4 a la derecha; el 5 (los ejemplos) tiene que desaparecer en la multiplicación.'
+        formula: '\underbrace{X^{\top}}_{3 \times 5} \ \underbrace{dZ}_{5 \times 4} = \underbrace{dW}_{3 \times 4}'
+        por_que: 'Al multiplicar, se suma sobre la dimensión del medio: acá, sobre los 5 ejemplos. Por eso `dW` acumula la contribución de todo el lote.'
+      - texto: 'Lo mismo para `dX`, que tiene que ser $5 \times 3$: el 4 tiene que desaparecer.'
+        formula: '\underbrace{dZ}_{5 \times 4} \ \underbrace{W^{\top}}_{4 \times 3} = \underbrace{dX}_{5 \times 3}'
+    resultado: '`dW = X.T @ dZ` y `dX = dZ @ W.T`. Para `db` (forma 4) se suman las 5 filas de `dZ`: `dZ.sum(axis=0)`, porque el mismo sesgo se sumó a los 5 ejemplos. Cuando dudes de una fórmula del paso hacia atrás, escribí las formas: casi siempre hay una sola combinación posible.'
+  - tipo: codigo
+    titulo: La red completa y el chequeo de gradientes
+    texto: 'Una red de dos capas (3 → 4 → 3) con cinco ejemplos al azar. `atras` calcula los gradientes con las fórmulas; después se comparan, peso por peso, con la derivada numérica $\frac{L(w + \varepsilon) - L(w - \varepsilon)}{2\varepsilon}$.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      def iniciar(d, h, k, rng):
+          p = {"W1": rng.normal(0, np.sqrt(2 / d), (d, h)), "b1": np.zeros(h)}
+          p["W2"] = rng.normal(0, np.sqrt(2 / h), (h, k))
+          p["b2"] = np.zeros(k)
+          return p
+
+      def adelante(p, X):
+          Z1 = X @ p["W1"] + p["b1"]
+          H = np.maximum(0, Z1)
+          Z2 = H @ p["W2"] + p["b2"]
+          Z2 = Z2 - Z2.max(axis=1, keepdims=True)
+          E = np.exp(Z2)
+          return E / E.sum(axis=1, keepdims=True), (X, Z1, H)  # se guarda lo que hará falta al volver
+
+      def perdida(p, X, y):
+          P, _ = adelante(p, X)
+          return -np.mean(np.log(P[np.arange(len(y)), y]))
+
+      def atras(p, P, cache, y):
+          X, Z1, H = cache
+          n = len(y)
+          dZ2 = P.copy()
+          dZ2[np.arange(n), y] -= 1  # P - Y, sin armar la matriz Y
+          dZ2 /= n
+          g = {"W2": H.T @ dZ2, "b2": dZ2.sum(axis=0)}
+          dZ1 = (dZ2 @ p["W2"].T) * (Z1 > 0)  # dH, y por la derivada de la ReLU
+          g["W1"] = X.T @ dZ1
+          g["b1"] = dZ1.sum(axis=0)
+          return g
+
+      rng = np.random.default_rng(0)
+      X = rng.normal(size=(5, 3))
+      y = np.array([0, 2, 1, 2, 0])
+      p = iniciar(3, 4, 3, rng)
+      P, cache = adelante(p, X)
+      g = atras(p, P, cache, y)
+
+      eps = 1e-5
+      for nombre in p:
+          num = np.zeros_like(p[nombre])
+          for i in np.ndindex(p[nombre].shape):  # cada posición de la matriz
+              viejo = p[nombre][i]
+              p[nombre][i] = viejo + eps
+              mas = perdida(p, X, y)
+              p[nombre][i] = viejo - eps
+              menos = perdida(p, X, y)
+              p[nombre][i] = viejo  # se deja como estaba
+              num[i] = (mas - menos) / (2 * eps)
+          dif = np.max(np.abs(num - g[nombre])) / np.max(np.abs(num) + np.abs(g[nombre]))
+          print(f"{nombre}: forma {p[nombre].shape}, diferencia relativa {dif:.1e}")
+
+      # Un error a propósito: olvidar la derivada de la ReLU
+      X2, Z1, H = cache
+      dZ2 = P.copy()
+      dZ2[np.arange(5), y] -= 1
+      dZ2 /= 5
+      malo = X2.T @ (dZ2 @ p["W2"].T)
+      print("sin la ReLU, W1 difiere en", f"{np.max(np.abs(malo - g['W1'])):.1e}")
+    consigna: 'Las cuatro diferencias relativas son del orden de $10^{-11}$: las fórmulas y la derivada numérica coinciden en 10 cifras. Con un error en el código (como olvidar `* (Z1 > 0)`), la diferencia salta a $0{,}1$. La regla práctica: menos de $10^{-7}$ está bien; más de $10^{-3}$ hay un error seguro. El chequeo es lento (calcula la pérdida dos veces por peso), así que se hace con una red chiquita, una vez, y después se apaga.'
+  - tipo: codigo
+    titulo: Entrenar con mini-lotes
+    texto: 'Una espiral de tres brazos (100 puntos por clase) y una red $2 \to 64 \to 3$. En cada **época** se mezclan los datos y se recorren en lotes de 32: cada lote da un paso de descenso por el gradiente.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      def espiral(n_por_clase, k, rng):
+          X, y = [], []
+          for c in range(k):
+              r = np.linspace(0.05, 1, n_por_clase)
+              t = np.linspace(c * 4, (c + 1) * 4, n_por_clase) + rng.normal(0, 0.2, n_por_clase)
+              X.append(np.column_stack([r * np.sin(t), r * np.cos(t)]))
+              y.append(np.full(n_por_clase, c))
+          return np.vstack(X), np.concatenate(y)
+
+      def iniciar(d, h, k, rng):
+          p = {"W1": rng.normal(0, np.sqrt(2 / d), (d, h)), "b1": np.zeros(h)}
+          p["W2"] = rng.normal(0, np.sqrt(2 / h), (h, k))
+          p["b2"] = np.zeros(k)
+          return p
+
+      def adelante(p, X):
+          Z1 = X @ p["W1"] + p["b1"]
+          H = np.maximum(0, Z1)
+          Z2 = H @ p["W2"] + p["b2"]
+          Z2 = Z2 - Z2.max(axis=1, keepdims=True)
+          E = np.exp(Z2)
+          return E / E.sum(axis=1, keepdims=True), (X, Z1, H)
+
+      def atras(p, P, cache, y):
+          X, Z1, H = cache
+          n = len(y)
+          dZ2 = P.copy()
+          dZ2[np.arange(n), y] -= 1
+          dZ2 /= n
+          g = {"W2": H.T @ dZ2, "b2": dZ2.sum(axis=0)}
+          dZ1 = (dZ2 @ p["W2"].T) * (Z1 > 0)
+          g["W1"] = X.T @ dZ1
+          g["b1"] = dZ1.sum(axis=0)
+          return g
+
+      rng = np.random.default_rng(1)
+      X, y = espiral(100, 3, rng)
+      p = iniciar(2, 64, 3, rng)
+      eta, B = 0.5, 32
+      for epoca in range(1, 301):
+          orden = rng.permutation(len(y))  # mezclar en cada época
+          for i in range(0, len(y), B):
+              lote = orden[i:i + B]  # el último lote puede ser más chico
+              P, cache = adelante(p, X[lote])
+              g = atras(p, P, cache, y[lote])
+              for nombre in p:
+                  p[nombre] -= eta * g[nombre]
+          if epoca in (1, 10, 50, 100, 200, 300):
+              P, _ = adelante(p, X)
+              perdida = -np.mean(np.log(P[np.arange(len(y)), y]))
+              exactitud = np.mean(P.argmax(axis=1) == y)
+              print(f"época {epoca:3d}  pérdida {perdida:.3f}  exactitud {exactitud:.0%}")
+    consigna: 'Con 300 puntos y lotes de 32, cada época son 10 pasos (9 lotes de 32 y uno de 12): en 300 épocas, 3000 pasos. La pérdida baja de 0,73 a 0,01 y la exactitud llega al 100 %. Una recta no podría separar ni dos de los tres brazos: lo que hace el trabajo son las 64 neuronas ReLU, que pliegan el plano. Probá en tu editor `eta = 5` (la pérdida salta y puede dar `nan`) o `eta = 0.01` (aprende, pero mucho más despacio).'
+  - tipo: datos
+    titulo: El mismo bucle, en vivo
+    texto: 'Una espiral de dos brazos y una red con dos capas de 12 neuronas ReLU, entrenada con descenso por el gradiente simple (sin Adam), como el programa de arriba. Cambiá la tasa $\eta$ y el tamaño del lote $B$.'
+    datos: {forma: espiral, n: 300, ruido: 0.12, semilla: 5}
+    parametros:
+      - {nombre: eta, etiqueta: 'η (tasa de aprendizaje)', min: 0.01, max: 2, paso: 0.01, valor: 0.3}
+      - {nombre: B, etiqueta: 'B (tamaño del lote; 0 = todos)', min: 0, max: 64, paso: 1, valor: 32}
+    modelo: {tipo: red, ocultas: '12', capas: '2', activacion: relu, optimizador: gd, tasa: 'eta', lote: 'B', pasos: '4000', pasos_por_cuadro: '20'}
+    panel: true
+    formula: '\text{paso } [[paso]] \qquad \text{pérdida} = [[perdida|3]] \qquad \text{exactitud} = [[exactitud|3]]'
+    consigna: 'Con $\eta = 0{,}3$ y $B = 32$, a los 4000 pasos la red casi siempre separa los dos brazos: entre 97 % y 100 %, con pérdida por debajo de 0,06. Bajá $\eta$ a 0,05: a los 4000 pasos sigue cerca del 68 %; aprende, pero muy despacio. Subí $\eta$ a 2: la pérdida sube y baja sin rumbo y la exactitud queda entre 50 % y 70 %, porque cada paso se pasa de largo. Ahora volvé a $\eta = 0{,}3$ y probá $B = 1$: cada paso mira un solo punto, la curva del panel se vuelve un serrucho y la exactitud queda entre 50 % y 65 %. Ojo con la comparación: en 4000 pasos con $B = 1$ la red vio 4000 puntos (unas 13 épocas); con $B = 32$ vio 128 000 (más de 400 épocas). Con $B = 0$ cada paso usa los 300 puntos: el gradiente es exacto, pero cada paso cuesta diez veces más que con $B = 32$ y no llega más lejos; a veces hasta se queda trabado cerca del 88 %. Los resultados cambian de una corrida a otra: probá «Pesos iniciales nuevos».'
+  - tipo: codigo
+    titulo: Capas como objetos
+    texto: 'Así organizan la red las bibliotecas: cada capa es un objeto que sabe ir hacia adelante (guardando lo que necesita) y hacia atrás (devolviendo el gradiente para la capa anterior). La red es una **lista** de capas; agregar una capa es agregar un elemento.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      class Densa:
+          def __init__(self, d, h, rng):
+              self.W = rng.normal(0, np.sqrt(2 / d), (d, h))
+              self.b = np.zeros(h)
+
+          def adelante(self, X):
+              self.X = X  # se guarda para el paso hacia atrás
+              return X @ self.W + self.b
+
+          def atras(self, dZ):
+              self.dW = self.X.T @ dZ
+              self.db = dZ.sum(axis=0)
+              return dZ @ self.W.T  # el gradiente que necesita la capa anterior
+
+          def actualizar(self, eta):
+              self.W -= eta * self.dW
+              self.b -= eta * self.db
+
+      class ReLU:
+          def adelante(self, Z):
+              self.activa = Z > 0
+              return Z * self.activa
+
+          def atras(self, dH):
+              return dH * self.activa
+
+          def actualizar(self, eta):
+              pass  # no tiene parámetros
+
+      class SoftmaxEntropia:
+          def perdida(self, Z, y):
+              Z = Z - Z.max(axis=1, keepdims=True)
+              E = np.exp(Z)
+              self.P, self.y = E / E.sum(axis=1, keepdims=True), y
+              return -np.mean(np.log(self.P[np.arange(len(y)), y]))
+
+          def atras(self):
+              dZ = self.P.copy()
+              dZ[np.arange(len(self.y)), self.y] -= 1
+              return dZ / len(self.y)
+
+      def espiral(n_por_clase, k, rng):
+          X, y = [], []
+          for c in range(k):
+              r = np.linspace(0.05, 1, n_por_clase)
+              t = np.linspace(c * 4, (c + 1) * 4, n_por_clase) + rng.normal(0, 0.2, n_por_clase)
+              X.append(np.column_stack([r * np.sin(t), r * np.cos(t)]))
+              y.append(np.full(n_por_clase, c))
+          return np.vstack(X), np.concatenate(y)
+
+      def predecir(red, X):
+          for capa in red:
+              X = capa.adelante(X)
+          return X.argmax(axis=1)
+
+      rng = np.random.default_rng(2)
+      X, y = espiral(100, 3, rng)
+      Xp, yp = espiral(100, 3, rng)  # otra muestra, para probar
+      red = [Densa(2, 32, rng), ReLU(), Densa(32, 32, rng), ReLU(), Densa(32, 3, rng)]
+      final = SoftmaxEntropia()
+      for epoca in range(1, 201):
+          orden = rng.permutation(len(y))
+          for i in range(0, len(y), 32):
+              lote = orden[i:i + 32]
+              Z = X[lote]
+              for capa in red:  # hacia adelante, en orden
+                  Z = capa.adelante(Z)
+              L = final.perdida(Z, y[lote])
+              g = final.atras()
+              for capa in reversed(red):  # hacia atrás, al revés
+                  g = capa.atras(g)
+              for capa in red:
+                  capa.actualizar(0.2)
+          if epoca in (1, 20, 100, 200):
+              ent = np.mean(predecir(red, X) == y)
+              pru = np.mean(predecir(red, Xp) == yp)
+              print(f"época {epoca:3d}  entrenamiento {ent:.0%}  prueba {pru:.0%}")
+      n_par = sum(c.W.size + c.b.size for c in red if isinstance(c, Densa))
+      print("parámetros:", n_par)
+    consigna: 'Dos capas ocultas de 32 (1251 parámetros) llegan al 97 % en 20 épocas y al 100 % en entrenamiento; con una espiral nueva, que la red nunca vio, aciertan el 99 %. Fijate que el bucle de entrenamiento no sabe cuántas capas hay ni de qué tipo: solo recorre la lista hacia adelante y hacia atrás. Para probar una tercera capa oculta, agregá `ReLU(), Densa(32, 32, rng)` a la lista. En PyTorch, `loss.backward()` hace el recorrido hacia atrás por vos; la unidad «Un motor de diferenciación automática en Python» muestra cómo funciona por dentro.'
+ejemplo_vida:
+  titulo: La cadena de montaje al revés
+  texto: 'Pensá en una fábrica con tres estaciones en fila: una corta, otra pinta, otra arma. Si al final sale una pieza torcida, el inspector no le grita a toda la fábrica: le dice a la última estación cuánto se desvió la pieza, esa estación calcula qué parte del error vino de ella y le pasa el resto a la estación anterior, y así hasta la primera. Cada estación solo necesita recordar qué recibió y qué entregó. Eso es `atras`: cada capa guarda su entrada al ir hacia adelante y, al volver, reparte el error.'
+  calculo: '\text{error que recibe la estación anterior} = \text{error recibido} \times \text{cuánto influye su pieza}'
+ejemplo_empresa:
+  titulo: El gradiente que estaba mal por un signo
+  texto: 'Un equipo programó una capa nueva para su red de recomendaciones. Entrenaba, la pérdida bajaba un poco y después se estancaba en un valor mediocre: nadie sospechó del código, porque «aprendía». Un chequeo de gradientes con una red de 3 neuronas mostró una diferencia relativa de 0,4 en esa capa: un `+` que debía ser `-`. Corregido, la misma red bajó la pérdida un 30 %. Desde entonces, toda capa nueva pasa el chequeo antes de entrar al código principal.'
+  calculo: '\text{diferencia relativa} = \frac{|g_{\text{num}} - g_{\text{retro}}|}{|g_{\text{num}}| + |g_{\text{retro}}|}: \quad 0{,}4 \ (\text{error}) \ \to \ 3 \cdot 10^{-10} \ (\text{bien})'
+errores_comunes:
+  - error: 'Calcular la softmax con `np.exp(Z)` directamente.'
+    correccion: 'Con puntajes grandes da `inf` y después `nan`. Se resta el máximo de cada fila antes: `Z - Z.max(axis=1, keepdims=True)`. El resultado es el mismo.'
+  - error: 'Olvidar `keepdims=True` al restar o dividir por fila.'
+    correccion: 'Sin él, `Z.max(axis=1)` tiene forma $(n,)$ y NumPy lo alinea con las **columnas**: resta el máximo equivocado o da error. Con `keepdims=True` queda $(n, 1)$ y se resta a cada fila.'
+  - error: 'Olvidar dividir por $n$ en el gradiente de la salida.'
+    correccion: 'Si la pérdida es un promedio, el gradiente también. Sin dividir, los gradientes crecen con el tamaño del lote y la tasa que andaba con 32 ejemplos explota con 256.'
+  - error: 'Olvidar multiplicar por `(Z1 > 0)` al pasar por la ReLU hacia atrás.'
+    correccion: 'La ReLU deja pasar el gradiente solo donde la neurona estaba activa. El chequeo de gradientes lo detecta enseguida.'
+  - error: 'Actualizar los pesos de una capa antes de calcular el gradiente de la anterior.'
+    correccion: '`dX = dZ @ W.T` usa la `W` con que se hizo el paso hacia adelante. Primero se calculan todos los gradientes; después se actualiza.'
+  - error: 'Recorrer siempre los datos en el mismo orden.'
+    correccion: 'Si vienen ordenados por clase, cada lote tiene una sola clase y el modelo oscila. Se mezcla con `rng.permutation` al comienzo de cada época.'
+resumen:
+  - 'Una fila por ejemplo: `Z = X @ W + b` calcula todas las neuronas para todo el lote.'
+  - 'Softmax estable: restar el máximo de cada fila con `keepdims=True`.'
+  - 'Softmax con entropía cruzada: `dZ = (P - Y) / n`.'
+  - 'Por cada capa densa: `dW = X.T @ dZ`, `db = dZ.sum(axis=0)`, `dX = dZ @ W.T`. Las formas lo confirman.'
+  - 'Por cada ReLU: `dZ = dH * (Z > 0)`.'
+  - 'Chequeo de gradientes con diferencias centradas: menos de $10^{-7}$ de diferencia relativa.'
+  - 'Mini-lotes: mezclar en cada época y dar un paso por lote.'
+items_opcion_multiple:
+  - id: rz-01
+    pregunta: '`X` tiene forma $(64, 10)$ y `W` tiene forma $(10, 32)$. ¿Qué forma tiene `dW` en el paso hacia atrás?'
+    opciones:
+      - {id: a, texto: '$(10, 32)$'}
+      - {id: b, texto: '$(64, 32)$', por_que: 'Esa es la forma de `Z` y de `dZ`. El gradiente de un parámetro siempre tiene la forma del parámetro.'}
+      - {id: c, texto: '$(64, 10)$', por_que: 'Esa es la forma de `X` y de `dX`.'}
+      - {id: d, texto: '$(32, 10)$', por_que: 'Es la transpuesta. `dW` se resta de `W`, así que tienen que tener la misma forma.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '`dW = X.T @ dZ`: $(10, 64) \cdot (64, 32) = (10, 32)$. Los 64 ejemplos se suman en la multiplicación.'
+  - id: rz-02
+    pregunta: '¿Por qué en la softmax se resta el máximo de cada fila antes de exponenciar?'
+    opciones:
+      - {id: a, texto: 'Para evitar números enormes ($e^{1000}$ da infinito); el resultado no cambia.'}
+      - {id: b, texto: 'Para que las probabilidades sumen 1.', por_que: 'Ya suman 1 sin restar nada: la división por la suma se encarga.'}
+      - {id: c, texto: 'Para que la red aprenda más rápido.', por_que: 'No cambia ni las probabilidades ni los gradientes: solo evita desbordes numéricos.'}
+      - {id: d, texto: 'Para que la clase de mayor puntaje tenga probabilidad 1.', por_que: 'Después de restar, su puntaje es 0 y $e^0 = 1$, pero al dividir por la suma su probabilidad queda menor que 1.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{e^{z_i - m}}{\sum_j e^{z_j - m}} = \frac{e^{-m} e^{z_i}}{e^{-m} \sum_j e^{z_j}}$: el factor $e^{-m}$ se cancela.'
+  - id: rz-03
+    pregunta: 'La red le dio probabilidades $(0{,}1;\ 0{,}7;\ 0{,}2)$ a un ejemplo cuya clase correcta es la 0. Con $n = 1$, ¿cuánto vale `dZ` para ese ejemplo?'
+    opciones:
+      - {id: a, texto: '$(-0{,}9;\ 0{,}7;\ 0{,}2)$'}
+      - {id: b, texto: '$(0{,}9;\ -0{,}7;\ -0{,}2)$', por_que: 'Es $P - Y$, no $Y - P$. Con el signo correcto, el puntaje de la clase correcta tiene gradiente negativo: el descenso lo sube.'}
+      - {id: c, texto: '$(0{,}1;\ 0{,}7;\ 0{,}2)$', por_que: 'Falta restar el 1 de la clase correcta.'}
+      - {id: d, texto: '$(-0{,}9;\ 0;\ 0)$', por_que: 'Las clases incorrectas también reciben gradiente: su probabilidad.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Se resta 1 en la clase correcta y las demás quedan con su probabilidad. Al restar $\eta \cdot dZ$, el puntaje de la clase 0 sube y los otros bajan.'
+  - id: rz-04
+    pregunta: 'Un chequeo de gradientes da diferencia relativa $0{,}02$ para `W1` y $10^{-10}$ para `W2`. ¿Qué conclusión sacás?'
+    opciones:
+      - {id: a, texto: 'Hay un error en el paso hacia atrás entre la salida y `W1` (por ejemplo, en la ReLU).'}
+      - {id: b, texto: 'Está todo bien: 0,02 es chico.', por_que: 'En un chequeo de gradientes, 0,02 es enorme: con el código correcto da $10^{-7}$ o menos.'}
+      - {id: c, texto: 'Hay un error en el cálculo de `dZ2`.', por_que: 'Si `dZ2` estuviera mal, `W2` también fallaría, porque `dW2 = H.T @ dZ2`.'}
+      - {id: d, texto: 'Hay que usar un $\varepsilon$ más grande.', por_que: 'Un $\varepsilon$ razonable ($10^{-5}$) anda bien; la diferencia de `W2` muestra que el chequeo funciona.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Como `W2` está bien, el error aparece después: en `dH = dZ2 @ W2.T`, en la derivada de la ReLU o en `X.T @ dZ1`.'
+  - id: rz-05
+    pregunta: 'Con 1000 ejemplos y lotes de 64, ¿cuántos pasos de descenso se dan en 5 épocas?'
+    opciones:
+      - {id: a, texto: '80'}
+      - {id: b, texto: '75', por_que: '$1000 / 64 = 15{,}6$: hacen falta 16 lotes por época (el último, de 40 ejemplos).'}
+      - {id: c, texto: '5', por_que: 'Eso sería con el lote completo: un paso por época.'}
+      - {id: d, texto: '5000', por_que: 'Eso sería con lotes de 1 ejemplo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '16 lotes por época (15 de 64 y uno de 40), por 5 épocas: 80 pasos.'
+ejercicios:
+  - id: rz-formas
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      n, d, h, k = [[n]], [[d]], [[h]], [[k]]
+      X = np.ones((n, d))
+      W1, b1 = np.ones((d, h)), np.zeros(h)
+      W2, b2 = np.ones((h, k)), np.zeros(k)
+      H = np.maximum(0, X @ W1 + b1)
+      Z = H @ W2 + b2
+      dZ = np.ones_like(Z)
+      print(Z.shape[1])
+      print((dZ @ W2.T).shape[1])
+      print(W1.size + b1.size + W2.size + b2.size)
+      ```
+    parametros:
+      n: {valores: [16, 32, 50, 64, 100]}
+      d: {min: 2, max: 8}
+      h: {valores: [4, 5, 10, 16, 20]}
+      k: {min: 2, max: 6}
+    respuestas:
+      - {nombre: zk, etiqueta: 'Primera línea', expr: k}
+      - {nombre: dh, etiqueta: 'Segunda línea', expr: h}
+      - {nombre: npar, etiqueta: 'Tercera línea (parámetros)', expr: d*h + h + h*k + k}
+    pistas:
+      - '`Z` tiene una fila por ejemplo y una columna por clase.'
+      - '`dZ @ W2.T` es el gradiente de `H`: tiene la forma de `H`.'
+      - 'Cada capa tiene $\text{entradas} \times \text{salidas}$ pesos más un sesgo por salida.'
+    solucion:
+      - formula: 'Z: \ ([[n]],\ [[d]]) \cdot ([[d]],\ [[h]]) \cdot ([[h]],\ [[k]]) \to ([[n]],\ [[k]])'
+      - formula: 'dZ\,W_2^{\top}: \ ([[n]],\ [[k]]) \cdot ([[k]],\ [[h]]) = ([[n]],\ [[h]])'
+      - formula: '[[d]] \cdot [[h]] + [[h]] + [[h]] \cdot [[k]] + [[k]] = [[= d*h + h + h*k + k]]'
+    paso_clave: 'El gradiente de algo tiene la forma de ese algo.'
+  - id: rz-relu
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Es una ReLU hacia adelante y hacia atrás.
+
+      ```python
+      import numpy as np
+
+      z = np.array([[[z1]], [[z2]], [[z3]], [[z4]]])
+      dh = np.array([[[g1]], [[g2]], [[g3]], [[g4]]])  # lo que llega desde arriba
+      h = np.maximum(0, z)
+      dz = dh * (z > 0)
+      print(h.sum())
+      print(dz.sum())
+      ```
+    parametros:
+      z1: {min: -4, max: 4}
+      z2: {min: -4, max: 4}
+      z3: {min: -4, max: 4}
+      z4: {valores: [-3, -1, 0, 2, 5]}
+      g1: {min: -3, max: 3}
+      g2: {min: -3, max: 3}
+      g3: {min: -3, max: 3}
+      g4: {min: -3, max: 3}
+    condicion: (z1 > 0 or z2 > 0 or z3 > 0) and (z1 <= 0 or z2 <= 0 or z3 <= 0 or z4 <= 0) and g1 != 0 and g2 != 0 and g3 != 0 and g4 != 0
+    respuestas:
+      - {nombre: hs, etiqueta: 'Primera línea', expr: 'max(0, z1) + max(0, z2) + max(0, z3) + max(0, z4)'}
+      - {nombre: ds, etiqueta: 'Segunda línea', expr: (g1 if z1 > 0 else 0) + (g2 if z2 > 0 else 0) + (g3 if z3 > 0 else 0) + (g4 if z4 > 0 else 0)}
+    pistas:
+      - '`z > 0` da un vector de `True` y `False`; al multiplicar, `True` vale 1 y `False` vale 0.'
+      - 'Con $z = 0$ la condición `z > 0` es falsa: el gradiente no pasa.'
+    solucion:
+      - formula: 'h = ([[= max(0, z1)]],\ [[= max(0, z2)]],\ [[= max(0, z3)]],\ [[= max(0, z4)]]) \quad \to \quad [[= max(0, z1) + max(0, z2) + max(0, z3) + max(0, z4)]]'
+      - formula: 'z > 0: \ ([[= 1 if z1 > 0 else 0]],\ [[= 1 if z2 > 0 else 0]],\ [[= 1 if z3 > 0 else 0]],\ [[= 1 if z4 > 0 else 0]]) \qquad dz = ([[= g1 if z1 > 0 else 0]],\ [[= g2 if z2 > 0 else 0]],\ [[= g3 if z3 > 0 else 0]],\ [[= g4 if z4 > 0 else 0]])'
+      - formula: '\textstyle\sum dz = [[= (g1 if z1 > 0 else 0) + (g2 if z2 > 0 else 0) + (g3 if z3 > 0 else 0) + (g4 if z4 > 0 else 0)]]'
+    paso_clave: 'Hacia atrás, la ReLU es una compuerta: deja pasar el gradiente donde la neurona estaba prendida.'
+  - id: rz-softmax
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      z = np.array([[[a]], [[b]], [[c]]], dtype=float)
+      y = [[y]]  # la clase correcta
+      z = z - z.max()
+      p = np.exp(z) / np.exp(z).sum()
+      print(round(p[y], 4))
+      print(round(-np.log(p[y]), 4))
+      ```
+    parametros:
+      a: {min: -2, max: 3}
+      b: {min: -2, max: 3}
+      c: {min: -2, max: 3}
+      y: {min: 0, max: 2}
+    condicion: (a != b or b != c) and exp(a if y == 0 else (b if y == 1 else c)) / (exp(a) + exp(b) + exp(c)) >= 0.05
+    respuestas:
+      - {nombre: py, etiqueta: 'Primera línea (probabilidad de la clase correcta)', expr: 'round(exp((a if y == 0 else (b if y == 1 else c))) / (exp(a) + exp(b) + exp(c)), 4)'}
+      - {nombre: ly, etiqueta: 'Segunda línea (pérdida)', expr: 'round(ln(exp(a) + exp(b) + exp(c)) - (a if y == 0 else (b if y == 1 else c)), 4)'}
+    pistas:
+      - 'Restar el máximo no cambia las probabilidades: podés calcular con los puntajes originales.'
+      - '$p_y = \frac{e^{z_y}}{e^{z_0} + e^{z_1} + e^{z_2}}$.'
+      - 'La pérdida es $-\ln p_y = \ln(e^{z_0} + e^{z_1} + e^{z_2}) - z_y$.'
+    solucion:
+      - formula: 'e^{[[a]]} + e^{[[b]]} + e^{[[c]]} \approx [[= exp(a) + exp(b) + exp(c) | 4]]'
+      - formula: 'p_{[[y]]} = \frac{e^{[[= (a if y == 0 else (b if y == 1 else c))]]}}{[[= exp(a) + exp(b) + exp(c) | 4]]} \approx [[= exp((a if y == 0 else (b if y == 1 else c))) / (exp(a) + exp(b) + exp(c)) | 4]]'
+      - formula: '-\ln p_{[[y]]} \approx [[= ln(exp(a) + exp(b) + exp(c)) - (a if y == 0 else (b if y == 1 else c)) | 4]]'
+    paso_clave: 'La entropía cruzada solo mira la probabilidad de la clase correcta.'
+  - id: rz-salida
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Son dos ejemplos y tres clases.
+
+      ```python
+      import numpy as np
+
+      fila0 = [[[p0]], [[p1]], [[= 100 - p0 - p1]]]
+      fila1 = [[[q0]], [[q1]], [[= 100 - q0 - q1]]]
+      P = np.array([fila0, fila1]) / 100  # probabilidades
+      y = np.array([[[y0]], [[y1]]])
+      dZ = P.copy()
+      dZ[np.arange(2), y] -= 1
+      dZ /= 2
+      print(round(dZ[0, [[y0]]], 4))
+      print(round(dZ.sum(axis=0)[[[j]]], 4))
+      ```
+    parametros:
+      p0: {valores: [10, 20, 30, 50, 60]}
+      p1: {valores: [10, 20, 30]}
+      q0: {valores: [10, 20, 40, 60]}
+      q1: {valores: [10, 20, 30]}
+      y0: {min: 0, max: 2}
+      y1: {min: 0, max: 2}
+      j: {min: 0, max: 2}
+    condicion: (p0 if j == 0 else (p1 if j == 1 else 100 - p0 - p1)) + (q0 if j == 0 else (q1 if j == 1 else 100 - q0 - q1)) - 100*(1 if y0 == j else 0) - 100*(1 if y1 == j else 0) != 0
+    respuestas:
+      - {nombre: d0, etiqueta: 'Primera línea', expr: 'round(((p0 if y0 == 0 else (p1 if y0 == 1 else 100 - p0 - p1))/100 - 1)/2, 4)'}
+      - {nombre: db, etiqueta: 'Segunda línea (gradiente del sesgo de la clase j)', expr: 'round(((p0 if j == 0 else (p1 if j == 1 else 100 - p0 - p1))/100 + (q0 if j == 0 else (q1 if j == 1 else 100 - q0 - q1))/100 - (1 if y0 == j else 0) - (1 if y1 == j else 0))/2, 4)'}
+    pistas:
+      - 'Primero restá 1 en la clase correcta de cada fila; después dividí todo por 2.'
+      - '`dZ.sum(axis=0)` suma las dos filas: es el gradiente de `b2`.'
+    solucion:
+      - formula: 'dZ = \frac{1}{2} \begin{pmatrix} [[= p0/100]] - [[= 1 if y0 == 0 else 0]] & [[= p1/100]] - [[= 1 if y0 == 1 else 0]] & [[= (100 - p0 - p1)/100]] - [[= 1 if y0 == 2 else 0]] \\ [[= q0/100]] - [[= 1 if y1 == 0 else 0]] & [[= q1/100]] - [[= 1 if y1 == 1 else 0]] & [[= (100 - q0 - q1)/100]] - [[= 1 if y1 == 2 else 0]] \end{pmatrix}'
+      - formula: 'dZ_{0,[[y0]]} = \frac{[[= (p0 if y0 == 0 else (p1 if y0 == 1 else 100 - p0 - p1))/100 - 1]]}{2} = [[= ((p0 if y0 == 0 else (p1 if y0 == 1 else 100 - p0 - p1))/100 - 1)/2]]'
+      - formula: 'db_{[[j]]} = dZ_{0,[[j]]} + dZ_{1,[[j]]} = [[= ((p0 if j == 0 else (p1 if j == 1 else 100 - p0 - p1))/100 + (q0 if j == 0 else (q1 if j == 1 else 100 - q0 - q1))/100 - (1 if y0 == j else 0) - (1 if y1 == j else 0))/2]]'
+    paso_clave: 'P menos Y, dividido por n: la clase correcta recibe un gradiente negativo; las otras, positivo.'
+  - id: rz-capa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Es el paso hacia atrás de una capa densa con dos ejemplos.
+
+      ```python
+      import numpy as np
+
+      x0, x1 = [[[a]], [[b]]], [[[c]], [[d]]]
+      g0, g1 = [[[e]], [[f]]], [[[g]], [[h]]]
+      w0, w1 = [[[p]], [[q]]], [[[r]], [[s]]]
+      X = np.array([x0, x1])    # entrada, forma (2, 2)
+      dZ = np.array([g0, g1])   # llega desde arriba, forma (2, 2)
+      W = np.array([w0, w1])    # pesos, forma (2, 2)
+      dW = X.T @ dZ
+      db = dZ.sum(axis=0)
+      dX = dZ @ W.T
+      print(dW[0, 1])
+      print(db[1])
+      print(dX[1, 0])
+      ```
+    parametros:
+      a: {min: -2, max: 3}
+      b: {min: -2, max: 3}
+      c: {min: -2, max: 3}
+      d: {min: -2, max: 3}
+      e: {min: -2, max: 2}
+      f: {min: -2, max: 2}
+      g: {min: -2, max: 2}
+      h: {min: -2, max: 2}
+      p: {min: -2, max: 3}
+      q: {min: -2, max: 3}
+      r: {min: -2, max: 3}
+      s: {min: -2, max: 3}
+    condicion: a*f != 0 and c*h != 0 and g*p != 0 and h*q != 0
+    respuestas:
+      - {nombre: dw, etiqueta: 'Primera línea', expr: a*f + c*h}
+      - {nombre: dbb, etiqueta: 'Segunda línea', expr: f + h}
+      - {nombre: dx, etiqueta: 'Tercera línea', expr: g*p + h*q}
+    pistas:
+      - '`dW[0, 1]` es la fila 0 de `X.T` (o sea, la **columna** 0 de `X`) por la columna 1 de `dZ`.'
+      - '`dX[1, 0]` es la fila 1 de `dZ` por la columna 0 de `W.T` (o sea, la **fila** 0 de `W`).'
+    solucion:
+      - formula: 'dW_{0,1} = X_{0,0}\,dZ_{0,1} + X_{1,0}\,dZ_{1,1} = ([[a]])([[f]]) + ([[c]])([[h]]) = [[= a*f + c*h]]'
+      - formula: 'db_1 = dZ_{0,1} + dZ_{1,1} = [[f]] [[h|signo]] = [[= f + h]]'
+      - formula: 'dX_{1,0} = dZ_{1,0}\,W_{0,0} + dZ_{1,1}\,W_{0,1} = ([[g]])([[p]]) + ([[h]])([[q]]) = [[= g*p + h*q]]'
+    paso_clave: '`dW` suma sobre los ejemplos; `dX` suma sobre las neuronas.'
+  - id: rz-lotes
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      n, B, epocas = [[n]], [[B]], [[E]]
+      rng = np.random.default_rng(0)
+      pasos = 0
+      for epoca in range(epocas):
+          orden = rng.permutation(n)
+          for i in range(0, n, B):
+              lote = orden[i:i + B]
+              pasos += 1
+      print(pasos)
+      print(len(lote))
+      ```
+    parametros:
+      n: {valores: [50, 100, 150, 200, 300, 1000]}
+      B: {valores: [16, 32, 64]}
+      E: {min: 2, max: 10}
+    condicion: n % B != 0
+    respuestas:
+      - {nombre: pasos, etiqueta: 'Primera línea (pasos en total)', expr: E*ceil(n/B)}
+      - {nombre: ult, etiqueta: 'Segunda línea (tamaño del último lote)', expr: n - B*floor(n/B)}
+    pistas:
+      - '`range(0, [[n]], [[B]])` empieza en 0 y avanza de a $[[B]]$ mientras no llegue a $[[n]]$.'
+      - 'El último lote es lo que sobra: `orden[i:i + B]` corta donde termina el vector.'
+    solucion:
+      - formula: '\left\lceil \frac{[[n]]}{[[B]]} \right\rceil = [[= ceil(n/B)]] \text{ lotes por época} \qquad [[= ceil(n/B)]] \cdot [[E]] = [[= E*ceil(n/B)]] \text{ pasos}'
+      - formula: '[[n]] = [[B]] \cdot [[= floor(n/B)]] + [[= n - B*floor(n/B)]] \quad \to \quad \text{el último lote tiene } [[= n - B*floor(n/B)]]'
+    paso_clave: 'Una época es una pasada por todos los datos; cada lote es un paso.'
+ejercicios_papel:
+  - id: rz-papel-paso
+    ejecutar: true
+    enunciado: |
+      En papel: calculá lo que imprime este programa. Es **un paso de entrenamiento completo** (adelante, atrás y actualización) de una red con una entrada, dos neuronas ReLU y una salida, con pérdida $\frac{1}{2}(\hat{y} - y)^2$.
+
+      ```python
+      import numpy as np
+
+      x, y, eta = [[x]], [[y]], 0.1
+      W1 = np.array([[[w1]], [[w2]]], dtype=float)  # de la entrada a cada neurona
+      W2 = np.array([[[v1]], [[v2]]], dtype=float)  # de cada neurona a la salida
+      z = x * W1
+      h = np.maximum(0, z)
+      yh = h @ W2
+      dyh = yh - y
+      dW2 = dyh * h
+      dW1 = dyh * W2 * (z > 0) * x
+      W1 -= eta * dW1
+      W2 -= eta * dW2
+      print(W1[0])
+      ```
+
+      1. Calculá `z`, `h` y la predicción `yh`.
+      2. Calculá `dyh` y los gradientes de `W2` y `W1` (fijate qué neurona está apagada).
+      3. Restá `eta` por el gradiente de `W1[0]`. (Los otros pesos también cambian, salvo `W1[1]`: ¿por qué?)
+    parametros:
+      x: {valores: [1, 2]}
+      y: {min: 0, max: 6}
+      w1: {valores: [1, 2]}
+      w2: {valores: [-1, -2]}
+      v1: {valores: [1, 2, 3]}
+      v2: {valores: [-1, 1, 2]}
+    condicion: x*w1*v1 != y
+    respuestas:
+      - {nombre: nw1, etiqueta: 'Nuevo W1[0]', expr: w1 - 0.1*(x*w1*v1 - y)*v1*x}
+    pistas:
+      - '$z = ([[= x*w1]],\ [[= x*w2]])$: la segunda neurona tiene $z < 0$, así que su $h$ es 0.'
+      - 'Una neurona apagada no recibe gradiente: su peso de entrada no cambia.'
+      - '$\hat{y} = [[= x*w1]] \cdot [[v1]] + 0 \cdot ([[v2]]) = [[= x*w1*v1]]$.'
+    solucion:
+      - formula: 'z = ([[= x*w1]],\ [[= x*w2]]) \qquad h = ([[= x*w1]],\ 0) \qquad \hat{y} = [[= x*w1]] \cdot [[v1]] = [[= x*w1*v1]]'
+      - formula: 'd\hat{y} = [[= x*w1*v1]] - [[y]] = [[= x*w1*v1 - y]] \qquad dW_2 = ([[= (x*w1*v1 - y)*x*w1]],\ 0) \qquad dW_1 = ([[= (x*w1*v1 - y)*v1*x]],\ 0)'
+      - formula: 'W_1[0] = [[w1]] - 0{,}1 \cdot ([[= (x*w1*v1 - y)*v1*x]]) = [[= w1 - 0.1*(x*w1*v1 - y)*v1*x]] \qquad W_1[1] = [[w2]] \qquad W_2[0] = [[v1]] - 0{,}1 \cdot ([[= (x*w1*v1 - y)*x*w1]]) = [[= v1 - 0.1*(x*w1*v1 - y)*x*w1]]'
+    paso_clave: 'Primero todos los gradientes con los pesos viejos; recién después se actualiza.'

@@ -1,0 +1,200 @@
+id: funciones
+titulo: Funciones
+objetivos:
+  - Entender una función como una máquina que a cada entrada le asigna una sola salida.
+  - Evaluar una función y leer valores en un gráfico.
+  - Reconocer dominio (entradas permitidas) e imagen (salidas posibles).
+  - Interpretar una función que describe una situación real.
+intuicion: |
+  Una función es una **máquina**: le das un número (la entrada, $x$) y te devuelve **un** número (la salida, $f(x)$). Siempre la misma salida para la misma entrada.
+
+  Por ejemplo, $f(x) = 2x + 1$ es la máquina «duplicá y sumá 1»: si entra 3, sale $2 \cdot 3 + 1 = 7$. Se escribe $f(3) = 7$.
+
+  El **gráfico** de una función es el dibujo de todos los pares (entrada, salida). Leer un gráfico es ir a un valor de $x$, subir (o bajar) hasta la curva y mirar a qué altura está.
+
+  En Machine Learning, un modelo **es** una función: entra un dato (por ejemplo, los metros de una casa) y sale una predicción (el precio).
+bloques:
+  - tipo: formula
+    titulo: La notación $f(x)$
+    latex: '\cc{f}(\ca{x}) = \cb{2x + 1}'
+    lectura: «f de x es igual a dos x más uno».
+    partes:
+      - {simbolo: 'f', color: c, significado: 'El nombre de la función (la máquina). Puede llamarse $g$, $h$, $\text{precio}$…'}
+      - {simbolo: 'x', color: a, significado: 'La entrada: la variable independiente. Vos elegís su valor.'}
+      - {simbolo: '2x + 1', color: b, significado: 'La regla: lo que la máquina hace con la entrada.'}
+      - {simbolo: 'f(3)', significado: 'La salida cuando la entrada es 3. **No** es $f$ por 3: es «reemplazá $x$ por 3».'}
+    cuando: 'cada vez que una cantidad depende de otra: el costo de la cantidad, la distancia del tiempo, la predicción del dato.'
+  - tipo: grafico
+    titulo: Recorrer una función
+    texto: 'Pasá el mouse (o el dedo) por el gráfico: la línea punteada baja hasta $x$ y va hasta $y$. Así se lee un gráfico.'
+    x: [-4, 4]
+    y: [-4, 8]
+    parametros:
+      - {nombre: k, etiqueta: 'k', min: -3, max: 3, paso: 0.5, valor: 0}
+    animar: k
+    recorrer: true
+    funciones:
+      - {expr: '0.5*x^3 - 2*x + 2 + k', etiqueta: 'f(x) = 0{,}5x^3 - 2x + 2 + k'}
+    formula: 'f(x) = 0{,}5x^3 - 2x + 2 [[k|signo]]'
+    consigna: 'Tocá «Recorrer la curva» y seguí el punto. Después animá $k$: sumar un número a la función la sube o la baja entera.'
+  - tipo: ejemplo_resuelto
+    titulo: Evaluar una función
+    enunciado: 'Si $f(x) = x^2 - 3x + 2$, calculá $f(4)$ y $f(-1)$.'
+    pasos:
+      - texto: 'Evaluar es **reemplazar** cada $x$ por el número. Uso paréntesis para no equivocarme con los signos.'
+        formula: 'f(4) = (4)^2 - 3 \cdot (4) + 2'
+      - texto: Calculo respetando el orden (primero potencias, después productos, después sumas).
+        formula: 'f(4) = 16 - 12 + 2 = 6'
+      - texto: Ahora con $-1$.
+        formula: 'f(-1) = (-1)^2 - 3 \cdot (-1) + 2 = 1 + 3 + 2 = 6'
+        por_que: 'Sin paréntesis es fácil escribir $-1^2 = -1$, que está mal. $(-1)^2 = 1$.'
+      - texto: 'Las dos entradas dan la misma salida. Está permitido: lo que **no** puede pasar es que una entrada dé dos salidas.'
+    resultado: '$f(4) = 6$ y $f(-1) = 6$'
+  - tipo: tabla
+    titulo: Dominio e imagen
+    texto: 'El **dominio** son las entradas que la máquina acepta. La **imagen** son las salidas que puede dar.'
+    columnas: ['Función', 'Problema', 'Dominio', 'Imagen']
+    filas:
+      - ['$f(x) = 2x + 1$', 'ninguno', 'todos los reales', 'todos los reales']
+      - ['$g(x) = \frac{1}{x - 2}$', 'no se puede dividir por 0', '$x \neq 2$', '$y \neq 0$']
+      - ['$h(x) = \sqrt{x}$', 'no hay raíz de negativos', '$x \ge 0$', '$y \ge 0$']
+      - ['$k(x) = x^2$', 'ninguno', 'todos los reales', '$y \ge 0$']
+  - tipo: ejemplo_resuelto
+    titulo: Una función de la vida real
+    enunciado: 'Un taxi cobra 900 pesos la bajada de bandera y 250 por cada kilómetro. Escribí el costo como función de los kilómetros y calculá un viaje de 12 km.'
+    pasos:
+      - texto: 'Elijo nombres: $k$ = kilómetros (la entrada), $C(k)$ = costo (la salida).'
+      - texto: Armo la regla.
+        formula: 'C(k) = 900 + 250k'
+      - texto: Evalúo en 12.
+        formula: 'C(12) = 900 + 250 \cdot 12 = 900 + 3000 = 3900'
+      - texto: '¿Cuál es el dominio razonable? Los kilómetros no pueden ser negativos: $k \ge 0$.'
+        por_que: 'La fórmula acepta cualquier número, pero el problema real pone límites. Pensar el dominio evita respuestas absurdas.'
+    resultado: 'Un viaje de 12 km cuesta 3900 pesos.'
+ejemplo_vida:
+  titulo: La temperatura del día
+  texto: 'La temperatura en cada hora es una función: para cada hora hay una sola temperatura. Si $T(14) = 28$, a las 14 hacía 28 grados.'
+  calculo: 'T(\text{hora}) = \text{temperatura}'
+ejemplo_empresa:
+  titulo: Un modelo que predice
+  texto: 'Un modelo simple estima el precio de un departamento: $P(m) = 1200m + 5000$ (en dólares, $m$ en metros cuadrados). Para 50 m²:'
+  calculo: 'P(50) = 1200 \cdot 50 + 5000 = 65\,000'
+errores_comunes:
+  - error: 'Leer $f(3)$ como «$f$ por 3».'
+    correccion: '$f(3)$ significa «la salida cuando la entrada es 3». Se reemplaza $x$ por 3 en la regla.'
+  - error: 'Reemplazar sin paréntesis: con $x = -2$, escribir $x^2 = -2^2 = -4$.'
+    correccion: 'Reemplazá siempre entre paréntesis: $(-2)^2 = 4$.'
+  - error: 'Pensar que una función no puede dar la misma salida para dos entradas.'
+    correccion: 'Sí puede ($x^2$ da 4 para 2 y para −2). Lo prohibido es que **una** entrada dé **dos** salidas.'
+resumen:
+  - 'Una función asigna a cada entrada una sola salida.'
+  - '$f(a)$ es el resultado de reemplazar $x$ por $a$.'
+  - 'Leer un gráfico: ir a $x$, llegar a la curva y mirar la altura.'
+  - 'Dominio: entradas permitidas. Imagen: salidas posibles.'
+items_opcion_multiple:
+  - id: fu-01
+    pregunta: 'Si $f(x) = 3x - 4$, ¿cuánto vale $f(2)$?'
+    opciones:
+      - {id: a, texto: '2'}
+      - {id: b, texto: '-6', por_que: 'Parece que calculaste $3 \cdot (-2)$. Reemplazá $x$ por 2.'}
+      - {id: c, texto: '6', por_que: 'Te faltó restar 4.'}
+      - {id: d, texto: '10', por_que: 'Sumaste 4 en lugar de restarlo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$f(2) = 3 \cdot 2 - 4 = 2$.'
+  - id: fu-02
+    pregunta: '¿Cuál de estos números **no** está en el dominio de $g(x) = \frac{5}{x + 3}$?'
+    opciones:
+      - {id: a, texto: '3', por_que: 'Con $x = 3$ el denominador es 6: no hay problema.'}
+      - {id: b, texto: '0', por_que: 'Con $x = 0$ queda $\frac{5}{3}$: se puede.'}
+      - {id: c, texto: '-3'}
+      - {id: d, texto: '5', por_que: 'El 5 de arriba no molesta; el problema es dividir por 0.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Con $x = -3$ el denominador es 0, y no se puede dividir por 0.'
+  - id: fu-03
+    pregunta: 'Si $h(x) = x^2$, ¿cuánto es $h(-3)$?'
+    opciones:
+      - {id: a, texto: '-9', por_que: 'Escribiste $-3^2$. Con paréntesis: $(-3)^2 = 9$.'}
+      - {id: b, texto: '9'}
+      - {id: c, texto: '-6', por_que: 'Multiplicaste por 2 en lugar de elevar al cuadrado.'}
+      - {id: d, texto: '6', por_que: 'Elevar al cuadrado es multiplicar el número por sí mismo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$(-3) \cdot (-3) = 9$.'
+  - id: fu-04
+    pregunta: 'Un gimnasio cobra 5000 de inscripción y 3000 por mes. ¿Qué función da el costo para $m$ meses?'
+    opciones:
+      - {id: a, texto: '$C(m) = 5000m + 3000$', por_que: 'Cambiaste los roles: lo que se multiplica por los meses es la cuota mensual.'}
+      - {id: b, texto: '$C(m) = 3000m + 5000$'}
+      - {id: c, texto: '$C(m) = 8000m$', por_que: 'La inscripción se paga una sola vez, no todos los meses.'}
+      - {id: d, texto: '$C(m) = 3000 + 5000$', por_que: 'Falta la variable: el costo depende de los meses.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Se paga 5000 una vez y 3000 por cada mes: $3000m + 5000$.'
+ejercicios:
+  - id: fu-evaluar
+    enunciado: 'Si $f(x) = [[a|coef]]x^2 [[b|scoef]]x [[c|signo]]$, calculá $f([[x0]])$.'
+    parametros:
+      a: {valores: [1, 2, 3, -1, -2]}
+      b: {min: -6, max: 6, excluir: [0]}
+      c: {min: -9, max: 9, excluir: [0]}
+      x0: {min: -4, max: 4, excluir: [0]}
+    respuestas:
+      - {nombre: r, etiqueta: '$f([[x0]])$', expr: a*x0**2 + b*x0 + c}
+    pistas:
+      - 'Reemplazá cada $x$ por $([[x0]])$, con paréntesis.'
+      - '$([[x0]])^2 = [[= x0**2]]$. Multiplicá por [[a]] y seguí.'
+    solucion:
+      - texto: Reemplazo $x$ por $([[x0]])$.
+        formula: 'f([[x0]]) = [[a]] \cdot ([[x0]])^2 [[b|signo]] \cdot ([[x0]]) [[c|signo]]'
+      - texto: Primero la potencia, después los productos.
+        formula: '= [[a]] \cdot [[= x0**2]] [[= b*x0 | signo]] [[c|signo]] = [[= a*x0**2]] [[= b*x0 | signo]] [[c|signo]]'
+      - texto: Sumo.
+        formula: '= [[= a*x0**2 + b*x0 + c]]'
+    paso_clave: 'Reemplazar con paréntesis y respetar el orden de las operaciones.'
+  - id: fu-dominio
+    enunciado: 'La función $g(x) = \frac{[[n]]}{x [[k|signo]]}$ no está definida para un valor de $x$. ¿Cuál?'
+    parametros:
+      n: {min: 1, max: 9}
+      k: {min: -9, max: 9, excluir: [0]}
+    respuestas:
+      - {nombre: x, etiqueta: 'Valor excluido', expr: -k}
+    pistas:
+      - 'No se puede dividir por cero. ¿Cuándo vale 0 el denominador?'
+      - 'Resolvé $x [[k|signo]] = 0$.'
+    solucion:
+      - texto: El problema aparece cuando el denominador es 0.
+        formula: 'x [[k|signo]] = 0 \quad\Longrightarrow\quad x = [[= -k]]'
+      - texto: 'Por eso el dominio es todos los reales salvo $[[= -k]]$.'
+    paso_clave: 'Igualar el denominador a cero.'
+  - id: fu-aplicada
+    enunciado: 'Un taxi cobra [[f]] pesos de bajada de bandera y [[p]] pesos por kilómetro. Con $C(k) = [[f]] + [[p]]k$, ¿cuánto cuesta un viaje de [[k]] km?'
+    parametros:
+      f: {min: 600, max: 1500, paso: 100}
+      p: {valores: [150, 200, 250, 300, 350]}
+      k: {min: 2, max: 30}
+    respuestas:
+      - {nombre: c, etiqueta: Costo en pesos, expr: f + p*k}
+    pistas:
+      - 'Reemplazá $k$ por [[k]] en la función.'
+    solucion:
+      - texto: Evalúo.
+        formula: 'C([[k]]) = [[f]] + [[p]] \cdot [[k]] = [[f]] + [[= p*k]] = [[= f + p*k]]'
+    paso_clave: 'Evaluar la función en el valor pedido.'
+ejercicios_papel:
+  - id: fu-papel-tabla
+    enunciado: |
+      Para $f(x) = x^2 [[b|scoef]]x$:
+
+      1. Completá una tabla con $x = -3, -2, -1, 0, 1, 2, 3$.
+      2. Marcá esos puntos en un gráfico y unilos con una curva suave.
+      3. ¿Cuál es el valor más chico de $f$ que aparece en tu tabla?
+
+      Escribí ese valor mínimo.
+    parametros:
+      b: {valores: [-4, -2, 2, 4]}
+    respuestas:
+      - {nombre: m, etiqueta: 'Mínimo de la tabla', expr: 'min(9 - 3*b, 4 - 2*b, 1 - b, 0, 1 + b, 4 + 2*b, 9 + 3*b)'}
+    pistas:
+      - 'Calculá cada fila reemplazando $x$ con paréntesis.'
+    solucion:
+      - texto: 'La tabla: $f(-3) = [[= 9 - 3*b]]$, $f(-2) = [[= 4 - 2*b]]$, $f(-1) = [[= 1 - b]]$, $f(0) = 0$, $f(1) = [[= 1 + b]]$, $f(2) = [[= 4 + 2*b]]$, $f(3) = [[= 9 + 3*b]]$.'
+      - texto: 'El menor de esos valores es [[= min(9 - 3*b, 4 - 2*b, 1 - b, 0, 1 + b, 4 + 2*b, 9 + 3*b)]]. El gráfico es una parábola con forma de U.'
+    paso_clave: 'Evaluar punto por punto y ordenar los resultados.'

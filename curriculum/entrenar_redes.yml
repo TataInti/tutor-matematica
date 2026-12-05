@@ -1,0 +1,355 @@
+id: entrenar_redes
+titulo: 'Entrenar redes: lotes, tasa de aprendizaje y regularización'
+objetivos:
+  - Organizar el entrenamiento en épocas y minilotes, y contar los pasos de actualización.
+  - Elegir y programar la tasa de aprendizaje (calentamiento, decaimiento escalonado y coseno).
+  - 'Aplicar regularización en redes: decaimiento de pesos, *dropout* y parada temprana.'
+  - Leer las curvas de pérdida de entrenamiento y validación para diagnosticar problemas.
+intuicion: |
+  Ya sabés calcular gradientes (retropropagación) y usarlos para mover los pesos (descenso por gradiente, momentum, Adam). Entrenar una red de verdad agrega varias decisiones prácticas, y cada una cambia mucho el resultado.
+
+  **Minilotes.** Calcular el gradiente con todos los datos en cada paso es caro y, con millones de ejemplos, imposible. Se usa un **minilote** (*mini-batch*) de, por ejemplo, 32 ejemplos al azar: el gradiente es ruidoso, pero barato, y ese ruido incluso ayuda a escapar de malos mínimos. Una **época** es una pasada completa por los datos.
+
+  **Tasa de aprendizaje.** Es la perilla más importante. Muy chica: el entrenamiento se arrastra. Muy grande: diverge. Lo habitual es empezar con un **calentamiento** (subirla de a poco los primeros pasos) y después ir **bajándola** a medida que la red se acerca a un buen lugar, para afinar.
+
+  **Regularización.** Una red grande puede memorizar el conjunto de entrenamiento. Para que generalice: **decaimiento de pesos** (penalizar pesos grandes, como en ridge), **dropout** (apagar neuronas al azar durante el entrenamiento, para que ninguna sea imprescindible) y **parada temprana** (dejar de entrenar cuando la pérdida de validación deja de bajar).
+
+  Y todo se decide mirando **dos curvas**: la pérdida de entrenamiento y la de validación. Cómo se separan te dice qué está pasando.
+bloques:
+  - tipo: formula
+    titulo: Un paso con minilotes
+    latex: '\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} - \ca{\eta_t} \cdot \frac{1}{\cb{B}} \sum_{i \in \cc{\mathcal{B}_t}} \nabla_{\boldsymbol{\theta}}\, \ell(\boldsymbol{\theta};\ \mathbf{x}_i, y_i)'
+    lectura: '«los parámetros se corren en contra del gradiente promedio del minilote, multiplicado por la tasa de este paso».'
+    partes:
+      - {simbolo: '\eta_t', color: a, significado: 'La tasa de aprendizaje del paso $t$: puede cambiar durante el entrenamiento (un *cronograma*).'}
+      - {simbolo: 'B', color: b, significado: 'El tamaño del lote (32, 64, 256...). Más grande: gradiente menos ruidoso, pero cada paso cuesta más.'}
+      - {simbolo: '\mathcal{B}_t', color: c, significado: 'Los ejemplos del minilote $t$. Se mezclan los datos al empezar cada época y se recorren en bloques de $B$.'}
+      - {simbolo: '\ell', significado: 'La pérdida de un ejemplo (entropía cruzada, error cuadrático...), más la penalización si hay regularización.'}
+    cuando: 'en cada paso del entrenamiento. Con $N$ ejemplos y lotes de $B$, una época tiene $\lceil N / B \rceil$ pasos.'
+  - tipo: grafico
+    titulo: Cronogramas de la tasa de aprendizaje
+    texto: 'Tres formas de variar $\eta$ a lo largo de $T = 100$ épocas: constante, escalonada (se divide por 10 cada $S$ épocas) y coseno con calentamiento de $W$ épocas.'
+    x: [0, 100]
+    y: [0, 1.2]
+    parametros:
+      - {nombre: S, etiqueta: 'S (épocas por escalón)', min: 10, max: 60, paso: 5, valor: 30}
+      - {nombre: W, etiqueta: 'W (épocas de calentamiento)', min: 1, max: 30, paso: 1, valor: 10}
+      - {nombre: t0, etiqueta: 't (época)', min: 0, max: 100, paso: 1, valor: 50}
+    funciones:
+      - {expr: '1', etiqueta: 'constante'}
+      - {expr: '0.1^floor(x/S)', etiqueta: 'escalonada'}
+      - {expr: 'min(1, x/W)*(1 + cos(pi*max(0, x - W)/(100 - W)))/2', etiqueta: 'coseno con calentamiento'}
+    puntos:
+      - {x: 't0', y: '0.1^floor(t0/S)'}
+      - {x: 't0', y: 'min(1, t0/W)*(1 + cos(pi*max(0, t0 - W)/(100 - W)))/2'}
+    formula: '\frac{\eta_{\text{esc}}(t)}{\eta_{\max}} = [[= 0.1^floor(t0/S) | 3]] \qquad \frac{\eta_{\cos}(t)}{\eta_{\max}} = [[= min(1, t0/W)*(1 + cos(pi*max(0, t0 - W)/(100 - W)))/2 | 3]]'
+    consigna: 'El coseno empieza subiendo en línea recta (calentamiento: los primeros pasos, con pesos al azar, los gradientes son poco confiables y conviene ir despacio), llega al máximo en la época $W$ y después baja suavemente hasta 0. Es el cronograma más usado hoy, por ejemplo para entrenar modelos de lenguaje. La escalonada era el estándar en redes para imágenes: fijate los saltos bruscos en $S$, $2S$...'
+  - tipo: tabla
+    titulo: Cómo leer las curvas de pérdida
+    columnas: ['Lo que ves', 'Qué significa', 'Qué probar']
+    filas:
+      - ['Las dos pérdidas bajan juntas y siguen bajando', 'Todavía está aprendiendo', 'Entrenar más tiempo']
+      - ['Las dos quedan altas y planas', 'Subajuste: el modelo es chico o la tasa no sirve', 'Más neuronas o capas, otra tasa, revisar los datos']
+      - ['Entrenamiento baja, validación sube', 'Sobreajuste: memoriza', 'Más regularización, más datos, parada temprana']
+      - ['La pérdida salta o se vuelve infinita', 'Tasa demasiado grande', 'Bajar $\eta$, agregar calentamiento o recorte del gradiente']
+      - ['La pérdida baja lentísimo desde el principio', 'Tasa demasiado chica o mala inicialización', 'Subir $\eta$; revisar la inicialización']
+    nota: 'La pérdida de entrenamiento se calcula con dropout encendido y la de validación con dropout apagado: por eso, al principio, la de validación puede ser **menor** que la de entrenamiento.'
+  - tipo: datos
+    titulo: Una red grande con pocos datos
+    texto: 'Dos capas de 16 neuronas (más de 300 parámetros) para 40 puntos de entrenamiento con mucho ruido. Los puntos con borde son de prueba: la red no los ve al entrenar. Probá el decaimiento de pesos $\lambda$ y el tamaño del lote.'
+    datos: {forma: lunas, n: 80, ruido: 0.35, prueba: 0.5, semilla: 11}
+    parametros:
+      - {nombre: lam, etiqueta: 'λ (decaimiento de pesos)', min: 0, max: 0.05, paso: 0.001, valor: 0}
+      - {nombre: B, etiqueta: 'B (tamaño del lote; 0 = todos)', min: 0, max: 40, paso: 1, valor: 0}
+    modelo: {tipo: red, ocultas: '16', capas: '2', activacion: tanh, tasa: '0.03', lambda: 'lam', lote: 'B', pasos: '3000', pasos_por_cuadro: '20'}
+    panel: true
+    formula: '\text{paso } [[paso]] \qquad \text{entrenamiento: } [[perdida|3]] \ ([[exactitud|2]]) \qquad \text{prueba: } [[perdida_prueba|3]] \ ([[exactitud_prueba|2]]) \qquad \|W\| = [[norma_w|1]]'
+    consigna: 'Con $\lambda = 0$ la pérdida de entrenamiento llega a 0 (memorizó los 40 puntos) y la de prueba, después de bajar, **sube**: en el panel, la línea de prueba se separa hacia arriba. La frontera se retuerce para atrapar puntos ruidosos y $\|W\|$ pasa de 13. Con $\lambda = 0{,}01$ los pesos quedan en 5, la frontera se suaviza y la pérdida de prueba baja a la mitad o menos (alrededor de $0{,}14$). Con $\lambda = 0{,}03$ ya es demasiado: el modelo se simplifica de más y la prueba empeora otra vez. Ahora volvé a $\lambda = 0$ y probá $B = 5$: la curva de pérdida se vuelve ruidosa, porque cada paso mira solo 5 puntos al azar. Las exactitudes cambian poco (los puntos son pocos); la pérdida, que mide qué tan seguro está el modelo, muestra mejor el sobreajuste.'
+  - tipo: ejemplo_resuelto
+    titulo: Dropout invertido
+    enunciado: 'Una capa produce $\mathbf{h} = (2,\ 4,\ 6,\ 8)$. Durante el entrenamiento se aplica dropout con probabilidad de apagar $p = 0{,}5$, y el sorteo dio la máscara $\mathbf{m} = (1,\ 0,\ 1,\ 1)$. ¿Qué sale de la capa? ¿Y al predecir?'
+    pasos:
+      - texto: 'Se multiplica componente a componente por la máscara: las neuronas con 0 se apagan.'
+        formula: '\mathbf{m} \odot \mathbf{h} = (2,\ 0,\ 6,\ 8)'
+      - texto: 'En el dropout **invertido** (el que usan las bibliotecas), se divide por la probabilidad de quedar encendida, $1 - p$.'
+        formula: '\frac{\mathbf{m} \odot \mathbf{h}}{1 - p} = \frac{(2,\ 0,\ 6,\ 8)}{0{,}5} = (4,\ 0,\ 12,\ 16)'
+        por_que: 'Así el valor **esperado** de cada salida es el mismo que sin dropout: $E\left[\frac{m\,h}{1 - p}\right] = \frac{(1 - p)\,h}{1 - p} = h$.'
+      - texto: 'Al predecir, el dropout se apaga: la capa devuelve $\mathbf{h}$ sin tocar.'
+        formula: '\text{predicción: } (2,\ 4,\ 6,\ 8)'
+    resultado: 'Durante el entrenamiento sale $(4, 0, 12, 16)$; al predecir, $(2, 4, 6, 8)$. Como cada paso apaga neuronas distintas, ninguna puede depender de que otra en particular esté presente: la red aprende representaciones más robustas. Es como entrenar muchas redes más chicas a la vez y promediarlas.'
+  - tipo: codigo
+    titulo: El cronograma escalonado, época por época
+    texto: 'Un bucle que solo calcula la tasa de cada época: empieza en 0,1 y se divide por 10 cada 3 épocas.'
+    codigo: |
+      eta_max = 0.1
+      S = 3
+      for epoca in range(9):
+          eta = eta_max * 0.1 ** (epoca // S)
+          print("época", epoca, "-> tasa", eta)
+    consigna: '`epoca // S` es la división entera: vale 0 en las épocas 0, 1 y 2; 1 en las 3, 4 y 5; y así. Notá que Python imprime `0.010000000000000002`: los decimales en binario no son exactos. Probá cambiar `S` o escribir el coseno: `eta_max * (1 + math.cos(math.pi * epoca / 9)) / 2`.'
+  - tipo: codigo
+    titulo: Un entrenamiento completo con NumPy
+    texto: 'Una red 2 → 32 → 1 sobre dos lunas con ruido: minilotes de 20, mezcla en cada época, decaimiento de pesos y parada temprana con paciencia de 15 épocas.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      def lunas(n):
+          t = rng.uniform(0, np.pi, n)
+          c = rng.integers(0, 2, n)
+          x = np.where(c == 0, np.cos(t), 1 - np.cos(t))
+          y = np.where(c == 0, np.sin(t), 0.5 - np.sin(t))
+          return np.c_[x, y] + rng.normal(0, 0.25, (n, 2)), c.astype(float)
+
+      Xtr, ytr = lunas(200)
+      Xva, yva = lunas(200)
+
+      def iniciar():
+          return [rng.normal(0, np.sqrt(1 / 2), (2, 32)), np.zeros(32),
+                  rng.normal(0, np.sqrt(1 / 32), 32), 0.0]
+
+      def adelante(p, X):
+          h = np.tanh(X @ p[0] + p[1])
+          return h, 1 / (1 + np.exp(-(h @ p[2] + p[3])))
+
+      def perdida(p, X, y):
+          q = np.clip(adelante(p, X)[1], 1e-7, 1 - 1e-7)
+          return -np.mean(y * np.log(q) + (1 - y) * np.log(1 - q))
+
+      p = iniciar()
+      eta, lam, B, paciencia = 0.3, 0.001, 20, 15
+      mejor, mejor_p, sin_mejorar = np.inf, None, 0
+      for epoca in range(1, 501):
+          orden = rng.permutation(len(Xtr))          # mezclar en cada época
+          for i in range(0, len(Xtr), B):
+              idx = orden[i:i + B]
+              X, y = Xtr[idx], ytr[idx]
+              h, q = adelante(p, X)
+              d2 = (q - y) / len(y)
+              d1 = np.outer(d2, p[2]) * (1 - h ** 2)
+              grads = [X.T @ d1 + lam * p[0], d1.sum(0), h.T @ d2 + lam * p[2], d2.sum()]
+              p = [w - eta * g for w, g in zip(p, grads)]
+          val = perdida(p, Xva, yva)
+          if val < mejor - 1e-4:
+              mejor, mejor_p, sin_mejorar = val, [np.copy(w) for w in p], 0
+          else:
+              sin_mejorar += 1
+          if epoca % 20 == 0 or sin_mejorar == paciencia:
+              print(f"época {epoca:3d}  entrenamiento {perdida(p, Xtr, ytr):.3f}  validación {val:.3f}")
+          if sin_mejorar == paciencia:
+              print("parada temprana: la validación no mejora hace", paciencia, "épocas")
+              break
+
+      acierto = np.mean((adelante(mejor_p, Xva)[1] > 0.5) == yva)
+      print(f"mejor pérdida de validación {mejor:.3f}, exactitud {acierto:.3f}")
+    consigna: 'Cada época tiene $\lceil 200 / 20 \rceil = 10$ pasos. El decaimiento de pesos aparece como `+ lam * p[0]` en el gradiente (la derivada de $\frac{\lambda}{2}\|W\|^2$). La parada temprana guarda una copia de los mejores pesos y se detiene cuando la validación lleva 15 épocas sin mejorar: el modelo final es el de la mejor época, no el último.'
+ejemplo_vida:
+  titulo: Estudiar para un examen
+  texto: 'Estudiar con un resumen de a pedazos (minilotes) rinde más que leer el libro entero cada vez antes de corregirte. Al principio conviene ir despacio hasta entender el tema (calentamiento); cerca del examen, repasás detalles finos (tasa chica). Si memorizás las respuestas de los ejercicios de práctica, te va perfecto en ellos y mal en el examen (sobreajuste); hacer ejercicios nuevos que no viste (validación) te avisa a tiempo. Y llega un punto en que seguir repasando ya no mejora tu nota de práctica: es momento de parar (parada temprana).'
+  calculo: '\text{1 época} = \left\lceil \frac{300 \text{ ejercicios}}{20 \text{ por sesión}} \right\rceil = 15 \text{ sesiones}'
+ejemplo_empresa:
+  titulo: Un modelo que mejoró sin cambiar la arquitectura
+  texto: 'Un equipo de una fintech entrenaba una red para detectar fraude: 95 % de exactitud en entrenamiento y 81 % en validación. Sin tocar la arquitectura, agregaron dropout de 0,3, decaimiento de pesos de $10^{-4}$, un cronograma coseno con 3 épocas de calentamiento y parada temprana con paciencia de 5. El entrenamiento bajó a 90 % pero la validación subió a 87 %, y el entrenamiento terminó en 14 épocas en vez de 50. La brecha entre las dos curvas pasó de 14 puntos a 3.'
+  calculo: '\text{brecha} = 95 - 81 = 14 \ \longrightarrow\ 90 - 87 = 3'
+errores_comunes:
+  - error: 'No mezclar los datos entre épocas.'
+    correccion: 'Si los datos vienen ordenados (por ejemplo, todas las fotos de gatos primero), los minilotes quedan sesgados. Se mezclan al empezar cada época.'
+  - error: 'Elegir los hiperparámetros mirando el conjunto de prueba.'
+    correccion: 'La tasa, $\lambda$, el dropout y la parada temprana se eligen con validación. La prueba se usa una sola vez, al final.'
+  - error: 'Dejar el dropout encendido al predecir.'
+    correccion: 'Las predicciones serían aleatorias. En PyTorch, `model.eval()` lo apaga (y fija batch norm).'
+  - error: 'Quedarse con los pesos de la última época cuando se usa parada temprana.'
+    correccion: 'Hay que guardar y restaurar los de la mejor época de validación.'
+  - error: 'Cambiar el tamaño del lote sin ajustar la tasa.'
+    correccion: 'Con lotes más grandes el gradiente es menos ruidoso y suele tolerar una tasa mayor (una regla práctica es escalarla en proporción al lote).'
+resumen:
+  - 'Época: una pasada por los datos. Con $N$ ejemplos y lotes de $B$, son $\lceil N/B \rceil$ pasos.'
+  - 'El minilote da un gradiente ruidoso pero barato; los datos se mezclan en cada época.'
+  - 'La tasa de aprendizaje es el hiperparámetro más importante; se suele usar calentamiento y decaimiento (escalonado o coseno).'
+  - 'Decaimiento de pesos: sumar $\lambda W$ al gradiente. Dropout: apagar neuronas al azar y dividir por $1 - p$.'
+  - 'Parada temprana: detenerse cuando la validación no mejora y quedarse con los mejores pesos.'
+  - 'Las curvas de entrenamiento y validación indican si hay subajuste, sobreajuste o problemas de tasa.'
+items_opcion_multiple:
+  - id: er-01
+    pregunta: 'Hay 10 000 ejemplos de entrenamiento y se usan lotes de 64. ¿Cuántos pasos de actualización tiene una época?'
+    opciones:
+      - {id: a, texto: '157'}
+      - {id: b, texto: '156', por_que: 'Los 16 ejemplos que sobran forman un último lote más chico.'}
+      - {id: c, texto: '64', por_que: 'Ese es el tamaño de cada lote, no la cantidad de lotes.'}
+      - {id: d, texto: '10 000', por_que: 'Eso sería con lotes de un solo ejemplo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\lceil 10\,000 / 64 \rceil = \lceil 156{,}25 \rceil = 157$.'
+  - id: er-02
+    pregunta: 'La pérdida de entrenamiento sigue bajando, pero la de validación empezó a subir hace 10 épocas. ¿Qué está pasando?'
+    opciones:
+      - {id: a, texto: 'Sobreajuste: conviene más regularización o detener el entrenamiento.'}
+      - {id: b, texto: 'Subajuste: hay que agrandar la red.', por_que: 'El subajuste se ve en una pérdida de entrenamiento alta.'}
+      - {id: c, texto: 'La tasa es demasiado chica.', por_que: 'Eso haría que las dos bajen lento, no que se separen.'}
+      - {id: d, texto: 'Es normal: hay que esperar a que la validación vuelva a bajar.', por_que: 'Puede pasar alguna vez, pero 10 épocas seguidas es la señal clásica de sobreajuste.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La red empezó a memorizar detalles del entrenamiento que no generalizan.'
+  - id: er-03
+    pregunta: 'Con dropout invertido de $p = 0{,}2$ (probabilidad de apagar), ¿por cuánto se multiplican las neuronas que quedan encendidas durante el entrenamiento?'
+    opciones:
+      - {id: a, texto: '$1/0{,}8 = 1{,}25$'}
+      - {id: b, texto: '$0{,}8$', por_que: 'Se divide por $0{,}8$, no se multiplica.'}
+      - {id: c, texto: '$1/0{,}2 = 5$', por_que: 'Se divide por la probabilidad de quedar encendida, $1 - p$.'}
+      - {id: d, texto: '$1$', por_que: 'Eso es el dropout «no invertido», que obliga a reescalar al predecir.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Así el valor esperado de cada salida es el mismo que sin dropout, y al predecir no hay que cambiar nada.'
+  - id: er-04
+    pregunta: '¿Para qué sirve el calentamiento (*warmup*) de la tasa de aprendizaje?'
+    opciones:
+      - {id: a, texto: 'Para dar pasos chicos al principio, cuando los pesos son aleatorios y los gradientes (y los estimadores de Adam) todavía no son confiables.'}
+      - {id: b, texto: 'Para que la GPU se caliente.', por_que: 'El nombre es una metáfora.'}
+      - {id: c, texto: 'Para terminar el entrenamiento con una tasa grande.', por_que: 'Al final la tasa se baja, no se sube.'}
+      - {id: d, texto: 'Para reemplazar la regularización.', por_que: 'Son cosas distintas: una controla el tamaño del paso; la otra, la complejidad del modelo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Empezar con la tasa máxima puede desestabilizar el entrenamiento en los primeros pasos, sobre todo en transformers.'
+  - id: er-05
+    pregunta: 'En descenso por gradiente con decaimiento de pesos, ¿cómo queda la actualización de un peso $w$?'
+    opciones:
+      - {id: a, texto: '$w \leftarrow w - \eta\,(g + \lambda w)$: además del gradiente, el peso se achica un poco en cada paso.'}
+      - {id: b, texto: '$w \leftarrow w - \eta\,g - \lambda$', por_que: 'La penalización es proporcional a $w$, no constante.'}
+      - {id: c, texto: '$w \leftarrow (w - \eta\,g)\,\lambda$', por_que: 'Eso multiplicaría todo por $\lambda$, que es chico: los pesos se anularían.'}
+      - {id: d, texto: '$w \leftarrow w - \eta\,g\,\lambda$', por_que: 'Así solo cambiaría la tasa efectiva.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es la derivada de $L + \frac{\lambda}{2}w^2$. Equivale a $w \leftarrow (1 - \eta\lambda)\,w - \eta g$: el peso «decae» en cada paso.'
+ejercicios:
+  - id: er-pasos
+    enunciado: 'Un conjunto de entrenamiento tiene $N = [[N]]$ ejemplos. Se entrena durante [[E]] épocas con lotes de $B = [[B]]$. ¿Cuántos pasos tiene cada época, cuántos ejemplos tiene el último lote de cada época y cuántos pasos hay en total?'
+    parametros:
+      N: {valores: [1000, 1500, 2500, 5000, 60000]}
+      B: {valores: [32, 64, 128]}
+      E: {valores: [5, 10, 20]}
+    condicion: N % B != 0
+    respuestas:
+      - {nombre: p, etiqueta: 'pasos por época', expr: ceil(N/B), formato: entero}
+      - {nombre: u, etiqueta: 'ejemplos del último lote', expr: N - floor(N/B)*B, formato: entero}
+      - {nombre: t, etiqueta: 'pasos en total', expr: ceil(N/B)*E, formato: entero}
+    pistas:
+      - '$\lfloor N / B \rfloor$ lotes completos, más uno con lo que sobra.'
+    solucion:
+      - formula: '\frac{[[N]]}{[[B]]} = [[= round(N/B, 3)]] \Rightarrow [[= floor(N/B)]] \text{ lotes completos y uno de } [[N]] - [[= floor(N/B)]] \cdot [[B]] = [[= N - floor(N/B)*B]]'
+      - formula: '[[= ceil(N/B)]] \text{ pasos por época} \times [[E]] = [[= ceil(N/B)*E]] \text{ pasos}'
+    paso_clave: 'Pasos por época $= \lceil N / B \rceil$.'
+  - id: er-dropout
+    enunciado: 'Una capa produce $\mathbf{h} = ([[h1]],\ [[h2]],\ [[h3]],\ [[h4]])$. Se aplica dropout invertido con probabilidad de apagar $p = [[= q/10]]$ y la máscara sorteada es $([[m1]],\ [[m2]],\ [[m3]],\ [[m4]])$. ¿Cuánto vale cada salida durante el entrenamiento?'
+    parametros:
+      h1: {min: 1, max: 9}
+      h2: {min: 1, max: 9}
+      h3: {min: 1, max: 9}
+      h4: {min: 1, max: 9}
+      q: {valores: [2, 5]}
+      m1: {valores: [0, 1]}
+      m2: {valores: [0, 1]}
+      m3: {valores: [0, 1]}
+      m4: {valores: [0, 1]}
+    condicion: m1 + m2 + m3 + m4 >= 2 and m1 + m2 + m3 + m4 <= 3
+    derivados:
+      k: 1/(1 - q/10)
+    respuestas:
+      - {nombre: y1, etiqueta: '$y_1$', expr: m1*h1*k}
+      - {nombre: y2, etiqueta: '$y_2$', expr: m2*h2*k}
+      - {nombre: y3, etiqueta: '$y_3$', expr: m3*h3*k}
+      - {nombre: y4, etiqueta: '$y_4$', expr: m4*h4*k}
+    pistas:
+      - 'Multiplicá por la máscara y dividí por $1 - p = [[= 1 - q/10]]$.'
+    solucion:
+      - formula: '\frac{1}{1 - p} = \frac{1}{[[= 1 - q/10]]} = [[k]] \qquad \mathbf{y} = [[k]] \cdot ([[= m1*h1]];\ [[= m2*h2]];\ [[= m3*h3]];\ [[= m4*h4]]) = ([[= m1*h1*k]];\ [[= m2*h2*k]];\ [[= m3*h3*k]];\ [[= m4*h4*k]])'
+    paso_clave: 'Apagar con la máscara y reescalar por $1/(1 - p)$.'
+  - id: er-decaimiento
+    enunciado: 'Un peso vale $w = [[w]]$ y su gradiente es $g = [[g]]$. Con tasa $\eta = [[= n/100]]$ y decaimiento de pesos $\lambda = [[= l/100]]$, ¿cuánto vale $w$ después del paso? ¿Y cuánto valdría sin decaimiento?'
+    parametros:
+      w: {min: -5, max: 5}
+      g: {min: -3, max: 3}
+      n: {valores: [10, 20, 50]}
+      l: {valores: [1, 5, 10]}
+    condicion: w != 0
+    respuestas:
+      - {nombre: c, etiqueta: 'con decaimiento', expr: w - n/100*(g + l/100*w)}
+      - {nombre: s, etiqueta: 'sin decaimiento', expr: w - n/100*g}
+    pistas:
+      - '$w \leftarrow w - \eta\,(g + \lambda w)$.'
+    solucion:
+      - formula: 'g + \lambda w = [[g]] + [[= l/100]] \cdot ([[w]]) = [[= g + l/100*w]] \qquad w \leftarrow [[w]] - [[= n/100]] \cdot ([[= g + l/100*w]]) = [[= w - n/100*(g + l/100*w)]]'
+      - formula: '\text{sin decaimiento: } [[w]] - [[= n/100]] \cdot ([[g]]) = [[= w - n/100*g]]'
+      - texto: 'La diferencia es $\eta\lambda w = [[= n*l*w/10000]]$: el decaimiento empuja el peso hacia 0.'
+    paso_clave: 'El decaimiento suma $\lambda w$ al gradiente.'
+  - id: er-coseno
+    enunciado: 'Un cronograma coseno sin calentamiento baja la tasa desde $\eta_{\max} = [[= a/1000]]$ hasta 0 en $T = [[T]]$ épocas: $\eta(t) = \eta_{\max}\,\frac{1 + \cos(\pi t / T)}{2}$. ¿Cuál es la tasa en la época $t = [[= T*f/12]]$? (Redondeá a 4 decimales.)'
+    parametros:
+      a: {valores: [100, 200, 300]}
+      T: {valores: [60, 120, 240]}
+      f: {valores: [0, 3, 4, 6, 8, 9, 12]}
+    respuestas:
+      - {nombre: eta, etiqueta: '$\eta(t)$', expr: 'round(a/1000*(1 + cos(pi*f/12))/2, 4)'}
+    pistas:
+      - '$t / T = [[= f/12 | 4]]$: el ángulo es $[[= f/12 | 4]]\,\pi$.'
+    solucion:
+      - formula: '\cos\left(\pi \cdot \tfrac{[[= T*f/12]]}{[[T]]}\right) = [[= round(cos(pi*f/12), 4)]] \qquad \eta = [[= a/1000]] \cdot \frac{1 [[= round(cos(pi*f/12), 4)|signo]]}{2} \approx [[= round(a/1000*(1 + cos(pi*f/12))/2, 4)]]'
+    paso_clave: 'A mitad del camino ($t = T/2$) la tasa es la mitad del máximo.'
+  - id: er-paciencia
+    enunciado: 'Se entrena con parada temprana y paciencia [[P]]: se para cuando la pérdida de validación lleva [[P]] épocas seguidas sin mejorar su mínimo. Las pérdidas de validación de las épocas 1 a 10 fueron: [[= round(0.3 + (1 - m)**2/50, 3)]]; [[= round(0.3 + (2 - m)**2/50, 3)]]; [[= round(0.3 + (3 - m)**2/50, 3)]]; [[= round(0.3 + (4 - m)**2/50, 3)]]; [[= round(0.3 + (5 - m)**2/50, 3)]]; [[= round(0.3 + (6 - m)**2/50, 3)]]; [[= round(0.3 + (7 - m)**2/50, 3)]]; [[= round(0.3 + (8 - m)**2/50, 3)]]; [[= round(0.3 + (9 - m)**2/50, 3)]]; [[= round(0.3 + (10 - m)**2/50, 3)]]. ¿En qué época se detiene el entrenamiento y de qué época son los pesos que se guardan?'
+    parametros:
+      m: {valores: [3, 4, 5, 6]}
+      P: {valores: [2, 3, 4]}
+    respuestas:
+      - {nombre: e, etiqueta: 'época en que se detiene', expr: m + P, formato: entero}
+      - {nombre: k, etiqueta: 'época de los pesos guardados', expr: m, formato: entero}
+    pistas:
+      - 'Buscá el mínimo. Después contá cuántas épocas seguidas no lo mejoran.'
+    solucion:
+      - texto: 'El mínimo es [[= round(0.3 + 0, 3)]], en la época [[m]]. Las épocas [[= m + 1]] a [[= m + P]] no lo mejoran: son [[P]] seguidas, así que se detiene al terminar la época [[= m + P]] y restaura los pesos de la época [[m]].'
+    paso_clave: 'Se para por paciencia, pero se guardan los pesos de la mejor época.'
+  - id: er-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      N, B = [[N]], [[B]]
+      lotes = []
+      for i in range(0, N, B):
+          lotes.append(list(range(i, min(i + B, N))))
+      print(len(lotes))
+      print(len(lotes[-1]))
+      print(lotes[-1][0])
+      ```
+    parametros:
+      N: {min: 11, max: 50}
+      B: {valores: [3, 4, 6, 8]}
+    condicion: N % B != 0
+    respuestas:
+      - {nombre: n, etiqueta: 'Primera línea', expr: ceil(N/B), formato: entero}
+      - {nombre: u, etiqueta: 'Segunda línea', expr: N - floor(N/B)*B, formato: entero}
+      - {nombre: p, etiqueta: 'Tercera línea', expr: floor(N/B)*B, formato: entero}
+    pistas:
+      - '`range(0, N, B)` da 0, B, 2B, ... mientras sea menor que N.'
+      - 'El último lote empieza en el mayor múltiplo de B menor que N.'
+    solucion:
+      - formula: '\text{inicios: } 0, [[B]], [[= 2*B]], \ldots, [[= floor(N/B)*B]] \Rightarrow [[= ceil(N/B)]] \text{ lotes}'
+      - formula: '\text{último lote: } [[= floor(N/B)*B]], \ldots, [[= N - 1]] \Rightarrow [[= N - floor(N/B)*B]] \text{ ejemplos}'
+    paso_clave: 'El último lote es más chico cuando $B$ no divide a $N$.'
+ejercicios_papel:
+  - id: er-papel
+    enunciado: |
+      En papel. Con dropout invertido, una neurona de valor $h$ sale como $y = \frac{m\,h}{1 - p}$, donde $m$ vale 1 con probabilidad $1 - p$ y 0 con probabilidad $p$.
+
+      1. Mostrá que $E[y] = h$.
+      2. Calculá $E[y^2]$ y deducí que $\operatorname{Var}(y) = h^2\,\frac{p}{1 - p}$.
+      3. Calculá $\operatorname{Var}(y)$ para $h = [[h]]$ y $p = [[= q/10]]$.
+    parametros:
+      h: {min: 1, max: 6}
+      q: {valores: [1, 2, 5]}
+    respuestas:
+      - {nombre: v, etiqueta: '$\operatorname{Var}(y)$', expr: h*h*(q/10)/(1 - q/10)}
+    pistas:
+      - '$m^2 = m$, porque $m$ es 0 o 1.'
+      - '$\operatorname{Var}(y) = E[y^2] - E[y]^2$.'
+    solucion:
+      - formula: 'E[y] = \frac{h}{1 - p}\,E[m] = \frac{h}{1 - p}\,(1 - p) = h'
+      - formula: 'E[y^2] = \frac{h^2}{(1 - p)^2}\,E[m^2] = \frac{h^2}{1 - p} \qquad \operatorname{Var}(y) = \frac{h^2}{1 - p} - h^2 = h^2\,\frac{p}{1 - p}'
+      - formula: '\operatorname{Var}(y) = [[= h*h]] \cdot \frac{[[= q/10]]}{[[= 1 - q/10]]} = [[= h*h*(q/10)/(1 - q/10)]]'
+    paso_clave: 'El dropout invertido conserva la media y agrega varianza (ruido).'

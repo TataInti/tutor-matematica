@@ -1,0 +1,331 @@
+id: transformers
+titulo: Transformers
+objetivos:
+  - 'Describir un bloque transformer: atención con varias cabezas, red densa por posición, conexiones residuales y normalización por capa.'
+  - Agregar información de posición con codificaciones sinusoidales (o aprendidas).
+  - Aplicar la máscara causal y entender la generación de texto token por token.
+  - Usar la temperatura para controlar la generación.
+  - Contar los parámetros de un transformer y estimar el costo de generar.
+intuicion: |
+  Los **transformers** son la arquitectura detrás de los modelos de lenguaje actuales, de la traducción automática y de muchos modelos de imágenes y audio. Combinan casi todo lo que viste en este nivel en una receta que se repite.
+
+  La entrada es una secuencia de **tokens** (pedazos de palabras), que se convierten en embeddings. Como la atención no sabe de orden, a cada embedding se le **suma** un vector que codifica su **posición**. Después vienen $N$ **bloques** iguales (12, 24, 96...). Cada bloque tiene dos partes:
+
+  1. **Atención con varias cabezas**: cada token mira a los demás y se lleva información de contexto.
+  2. **Red densa por posición**: una red de dos capas (con 4 veces más neuronas en el medio) que procesa cada token por separado. Es donde está la mayoría de los parámetros.
+
+  Cada parte se envuelve con una **conexión residual** ($\mathbf{x} + F(\mathbf{x})$: la parte nueva solo suma una corrección) y una **normalización por capa**. Las residuales son la clave para apilar cien capas sin que el gradiente se desvanezca: siempre hay un camino directo.
+
+  Para **generar** texto (como GPT), se entrena con una tarea simple: **predecir el siguiente token**. Una **máscara causal** impide que cada posición mire al futuro. Al generar, el modelo produce probabilidades para el próximo token, se elige uno, se agrega a la secuencia y se repite. La **temperatura** controla qué tan arriesgada es la elección.
+bloques:
+  - tipo: formula
+    titulo: Un bloque transformer
+    latex: '\mathbf{H} = \mathbf{X} + \ca{\operatorname{Atención}}\big(\cc{\operatorname{LN}}(\mathbf{X})\big) \qquad \mathbf{Y} = \mathbf{H} + \cb{\operatorname{FFN}}\big(\cc{\operatorname{LN}}(\mathbf{H})\big)'
+    lectura: '«H es X más la atención de X normalizado; la salida es H más la red densa de H normalizado».'
+    partes:
+      - {simbolo: '\operatorname{Atención}', color: a, significado: 'Autoatención con $h$ cabezas: cada token se mezcla con los demás. Parámetros: $W_Q, W_K, W_V, W_O$, unos $4d^2$.'}
+      - {simbolo: '\operatorname{FFN}', color: b, significado: 'Red densa de dos capas aplicada a cada posición por separado: $W_2\,\operatorname{GELU}(W_1 \mathbf{x})$, con $4d$ neuronas ocultas. Unos $8d^2$ parámetros.'}
+      - {simbolo: '\operatorname{LN}', color: c, significado: 'Normalización por capa (con $\gamma$ y $\beta$ aprendidos), aplicada antes de cada parte.'}
+      - {simbolo: '\mathbf{X} + \ldots', significado: 'Conexión residual: la salida es la entrada más una corrección. El gradiente puede viajar directo por la suma.'}
+    cuando: 'se repite $N$ veces, con pesos distintos en cada bloque. La forma no cambia: entra $n \times d$ y sale $n \times d$. Cada bloque tiene unos $12 d^2$ parámetros (sin contar sesgos ni normalizaciones).'
+  - tipo: grafico
+    titulo: Codificación de posición sinusoidal
+    texto: 'Cada dimensión de la codificación de posición es una onda con su propia frecuencia: las primeras dimensiones oscilan rápido y las últimas, lento. Elegí dos dimensiones y una posición.'
+    x: [0, 60]
+    y: [-1.3, 1.3]
+    parametros:
+      - {nombre: i, etiqueta: 'i (primera dimensión, par 2i)', min: 0, max: 7, paso: 1, valor: 0}
+      - {nombre: j, etiqueta: 'j (segunda dimensión, par 2j)', min: 0, max: 7, paso: 1, valor: 3}
+      - {nombre: p, etiqueta: 'posición', min: 0, max: 60, paso: 1, valor: 10}
+    funciones:
+      - {expr: 'sin(x/10000^(2*i/16))', etiqueta: 'dimensión 2i'}
+      - {expr: 'sin(x/10000^(2*j/16))', etiqueta: 'dimensión 2j'}
+    puntos:
+      - {x: 'p', y: 'sin(p/10000^(2*i/16))'}
+      - {x: 'p', y: 'sin(p/10000^(2*j/16))'}
+    formula: '\mathrm{PE}(p, 2i) = \sin\!\left(\frac{p}{10000^{2i/d}}\right): \quad \mathrm{PE}([[p]], [[= 2*i]]) = [[= sin(p/10000^(2*i/16)) | 3]] \qquad \mathrm{PE}([[p]], [[= 2*j]]) = [[= sin(p/10000^(2*j/16)) | 3]] \qquad (d = 16)'
+    consigna: 'Con $i = 0$ la onda tiene período $2\pi \approx 6{,}3$ posiciones: distingue vecinos cercanos. Con $j = 7$ casi no cambia en 60 posiciones: distingue zonas lejanas. Juntas, todas las dimensiones forman algo así como un reloj con agujas de distintas velocidades: cada posición tiene una combinación única. Las dimensiones impares usan coseno en lugar de seno. Muchos modelos actuales aprenden la codificación o usan variantes rotativas, pero la idea es la misma.'
+  - tipo: calor
+    titulo: Atención con máscara causal
+    texto: 'En un modelo que genera texto, cada token solo puede mirar a los anteriores y a sí mismo: los de arriba de la diagonal se tapan (puntaje $-\infty$, peso 0).'
+    filas: ['<inicio>', 'el', 'gato', 'come', 'pescado']
+    consultas: [[1, 0], [0, 1], [1, 1], ['q', 1], [0, 2]]
+    claves: [[1, 0], [0, 1], [1, 1], [1, 1], [0, 2]]
+    valores: [[0, 0], [1, 0], [0, 1], [1, 1], [2, 0]]
+    mascara: causal
+    fila_inicial: 3
+    parametros:
+      - {nombre: q, etiqueta: 'q (primera componente de la consulta de «come»)', min: -2, max: 2, paso: 0.1, valor: 1}
+    consigna: 'La fila de «el» solo puede repartir su atención entre «<inicio>» y sí mismo; la de «pescado», entre todos. Por eso, al entrenar, el modelo puede aprender a predecir el siguiente token en **todas** las posiciones a la vez sin hacer trampa: ninguna posición ve la respuesta. Mové $q$ y fijate que la fila de «come» nunca le da peso a «pescado».'
+  - tipo: ejemplo_resuelto
+    titulo: Elegir el siguiente token
+    enunciado: 'Después de «el gato come», el modelo da los puntajes (*logits*) $z = (2,\ 1,\ 0)$ para los tokens «pescado», «carne» y «agua». Calculá las probabilidades con temperatura $T = 1$ y $T = 0{,}5$.'
+    pasos:
+      - texto: 'Con $T = 1$, softmax directa:'
+        formula: '(e^2,\ e^1,\ e^0) \approx (7{,}389;\ 2{,}718;\ 1) \qquad \text{suma} \approx 11{,}107 \qquad p \approx (0{,}665;\ 0{,}245;\ 0{,}090)'
+      - texto: 'Con $T = 0{,}5$ se dividen los puntajes por $0{,}5$ (se duplican) antes de la softmax:'
+        formula: '\frac{z}{0{,}5} = (4,\ 2,\ 0) \qquad (e^4,\ e^2,\ e^0) \approx (54{,}60;\ 7{,}389;\ 1) \qquad p \approx (0{,}867;\ 0{,}117;\ 0{,}016)'
+        por_que: 'Dividir por un número menor que 1 agranda las diferencias entre puntajes, y la softmax las convierte en probabilidades más extremas.'
+      - texto: 'Se sortea el próximo token con esas probabilidades (o se toma el más probable, si se quiere un resultado determinista).'
+        formula: 'T \to 0: \ p \to (1,\ 0,\ 0) \qquad T \to \infty: \ p \to \left(\tfrac{1}{3},\ \tfrac{1}{3},\ \tfrac{1}{3}\right)'
+    resultado: 'Con $T = 1$, «agua» sale el 9 % de las veces; con $T = 0{,}5$, menos del 2 %. Temperaturas bajas dan textos más predecibles y repetitivos; altas, más variados pero con más disparates. El token elegido se agrega a la entrada y el modelo vuelve a calcular: así se genera, de a un token por vez.'
+  - tipo: grafico
+    titulo: La temperatura y la probabilidad del token más probable
+    texto: 'Con los puntajes $(2,\ 1,\ 0)$, la probabilidad de cada token en función de la temperatura $T$.'
+    x: [0.05, 4]
+    y: [0, 1.05]
+    parametros:
+      - {nombre: T0, etiqueta: 'T', min: 0.05, max: 4, paso: 0.05, valor: 1}
+    funciones:
+      - {expr: 'exp(2/x)/(exp(2/x) + exp(1/x) + 1)', etiqueta: 'pescado (2)'}
+      - {expr: 'exp(1/x)/(exp(2/x) + exp(1/x) + 1)', etiqueta: 'carne (1)'}
+      - {expr: '1/(exp(2/x) + exp(1/x) + 1)', etiqueta: 'agua (0)'}
+    puntos:
+      - {x: 'T0', y: 'exp(2/T0)/(exp(2/T0) + exp(1/T0) + 1)'}
+    formula: 'T = [[T0|2]]: \quad p = ([[= exp(2/T0)/(exp(2/T0) + exp(1/T0) + 1) | 3]];\ [[= exp(1/T0)/(exp(2/T0) + exp(1/T0) + 1) | 3]];\ [[= 1/(exp(2/T0) + exp(1/T0) + 1) | 3]])'
+    consigna: 'Cerca de $T = 0$ el más probable se lleva todo: es la elección «codiciosa». Al subir $T$, las tres curvas se acercan a $\frac{1}{3}$. Los asistentes conversacionales suelen usar temperaturas entre $0{,}2$ y 1.'
+  - tipo: tabla
+    titulo: Tres familias de transformers
+    columnas: ['', 'Solo codificador', 'Solo decodificador', 'Codificador–decodificador']
+    filas:
+      - ['Ejemplos', 'BERT', 'GPT, la mayoría de los modelos de lenguaje actuales', 'T5, el transformer original (traducción)']
+      - ['Atención', 'Bidireccional: cada token ve a todos', 'Causal: cada token ve solo a los anteriores', 'Codificador bidireccional; decodificador causal y con atención cruzada al codificador']
+      - ['Se entrena para...', 'Adivinar tokens tapados en el medio', 'Predecir el siguiente token', 'Producir la secuencia de salida a partir de la de entrada']
+      - ['Sirve para', 'Clasificar, buscar, extraer información', 'Generar texto, conversar, programar', 'Traducir, resumir']
+    nota: 'En la **atención cruzada**, las consultas vienen del decodificador y las claves y valores, del codificador: así la traducción «mira» la frase original mientras escribe.'
+  - tipo: codigo
+    titulo: Generar de a un token
+    texto: 'Un «modelo» de juguete: una tabla que dice qué token sigue a cada uno. El bucle de generación es el mismo que en un modelo de lenguaje de verdad.'
+    codigo: |
+      siguiente = {"<inicio>": "el", "el": "gato", "gato": "come", "come": "pescado", "pescado": "<fin>"}
+      texto = ["<inicio>"]
+      while texto[-1] != "<fin>" and len(texto) < 10:
+          nuevo = siguiente[texto[-1]]
+          texto.append(nuevo)
+          print(" ".join(texto))
+    consigna: 'El modelo de verdad no usa una tabla sino un transformer que mira **toda** la secuencia (`texto`, no solo `texto[-1]`) y da probabilidades para el próximo token; después se sortea uno con la temperatura elegida. El resto es igual: agregar, repetir, parar en el token de fin o al llegar al límite.'
+  - tipo: codigo
+    titulo: Un bloque transformer completo con NumPy
+    texto: 'Atención de una cabeza con máscara causal, conexiones residuales, normalización por capa y la red densa por posición. Al final comprobamos que la máscara funciona.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      n, d = 6, 16                                   # 6 tokens, dimensión del modelo 16
+
+      def capa_norm(X):
+          return (X - X.mean(axis=1, keepdims=True)) / (X.std(axis=1, keepdims=True) + 1e-5)
+
+      def softmax(S):
+          E = np.exp(S - S.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      W_Q, W_K, W_V, W_O = (rng.normal(0, d ** -0.5, (d, d)) for _ in range(4))
+      W_1 = rng.normal(0, d ** -0.5, (d, 4 * d))
+      W_2 = rng.normal(0, (4 * d) ** -0.5, (4 * d, d))
+      mascara = np.triu(np.full((n, n), -np.inf), k=1)   # -inf arriba de la diagonal
+
+      def bloque(X):
+          A = capa_norm(X)
+          pesos = softmax((A @ W_Q) @ (A @ W_K).T / np.sqrt(d) + mascara)
+          H = X + (pesos @ (A @ W_V)) @ W_O                # atención + conexión residual
+          F = np.maximum(0, capa_norm(H) @ W_1) @ W_2      # red densa por posición
+          return H + F, pesos                              # + conexión residual
+
+      X = rng.normal(0, 1, (n, d))
+      Y, pesos = bloque(X)
+      print("entrada", X.shape, "-> salida", Y.shape)
+      print("pesos del token 2:", pesos[2].round(3))
+
+      X2 = X.copy()
+      X2[5] = rng.normal(0, 1, d)                    # cambiamos solo el último token
+      Y2, _ = bloque(X2)
+      print("¿cambiaron las salidas de los tokens 0 a 4?", not np.allclose(Y[:5], Y2[:5]))
+      print("parámetros del bloque:", 4 * d * d + 2 * 4 * d * d, "= 12 d²")
+    consigna: 'La máscara suma $-\infty$ arriba de la diagonal: $e^{-\infty} = 0$, así que el token 2 tiene peso 0 para los tokens 3, 4 y 5. Cambiar el último token no altera las salidas anteriores: es lo que permite entrenar todas las posiciones a la vez. Un modelo real apila decenas de estos bloques, usa varias cabezas y $d$ de miles.'
+ejemplo_vida:
+  titulo: Completar la frase
+  texto: 'Si alguien dice «llueve a...», casi todos completan «cántaros». Cuando escribís en el celular, el teclado te sugiere la palabra siguiente. Un modelo de lenguaje hace eso mismo, pero mirando todo lo anterior con atención y con muchísima más práctica: fue entrenado prediciendo el siguiente token en billones de ejemplos. Encadenando una predicción tras otra, escribe párrafos enteros.'
+  calculo: 'P(\text{cántaros} \mid \text{llueve a}) \approx 0{,}9 \qquad P(\text{baldes} \mid \text{llueve a}) \approx 0{,}05'
+ejemplo_empresa:
+  titulo: Un asistente para atención al cliente
+  texto: 'Una empresa de logística puso en producción un modelo de lenguaje de 7 mil millones de parámetros para responder consultas sobre envíos. Usan temperatura $0{,}2$ para que las respuestas sean consistentes, y le pasan como contexto la información del envío consultado. Midieron el costo: generar una respuesta de 200 tokens con un contexto de 1000 tokens requiere unas 200 pasadas del modelo; guardando las claves y valores ya calculados (*caché KV*), cada pasada solo procesa el token nuevo.'
+  calculo: '\text{parámetros por bloque} \approx 12 d^2 = 12 \cdot 4096^2 \approx 2 \cdot 10^8 \qquad \times 32 \text{ bloques} \approx 6{,}4 \cdot 10^9'
+errores_comunes:
+  - error: 'Olvidar la información de posición.'
+    correccion: 'Sin ella, «el perro mordió al hombre» y «el hombre mordió al perro» darían las mismas representaciones (permutadas).'
+  - error: 'Pensar que la red densa del bloque mezcla tokens.'
+    correccion: 'Se aplica a cada posición por separado; la única parte que mezcla posiciones es la atención.'
+  - error: 'Entrenar un modelo generativo sin máscara causal.'
+    correccion: 'Cada posición vería el token que tiene que predecir: la pérdida sería bajísima y el modelo no aprendería a generar.'
+  - error: 'Creer que temperatura 0 da la «mejor» respuesta.'
+    correccion: 'Da la más probable token por token, que puede ser repetitiva. La temperatura se ajusta según la tarea.'
+  - error: 'Pensar que todos los parámetros están en la atención.'
+    correccion: 'La red densa por posición tiene unos $8d^2$ por bloque, el doble que la atención ($4d^2$).'
+resumen:
+  - 'Un transformer apila $N$ bloques iguales: atención con varias cabezas y red densa por posición.'
+  - 'Cada parte va con conexión residual y normalización por capa: $\mathbf{x} + F(\operatorname{LN}(\mathbf{x}))$.'
+  - 'La posición se agrega sumando una codificación (sinusoidal o aprendida) a los embeddings.'
+  - 'Los modelos generativos usan máscara causal y se entrenan para predecir el siguiente token.'
+  - 'Se genera de a un token: softmax con temperatura, elegir, agregar y repetir.'
+  - 'Cada bloque tiene unos $12 d^2$ parámetros: $4d^2$ en la atención y $8d^2$ en la red densa.'
+items_opcion_multiple:
+  - id: tf-01
+    pregunta: '¿Para qué sirven las conexiones residuales en un transformer?'
+    opciones:
+      - {id: a, texto: 'Para que el gradiente tenga un camino directo a través de muchas capas y cada bloque solo aprenda una corrección.'}
+      - {id: b, texto: 'Para agregar la información de posición.', por_que: 'Eso lo hace la codificación de posición.'}
+      - {id: c, texto: 'Para tapar los tokens futuros.', por_que: 'Eso es la máscara causal.'}
+      - {id: d, texto: 'Para reducir la cantidad de parámetros.', por_que: 'Una suma no tiene parámetros, pero su papel es facilitar el entrenamiento.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La derivada de $\mathbf{x} + F(\mathbf{x})$ respecto de $\mathbf{x}$ incluye la identidad: el gradiente no se desvanece aunque $F$ tenga derivadas chicas.'
+  - id: tf-02
+    pregunta: 'En una máscara causal para 4 tokens, ¿cuántos de los 16 pesos de atención pueden ser distintos de 0?'
+    opciones:
+      - {id: a, texto: '10'}
+      - {id: b, texto: '16', por_que: 'Los de arriba de la diagonal se anulan.'}
+      - {id: c, texto: '6', por_que: 'Esos son los que se anulan; quedan $16 - 6 = 10$.'}
+      - {id: d, texto: '4', por_que: 'Eso sería si cada token solo se mirara a sí mismo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La diagonal y lo de abajo: $1 + 2 + 3 + 4 = 10 = \frac{4 \cdot 5}{2}$.'
+  - id: tf-03
+    pregunta: 'Un modelo da los logits $(3,\ 1,\ 0)$. Si se sube la temperatura de 1 a 10, ¿qué pasa?'
+    opciones:
+      - {id: a, texto: 'Las probabilidades se acercan a $\frac{1}{3}$ cada una: la generación se vuelve más aleatoria.'}
+      - {id: b, texto: 'El primer token pasa a tener probabilidad 1.', por_que: 'Eso pasa al bajar la temperatura.'}
+      - {id: c, texto: 'Cambia cuál es el token más probable.', por_que: 'Dividir todos los logits por el mismo número no cambia el orden.'}
+      - {id: d, texto: 'No cambia nada.', por_que: 'Con $T = 10$ los logits quedan $(0{,}3;\ 0{,}1;\ 0)$: diferencias mucho menores.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Temperatura alta achica las diferencias entre logits y aplana la distribución.'
+  - id: tf-04
+    pregunta: '¿Qué parte de un bloque transformer mezcla información entre distintas posiciones?'
+    opciones:
+      - {id: a, texto: 'Solo la atención.'}
+      - {id: b, texto: 'La red densa por posición.', por_que: 'Se aplica a cada token por separado, con los mismos pesos.'}
+      - {id: c, texto: 'La normalización por capa.', por_que: 'Normaliza cada token sobre sus propias dimensiones.'}
+      - {id: d, texto: 'La conexión residual.', por_que: 'Suma cada token consigo mismo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Todo lo demás actúa posición por posición; la atención es la única comunicación entre tokens.'
+  - id: tf-05
+    pregunta: 'Un transformer tiene $d = 1024$ y 24 bloques. Aproximadamente, ¿cuántos parámetros tienen los bloques?'
+    opciones:
+      - {id: a, texto: '$24 \cdot 12 \cdot 1024^2 \approx 302$ millones'}
+      - {id: b, texto: '$24 \cdot 1024 \approx 25\,000$', por_que: 'Las matrices son de $d \times d$: los parámetros crecen como $d^2$.'}
+      - {id: c, texto: '$12 \cdot 1024^2 \approx 12$ millones', por_que: 'Eso es un solo bloque; hay 24.'}
+      - {id: d, texto: 'Depende de cuántos tokens tenga el texto.', por_que: 'Los pesos se comparten entre posiciones.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$12 \cdot 1024^2 \approx 12{,}6$ millones por bloque, por 24. A eso se suman los embeddings.'
+ejercicios:
+  - id: tf-parametros
+    enunciado: 'Un transformer tiene $d = [[d]]$, $N = [[N]]$ bloques y un vocabulario de $V = [[V]]$ tokens. Usando $12 d^2$ parámetros por bloque, ¿cuántos parámetros tienen los bloques en total? ¿Cuántos tiene la tabla de embeddings? (Respondé en millones, redondeando a 1 decimal.)'
+    parametros:
+      d: {valores: [256, 512, 768, 1024]}
+      N: {valores: [4, 6, 12, 24]}
+      V: {valores: [32000, 50000]}
+    respuestas:
+      - {nombre: b, etiqueta: 'bloques (millones)', expr: 'round(12*d*d*N/1000000, 1)'}
+      - {nombre: e, etiqueta: 'embeddings (millones)', expr: 'round(V*d/1000000, 1)'}
+    pistas:
+      - 'Bloques: $12 d^2 N$. Embeddings: $V \cdot d$.'
+    solucion:
+      - formula: '12 \cdot [[d]]^2 \cdot [[N]] = [[= 12*d*d*N]] \approx [[= round(12*d*d*N/1000000, 1)]] \text{ millones} \qquad [[V]] \cdot [[d]] = [[= V*d]] \approx [[= round(V*d/1000000, 1)]] \text{ millones}'
+    paso_clave: 'Los bloques crecen con $d^2$; los embeddings, con $V \cdot d$.'
+  - id: tf-mascara
+    enunciado: 'Una secuencia tiene $n = [[n]]$ tokens y se usa máscara causal. ¿Cuántos pesos de atención pueden ser distintos de 0 (por cabeza)? ¿Qué fracción del total $n^2$ representan? (Redondeá la fracción a 4 decimales.)'
+    parametros:
+      n: {valores: [4, 5, 8, 10, 16, 100]}
+    respuestas:
+      - {nombre: k, etiqueta: 'pesos permitidos', expr: n*(n + 1)/2, formato: entero}
+      - {nombre: f, etiqueta: 'fracción', expr: 'round((n + 1)/(2*n), 4)'}
+    pistas:
+      - 'El token $i$ (contando desde 1) puede mirar $i$ tokens: $1 + 2 + \cdots + n$.'
+    solucion:
+      - formula: '1 + 2 + \cdots + [[n]] = \frac{[[n]] \cdot [[= n + 1]]}{2} = [[= n*(n + 1)/2]] \qquad \frac{[[= n*(n + 1)/2]]}{[[= n*n]]} \approx [[= round((n + 1)/(2*n), 4)]]'
+    paso_clave: 'La máscara deja el triángulo inferior con la diagonal: un poco más de la mitad.'
+  - id: tf-temperatura
+    enunciado: 'Los logits para tres tokens son $([[a]],\ [[b]],\ 0)$. ¿Qué probabilidad tiene el primer token con temperatura $T = 1$ y con $T = [[= t/10]]$? (Redondeá a 4 decimales.)'
+    parametros:
+      a: {valores: [1, 2, 3]}
+      b: {valores: [-1, 0, 1]}
+      t: {valores: [5, 20]}
+    condicion: a > b
+    respuestas:
+      - {nombre: p, etiqueta: '$T = 1$', expr: 'round(exp(a)/(exp(a) + exp(b) + 1), 4)'}
+      - {nombre: q, etiqueta: '$T = [[= t/10]]$', expr: 'round(exp(10*a/t)/(exp(10*a/t) + exp(10*b/t) + 1), 4)'}
+    pistas:
+      - 'Dividí los logits por $T$ y aplicá la softmax.'
+    solucion:
+      - formula: 'T = 1: \ \frac{e^{[[a]]}}{e^{[[a]]} + e^{[[b]]} + 1} \approx [[= round(exp(a)/(exp(a) + exp(b) + 1), 4)]]'
+      - formula: 'T = [[= t/10]]: \ \frac{z}{T} = ([[= 10*a/t]],\ [[= 10*b/t]],\ 0) \Rightarrow \frac{e^{[[= 10*a/t]]}}{e^{[[= 10*a/t]]} + e^{[[= 10*b/t]]} + 1} \approx [[= round(exp(10*a/t)/(exp(10*a/t) + exp(10*b/t) + 1), 4)]]'
+    paso_clave: 'Temperatura baja concentra la probabilidad; alta la reparte.'
+  - id: tf-posicion
+    enunciado: 'Con codificación sinusoidal y $d = [[d]]$, calculá $\mathrm{PE}(p, 2i) = \sin\left(\frac{p}{10000^{2i/d}}\right)$ y $\mathrm{PE}(p, 2i + 1) = \cos\left(\frac{p}{10000^{2i/d}}\right)$ para la posición $p = [[p]]$ y la dimensión $2i = [[= d/2]]$. (Redondeá a 4 decimales.)'
+    parametros:
+      d: {valores: [4, 8]}
+      p: {valores: [10, 50, 100, 200, 300]}
+    respuestas:
+      - {nombre: s, etiqueta: '$\mathrm{PE}(p, 2i)$', expr: 'round(sin(p/100), 4)'}
+      - {nombre: c, etiqueta: '$\mathrm{PE}(p, 2i + 1)$', expr: 'round(cos(p/100), 4)'}
+    pistas:
+      - 'Con $2i = d/2$, el exponente es $\frac{2i}{d} = \frac{1}{2}$ y $10000^{1/2} = 100$.'
+    solucion:
+      - formula: '10000^{[[= d/2]]/[[d]]} = 10000^{1/2} = 100 \qquad \frac{[[p]]}{100} = [[= p/100]]'
+      - formula: '\sin([[= p/100]]) \approx [[= round(sin(p/100), 4)]] \qquad \cos([[= p/100]]) \approx [[= round(cos(p/100), 4)]]'
+    paso_clave: 'Cada par de dimensiones es un seno y un coseno con la misma frecuencia.'
+  - id: tf-generar
+    enunciado: 'Un modelo genera $m = [[m]]$ tokens a partir de un texto inicial de $p = [[p]]$ tokens, guardando las claves y valores ya calculados. Al generar el token número $t$ de la secuencia total, la nueva consulta calcula $t$ puntajes (contra todos los tokens hasta ese). ¿Cuántos puntajes calcula en total mientras genera los $m$ tokens nuevos?'
+    parametros:
+      m: {valores: [5, 10, 20, 100]}
+      p: {valores: [10, 50, 100, 1000]}
+    respuestas:
+      - {nombre: s, etiqueta: 'puntajes', expr: m*p + m*(m + 1)/2, formato: entero}
+    pistas:
+      - 'Los tokens nuevos ocupan las posiciones $p + 1$ hasta $p + m$: sumá esos números.'
+    solucion:
+      - formula: '\sum_{t = [[= p + 1]]}^{[[= p + m]]} t = m \cdot p + \frac{m(m + 1)}{2} = [[m]] \cdot [[p]] + \frac{[[m]] \cdot [[= m + 1]]}{2} = [[= m*p]] + [[= m*(m + 1)/2]] = [[= m*p + m*(m + 1)/2]]'
+    paso_clave: 'Con el caché, cada token nuevo solo calcula una fila de puntajes; el costo crece con el largo del contexto.'
+  - id: tf-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      n = [[n]]
+      permitido = np.tril(np.ones((n, n)))
+      print(int(permitido.sum()))
+      print(int(permitido[[[k]]].sum()))
+      ```
+    parametros:
+      n: {valores: [3, 4, 5, 6, 8]}
+      k: {valores: [0, 1, 2]}
+    respuestas:
+      - {nombre: t, etiqueta: 'Primera línea', expr: n*(n + 1)/2, formato: entero}
+      - {nombre: f, etiqueta: 'Segunda línea', expr: k + 1, formato: entero}
+    pistas:
+      - '`np.tril` deja la diagonal y lo que está debajo; el resto queda en 0.'
+    solucion:
+      - formula: '\text{total: } \frac{[[n]] \cdot [[= n + 1]]}{2} = [[= n*(n + 1)/2]] \qquad \text{fila } [[k]] \text{ (contando desde 0): posiciones } 0 \text{ a } [[k]] \Rightarrow [[= k + 1]]'
+    paso_clave: 'La fila $k$ de la máscara causal tiene $k + 1$ posiciones permitidas.'
+ejercicios_papel:
+  - id: tf-papel
+    enunciado: |
+      En papel. Los logits para tres tokens son $(\ln [[a]],\ \ln [[b]],\ 0)$.
+
+      1. Calculá las probabilidades con $T = 1$, como fracciones.
+      2. Mostrá que con temperatura $T$ las probabilidades son proporcionales a $[[a]]^{1/T}$, $[[b]]^{1/T}$ y $1$.
+      3. Calculá la probabilidad del primer token con $T = \frac{1}{2}$.
+    parametros:
+      a: {valores: [2, 3, 4]}
+      b: {valores: [1, 2]}
+    condicion: a > b
+    respuestas:
+      - {nombre: p, etiqueta: 'probabilidad con $T = 1/2$', expr: a*a/(a*a + b*b + 1)}
+    pistas:
+      - '$e^{(\ln a)/T} = a^{1/T}$.'
+    solucion:
+      - formula: 'T = 1: \ \left(\frac{[[a]]}{[[= a + b + 1]]},\ \frac{[[b]]}{[[= a + b + 1]]},\ \frac{1}{[[= a + b + 1]]}\right)'
+      - formula: 'e^{(\ln [[a]])/T} = [[a]]^{1/T} \qquad T = \tfrac{1}{2}: \ \frac{[[a]]^2}{[[a]]^2 + [[b]]^2 + 1} = \frac{[[= a*a]]}{[[= a*a + b*b + 1]]}'
+    paso_clave: 'Bajar la temperatura equivale a elevar las probabilidades a una potencia y renormalizar.'

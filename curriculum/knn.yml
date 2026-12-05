@@ -1,0 +1,374 @@
+id: knn
+titulo: Vecinos más cercanos (k-NN)
+objetivos:
+  - Clasificar un ejemplo nuevo por la votación de sus $k$ vecinos más cercanos, y predecir un número con su promedio.
+  - Calcular distancias euclídeas y de Manhattan entre ejemplos.
+  - Entender por qué hay que llevar las variables a la misma escala antes de medir distancias.
+  - Elegir $k$ con datos de validación, viendo el equilibrio entre sobreajuste ($k$ chico) y subajuste ($k$ grande).
+  - 'Reconocer la maldición de la dimensión: en muchas dimensiones, «cerca» deja de significar algo.'
+intuicion: |
+  Para adivinar el precio de un departamento, una inmobiliaria mira los departamentos **parecidos** que se vendieron hace poco: misma zona, tamaño parecido, misma cantidad de ambientes. Si los cinco más parecidos se vendieron entre 95 y 110 mil dólares, el precio estimado anda por ahí. Eso es k vecinos más cercanos: no aprende ninguna fórmula, **recuerda** todos los ejemplos y, cuando llega uno nuevo, busca los más parecidos y les pregunta.
+
+  Toda la inteligencia está en dos decisiones. Primero, qué significa «parecido»: una **distancia** entre ejemplos, y para que tenga sentido las variables tienen que estar en escalas comparables (no se pueden mezclar metros cuadrados con años sin pensarlo). Segundo, a cuántos vecinos preguntar: con $k = 1$ se copia al más parecido, aunque sea una rareza; con $k$ enorme se promedia a medio mundo y se pierde el detalle.
+
+  Es el modelo más sencillo de explicar y un excelente punto de comparación. Su costo está al revés que en los demás: entrenar es gratis (guardar los datos) y predecir es caro (medir la distancia a todos).
+bloques:
+  - tipo: formula
+    titulo: La regla de los k vecinos
+    latex: '\hat{y}(\ca{\mathbf{x}}) = \text{la clase más votada entre } \{\, y_i : i \in \cb{N_k(\mathbf{x})} \,\} \qquad \hat{y}(\ca{\mathbf{x}}) = \frac{1}{\cc{k}} \sum_{i \in \cb{N_k(\mathbf{x})}} y_i'
+    lectura: '«para clasificar, se elige la clase que más se repite entre los k vecinos; para predecir un número, se promedian los valores de los k vecinos».'
+    partes:
+      - {simbolo: '\mathbf{x}', color: a, significado: 'El ejemplo nuevo que queremos predecir (la **consulta**).'}
+      - {simbolo: 'N_k(\mathbf{x})', color: b, significado: 'Los índices de los $k$ ejemplos de entrenamiento más cercanos a $\mathbf{x}$.'}
+      - {simbolo: 'k', color: c, significado: 'Cuántos vecinos se consultan. Es un **hiperparámetro**: no se aprende, se elige con validación.'}
+    cuando: 'la fórmula de la izquierda es para clasificar (con dos clases conviene un $k$ impar, para que no haya empates); la de la derecha, para regresión. También se puede dar más peso a los vecinos más cercanos, por ejemplo $\frac{1}{d}$.'
+  - tipo: formula
+    titulo: Dos maneras de medir la distancia
+    latex: '\ca{d_2}(\mathbf{x}, \mathbf{z}) = \sqrt{\sum_{j=1}^{d} (x_j - z_j)^2} \qquad \cb{d_1}(\mathbf{x}, \mathbf{z}) = \sum_{j=1}^{d} |x_j - z_j|'
+    lectura: '«la distancia euclídea es la raíz de la suma de las diferencias al cuadrado; la de Manhattan suma las diferencias en valor absoluto».'
+    partes:
+      - {simbolo: 'd_2', color: a, significado: 'La distancia euclídea, la de la regla: la norma 2 de $\mathbf{x} - \mathbf{z}$. Es la más usada.'}
+      - {simbolo: 'd_1', color: b, significado: 'La distancia de Manhattan, como un taxi que solo puede ir por calles en cuadrícula: la norma 1 de $\mathbf{x} - \mathbf{z}$. Le da menos peso a una sola diferencia muy grande.'}
+    cuando: 'la elección de la distancia es parte del modelo. Para textos se usa la similitud del coseno (el ángulo entre vectores); para variables categóricas, cuántas no coinciden.'
+  - tipo: datos
+    titulo: Los vecinos deciden
+    texto: 'Dos clases que no se separan con una recta: la clase 1 (naranja) está en el medio y la clase 0 (azul) a los costados. El fondo muestra qué predice el modelo en cada lugar. Los puntos huecos son datos de **prueba**: no votan. Arrastrá el punto grande (la consulta) para ver a sus vecinos.'
+    datos:
+      grupos:
+        - {n: 35, mx: -1.6, my: -1.2, sx: 0.8, sy: 0.8, clase: 0}
+        - {n: 35, mx: 1.6, my: 1.4, sx: 0.8, sy: 0.8, clase: 0}
+        - {n: 50, mx: 0.1, my: 0.1, sx: 1, sy: 0.9, rho: -0.5, clase: 1}
+      prueba: 0.3
+      semilla: 5
+    parametros:
+      - {nombre: k, etiqueta: 'k (vecinos)', min: 1, max: 41, paso: 2, valor: 5}
+      - {nombre: qx, etiqueta: 'x (consulta)', min: -4, max: 4, paso: 0.1, valor: 0.6}
+      - {nombre: qy, etiqueta: 'y (consulta)', min: -4, max: 4, paso: 0.1, valor: 0.8}
+    modelo: {tipo: knn, k: 'k', consulta: ['qx', 'qy']}
+    panel: true
+    formula: 'k = [[k]] \qquad \text{votos: } [[votos0]] \text{ de la clase 0 y } [[votos]] \text{ de la clase 1} \Rightarrow \text{clase } [[prediccion]] \qquad \text{exactitud: } [[exactitud|2]] \text{ (entrenamiento)}, \ [[exactitud_prueba|2]] \text{ (prueba)}'
+    consigna: 'Con $k = 1$ la exactitud de entrenamiento es 1 (cada punto es su propio vecino) y el fondo está lleno de islas: es **sobreajuste**. Subí $k$ de a poco y mirá el panel: la exactitud de prueba mejora y después empeora. Con $k = 41$ las fronteras se vuelven tan suaves que la clase del medio empieza a perder terreno. Tocá «Otra muestra al azar»: con $k = 1$ el dibujo cambia muchísimo (varianza alta); con $k$ cerca de 15, mucho menos.'
+  - tipo: ejemplo_resuelto
+    titulo: Votar con 1 y con 3 vecinos
+    enunciado: 'Ejemplos de entrenamiento: $A = (1; 1)$ clase 0, $B = (2; 3)$ clase 1, $C = (4; 1)$ clase 0, $D = (3; 3)$ clase 1, $E = (5; 4)$ clase 1. Clasificá la consulta $\mathbf{q} = (3; 2)$ con $k = 1$ y con $k = 3$ (distancia euclídea).'
+    pasos:
+      - texto: 'Distancia al cuadrado de $\mathbf{q}$ a cada ejemplo. Por ejemplo, $d^2(\mathbf{q}, A) = (3 - 1)^2 + (2 - 1)^2 = 5$.'
+        formula: '\big(d^2_A;\ d^2_B;\ d^2_C;\ d^2_D;\ d^2_E\big) = (5;\ 2;\ 2;\ 1;\ 8)'
+        por_que: 'Para ordenar no hace falta la raíz: alcanza con los cuadrados, que es más barato. Las distancias son $\approx 2{,}24$; $1{,}41$; $1{,}41$; $1$ y $2{,}83$.'
+      - texto: 'Con $k = 1$: el más cercano es $D$, de clase 1.'
+        formula: '\hat{y} = 1'
+      - texto: 'Con $k = 3$: los tres más cercanos son $D$ (clase 1), $B$ (clase 1) y $C$ (clase 0).'
+        formula: '\text{votos: } 2 \text{ para la clase 1}, \ 1 \text{ para la clase 0} \ \Rightarrow \ \hat{y} = 1'
+        por_que: '$B$ y $C$ empatan en distancia; con $k = 3$ entran los dos, así que el empate no molesta.'
+    resultado: 'Las dos reglas dan clase 1, pero con $k = 3$ la decisión se apoya en más evidencia. Con $k = 2$ habría un empate (1 a 1) que habría que resolver con alguna regla, por ejemplo el vecino más cercano.'
+  - tipo: formula
+    titulo: Poner las variables en la misma escala
+    latex: '\ca{z_j} = \frac{x_j - \cb{\mu_j}}{\cc{\sigma_j}}'
+    lectura: '«cada variable se estandariza: se le resta su media y se divide por su desvío estándar».'
+    partes:
+      - {simbolo: 'z_j', color: a, significado: 'La variable estandarizada: media 0 y desvío 1. Cuenta «cuántos desvíos se aleja del promedio».'}
+      - {simbolo: '\mu_j', color: b, significado: 'La media de la variable $j$ **en los datos de entrenamiento**.'}
+      - {simbolo: '\sigma_j', color: c, significado: 'El desvío estándar de la variable $j$ en el entrenamiento. Los datos de prueba se transforman con estos mismos $\mu_j$ y $\sigma_j$.'}
+    cuando: 'siempre antes de usar distancias. Si una variable va de 0 a 1 y otra de 0 a 1 000 000, la distancia la decide solo la segunda: es como si la primera no existiera.'
+  - tipo: ejemplo_resuelto
+    titulo: La edad que no contaba
+    enunciado: 'Clientes descritos por edad (años) e ingreso (miles de pesos). La consulta es $\mathbf{q} = (30;\ 500)$. El cliente $A = (32;\ 800)$ es casi de la misma edad pero gana bastante más; $B = (60;\ 520)$ gana casi lo mismo pero tiene el doble de edad. Los desvíos son $\sigma_{\text{edad}} = 10$ y $\sigma_{\text{ingreso}} = 200$. ¿Cuál está más cerca, antes y después de estandarizar?'
+    pasos:
+      - texto: 'Sin estandarizar.'
+        formula: 'd(\mathbf{q}, A) = \sqrt{2^2 + 300^2} \approx 300{,}0 \qquad d(\mathbf{q}, B) = \sqrt{30^2 + 20^2} \approx 36{,}1'
+        por_que: 'La diferencia de edad (2 o 30 años) casi no pesa frente a cientos de miles de pesos: gana $B$.'
+      - texto: 'Estandarizando: cada diferencia se divide por el desvío de su variable.'
+        formula: 'd(\mathbf{q}, A) = \sqrt{\left(\tfrac{2}{10}\right)^2 + \left(\tfrac{300}{200}\right)^2} \approx 1{,}51 \qquad d(\mathbf{q}, B) = \sqrt{\left(\tfrac{30}{10}\right)^2 + \left(\tfrac{20}{200}\right)^2} \approx 3{,}00'
+        por_que: 'Ahora las dos variables hablan el mismo idioma: «cuántos desvíos de diferencia».'
+    resultado: 'Sin escalar, el vecino más cercano es $B$; escalando, es $A$. Las unidades de medida cambiaban la respuesta. Por eso en k vecinos (y en k-means, SVM, PCA o descenso por el gradiente) se estandariza primero.'
+  - tipo: grafico
+    titulo: La maldición de la dimensión
+    texto: 'Los datos están repartidos de forma pareja en un cubo de $d$ dimensiones con lados de largo 1. Para encerrar una fracción $r$ de los datos en un cubito, cada lado del cubito tiene que medir $r^{1/d}$.'
+    x: [1, 50]
+    y: [0, 1]
+    parametros:
+      - {nombre: r, etiqueta: 'r (fracción de los datos)', min: 0.001, max: 0.2, paso: 0.001, valor: 0.01}
+      - {nombre: dd, etiqueta: 'd (dimensiones)', min: 1, max: 50, paso: 1, valor: 10}
+    funciones:
+      - {expr: 'r^(1/x)', etiqueta: 'lado del cubito según la dimensión'}
+    puntos:
+      - {x: 'dd', y: 'r^(1/dd)'}
+    formula: 'r = [[r|3]],\ d = [[dd]] \ \Rightarrow \ \text{lado} = [[r|3]]^{1/[[dd]]} = [[= r^(1/dd) | 3]]'
+    consigna: 'En una dimensión, el 1 % de los datos ocupa el 1 % del rango. Con $d = 10$, para juntar ese mismo 1 % hay que abarcar el 63 % del rango de **cada** variable: los «vecinos» ya no son cercanos. Con $d = 50$, el 91 %. En muchas dimensiones todos los puntos quedan lejos de todos, y k vecinos pierde su sentido salvo que los datos vivan, en realidad, en una superficie de pocas dimensiones.'
+  - tipo: tabla
+    titulo: Cómo elegir k
+    columnas: ['', '$k$ chico (1, 3)', '$k$ grande (cerca de $n$)']
+    filas:
+      - ['Frontera', 'muy irregular, con islas', 'muy suave, casi constante']
+      - ['Error de entrenamiento', 'bajo (0 con $k = 1$)', 'alto']
+      - ['Sesgo', 'bajo', 'alto: con $k = n$ siempre predice la clase mayoritaria']
+      - ['Varianza', 'alta: cambia mucho con otra muestra', 'baja']
+      - ['Riesgo', 'sobreajuste', 'subajuste']
+    nota: 'Se prueba una lista de valores de $k$ y se elige el que da menor error en validación (o validación cruzada). Una regla de bolsillo para empezar es $k \approx \sqrt{n}$.'
+  - tipo: codigo
+    titulo: k vecinos con NumPy, paso a paso
+    texto: 'Todas las distancias de una vez con *broadcasting*, ordenar con `argsort` y votar.'
+    codigo: |
+      import numpy as np
+
+      X = np.array([[1, 1], [2, 3], [4, 1], [3, 3], [5, 4]])
+      y = np.array([0, 1, 0, 1, 1])
+      q = np.array([3, 2])
+      k = 3
+
+      d = np.sqrt(((X - q) ** 2).sum(axis=1))
+      orden = np.argsort(d)
+      vecinos = orden[:k]
+      votos = np.bincount(y[vecinos], minlength=2)
+      prediccion = np.argmax(votos)
+      print("distancias:", d.round(2))
+      print("vecinos:", vecinos, "votos:", votos, "→ clase", prediccion)
+    consigna: '`X - q` le resta la consulta a cada fila. `argsort` devuelve los **índices** ordenados por distancia, no las distancias. `bincount` cuenta cuántos votos tiene cada clase. Es el ejemplo resuelto de arriba.'
+  - tipo: codigo
+    titulo: Elegir k con validación
+    texto: 'Datos sintéticos de dos clases, separados en entrenamiento y validación. Para cada $k$ se mide la exactitud en validación.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      n = 300
+      X = rng.normal(size=(n, 2))
+      y = (X[:, 0] ** 2 + X[:, 1] ** 2 < 1.4).astype(int)  # clase 1 adentro de un círculo
+      y = np.where(rng.random(n) < 0.1, 1 - y, y)          # 10 % de etiquetas con ruido
+
+      Xtr, ytr, Xva, yva = X[:200], y[:200], X[200:], y[200:]
+
+      def predecir(Xn, k):
+          d2 = ((Xn[:, None, :] - Xtr[None, :, :]) ** 2).sum(axis=2)  # tabla de distancias²
+          vecinos = np.argsort(d2, axis=1)[:, :k]
+          return (ytr[vecinos].mean(axis=1) > 0.5).astype(int)
+
+      for k in [1, 3, 5, 9, 15, 25, 51, 101]:
+          ent = (predecir(Xtr, k) == ytr).mean()
+          val = (predecir(Xva, k) == yva).mean()
+          print(f"k = {k:3d}: entrenamiento {ent:.2f}, validación {val:.2f}")
+    consigna: 'Con $k = 1$ la exactitud de entrenamiento es 1, pero la de validación no: memoriza el ruido. La mejor validación aparece con un $k$ intermedio; con $k = 101$ (la mitad de los datos) el modelo se vuelve demasiado rígido.'
+ejemplo_vida:
+  titulo: Elegir una película
+  texto: 'No sabés si te va a gustar una película. Pensás en tus amigos con gustos más parecidos a los tuyos (los que coincidieron con vos en las últimas películas) y les preguntás. Si de los cinco más parecidos a cuatro les gustó, probablemente te guste. Preguntarle a uno solo es arriesgado (quizás ese día estaba de mal humor); preguntarle a todo el mundo es inútil (te dice lo que le gusta al promedio, no a vos).'
+  calculo: 'k = 5: \ 4 \text{ votos a favor}, \ 1 \text{ en contra} \ \Rightarrow \ \text{te va a gustar}'
+ejemplo_empresa:
+  titulo: Tasar una propiedad
+  texto: 'Un portal inmobiliario sugiere un precio para cada propiedad nueva: busca las 8 ventas recientes más parecidas (metros cuadrados, ambientes, antigüedad y ubicación, todo estandarizado) y promedia sus precios por metro cuadrado, dándole más peso a las más cercanas. Además puede mostrarle al vendedor **cuáles** fueron esas propiedades: una explicación que cualquiera entiende. Con millones de avisos no se compara contra todos: se usan índices de búsqueda aproximada de vecinos.'
+  calculo: '\hat{y} = \frac{\sum_{i \in N_8} w_i\,y_i}{\sum_{i \in N_8} w_i} \qquad w_i = \frac{1}{d_i}'
+errores_comunes:
+  - error: 'Medir distancias sin estandarizar las variables.'
+    correccion: 'La variable con números más grandes domina la distancia. Se estandariza cada variable con la media y el desvío del entrenamiento.'
+  - error: 'Elegir $k$ mirando la exactitud de entrenamiento.'
+    correccion: 'Con $k = 1$ la exactitud de entrenamiento es siempre 1: cada punto es su propio vecino. Se elige $k$ con datos de validación.'
+  - error: 'Usar un $k$ par con dos clases.'
+    correccion: 'Puede haber empates. Con dos clases conviene un $k$ impar, o desempatar con el vecino más cercano.'
+  - error: 'Pensar que k vecinos «aprende» algo al entrenar.'
+    correccion: 'Solo guarda los datos. Todo el trabajo se hace al predecir, que es lento si hay muchos datos.'
+  - error: 'Usarlo con cientos de variables sin pensar.'
+    correccion: 'En muchas dimensiones todas las distancias se parecen (maldición de la dimensión). Conviene reducir la dimensión antes, por ejemplo con PCA.'
+resumen:
+  - 'Predice con los $k$ ejemplos de entrenamiento más cercanos: votación para clasificar, promedio para regresión.'
+  - 'Distancias: euclídea $\sqrt{\sum (x_j - z_j)^2}$ o Manhattan $\sum |x_j - z_j|$.'
+  - 'Hay que estandarizar las variables: $z_j = \frac{x_j - \mu_j}{\sigma_j}$.'
+  - '$k$ chico: sobreajuste (varianza alta); $k$ grande: subajuste (sesgo alto). Se elige con validación.'
+  - 'Entrenar es guardar los datos; predecir es caro.'
+  - 'En muchas dimensiones «cerca» pierde sentido: maldición de la dimensión.'
+items_opcion_multiple:
+  - id: kn-01
+    pregunta: 'Con $k = 1$, ¿cuánto vale la exactitud en los datos de entrenamiento (sin puntos repetidos)?'
+    opciones:
+      - {id: a, texto: '1, porque cada punto es su propio vecino más cercano.'}
+      - {id: b, texto: 'Depende de los datos.', por_que: 'Sin puntos repetidos, la distancia de un punto a sí mismo es 0 y siempre gana.'}
+      - {id: c, texto: '0,5', por_que: 'No tiene nada que ver con el azar.'}
+      - {id: d, texto: 'La misma que en prueba.', por_que: 'Justamente por esto la exactitud de entrenamiento no sirve para elegir $k$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El vecino más cercano de cada punto de entrenamiento es él mismo, con su propia etiqueta. Por eso hay que evaluar con datos que el modelo no vio.'
+  - id: kn-02
+    pregunta: 'Una variable es la altura en metros (de 1,5 a 2) y otra el sueldo en pesos (de 500 000 a 3 000 000). Si no estandarizás, la distancia euclídea'
+    opciones:
+      - {id: a, texto: 'depende casi solo del sueldo.'}
+      - {id: b, texto: 'depende casi solo de la altura.', por_que: 'Las diferencias de altura son de décimas; las de sueldo, de cientos de miles.'}
+      - {id: c, texto: 'pesa las dos por igual.', por_que: 'Solo si están en escalas comparables.'}
+      - {id: d, texto: 'no se puede calcular.', por_que: 'Se puede, pero no tiene sentido.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Al elevar al cuadrado, las diferencias de sueldo (cientos de miles) aplastan a las de altura (décimas).'
+  - id: kn-03
+    pregunta: 'Al aumentar $k$, la frontera de decisión'
+    opciones:
+      - {id: a, texto: 'se vuelve más suave: baja la varianza y sube el sesgo.'}
+      - {id: b, texto: 'se vuelve más irregular.', por_que: 'Es al revés: con más vecinos, los puntos raros pesan menos.'}
+      - {id: c, texto: 'no cambia.', por_que: 'La votación cambia con más vecinos.'}
+      - {id: d, texto: 'siempre mejora en prueba.', por_que: 'Mejora hasta un punto; después el modelo se vuelve demasiado rígido.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Más vecinos promedian más: el modelo depende menos de cada muestra, pero puede perder detalles reales.'
+  - id: kn-04
+    pregunta: '¿Cuál es el principal costo de k vecinos con un millón de ejemplos?'
+    opciones:
+      - {id: a, texto: 'Predecir: hay que medir la distancia a un millón de puntos por cada consulta.'}
+      - {id: b, texto: 'Entrenar: el descenso por gradiente es lento.', por_que: 'k vecinos no tiene descenso por gradiente: entrenar es guardar los datos.'}
+      - {id: c, texto: 'Elegir la tasa de aprendizaje.', por_que: 'No tiene tasa de aprendizaje.'}
+      - {id: d, texto: 'Ninguno.', por_que: 'El costo está al predecir, y también la memoria para guardar todo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Sin estructuras de búsqueda, cada predicción recorre todos los datos. Por eso se usan índices de búsqueda aproximada.'
+  - id: kn-05
+    pregunta: 'En 100 dimensiones, con datos repartidos de forma pareja, ¿qué le pasa a k vecinos?'
+    opciones:
+      - {id: a, texto: 'Los vecinos «más cercanos» están casi tan lejos como cualquier otro punto.'}
+      - {id: b, texto: 'Funciona mejor, porque hay más información.', por_que: 'Más variables no ayudan si las distancias pierden contraste.'}
+      - {id: c, texto: 'No se puede calcular la distancia.', por_que: 'Se puede; el problema es que deja de distinguir.'}
+      - {id: d, texto: 'Hay que usar $k = 1$.', por_que: 'El problema está en la distancia, no en $k$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Para encerrar el 1 % de los datos en 100 dimensiones, cada lado del cubito debe medir $0{,}01^{1/100} \approx 0{,}955$: casi todo el rango.'
+ejercicios:
+  - id: kn-distancia
+    enunciado: 'Calculá la distancia euclídea y la de Manhattan entre $\mathbf{x} = ([[a1]];\ [[a2]];\ [[a3]])$ y $\mathbf{z} = ([[b1]];\ [[b2]];\ [[b3]])$.'
+    parametros:
+      a1: {min: -3, max: 5}
+      a2: {min: -3, max: 5}
+      a3: {min: -3, max: 5}
+      b1: {min: -3, max: 5}
+      b2: {min: -3, max: 5}
+      b3: {min: -3, max: 5}
+    derivados:
+      d1: a1 - b1
+      d2: a2 - b2
+      d3: a3 - b3
+    respuestas:
+      - {nombre: eu, etiqueta: 'euclídea', expr: sqrt(d1**2 + d2**2 + d3**2)}
+      - {nombre: m, etiqueta: 'Manhattan', expr: abs(d1) + abs(d2) + abs(d3), formato: entero}
+    pistas:
+      - 'Las diferencias componente a componente son $[[d1]]$, $[[d2]]$ y $[[d3]]$.'
+    solucion:
+      - formula: 'd_2 = \sqrt{([[d1]])^2 + ([[d2]])^2 + ([[d3]])^2} = \sqrt{[[= d1**2 + d2**2 + d3**2]]} \approx [[= round(sqrt(d1**2 + d2**2 + d3**2), 4)]]'
+      - formula: 'd_1 = |[[d1]]| + |[[d2]]| + |[[d3]]| = [[= abs(d1) + abs(d2) + abs(d3)]]'
+    paso_clave: 'Euclídea: raíz de la suma de cuadrados. Manhattan: suma de valores absolutos.'
+  - id: kn-votar
+    enunciado: 'Los vecinos de una consulta, ordenados por distancia, tienen estas clases: $1, 0, 0, 1, 1, 1, 0$. Con $k = [[k]]$, ¿cuántos votos recibe la clase 1 y qué clase se predice?'
+    parametros:
+      k: {valores: [1, 3, 5, 7]}
+    derivados:
+      v: 1 + (1 if k >= 4 else 0) + (1 if k >= 5 else 0) + (1 if k >= 6 else 0)
+    respuestas:
+      - {nombre: v, etiqueta: 'votos de la clase 1', expr: v, formato: entero}
+      - {nombre: c, etiqueta: 'clase predicha', expr: 1 if 2*v > k else 0, formato: entero}
+    pistas:
+      - 'Mirá solo los primeros $[[k]]$ de la lista y contá los unos.'
+    solucion:
+      - texto: 'Entre los primeros $[[k]]$ vecinos, la clase 1 tiene $[[v]]$ y la clase 0 tiene $[[= k - v]]$.'
+      - texto: 'Gana la clase $[[= 1 if 2*v > k else 0]]$. Con $k = 1$ y con $k = 5$ gana la clase 1, pero con $k = 3$ gana la 0: la predicción puede cambiar con $k$.'
+    paso_clave: 'La predicción depende de cuántos vecinos se consultan.'
+  - id: kn-regresion
+    enunciado: 'Cinco casas tienen superficie $x$ (en decenas de metros cuadrados) y precio $y$ (en miles de dólares): $(1;\ [[y1]])$, $(2;\ [[y2]])$, $(4;\ [[y3]])$, $(7;\ [[y4]])$, $(9;\ [[y5]])$. Con k vecinos para regresión y $k = [[k]]$, ¿qué precio se predice para una casa con $x = 3{,}4$?'
+    parametros:
+      y1: {min: 40, max: 60}
+      y2: {min: 55, max: 75}
+      y3: {min: 70, max: 95}
+      y4: {min: 100, max: 130}
+      y5: {min: 120, max: 160}
+      k: {valores: [1, 2, 3, 4]}
+    derivados:
+      s: y3 + (y2 if k >= 2 else 0) + (y1 if k >= 3 else 0) + (y4 if k >= 4 else 0)
+    respuestas:
+      - {nombre: p, etiqueta: 'precio predicho', expr: s / k}
+    pistas:
+      - 'Distancias a $3{,}4$: $2{,}4$; $1{,}4$; $0{,}6$; $3{,}6$; $5{,}6$. El orden de cercanía es $x = 4, 2, 1, 7, 9$.'
+    solucion:
+      - texto: 'Los $[[k]]$ más cercanos son las primeras $[[k]]$ casas de la lista $x = 4, 2, 1, 7$; la suma de sus precios es $[[s]]$.'
+      - formula: '\hat{y} = \frac{[[s]]}{[[k]]} = [[= round(s/k, 4)]]'
+    paso_clave: 'En regresión, k vecinos promedia los valores de los vecinos.'
+  - id: kn-escala
+    enunciado: 'La consulta es $\mathbf{q} = (30;\ 500)$ (edad en años, ingreso en miles). El cliente $A$ tiene $(32;\ [[ia]])$ y el cliente $B$, $([[eb]];\ 520)$. Calculá las distancias euclídeas de $\mathbf{q}$ a $A$ y a $B$ sin escalar, y después dividiendo la edad por $\sigma = 10$ y el ingreso por $\sigma = 200$.'
+    parametros:
+      ia: {valores: [700, 800, 900]}
+      eb: {valores: [50, 60, 70]}
+    derivados:
+      da: ia - 500
+      db: eb - 30
+    respuestas:
+      - {nombre: ra, etiqueta: 'd(q, A) sin escalar', expr: sqrt(4 + da**2)}
+      - {nombre: rb, etiqueta: 'd(q, B) sin escalar', expr: sqrt(db**2 + 400)}
+      - {nombre: ea, etiqueta: 'd(q, A) escalada', expr: sqrt((2/10)**2 + (da/200)**2)}
+      - {nombre: eb2, etiqueta: 'd(q, B) escalada', expr: sqrt((db/10)**2 + (20/200)**2)}
+    pistas:
+      - 'Diferencias con $A$: $2$ años y $[[da]]$ mil. Con $B$: $[[db]]$ años y $20$ mil.'
+      - 'Al escalar, cada diferencia se divide por el desvío de su variable antes de elevar al cuadrado.'
+    solucion:
+      - formula: 'd(\mathbf{q}, A) = \sqrt{2^2 + [[da]]^2} \approx [[= round(sqrt(4 + da**2), 4)]] \qquad d(\mathbf{q}, B) = \sqrt{[[db]]^2 + 20^2} \approx [[= round(sqrt(db**2 + 400), 4)]]'
+      - formula: 'd(\mathbf{q}, A) = \sqrt{0{,}2^2 + [[= da/200]]^2} \approx [[= round(sqrt((2/10)**2 + (da/200)**2), 4)]] \qquad d(\mathbf{q}, B) = \sqrt{[[= db/10]]^2 + 0{,}1^2} \approx [[= round(sqrt((db/10)**2 + (20/200)**2), 4)]]'
+      - texto: 'Sin escalar, el más cercano es $B$; escalando, es $A$.'
+    paso_clave: 'Las unidades de medida cambian quién es el vecino más cercano.'
+  - id: kn-dimension
+    enunciado: 'Los datos están repartidos de forma pareja en un cubo de lado 1 en $d = [[d]]$ dimensiones. ¿Cuánto tiene que medir el lado de un cubito para encerrar el $[[r]]$ % de los datos?'
+    parametros:
+      d: {valores: [2, 3, 5, 10, 20, 100]}
+      r: {valores: [1, 5, 10]}
+    respuestas:
+      - {nombre: l, etiqueta: 'lado del cubito', expr: exp(ln(r/100)/d)}
+    pistas:
+      - 'El volumen del cubito es $\ell^{[[d]]}$ y tiene que ser $[[= r/100]]$. Despejá $\ell$.'
+    solucion:
+      - formula: '\ell^{[[d]]} = [[= r/100]] \ \Rightarrow \ \ell = [[= r/100]]^{1/[[d]]} \approx [[= round(exp(ln(r/100)/d), 4)]]'
+      - texto: 'Con muchas dimensiones, el cubito que encierra unos pocos datos abarca casi todo el rango de cada variable: los vecinos dejan de ser locales.'
+    paso_clave: 'El lado necesario es $r^{1/d}$, que tiende a 1 cuando $d$ crece.'
+  - id: kn-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      X = np.array([
+          [0, 0],
+          [[[a]], 0],
+          [0, [[b]]],
+          [[[c]], [[c]]],
+      ])
+      y = np.array([0, 1, 1, 0])
+      q = np.array([1, 1])
+      d = np.sqrt(((X - q) ** 2).sum(axis=1))
+      orden = np.argsort(d)
+      print(orden[1])
+      print(y[orden[:3]].sum())
+      ```
+    parametros:
+      a: {valores: [3, 5]}
+      b: {valores: [4, 6]}
+      c: {valores: [3, 4]}
+    derivados:
+      da: (a - 1)**2 + 1
+      db: 1 + (b - 1)**2
+      dc: 2*(c - 1)**2
+      segundo: 1 if da < min(db, dc) else (2 if db < dc else 3)
+      suma: 2 - (0 if dc > max(da, db) else 1)
+    respuestas:
+      - {nombre: segundo, etiqueta: 'Primera línea', expr: segundo, formato: entero}
+      - {nombre: suma, etiqueta: 'Segunda línea', expr: suma, formato: entero}
+    pistas:
+      - 'Compará los cuadrados de las distancias a $(1;\ 1)$: el origen da $2$, la fila 1 da $[[da]]$, la fila 2 da $[[db]]$ y la fila 3 da $[[dc]]$.'
+      - '`orden[1]` es el índice del **segundo** más cercano (el primero es el origen). `y[orden[:3]].sum()` suma las clases de los tres más cercanos.'
+    solucion:
+      - texto: 'Distancias al cuadrado: $2$ (fila 0), $[[da]]$ (fila 1), $[[db]]$ (fila 2), $[[dc]]$ (fila 3). El segundo más cercano es la fila $[[segundo]]$.'
+      - texto: 'Los tres más cercanos dejan afuera al más lejano; la suma de sus clases es $[[suma]]$.'
+    paso_clave: '`argsort` devuelve índices ordenados por distancia, no las distancias.'
+ejercicios_papel:
+  - id: kn-papel-loo
+    enunciado: |
+      Seis puntos en la recta, con su clase: $1\ (A)$, $2\ (A)$, $4\ (B)$, $4{,}5\ (A)$, $7\ (B)$, $8\ (B)$.
+
+      1. Explicá por qué el error de entrenamiento del vecino más cercano ($k = 1$) es 0.
+      2. Calculá el error de **dejar uno afuera** (*leave-one-out*): para cada punto, sacalo de los datos, clasificalo con su vecino más cercano entre los cinco restantes y anotá si acierta.
+      3. ¿Por qué el error de dejar uno afuera es una mejor estimación del error con datos nuevos?
+
+      Escribí el error de dejar uno afuera (la fracción de puntos mal clasificados).
+    respuestas:
+      - {nombre: err, etiqueta: 'error de dejar uno afuera', expr: 2/6}
+    pistas:
+      - 'Para el punto $4$, sin él mismo, su vecino más cercano es $4{,}5$.'
+    solucion:
+      - texto: 'Con $k = 1$ cada punto de entrenamiento es su propio vecino (distancia 0), así que siempre acierta.'
+      - texto: '$1 \to 2$ (A, bien); $2 \to 1$ (A, bien); $4 \to 4{,}5$ (A, mal); $4{,}5 \to 4$ (B, mal); $7 \to 8$ (B, bien); $8 \to 7$ (B, bien).'
+      - texto: 'Hay 2 errores en 6: el error es $\frac{2}{6} \approx 0{,}333$. Es una mejor estimación porque cada punto se clasifica sin haberse usado a sí mismo: es validación cruzada con tantos pliegues como datos.'
+    paso_clave: 'Para evaluar, el punto no puede votar por sí mismo.'

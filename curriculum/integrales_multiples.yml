@@ -1,0 +1,298 @@
+id: integrales_multiples
+titulo: Integrales múltiples
+objetivos:
+  - Entender la integral doble como el volumen bajo una superficie (una suma de columnitas).
+  - Calcular integrales dobles sobre rectángulos integrando de a una variable.
+  - Plantear integrales sobre regiones no rectangulares y en coordenadas polares.
+  - Usar integrales dobles para áreas, promedios y probabilidades.
+intuicion: |
+  La integral de una variable suma rectangulitos para obtener un **área** bajo una curva. La integral doble hace lo mismo un piso más arriba: suma **columnitas** para obtener el **volumen** bajo una superficie.
+
+  Se parte el piso (una región del plano) en cuadraditos. Sobre cada uno se levanta una columna con la altura de la función en el centro. Se suman los volúmenes. Con cuadraditos cada vez más chicos, la suma se acerca al volumen exacto.
+
+  Para calcularla no hace falta nada nuevo: se corta el volumen en **rebanadas**, se calcula el área de cada rebanada con una integral común y después se integran las áreas. Dos integrales comunes, una adentro de la otra.
+
+  En ML aparece sobre todo en probabilidad: cuando hay dos variables continuas, la probabilidad de una región es el volumen bajo la densidad conjunta sobre esa región.
+bloques:
+  - tipo: formula
+    titulo: La integral doble
+    latex: '\iint_{\cc{R}} f(x, y)\, \ca{dA} \approx \sum_{i,j} f(x_i, y_j)\, \ca{\Delta x\, \Delta y}'
+    lectura: '«la integral doble de f sobre la región R»: el volumen bajo la superficie.'
+    partes:
+      - {simbolo: 'R', color: c, significado: 'La región del piso sobre la que se integra.'}
+      - {simbolo: 'dA', color: a, significado: 'Un pedacito de área, $dx\,dy$. En la suma, el área $\Delta x\,\Delta y$ de cada cuadradito.'}
+      - {simbolo: 'f(x_i, y_j)', significado: 'La altura de la columnita, tomada en el centro del cuadradito.'}
+    cuando: 'para volúmenes, masas, promedios y probabilidades de dos variables. Si $f$ es negativa en una parte, ese volumen resta.'
+  - tipo: campo
+    titulo: Columnitas bajo una superficie
+    texto: 'La superficie es $f(x, y) = x^2 + y^2$ sobre el rectángulo $[0;\ 2] \times [0;\ 1]$. Cada columna tiene la altura de $f$ en el centro de su cuadradito.'
+    expr: 'x^2 + y^2'
+    x: [-0.25, 2.25]
+    y: [-0.25, 1.25]
+    z: [0, 5.2]
+    vista3d: true
+    giro: -50
+    niveles: [0.5, 1, 1.5, 2, 2.5, 3, 4, 5]
+    parametros:
+      - {nombre: n, etiqueta: 'n (divisiones por lado)', min: 1, max: 12, paso: 1, valor: 3}
+    animar: n
+    region: {x: [0, 2], y: [0, 1], n: n}
+    formula: '\sum f(x_i, y_j)\,\Delta x\,\Delta y = [[integral|4]] \qquad \text{valor exacto: } \tfrac{10}{3} \approx 3{,}3333'
+    consigna: 'Con $n = 1$ hay una sola columna, con altura $f(1;\ 0{,}5) = 1{,}25$ y base 2: volumen 2,5. Al aumentar $n$ la suma se acerca a $\frac{10}{3}$. (En la vista 3D se dibujan hasta 12 × 12 columnas.)'
+  - tipo: formula
+    titulo: Integrar de a una variable (Fubini)
+    latex: '\iint_{[a,b] \times [c,d]} f\, dA = \int_{a}^{b} \ca{\left( \int_{c}^{d} f(x, y)\, dy \right)} dx'
+    lectura: '«primero se integra en y con x fija; lo que queda se integra en x».'
+    partes:
+      - {simbolo: '\int_c^d f(x, y)\,dy', color: a, significado: 'El área de la rebanada en la posición $x$ (con $x$ como constante). Es una función de $x$: llamémosla $A(x)$.'}
+      - {simbolo: '\int_a^b A(x)\,dx', significado: 'Sumar todas las rebanadas.'}
+    cuando: 'para calcular cualquier integral doble sobre un rectángulo. El orden se puede invertir (primero $x$, después $y$) y da lo mismo.'
+  - tipo: ejemplo_resuelto
+    titulo: Una integral doble paso a paso
+    enunciado: 'Calculá $\displaystyle \int_0^2 \int_0^1 (x^2 + y^2)\, dy\, dx$.'
+    pasos:
+      - texto: 'Integral de adentro: en $y$, con $x$ como constante.'
+        formula: '\int_0^1 (x^2 + y^2)\, dy = \Big[ x^2 y + \tfrac{y^3}{3} \Big]_0^1 = x^2 + \tfrac{1}{3}'
+        por_que: '$x^2$ es una constante para $y$: su integral es $x^2 y$.'
+      - texto: 'Integral de afuera: el área de las rebanadas, $A(x) = x^2 + \frac{1}{3}$, entre 0 y 2.'
+        formula: '\int_0^2 \left(x^2 + \tfrac{1}{3}\right) dx = \Big[ \tfrac{x^3}{3} + \tfrac{x}{3} \Big]_0^2 = \tfrac{8}{3} + \tfrac{2}{3} = \tfrac{10}{3}'
+    resultado: 'El volumen bajo $x^2 + y^2$ sobre el rectángulo es $\frac{10}{3} \approx 3{,}33$, el valor al que se acercaban las columnitas.'
+  - tipo: grafico
+    titulo: El área de cada rebanada
+    texto: 'Cada rebanada (con $x$ fija) tiene área $A(x) = x^2 + \frac{1}{3}$. El volumen es el área bajo esta curva.'
+    x: [-0.5, 2.5]
+    y: [-0.5, 5]
+    parametros:
+      - {nombre: b, etiqueta: 'b (hasta dónde)', min: 0, max: 2, paso: 0.05, valor: 2}
+    animar: b
+    funciones:
+      - {expr: 'x^2 + 1/3', etiqueta: 'A(x) = x² + 1/3'}
+    area: {funcion: 0, desde: '0', hasta: 'b'}
+    formula: '\int_0^{[[b]]} A(x)\, dx = [[area|4]]'
+    consigna: 'Con $b = 2$ da $\frac{10}{3}$: el volumen se reduce a una integral de una variable.'
+  - tipo: tabla
+    titulo: Qué mide una integral doble
+    columnas: ['Si $f$ es', 'La integral es', 'Ejemplo']
+    filas:
+      - ['$1$', 'el área de la región', '$\iint_R 1\,dA$ = área de $R$']
+      - ['una altura', 'un volumen', 'tierra que hay que mover']
+      - ['una densidad (kg/m²)', 'una masa', 'peso de una chapa despareja']
+      - ['una densidad de probabilidad', 'una probabilidad', '$P((X, Y) \in R)$']
+      - ['cualquiera, dividida por el área', 'el promedio de $f$ en $R$', 'temperatura media de una placa']
+  - tipo: ejemplo_resuelto
+    titulo: Una región triangular
+    enunciado: 'La densidad $p(x, y) = 6y$ vive en el triángulo $0 \le y \le x \le 1$. Verificá que la probabilidad total es 1.'
+    pasos:
+      - texto: 'Para cada $x$ entre 0 y 1, la $y$ va de 0 hasta $x$: el límite de adentro depende de $x$.'
+        formula: '\int_0^1 \int_0^{\cb{x}} 6y\, dy\, dx'
+        por_que: 'Dibujá el triángulo: cada rebanada vertical en la posición $x$ va del piso ($y = 0$) hasta la diagonal ($y = x$).'
+      - texto: Integral de adentro.
+        formula: '\int_0^x 6y\, dy = 3y^2 \Big|_0^x = 3x^2'
+      - texto: Integral de afuera.
+        formula: '\int_0^1 3x^2\, dx = x^3 \Big|_0^1 = 1'
+    resultado: 'Da 1: es una densidad válida. En regiones no rectangulares, los límites de adentro son funciones.'
+  - tipo: texto
+    titulo: Coordenadas polares
+    texto: |
+      Para regiones redondas conviene usar $(r, \theta)$. El pedacito de área ya no es $dx\,dy$ sino $r\,dr\,d\theta$: el factor $r$ es el determinante del jacobiano de las polares (lejos del centro, el mismo ángulo barre más área).
+
+      Por ejemplo, el área del círculo de radio $R$: $\int_0^{2\pi} \int_0^R r\, dr\, d\theta = 2\pi \cdot \frac{R^2}{2} = \pi R^2$.
+
+      Con este truco se calcula la integral más famosa de la probabilidad: $\iint e^{-(x^2 + y^2)}\,dA = \int_0^{2\pi}\int_0^\infty e^{-r^2} r\,dr\,d\theta = \pi$, de donde $\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}$. Ese $\sqrt{\pi}$ es el que aparece en la fórmula de la distribución normal.
+  - tipo: codigo
+    titulo: Una integral doble con NumPy
+    texto: 'Las columnitas, programadas: se arma la grilla de centros, se evalúa $f$ en todos y se suma.'
+    codigo: |
+      import numpy as np
+
+      n = 200
+      dx, dy = 2 / n, 1 / n
+      x = (np.arange(n) + 0.5) * dx         # centros en [0, 2]
+      y = (np.arange(n) + 0.5) * dy         # centros en [0, 1]
+      X, Y = np.meshgrid(x, y)
+      volumen = np.sum((X**2 + Y**2) * dx * dy)
+      print(round(volumen, 6), round(10 / 3, 6))
+    paso_a_paso: false
+    consigna: 'Probá con `n = 3`: da la misma suma que el gráfico de columnitas. Con `n = 200` casi coincide con $\frac{10}{3}$.'
+ejemplo_vida:
+  titulo: Cuánta tierra hay que mover
+  texto: 'Para nivelar un terreno de 20 m × 10 m se mide la altura sobre el nivel deseado: $h(x, y) = 0{,}5 + 0{,}02x$ metros. El volumen de tierra a sacar es la integral doble de $h$.'
+  calculo: '\int_0^{20} \int_0^{10} (0{,}5 + 0{,}02x)\, dy\, dx = \int_0^{20} (5 + 0{,}2x)\, dx = 100 + 40 = 140 \text{ m}^3'
+ejemplo_empresa:
+  titulo: Probabilidad de entregar a tiempo
+  texto: 'Los tiempos de preparación $X$ y de viaje $Y$ (en horas) son independientes y uniformes entre 0 y 1: la densidad conjunta vale 1 en el cuadrado. La probabilidad de que el total no pase de una hora es el área del triángulo $x + y \le 1$.'
+  calculo: 'P(X + Y \le 1) = \int_0^1 \int_0^{1 - x} 1\, dy\, dx = \int_0^1 (1 - x)\, dx = \tfrac{1}{2}'
+errores_comunes:
+  - error: 'Integrar en $y$ pero tratar a $x$ como variable (o al revés).'
+    correccion: 'En la integral de adentro, la otra letra es una constante, como en las derivadas parciales.'
+  - error: 'Poner números como límites cuando la región no es un rectángulo.'
+    correccion: 'Dibujá la región: si el borde es $y = x$, el límite de adentro es $x$, no un número.'
+  - error: 'Olvidar el factor $r$ en coordenadas polares.'
+    correccion: '$dA = r\,dr\,d\theta$. Sin la $r$, el área del círculo daría $2\pi R$ (que es el perímetro).'
+  - error: 'Pensar que la integral doble siempre es un volumen positivo.'
+    correccion: 'Donde $f < 0$ las columnitas restan, como en una variable.'
+resumen:
+  - '$\iint_R f\,dA$: volumen bajo la superficie, límite de sumas de columnitas.'
+  - 'Se calcula como dos integrales comunes, una adentro de la otra.'
+  - 'En regiones no rectangulares, los límites de adentro dependen de la otra variable.'
+  - 'En polares: $dA = r\,dr\,d\theta$.'
+  - 'Con una densidad conjunta, la integral sobre $R$ es una probabilidad.'
+items_opcion_multiple:
+  - id: im-01
+    pregunta: '¿Cuánto vale $\displaystyle \int_0^3 \int_0^2 5\, dy\, dx$?'
+    opciones:
+      - {id: a, texto: '30'}
+      - {id: b, texto: '10', por_que: 'Integraste solo en $y$; falta integrar en $x$ de 0 a 3.'}
+      - {id: c, texto: '25', por_que: 'Es la altura 5 por el área del rectángulo, que es $3 \cdot 2 = 6$.'}
+      - {id: d, texto: '5', por_que: 'Eso es la altura; el volumen es altura por área.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Una caja de base $3 \times 2$ y altura 5.'
+  - id: im-02
+    pregunta: 'Al calcular $\int_0^1 \int_0^2 x y\, dy\, dx$, la integral de adentro da'
+    opciones:
+      - {id: a, texto: '$2x$'}
+      - {id: b, texto: '$\frac{x^2}{2} y$', por_que: 'La integral de adentro es en $y$; $x$ queda como constante.'}
+      - {id: c, texto: '$2$', por_que: 'Todavía depende de $x$: es el área de la rebanada en la posición $x$.'}
+      - {id: d, texto: '$xy^2$', por_que: 'Falta dividir por 2 y evaluar entre 0 y 2.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$x \cdot \frac{y^2}{2}\Big|_0^2 = 2x$.'
+  - id: im-03
+    pregunta: 'Para integrar sobre el triángulo $0 \le y \le x \le 2$, primero en $y$, los límites son'
+    opciones:
+      - {id: a, texto: '$\int_0^2 \int_0^2 \ldots\, dy\, dx$', por_que: 'Eso es el cuadrado entero, el doble del triángulo.'}
+      - {id: b, texto: '$\int_0^2 \int_0^x \ldots\, dy\, dx$'}
+      - {id: c, texto: '$\int_0^x \int_0^2 \ldots\, dy\, dx$', por_que: 'El límite variable tiene que ir en la integral de adentro, y la de afuera tiene que tener números.'}
+      - {id: d, texto: '$\int_0^2 \int_x^2 \ldots\, dy\, dx$', por_que: 'Eso es el triángulo de arriba de la diagonal.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Para cada $x$, $y$ va de 0 a $x$.'
+  - id: im-04
+    pregunta: 'En coordenadas polares, el área del pedacito es'
+    opciones:
+      - {id: a, texto: '$dr\,d\theta$', por_que: 'Falta el factor $r$ del jacobiano.'}
+      - {id: b, texto: '$r\,dr\,d\theta$'}
+      - {id: c, texto: '$r^2\,dr\,d\theta$', por_que: 'El factor es $r$, no $r^2$.'}
+      - {id: d, texto: '$\theta\,dr\,d\theta$', por_que: 'El tamaño depende de la distancia al centro, no del ángulo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$|\det J| = r$.'
+  - id: im-05
+    pregunta: 'Si $p(x, y)$ es la densidad conjunta de $(X, Y)$, $\iint_R p\, dA$ es'
+    opciones:
+      - {id: a, texto: 'la probabilidad de que $(X, Y)$ caiga en $R$'}
+      - {id: b, texto: 'el valor esperado de $X$', por_que: 'Para eso habría que integrar $x \cdot p(x, y)$.'}
+      - {id: c, texto: 'siempre 1', por_que: 'Es 1 solo si $R$ es todo el plano (o donde vive la densidad).'}
+      - {id: d, texto: 'el área de $R$', por_que: 'Sería el área si $p = 1$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Probabilidad = volumen bajo la densidad.'
+ejercicios:
+  - id: im-lineal
+    enunciado: 'Calculá $\displaystyle \int_0^{[[p]]} \int_0^{[[q]]} ([[a|coef]]x [[b|scoef]]y)\, dy\, dx$.'
+    parametros:
+      a: {min: 1, max: 4}
+      b: {min: -3, max: 4, excluir: [0]}
+      p: {min: 1, max: 4}
+      q: {min: 1, max: 4}
+    respuestas:
+      - {nombre: v, etiqueta: Valor, expr: a*p**2*q/2 + b*p*q**2/2}
+    pistas:
+      - 'Adentro: $\int_0^{[[q]]} ([[a|coef]]x [[b|scoef]]y)\,dy = [[= a*q|coef]]x [[= b*q**2/2 | signo]]$.'
+    solucion:
+      - texto: Integral en $y$.
+        formula: '\int_0^{[[q]]} ([[a|coef]]x [[b|scoef]]y)\, dy = [[a|coef]]x \cdot [[q]] + ([[b]]) \cdot \frac{[[q]]^2}{2} = [[= a*q|coef]]x [[= b*q**2/2 | signo]]'
+      - texto: Integral en $x$.
+        formula: '\int_0^{[[p]]} \left([[= a*q|coef]]x [[= b*q**2/2 | signo]]\right) dx = [[= a*q]] \cdot \frac{[[p]]^2}{2} + ([[= b*q**2/2]]) \cdot [[p]] = [[= a*p**2*q/2 + b*p*q**2/2]]'
+    paso_clave: 'Adentro, $x$ es constante; afuera queda una integral común.'
+  - id: im-monomio
+    enunciado: 'Calculá $\displaystyle \int_0^1 \int_0^1 x^{[[m]]} y^{[[n]]}\, dy\, dx$.'
+    parametros:
+      m: {min: 0, max: 4}
+      n: {min: 1, max: 4}
+    respuestas:
+      - {nombre: v, etiqueta: Valor, expr: 1 / ((m + 1) * (n + 1)), formato: fraccion_irreducible}
+    pistas:
+      - 'Cuando $f(x, y) = g(x)\,h(y)$ y la región es un rectángulo, la integral doble es el producto de las dos integrales.'
+    solucion:
+      - texto: Se separa.
+        formula: '\int_0^1 x^{[[m]]} dx \cdot \int_0^1 y^{[[n]]} dy = \frac{1}{[[= m + 1]]} \cdot \frac{1}{[[= n + 1]]} = \frac{1}{[[= (m + 1)*(n + 1)]]}'
+    paso_clave: 'Producto de funciones de una variable sobre un rectángulo: producto de integrales.'
+  - id: im-promedio
+    enunciado: 'Calculá el valor promedio de $f(x, y) = x + y$ en el rectángulo $[0;\ [[p]]] \times [0;\ [[q]]]$.'
+    parametros:
+      p: {min: 1, max: 6}
+      q: {min: 1, max: 6}
+    respuestas:
+      - {nombre: v, etiqueta: Promedio, expr: (p + q) / 2}
+    pistas:
+      - 'Promedio = integral doble dividida por el área del rectángulo.'
+      - '$\iint (x + y)\, dA = \frac{[[p]]^2 \cdot [[q]]}{2} + \frac{[[p]] \cdot [[q]]^2}{2}$.'
+    solucion:
+      - texto: Integral.
+        formula: '\iint (x + y)\, dA = [[= p**2*q/2]] + [[= p*q**2/2]] = [[= p*q*(p + q)/2]]'
+      - texto: Divido por el área $[[= p*q]]$.
+        formula: '\frac{[[= p*q*(p + q)/2]]}{[[= p*q]]} = [[= (p + q)/2]]'
+    paso_clave: 'El promedio de $f$ en $R$ es $\frac{1}{\text{área}} \iint_R f\, dA$.'
+  - id: im-triangulo
+    enunciado: 'Calculá $\displaystyle \int_0^{[[L]]} \int_0^{x} [[k|coef]]y\, dy\, dx$ (la región es el triángulo $0 \le y \le x \le [[L]]$).'
+    parametros:
+      L: {min: 1, max: 3}
+      k: {valores: [1, 2, 3, 6]}
+    respuestas:
+      - {nombre: v, etiqueta: Valor, expr: k * L**3 / 6}
+    pistas:
+      - 'Adentro: $\int_0^x [[k|coef]]y\, dy = [[= k/2 | coef]] x^2$, que depende de $x$.'
+    solucion:
+      - texto: Integral de adentro (el límite es $x$).
+        formula: '\int_0^x [[k|coef]]y\, dy = \frac{[[k]]}{2} x^2'
+      - texto: Integral de afuera.
+        formula: '\int_0^{[[L]]} \frac{[[k]]}{2} x^2\, dx = \frac{[[k]]}{2} \cdot \frac{[[L]]^3}{3} = [[= k*L**3/6]]'
+    paso_clave: 'El límite variable va en la integral de adentro.'
+  - id: im-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Para $f(x, y) = xy$ la suma con centros da el valor exacto.)
+
+      ```python
+      n = 4
+      a, b = [[a]], [[b]]
+      dx, dy = a / n, b / n
+      total = 0
+      for i in range(n):
+          for j in range(n):
+              x = (i + 0.5) * dx
+              y = (j + 0.5) * dy
+              total += x * y * dx * dy
+      print(round(total, 4))
+      ```
+    parametros:
+      a: {min: 1, max: 4}
+      b: {min: 1, max: 4}
+    respuestas:
+      - {nombre: v, etiqueta: 'Lo que imprime', expr: a**2 * b**2 / 4}
+    pistas:
+      - 'El programa suma columnitas: aproxima $\int_0^{[[a]]}\int_0^{[[b]]} xy\, dy\, dx$.'
+      - 'Esa integral es $\frac{[[a]]^2}{2} \cdot \frac{[[b]]^2}{2}$.'
+    solucion:
+      - texto: Calculo la integral exacta.
+        formula: '\int_0^{[[a]]} x\,dx \cdot \int_0^{[[b]]} y\,dy = \frac{[[= a**2]]}{2} \cdot \frac{[[= b**2]]}{2} = [[= a**2*b**2/4]]'
+    paso_clave: 'Dos `for` anidados son las dos sumas de la integral doble.'
+ejercicios_papel:
+  - id: im-papel-placa
+    enunciado: |
+      Una placa triangular ocupa la región $0 \le y \le x \le [[L]]$ (en metros), y su densidad es $\rho(x, y) = x$ kg/m².
+
+      1. Dibujá la región y una rebanada vertical en una posición $x$.
+      2. Planteá la masa como integral doble con los límites correctos.
+      3. Calculala.
+      4. Calculá el área del triángulo con una integral doble y comparala con la fórmula base × altura / 2.
+
+      Escribí la masa de la placa (en kg).
+    parametros:
+      L: {valores: [1, 2, 3, 6]}
+    respuestas:
+      - {nombre: m, etiqueta: Masa, expr: L**3 / 3}
+    pistas:
+      - 'La rebanada en $x$ va de $y = 0$ a $y = x$.'
+    solucion:
+      - texto: '$M = \int_0^{[[L]]} \int_0^x x\, dy\, dx$.'
+      - texto: 'Adentro: $\int_0^x x\, dy = x^2$. Afuera: $\int_0^{[[L]]} x^2\, dx = \frac{[[L]]^3}{3} = [[= L**3/3]]$ kg.'
+      - texto: 'Área: $\int_0^{[[L]]} \int_0^x 1\, dy\, dx = \frac{[[L]]^2}{2}$, igual que base por altura sobre 2.'
+    paso_clave: 'Dibujar la región antes de poner los límites.'

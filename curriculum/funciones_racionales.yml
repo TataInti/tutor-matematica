@@ -1,0 +1,250 @@
+id: funciones_racionales
+titulo: Proporcionalidad inversa y funciones racionales
+objetivos:
+  - Reconocer la proporcionalidad inversa $y = \frac{k}{x}$ y su gráfico, la hipérbola.
+  - Encontrar el dominio de una función racional (los valores que anulan el denominador quedan afuera).
+  - Hallar las asíntotas vertical y horizontal de $f(x) = \frac{k}{x - h} + v$ y de $\frac{ax + b}{cx + d}$.
+  - Calcular ceros y ordenada al origen de una función racional.
+intuicion: |
+  Si 12 alfajores se reparten entre $x$ chicos, a cada uno le tocan $\frac{12}{x}$. Con el doble de chicos, la mitad para cada uno: eso es **proporcionalidad inversa**.
+
+  ¿Y si hay muchísimos chicos? A cada uno le toca casi nada, pero nunca exactamente cero. ¿Y si hay muy pocos, como medio chico? Muchísimo. El gráfico se acerca cada vez más a los ejes sin tocarlos: esas rectas a las que se pega la curva se llaman **asíntotas**.
+
+  Las funciones racionales son cocientes de polinomios. Lo nuevo es que **no se puede dividir por cero**: donde el denominador se anula, la función no existe y el gráfico se dispara hacia arriba o hacia abajo.
+bloques:
+  - tipo: grafico
+    titulo: 'La hipérbola $y = \frac{k}{x}$'
+    x: [-8, 8]
+    y: [-8, 8]
+    funciones:
+      - {expr: 'k/x', etiqueta: 'y = k/x'}
+    parametros:
+      - {nombre: k, etiqueta: 'k (constante)', min: -12, max: 12, paso: 1, valor: 6}
+      - {nombre: c, etiqueta: 'x', min: 0.5, max: 8, paso: 0.5, valor: 2}
+    puntos:
+      - {x: c, y: 'k/c', etiqueta: 'P'}
+    formula: 'x \cdot y = [[c]] \cdot [[= round(k/c, 3)]] = [[k]]'
+    consigna: 'En la proporcionalidad inversa el **producto** $x \cdot y$ es siempre $k$: mové $P$ y fijate. Con $k$ negativo, las ramas pasan a los otros dos cuadrantes.'
+  - tipo: grafico
+    titulo: 'Corrida: $f(x) = \frac{k}{x - h} + v$'
+    x: [-8, 8]
+    y: [-8, 8]
+    funciones:
+      - {expr: 'k/(x - h) + v', etiqueta: 'f(x)'}
+      - {expr: 'v', etiqueta: 'asíntota horizontal y = v', punteada: true}
+    verticales:
+      - {x: h, etiqueta: 'x = h'}
+    parametros:
+      - {nombre: k, etiqueta: 'k', min: -6, max: 6, paso: 1, valor: 2}
+      - {nombre: h, etiqueta: 'h (corre a los costados)', min: -4, max: 4, paso: 0.5, valor: 1}
+      - {nombre: v, etiqueta: 'v (sube o baja)', min: -4, max: 4, paso: 0.5, valor: 2}
+    formula: 'f(x) = \frac{[[k]]}{x [[= -h | signo]]} [[v | signo]] \qquad \text{A.V.: } x = [[h]] \qquad \text{A.H.: } y = [[v]]'
+    consigna: 'Es la misma hipérbola, corrida. La asíntota vertical está donde se anula el denominador ($x = h$). La horizontal es el número al que se acerca $f$ cuando $x$ es enorme: la fracción se hace casi 0 y queda $v$.'
+  - tipo: tabla
+    titulo: Cómo leer una función racional
+    columnas: ['Qué busco', 'Cómo', 'En $f(x) = \frac{2x - 6}{x + 1}$']
+    filas:
+      - ['Dominio', 'todos los reales menos los que anulan el denominador', '$\mathbb{R} - \{-1\}$']
+      - ['Asíntota vertical', 'donde se anula el denominador (y no el numerador)', '$x = -1$']
+      - ['Asíntota horizontal', 'si numerador y denominador tienen el mismo grado: cociente de los coeficientes principales', '$y = \frac{2}{1} = 2$']
+      - ['Ceros', 'donde se anula el numerador', '$2x - 6 = 0 \Rightarrow x = 3$']
+      - ['Ordenada al origen', '$f(0)$, si 0 está en el dominio', '$f(0) = \frac{-6}{1} = -6$']
+    nota: 'Si el grado del numerador es menor que el del denominador, como en $\frac{5}{x^2 + 1}$, la asíntota horizontal es $y = 0$.'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Por qué la asíntota horizontal es el cociente de los principales?
+    enunciado: 'Mirá $f(x) = \frac{2x - 6}{x + 1}$ para $x$ muy grande.'
+    pasos:
+      - texto: Pruebo con $x = 1000$.
+        formula: 'f(1000) = \frac{1994}{1001} \approx 1{,}992'
+      - texto: 'Divido numerador y denominador por $x$.'
+        formula: 'f(x) = \frac{2 - \frac{6}{x}}{1 + \frac{1}{x}}'
+        por_que: 'Cuando $x$ es enorme, $\frac{6}{x}$ y $\frac{1}{x}$ son casi 0.'
+      - formula: 'f(x) \approx \frac{2 - 0}{1 + 0} = 2'
+    resultado: 'Para $x$ muy grande (positivo o negativo), $f(x)$ se acerca a 2: la asíntota horizontal es $y = 2$.'
+ejemplo_vida:
+  titulo: El viaje
+  texto: 'Para recorrer 240 km, el tiempo depende de la velocidad: $t = \frac{240}{v}$. A 80 km/h tardás 3 horas; a 120 km/h, 2. Por más rápido que vayas, el tiempo nunca llega a 0: el eje es una asíntota.'
+  calculo: 't(v) = \frac{240}{v} \qquad t(80) = 3 \qquad t(120) = 2'
+ejemplo_empresa:
+  titulo: El costo por unidad
+  texto: 'Una imprenta paga 50 000 de una vez para preparar la máquina y 200 por cada libro. El costo **por libro** es una función racional: baja a medida que imprime más, y se acerca a 200 sin llegar nunca.'
+  calculo: 'C(x) = \frac{50\,000 + 200x}{x} = \frac{50\,000}{x} + 200 \qquad \text{A.H.: } y = 200'
+errores_comunes:
+  - error: 'Poner la asíntota vertical de $\frac{3}{x - 4}$ en $x = -4$.'
+    correccion: 'Se anula el denominador: $x - 4 = 0 \Rightarrow x = 4$.'
+  - error: 'Buscar los ceros en el denominador.'
+    correccion: 'Una fracción vale 0 cuando el **numerador** es 0 (y el denominador no).'
+  - error: 'Creer que la curva nunca puede cruzar la asíntota horizontal.'
+    correccion: 'La asíntota horizontal habla de lo que pasa lejos. Cerca del origen, algunas funciones racionales la cruzan.'
+  - error: 'Pensar que «inversa» es «cuando una sube, la otra baja».'
+    correccion: '$y = 10 - x$ también baja y no es inversa. Lo que define la proporcionalidad inversa es que $x \cdot y$ es constante.'
+resumen:
+  - 'Proporcionalidad inversa: $y = \frac{k}{x}$, con $x \cdot y = k$. Su gráfico es una hipérbola.'
+  - 'Dominio: se sacan los valores que anulan el denominador.'
+  - '$\frac{k}{x - h} + v$ tiene asíntotas $x = h$ e $y = v$.'
+  - 'En $\frac{ax + b}{cx + d}$: A.V. en $x = -\frac{d}{c}$, A.H. en $y = \frac{a}{c}$, cero en $x = -\frac{b}{a}$.'
+items_opcion_multiple:
+  - id: fra-01
+    pregunta: 'Si 6 pintores tardan 4 días en pintar una casa, ¿cuánto tardan 8 pintores (al mismo ritmo)?'
+    opciones:
+      - {id: a, texto: '3 días'}
+      - {id: b, texto: '5,33 días', por_que: 'Más pintores tardan **menos**: es inversa, no directa.'}
+      - {id: c, texto: '2 días', por_que: 'Revisá: el trabajo total es $6 \cdot 4 = 24$ días-pintor.'}
+      - {id: d, texto: '6 días', por_que: 'Sumaste 2 días por 2 pintores más.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$6 \cdot 4 = 24 = 8 \cdot t \Rightarrow t = 3$.'
+  - id: fra-02
+    pregunta: '¿Cuál es el dominio de $f(x) = \frac{5}{x + 3}$?'
+    opciones:
+      - {id: a, texto: '$\mathbb{R} - \{3\}$', por_que: 'El denominador se anula en $x = -3$.'}
+      - {id: b, texto: '$\mathbb{R} - \{-3\}$'}
+      - {id: c, texto: '$\mathbb{R} - \{0\}$', por_que: '$f(0) = \frac{5}{3}$ existe.'}
+      - {id: d, texto: '$\mathbb{R}$', por_que: 'En $x = -3$ habría que dividir por 0.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$x + 3 = 0 \Rightarrow x = -3$ queda afuera.'
+  - id: fra-03
+    pregunta: '¿Cuáles son las asíntotas de $f(x) = \frac{4}{x - 2} - 1$?'
+    opciones:
+      - {id: a, texto: '$x = 2$ e $y = -1$'}
+      - {id: b, texto: '$x = -2$ e $y = -1$', por_que: '$x - 2 = 0$ da $x = 2$.'}
+      - {id: c, texto: '$x = 2$ e $y = 4$', por_que: 'El 4 estira la curva; lo que la sube o baja es el $-1$.'}
+      - {id: d, texto: '$x = 0$ e $y = 0$', por_que: 'Esas son las de $\frac{4}{x}$, sin correr.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'A.V.: $x = 2$. A.H.: lejos la fracción es casi 0 y queda $-1$.'
+  - id: fra-04
+    pregunta: '¿Cuál es la asíntota horizontal de $f(x) = \frac{6x + 1}{3x - 2}$?'
+    opciones:
+      - {id: a, texto: '$y = 2$'}
+      - {id: b, texto: '$y = \frac{2}{3}$', por_que: 'Eso es donde se anula el denominador: la asíntota **vertical** $x = \frac{2}{3}$.'}
+      - {id: c, texto: '$y = -\frac{1}{2}$', por_que: 'Ese es $f(0)$, la ordenada al origen.'}
+      - {id: d, texto: '$y = 0$', por_que: 'Eso pasa cuando el numerador tiene menor grado; acá son iguales.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Mismo grado: $\frac{6}{3} = 2$.'
+  - id: fra-05
+    pregunta: '¿Dónde corta al eje $x$ el gráfico de $f(x) = \frac{x - 5}{x + 1}$?'
+    opciones:
+      - {id: a, texto: 'En $x = 5$'}
+      - {id: b, texto: 'En $x = -1$', por_que: 'Ahí la función no existe: es la asíntota vertical.'}
+      - {id: c, texto: 'En $x = -5$', por_que: 'El numerador $x - 5$ se anula en 5.'}
+      - {id: d, texto: 'No lo corta', por_que: '$f(5) = \frac{0}{6} = 0$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El numerador vale 0 en $x = 5$, y ahí el denominador vale 6.'
+ejercicios:
+  - id: fra-inversa
+    enunciado: 'Con [[a]] canillas iguales, un tanque se llena en [[t]] minutos. ¿Cuántos minutos tarda con [[b]] canillas?'
+    parametros:
+      a: {valores: [2, 3, 4, 6]}
+      b: {valores: [2, 3, 4, 5, 6, 8]}
+      t: {valores: [20, 24, 30, 36, 40, 60]}
+    condicion: a != b
+    respuestas:
+      - {nombre: r, etiqueta: 'Minutos', expr: a * t / b}
+    pistas:
+      - 'Más canillas, menos tiempo: el producto canillas × minutos se mantiene.'
+    solucion:
+      - texto: 'El producto es constante.'
+        formula: '[[a]] \cdot [[t]] = [[= a * t]] = [[b]] \cdot x \Rightarrow x = \frac{[[= a * t]]}{[[b]]} = [[= a * t / b]]'
+    paso_clave: 'En la proporcionalidad inversa $x \cdot y$ es constante.'
+  - id: fra-asintotas
+    enunciado: '¿Cuáles son las asíntotas de $f(x) = \frac{[[k]]}{x [[= -h | signo]]} [[v | signo]]$?'
+    parametros:
+      k: {valores: [-6, -3, -1, 1, 2, 4, 5]}
+      h: {min: -6, max: 6}
+      v: {min: -5, max: 5}
+    condicion: h != 0 and v != 0
+    respuestas:
+      - {nombre: av, etiqueta: 'Asíntota vertical: x =', expr: h, formato: entero}
+      - {nombre: ah, etiqueta: 'Asíntota horizontal: y =', expr: v, formato: entero}
+    pistas:
+      - '¿Dónde se anula el denominador? Y cuando $x$ es enorme, ¿cuánto vale la fracción?'
+    solucion:
+      - texto: 'Vertical: $x [[= -h | signo]] = 0 \Rightarrow x = [[h]]$.'
+      - texto: 'Horizontal: para $x$ muy grande la fracción es casi 0 y queda $y = [[v]]$.'
+    paso_clave: 'A.V. donde se anula el denominador; A.H. lo que queda lejos.'
+  - id: fra-cociente
+    enunciado: 'Para $f(x) = \frac{[[= a | coef]]x [[b | signo]]}{[[= c | coef]]x [[d | signo]]}$, encontrá la asíntota horizontal y el cero.'
+    parametros:
+      a: {valores: [1, 2, 3, 4, 6]}
+      c: {valores: [1, 2, 3]}
+      z: {valores: [-4, -3, -2, -1, 1, 2, 3, 5]}
+      d: {valores: [-5, -3, -1, 1, 2, 4]}
+    derivados:
+      b: -a * z
+    condicion: c * z + d != 0
+    respuestas:
+      - {nombre: ah, etiqueta: 'Asíntota horizontal: y =', expr: a / c}
+      - {nombre: ce, etiqueta: 'Cero: x =', expr: z, formato: entero}
+    pistas:
+      - 'Mismo grado arriba y abajo: la A.H. es el cociente de los coeficientes principales.'
+      - 'El cero sale de igualar a 0 el numerador.'
+    solucion:
+      - texto: 'Asíntota horizontal: el cociente de los coeficientes principales, $[[a]]$ sobre $[[c]]$.'
+        formula: 'y = [[= a / c | tfrac]]'
+      - texto: Cero.
+        formula: '[[= a | coef]]x [[b | signo]] = 0 \Rightarrow x = \frac{[[= -b]]}{[[a]]} = [[z]]'
+    paso_clave: 'Coeficientes principales para la A.H.; numerador para los ceros.'
+  - id: fra-dominio
+    enunciado: 'La función $f(x) = \frac{[[k]]}{x^2 [[= -(p + q) | scoef]]x [[= p * q | signo]]}$ no existe en dos valores de $x$. ¿Cuáles son?'
+    parametros:
+      k: {valores: [1, 2, 3, 5]}
+      p: {min: -5, max: 4}
+      q: {min: -4, max: 6}
+    condicion: p < q and p + q != 0 and p != 0 and q != 0
+    respuestas:
+      - {nombre: x1, etiqueta: 'El menor', expr: p, formato: entero}
+      - {nombre: x2, etiqueta: 'El mayor', expr: q, formato: entero}
+    pistas:
+      - 'Se excluyen los valores que anulan el denominador: resolvé la cuadrática $x^2 [[= -(p + q) | scoef]]x [[= p * q | signo]] = 0$.'
+    solucion:
+      - texto: Factorizo el denominador.
+        formula: 'x^2 [[= -(p + q) | scoef]]x [[= p * q | signo]] = (x [[= -p | signo]])(x [[= -q | signo]])'
+      - texto: 'Se anula en $x = [[p]]$ y en $x = [[q]]$. Dominio: $\mathbb{R} - \{[[p]];\ [[q]]\}$.'
+    paso_clave: 'Dominio: sacar las raíces del denominador.'
+  - id: fra-valor
+    enunciado: 'Para $f(x) = \frac{[[k]]}{x [[= -h | signo]]} [[v | signo]]$, ¿para qué valor de $x$ se cumple $f(x) = [[w]]$?'
+    parametros:
+      k: {valores: [2, 3, 4, 6, 12]}
+      h: {min: -4, max: 4}
+      v: {min: -3, max: 3}
+      s: {valores: [-6, -4, -3, -2, -1, 1, 2, 3, 4, 6]}
+    derivados:
+      w: v + k / s
+    condicion: k % s == 0 and h != 0 and v != 0
+    respuestas:
+      - {nombre: x, etiqueta: 'x', expr: h + s, formato: entero}
+    pistas:
+      - 'Primero dejá sola la fracción; después, si $\frac{[[k]]}{A} = B$, entonces $A = \frac{[[k]]}{B}$.'
+    solucion:
+      - texto: Aíslo la fracción.
+        formula: '\frac{[[k]]}{x [[= -h | signo]]} = [[w]] [[= -v | signo]] = [[= k / s]]'
+      - texto: Doy vuelta.
+        formula: 'x [[= -h | signo]] = \frac{[[k]]}{[[= k / s]]} = [[s]] \Rightarrow x = [[= h + s]]'
+    paso_clave: 'Aislar la fracción y despejar.'
+ejercicios_papel:
+  - id: fra-papel-costo
+    enunciado: |
+      Una imprenta cobra [[F]] pesos fijos por preparar la máquina y [[u]] pesos por cada ejemplar. El costo por ejemplar si se imprimen $x$ es
+      $$C(x) = \frac{[[F]] + [[u]]x}{x}$$
+
+      1. Calculá $C(10)$, $C(50)$, $C(100)$ y $C(1000)$ y armá una tabla.
+      2. Graficá en papel cuadriculado (elegí bien la escala).
+      3. ¿Cuál es la asíntota horizontal? ¿Qué significa para la imprenta?
+      4. ¿Por qué no tiene sentido $x = 0$?
+
+      ¿Cuántos ejemplares hay que imprimir para que el costo por ejemplar sea [[c]] pesos?
+    parametros:
+      F: {valores: [6000, 12000, 24000]}
+      u: {valores: [100, 150, 200]}
+      m: {valores: [20, 30, 40, 60, 80, 120]}
+    derivados:
+      c: u + F / m
+    condicion: F % m == 0
+    respuestas:
+      - {nombre: x, etiqueta: 'Ejemplares', expr: m, formato: entero}
+    pistas:
+      - '$C(x) = \frac{[[F]]}{x} + [[u]]$. Igualá a [[c]].'
+    solucion:
+      - texto: Separo la fracción.
+        formula: '\frac{[[F]]}{x} + [[u]] = [[c]] \Rightarrow \frac{[[F]]}{x} = [[= c - u]] \Rightarrow x = \frac{[[F]]}{[[= c - u]]} = [[m]]'
+      - texto: 'La asíntota horizontal es $y = [[u]]$: por más que imprima, cada ejemplar cuesta al menos [[u]] pesos.'
+    paso_clave: 'Separar la fracción y despejar.'

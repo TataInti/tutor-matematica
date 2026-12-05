@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block titulo %}Diagnóstico de ubicación{% endblock %}
+{% block contenido %}
+  <h1>Diagnóstico de ubicación</h1>
+  <p class="sutil">Te hago uno o dos ejercicios por tema, siguiendo el mapa. Si sale bien, el tema queda como sabido y avanzamos; si no, queda para estudiar y no te pregunto lo que depende de él. Elegí «No lo vi nunca» sin culpa: sirve para ubicarte mejor.</p>
+
+  {% if mensaje %}<p class="aviso aviso-suave" role="status">{{ mensaje }}</p>{% endif %}
+
+  {% if candidata %}
+    <section class="bloque ejercicio">
+      <p class="etiqueta">Tema: {{ candidata.nombre }}{% if paso %} · confirmación{% endif %}</p>
+      <div class="enunciado">{{ instancia.enunciado | md }}</div>
+      <form method="post" action="/ubicacion">
+        <input type="hidden" name="unidad_id" value="{{ candidata.id }}">
+        <input type="hidden" name="semilla" value="{{ instancia.semilla }}">
+        <input type="hidden" name="paso" value="{{ paso }}">
+        {{ m.campos(instancia, {}) }}
+        <div class="acciones">
+          <button type="submit" name="accion" value="responder" class="boton">Responder</button>
+          <button type="submit" name="accion" value="no_se" class="boton-secundario" formnovalidate>No lo vi nunca / no me sale</button>
+          <button type="submit" name="accion" value="terminar" class="boton-terciario" formnovalidate>Terminar acá</button>
+        </div>
+      </form>
+    </section>
+  {% else %}
+    <section class="bloque destacado">
+      <h2>Diagnóstico terminado</h2>
+      {% set sabe = resultados.values() | select("equalto", "sabe") | list | length %}
+      <p>{{ sabe }} tema{{ "s" if sabe != 1 }} quedaron como sabidos.
+        {% if recomendada %}Tu punto de partida es <strong>{{ recomendada.nombre }}</strong>.{% endif %}</p>
+      <div class="acciones">
+        {% if recomendada %}<a class="boton" href="/unidad/{{ recomendada.id }}">Empezar con {{ recomendada.nombre }}</a>{% endif %}
+        <a class="boton-secundario" href="/">Ver el mapa</a>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if resultados %}
+    <section class="bloque">
+      <h2>Resultados hasta ahora</h2>
+      <ul class="resultados-ubicacion">
+        {% for uid, res in resultados.items() %}
+          <li><span class="estado {{ 'estado-dominada' if res == 'sabe' else 'estado-disponible' }}">{{ "Sabido" if res == "sabe" else "Para estudiar" }}</span> {{ mapa.unidades[uid].nombre if uid in mapa.unidades else uid }}</li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="/ubicacion">
+        <button type="submit" name="accion" value="reiniciar" class="boton-terciario">Empezar el diagnóstico de nuevo</button>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

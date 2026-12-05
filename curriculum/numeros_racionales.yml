@@ -1,0 +1,243 @@
+id: numeros_racionales
+titulo: 'Números racionales: el cociente y la densidad'
+objetivos:
+  - Reconocer un número racional como el cociente de dos enteros.
+  - Operar con fracciones negativas usando la regla de los signos.
+  - Distinguir expresiones decimales finitas y periódicas y pasarlas a fracción.
+  - Entender que entre dos racionales siempre hay otro (densidad).
+  - Ubicar los conjuntos ℕ, ℤ y ℚ uno dentro del otro.
+intuicion: |
+  Juntando todo lo que vimos: un número **racional** es cualquier número que se puede escribir como $\frac{a}{b}$, con $a$ y $b$ enteros y $b \ne 0$. «Racional» viene de **razón**, que quiere decir cociente.
+
+  - Los enteros también son racionales: $5 = \frac{5}{1}$ y $-3 = \frac{-3}{1}$.
+  - Los decimales finitos también: $0{,}75 = \frac{3}{4}$.
+  - Y algunos decimales que **no terminan nunca**, pero repiten un patrón: $\frac{1}{3} = 0{,}333\ldots$
+
+  Hay una diferencia enorme entre los enteros y los racionales. Entre 2 y 3 no hay ningún entero, pero **entre dos racionales siempre hay infinitos racionales**. Eso se llama **densidad**.
+bloques:
+  - tipo: recta
+    titulo: Entre dos racionales siempre hay otro
+    texto: 'El punto medio entre $a$ y $b$ es $\frac{a + b}{2}$. Achicá la distancia entre $a$ y $b$ todo lo que quieras: siempre hay un punto en el medio.'
+    min: -2
+    max: 2
+    marcas: 0.5
+    division: 10
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -2, max: 2, paso: 0.1, valor: -0.5}
+      - {nombre: b, etiqueta: 'b', min: -2, max: 2, paso: 0.1, valor: 1}
+    puntos:
+      - {x: a, etiqueta: 'a', color: a}
+      - {x: b, etiqueta: 'b', color: a}
+      - {x: (a + b)/2, etiqueta: 'punto medio', color: b, mover: false, abajo: true}
+    formula: '\frac{[[a]] + ([[b]])}{2} = [[= round((a + b)/2, 4)]]'
+    consigna: 'Poné $a = 0{,}3$ y $b = 0{,}4$. El punto medio es 0,35: entre los décimos aparecen los centésimos. Con enteros esto no pasa: entre 2 y 3 no hay ninguno.'
+  - tipo: recta
+    titulo: 'Un decimal que no termina: $\frac{1}{3}$'
+    texto: 'Acercá la lupa a $\frac{1}{3}$. En cada paso aparece otro 3: el decimal es **periódico**.'
+    zoom: {objetivo: 1/3, nivel: z, etiqueta: '1/3'}
+    parametros:
+      - {nombre: z, etiqueta: 'z (cuántas veces acercás)', min: 0, max: 4, paso: 1, valor: 0}
+    formula: '[[izq]] < \frac{1}{3} < [[der]]'
+    consigna: 'Por más que acerques, $\frac{1}{3}$ nunca cae justo en una marca. Probá lo mismo en tu calculadora: $1 : 3$.'
+  - tipo: tabla
+    titulo: Decimales finitos y periódicos
+    columnas: ['Fracción irreducible', 'Decimal', 'Tipo', '¿Por qué?']
+    filas:
+      - ['$\frac{3}{8}$', '0,375', 'Finito', '$8 = 2^3$: solo tiene el primo 2']
+      - ['$\frac{7}{20}$', '0,35', 'Finito', '$20 = 2^2 \cdot 5$: solo 2 y 5']
+      - ['$\frac{1}{3}$', '$0{,}\overline{3} = 0{,}333\ldots$', 'Periódico', 'El 3 no divide a ninguna potencia de 10']
+      - ['$\frac{5}{6}$', '$0{,}8\overline{3} = 0{,}8333\ldots$', 'Periódico mixto', '$6 = 2 \cdot 3$: tiene el primo 3']
+      - ['$\frac{2}{11}$', '$0{,}\overline{18} = 0{,}1818\ldots$', 'Periódico', 'Repite el bloque 18']
+    nota: 'Regla: una fracción irreducible da un decimal finito **solo si** su denominador no tiene más primos que 2 y 5. El arco sobre las cifras ($0{,}\overline{18}$) marca el período.'
+  - tipo: ejemplo_resuelto
+    titulo: 'De periódico a fracción: $0{,}\overline{27}$'
+    enunciado: 'Escribir $x = 0{,}272727\ldots$ como fracción.'
+    pasos:
+      - texto: El período tiene 2 cifras, así que multiplico por 100 para correr la coma dos lugares.
+        formula: '100x = 27{,}2727\ldots'
+      - texto: Resto $x$. Las colas infinitas son iguales y se cancelan.
+        formula: '100x - x = 27{,}2727\ldots - 0{,}2727\ldots = 27'
+        por_que: 'Esa es la idea clave: después de la coma, las dos tienen exactamente las mismas cifras.'
+      - texto: Despejo y simplifico.
+        formula: '99x = 27 \quad\Rightarrow\quad x = \frac{27}{99} = \frac{3}{11}'
+    resultado: '$0{,}\overline{27} = \frac{3}{11}$. Atajo: período sobre tantos 9 como cifras tenga.'
+  - tipo: formula
+    titulo: Operar con racionales (las mismas reglas de siempre)
+    latex: '-\frac{2}{3} + \frac{1}{4} = \frac{-8 + 3}{12} = \frac{-5}{12} \qquad \left(-\frac{3}{5}\right) \cdot \left(-\frac{10}{9}\right) = +\frac{30}{45} = \frac{2}{3}'
+    lectura: «menos dos tercios más un cuarto es menos cinco doceavos».
+    partes:
+      - {simbolo: '\frac{-8 + 3}{12}', color: a, significado: 'Sumar: denominador común, y después sumar enteros con desplazamientos.'}
+      - {simbolo: '+\frac{30}{45}', color: b, significado: 'Multiplicar: numerador por numerador, denominador por denominador; el signo con la regla de los signos.'}
+    cuando: 'siempre: los racionales extienden las propiedades de los enteros (conmutativa, asociativa, distributiva, regla de los signos).'
+  - tipo: texto
+    titulo: 'Unos dentro de otros: $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q}$'
+    texto: |
+      - $\mathbb{N}$ (naturales): $1, 2, 3, \ldots$ Sirven para contar.
+      - $\mathbb{Z}$ (enteros): agregan el 0 y los negativos. Ahora siempre se puede restar.
+      - $\mathbb{Q}$ (racionales): agregan las fracciones. Ahora siempre se puede dividir (salvo por 0).
+
+      Cada conjunto está **dentro** del siguiente: todo natural es entero, y todo entero es racional. Pero hay números que no son racionales, como $\sqrt{2}$: los vas a conocer en el ciclo orientado.
+ejemplo_vida:
+  titulo: El cambio de un billete
+  texto: 'Tres amigos pagan 1000 pesos en partes iguales. A cada uno le toca $\frac{1000}{3}$, que es un decimal periódico: hay que redondear.'
+  calculo: '\frac{1000}{3} = 333{,}\overline{3} \approx 333{,}33 \text{ pesos}'
+ejemplo_empresa:
+  titulo: Ganancias y pérdidas en fracciones
+  texto: 'Una acción bajó $\frac{3}{8}$ de su valor un día y subió $\frac{1}{4}$ al siguiente (respecto del valor original). El cambio total:'
+  calculo: '-\frac{3}{8} + \frac{1}{4} = -\frac{3}{8} + \frac{2}{8} = -\frac{1}{8}'
+errores_comunes:
+  - error: 'Escribir $-\frac{2}{3} + \frac{1}{4} = -\frac{3}{12}$ sumando sin tener en cuenta el signo.'
+    correccion: 'Con denominador 12: $-\frac{8}{12} + \frac{3}{12} = \frac{-8 + 3}{12} = -\frac{5}{12}$. El signo acompaña al numerador.'
+  - error: 'Pensar que $0{,}\overline{9}$ es menor que 1.'
+    correccion: 'Con el truco: $10x - x = 9{,}999\ldots - 0{,}999\ldots = 9$, así que $x = 1$. Son el mismo número escrito de dos formas.'
+  - error: 'Decir que un decimal periódico no es racional porque «no termina».'
+    correccion: 'Los periódicos sí son racionales: se pueden escribir como fracción. Los que no son racionales no terminan **y no repiten** ningún bloque.'
+resumen:
+  - 'Racional = $\frac{a}{b}$ con $a, b$ enteros y $b \ne 0$.'
+  - 'Decimal finito si el denominador (irreducible) solo tiene los primos 2 y 5; si no, periódico.'
+  - 'Periódico puro a fracción: período sobre tantos 9 como cifras tenga.'
+  - 'Densidad: entre dos racionales siempre hay otro, por ejemplo el punto medio.'
+  - '$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q}$.'
+items_opcion_multiple:
+  - id: nr-01
+    pregunta: ¿Cuál de estas fracciones da un decimal periódico?
+    opciones:
+      - {id: a, texto: '$\frac{3}{4}$', por_que: '$4 = 2^2$: da 0,75, finito.'}
+      - {id: b, texto: '$\frac{7}{25}$', por_que: '$25 = 5^2$: da 0,28, finito.'}
+      - {id: c, texto: '$\frac{5}{12}$'}
+      - {id: d, texto: '$\frac{9}{10}$', por_que: '$10 = 2 \cdot 5$: da 0,9, finito.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$12 = 2^2 \cdot 3$ tiene el primo 3, así que el decimal es periódico: $\frac{5}{12} = 0{,}41\overline{6}$.'
+  - id: nr-02
+    pregunta: ¿Qué fracción es $0{,}\overline{5}$?
+    opciones:
+      - {id: a, texto: '$\frac{5}{10}$', por_que: 'Eso es 0,5 justo, que termina. $0{,}555\ldots$ es un poco más.'}
+      - {id: b, texto: '$\frac{5}{9}$'}
+      - {id: c, texto: '$\frac{1}{5}$', por_que: '$\frac{1}{5} = 0{,}2$.'}
+      - {id: d, texto: '$\frac{55}{100}$', por_que: 'Eso es 0,55, que termina.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$10x - x = 5{,}55\ldots - 0{,}55\ldots = 5$, así que $9x = 5$ y $x = \frac{5}{9}$.'
+  - id: nr-03
+    pregunta: ¿Cuántos números racionales hay entre $\frac{1}{2}$ y $\frac{3}{5}$?
+    opciones:
+      - {id: a, texto: 'Ninguno', por_que: 'Siempre hay otro en el medio, por ejemplo $\frac{11}{20} = 0{,}55$.'}
+      - {id: b, texto: 'Uno', por_que: 'Encontraste el punto medio, pero entre $\frac{1}{2}$ y ese punto medio hay otro, y así sin fin.'}
+      - {id: c, texto: 'Infinitos'}
+      - {id: d, texto: 'Diez', por_que: 'Siempre se puede seguir partiendo: no hay un último.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Es la densidad: entre dos racionales siempre hay otro, y entonces hay infinitos.'
+  - id: nr-04
+    pregunta: ¿Cuánto es $-\frac{1}{2} - \frac{1}{3}$?
+    opciones:
+      - {id: a, texto: '$-\frac{1}{6}$', por_que: 'Restaste los numeradores como si los signos fueran distintos. Las dos partes van hacia la izquierda.'}
+      - {id: b, texto: '$-\frac{5}{6}$'}
+      - {id: c, texto: '$-\frac{2}{5}$', por_que: 'No se suman los denominadores: hay que buscar denominador común.'}
+      - {id: d, texto: '$\frac{5}{6}$', por_que: 'Los dos términos son negativos: el resultado también.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$-\frac{3}{6} - \frac{2}{6} = -\frac{5}{6}$.'
+  - id: nr-05
+    pregunta: ¿Cuál de estas afirmaciones es verdadera?
+    opciones:
+      - {id: a, texto: 'Todo racional es entero', por_que: '$\frac{1}{2}$ es racional y no es entero.'}
+      - {id: b, texto: 'Todo entero es racional'}
+      - {id: c, texto: 'Entre dos enteros siempre hay otro entero', por_que: 'Entre 2 y 3 no hay ningún entero: los enteros no son densos.'}
+      - {id: d, texto: 'Un decimal que no termina nunca no es racional', por_que: '$0{,}333\ldots = \frac{1}{3}$ es racional.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Cualquier entero $n$ se escribe $\frac{n}{1}$: $\mathbb{Z} \subset \mathbb{Q}$.'
+ejercicios:
+  - id: nr-medio
+    enunciado: 'Encontrá el punto medio entre $\frac{[[a]]}{[[b]]}$ y $\frac{[[c]]}{[[d]]}$. (Como fracción irreducible.)'
+    parametros:
+      b: {valores: [2, 3, 4, 5, 6]}
+      d: {valores: [2, 3, 4, 5, 6]}
+      a: {min: -9, max: 9, excluir: [0]}
+      c: {min: -9, max: 9, excluir: [0]}
+    condicion: gcd(a, b) == 1 and gcd(c, d) == 1 and a / b != c / d
+    respuestas:
+      - {nombre: r, etiqueta: Punto medio, expr: (a / b + c / d) / 2, formato: fraccion_irreducible}
+    pistas:
+      - 'Sumá las dos fracciones y dividí por 2.'
+      - '$\frac{[[a]]}{[[b]]} + \frac{[[c]]}{[[d]]} = [[= a / b + c / d | tfrac]]$.'
+    solucion:
+      - texto: Sumo.
+        formula: '\frac{[[a]]}{[[b]]} + \frac{[[c]]}{[[d]]} = [[= a / b + c / d | tfrac]]'
+      - texto: Divido por 2.
+        formula: '[[= a / b + c / d | tfrac]] : 2 = [[= (a / b + c / d) / 2 | tfrac]]'
+    paso_clave: 'El punto medio es el promedio: $\frac{x + y}{2}$.'
+  - id: nr-periodico
+    enunciado: 'Escribí $0{,}\overline{[[p]]}$ como fracción irreducible.'
+    parametros:
+      p: {min: 1, max: 98}
+    condicion: p != 9 and p != 33 and p != 66 and p - floor(p / 11) * 11 != 0
+    derivados:
+      n: '9 if p < 10 else 99'
+    respuestas:
+      - {nombre: r, etiqueta: Fracción, expr: p / n, formato: fraccion_irreducible}
+    pistas:
+      - '¿Cuántas cifras tiene el período? Multiplicá por 10 o por 100 según eso.'
+      - 'Atajo: el período sobre [[= "9" if n == 9 else "99"]].'
+    solucion:
+      - texto: 'Llamo $x = 0{,}\overline{[[p]]}$ y multiplico por [[= n + 1]].'
+        formula: '[[= n + 1]]x - x = [[p]] \quad\Rightarrow\quad [[n]]x = [[p]]'
+      - texto: Despejo y simplifico.
+        formula: 'x = \frac{[[p]]}{[[n]]} = [[= p / n | tfrac]]'
+    paso_clave: 'Restar $x$ cancela la parte que se repite para siempre.'
+  - id: nr-operar
+    enunciado: 'Calculá $\frac{[[a]]}{[[b]]} + \frac{[[c]]}{[[d]]}$ y $\frac{[[a]]}{[[b]]} \cdot \frac{[[c]]}{[[d]]}$. (Como fracciones irreducibles.)'
+    parametros:
+      b: {valores: [2, 3, 4, 5, 6, 8]}
+      d: {valores: [2, 3, 4, 5, 6, 8]}
+      a: {min: -7, max: 7, excluir: [0]}
+      c: {min: -7, max: 7, excluir: [0]}
+    condicion: gcd(a, b) == 1 and gcd(c, d) == 1 and b != d and (a < 0 or c < 0)
+    respuestas:
+      - {nombre: s, etiqueta: Suma, expr: a / b + c / d, formato: fraccion_irreducible}
+      - {nombre: p, etiqueta: Producto, expr: a / b * c / d, formato: fraccion_irreducible}
+    pistas:
+      - 'Para sumar, buscá denominador común: [[= lcm(b, d)]].'
+      - 'Para multiplicar, numerador por numerador y denominador por denominador; el signo con la regla de los signos.'
+    solucion:
+      - texto: 'Sumo con denominador [[= lcm(b, d)]].'
+        formula: '\frac{[[= a * lcm(b, d) / b]]}{[[= lcm(b, d)]]} + \frac{[[= c * lcm(b, d) / d]]}{[[= lcm(b, d)]]} = [[= a / b + c / d | tfrac]]'
+      - texto: Multiplico y simplifico.
+        formula: '\frac{[[a]] \cdot ([[c]])}{[[b]] \cdot [[d]]} = \frac{[[= a * c]]}{[[= b * d]]} = [[= a / b * c / d | tfrac]]'
+    paso_clave: Las reglas de las fracciones y la regla de los signos funcionan juntas.
+  - id: nr-tipo
+    enunciado: '¿La fracción $\frac{[[a]]}{[[b]]}$ da un decimal finito o periódico?'
+    parametros:
+      b: {valores: [3, 4, 6, 7, 8, 9, 12, 15, 16, 20, 24, 25, 30, 40, 45, 50]}
+      a: {min: 1, max: 30}
+    condicion: gcd(a, b) == 1
+    derivados:
+      f: '1 if 2**8 * 5**4 / b == floor(2**8 * 5**4 / b) else 0'
+    respuestas:
+      - {nombre: r, etiqueta: Tipo, expr: "'finito' if f == 1 else 'periódico'", formato: opcion, opciones: ['finito', 'periódico']}
+    pistas:
+      - 'Factorizá el denominador. ¿Tiene algún primo distinto de 2 y de 5?'
+    solucion:
+      - texto: 'La fracción ya es irreducible. Miro los primos del denominador [[b]].'
+      - texto: '[[= "Solo tiene los primos 2 y 5: el decimal es finito." if f == 1 else "Tiene algún primo distinto de 2 y 5: el decimal es periódico."]]'
+        formula: '\frac{[[a]]}{[[b]]} \approx [[= round(a / b, 5)]]'
+    paso_clave: 'Solo los primos 2 y 5 dividen potencias de 10.'
+ejercicios_papel:
+  - id: nr-papel-ordenar
+    enunciado: |
+      Ordená de menor a mayor y ubicá en una recta numérica:
+
+      $$-\frac{[[a]]}{4}, \quad [[d]], \quad -\frac{2}{3}, \quad 0{,}\overline{3}, \quad -1$$
+
+      Escribí el **menor** de los cinco.
+    parametros:
+      a: {valores: [1, 3, 5, 7]}
+      e: {valores: [-9, -7, -3, 1, 3, 7]}
+    derivados:
+      d: e / 10
+    respuestas:
+      - {nombre: r, etiqueta: El menor, expr: 'min(min(-a / 4, d), min(-2/3, -1))'}
+    pistas:
+      - 'Pasá todos a decimal. Recordá: entre negativos, es menor el que está más lejos del 0.'
+    solucion:
+      - texto: Paso todo a decimal.
+        formula: '-\frac{[[a]]}{4} = [[= -a / 4]] \quad [[d]] \quad -\frac{2}{3} \approx -0{,}67 \quad 0{,}\overline{3} \approx 0{,}33 \quad -1'
+      - texto: 'El menor es el que está más a la izquierda: [[= min(min(-a / 4, d), min(-2/3, -1))]].'
+    paso_clave: En la recta, más a la izquierda es menor.

@@ -1,0 +1,350 @@
+id: autoencoders
+titulo: Autoencoders y espacio latente
+objetivos:
+  - Describir un autoencoder como un codificador y un decodificador unidos por un cuello de botella.
+  - Calcular códigos, reconstrucciones y el error de reconstrucción.
+  - Relacionar el autoencoder lineal con PCA.
+  - Conocer variantes útiles (con ruido, para detectar anomalías) y la idea del autoencoder variacional.
+  - Calcular la reparametrización y la divergencia KL de un autoencoder variacional en una dimensión.
+intuicion: |
+  Hasta ahora las redes aprendían a predecir una etiqueta. Un **autoencoder** aprende algo distinto: a **copiar su entrada**. Parece inútil, pero tiene una trampa: en el medio hay un **cuello de botella**, una capa con muy pocas neuronas. La red tiene que **comprimir** la entrada en pocos números (el **código** o **representación latente**) y después **reconstruirla** a partir de ellos.
+
+  Para lograrlo, el codificador tiene que descubrir qué es lo esencial de los datos. Si las imágenes de caras se pueden describir con unas pocas cosas (dirección de la mirada, sonrisa, iluminación...), el código termina capturando algo así. No hacen falta etiquetas: los datos son su propia respuesta. Es **aprendizaje no supervisado**.
+
+  Ya conocés un caso: **PCA** proyecta los datos sobre las direcciones de mayor varianza y reconstruye desde ahí. Un autoencoder **lineal** con error cuadrático aprende exactamente el mismo subespacio que PCA. La ventaja del autoencoder es que puede ser **no lineal** y profundo, y comprimir datos que viven sobre superficies curvas.
+
+  Usos: comprimir, quitar ruido (se entrena con entradas ruidosas y salidas limpias), detectar **anomalías** (lo raro se reconstruye mal) y, con la versión **variacional**, **generar** datos nuevos eligiendo puntos del espacio latente.
+bloques:
+  - tipo: formula
+    titulo: Codificar y decodificar
+    latex: '\cb{\mathbf{z}} = \ca{f_{\text{cod}}}(\mathbf{x}) \qquad \hat{\mathbf{x}} = \cc{f_{\text{dec}}}(\cb{\mathbf{z}}) \qquad L = \frac{1}{n}\sum_{i=1}^{n} \|\mathbf{x}_i - \hat{\mathbf{x}}_i\|^2'
+    lectura: '«el código es el codificador aplicado a x; la reconstrucción es el decodificador aplicado al código; la pérdida es el error cuadrático medio de reconstrucción».'
+    partes:
+      - {simbolo: 'f_{\text{cod}}', color: a, significado: 'El codificador: una red que achica la dimensión (por ejemplo, $784 \to 128 \to 16$).'}
+      - {simbolo: '\mathbf{z}', color: b, significado: 'El código latente: pocos números ($16$, $2$...) que resumen la entrada.'}
+      - {simbolo: 'f_{\text{dec}}', color: c, significado: 'El decodificador: una red que agranda la dimensión de vuelta ($16 \to 128 \to 784$).'}
+      - {simbolo: 'L', significado: 'El error de reconstrucción: se compara la salida con la propia entrada. No hacen falta etiquetas.'}
+    cuando: 'para aprender representaciones compactas sin etiquetas. El tamaño de $\mathbf{z}$ decide cuánto se comprime: muy chico y se pierde información importante; muy grande y la red puede copiar sin aprender nada útil.'
+  - tipo: grafico
+    titulo: Un autoencoder lineal de una dimensión
+    texto: 'Cinco puntos en el plano. El codificador proyecta cada punto sobre la recta de dirección $\theta$ (un solo número, $z$); el decodificador lo devuelve a la recta. Los anillos blancos son los datos y los de color, sus reconstrucciones sobre la recta.'
+    x: [-3, 3]
+    y: [-2.2, 2.2]
+    parametros:
+      - {nombre: t, etiqueta: 'θ (dirección del espacio latente, en radianes)', min: 0, max: 3.1, paso: 0.01, valor: 1.2}
+    funciones:
+      - {expr: 'sin(t)/cos(t)*x', etiqueta: 'espacio latente'}
+    puntos:
+      - {x: '-2', y: '-1'}
+      - {x: '-1', y: '-0.9'}
+      - {x: '0', y: '0.4'}
+      - {x: '1', y: '0.3'}
+      - {x: '2', y: '1.2'}
+      - {x: '(-2*cos(t) - sin(t))*cos(t)', y: '(-2*cos(t) - sin(t))*sin(t)', hueco: true}
+      - {x: '(-cos(t) - 0.9*sin(t))*cos(t)', y: '(-cos(t) - 0.9*sin(t))*sin(t)', hueco: true}
+      - {x: '(0.4*sin(t))*cos(t)', y: '(0.4*sin(t))*sin(t)', hueco: true}
+      - {x: '(cos(t) + 0.3*sin(t))*cos(t)', y: '(cos(t) + 0.3*sin(t))*sin(t)', hueco: true}
+      - {x: '(2*cos(t) + 1.2*sin(t))*cos(t)', y: '(2*cos(t) + 1.2*sin(t))*sin(t)', hueco: true}
+    formula: '\theta = [[= t*180/pi | 1]]^{\circ} \qquad \text{error de reconstrucción} = \sum \|\mathbf{x}_i - \hat{\mathbf{x}}_i\|^2 = [[= (-2*sin(t) + cos(t))^2 + (-sin(t) + 0.9*cos(t))^2 + (0.4*cos(t))^2 + (sin(t) - 0.3*cos(t))^2 + (2*sin(t) - 1.2*cos(t))^2 | 3]]'
+    consigna: 'Con $\theta = 0$ (la recta horizontal) se pierde toda la información vertical: el error es $3{,}5$, la suma de los $y^2$. Buscá el mínimo girando la recta: está cerca de $\theta = 30^{\circ}$, con error $0{,}275$. Esa es exactamente la primera componente principal de PCA. La varianza total es $13{,}5$, así que un solo número por punto conserva el 98 % de la información.'
+  - tipo: ejemplo_resuelto
+    titulo: Comprimir y reconstruir un punto
+    enunciado: 'Un autoencoder lineal usa la dirección $\mathbf{w} = \left(\frac{3}{5},\ \frac{4}{5}\right)$ (de largo 1): codifica con $z = \mathbf{w} \cdot \mathbf{x}$ y decodifica con $\hat{\mathbf{x}} = z\,\mathbf{w}$. Calculá el código, la reconstrucción y el error para $\mathbf{x} = (2,\ 1)$.'
+    pasos:
+      - texto: 'Codificar: un solo número.'
+        formula: 'z = \tfrac{3}{5} \cdot 2 + \tfrac{4}{5} \cdot 1 = \tfrac{10}{5} = 2'
+      - texto: 'Decodificar: volver al plano, sobre la recta de $\mathbf{w}$.'
+        formula: '\hat{\mathbf{x}} = 2 \cdot \left(\tfrac{3}{5},\ \tfrac{4}{5}\right) = \left(\tfrac{6}{5},\ \tfrac{8}{5}\right) = (1{,}2;\ 1{,}6)'
+      - texto: 'El error de reconstrucción:'
+        formula: '\|\mathbf{x} - \hat{\mathbf{x}}\|^2 = (2 - 1{,}2)^2 + (1 - 1{,}6)^2 = 0{,}64 + 0{,}36 = 1'
+        por_que: 'También se puede calcular como $\|\mathbf{x}\|^2 - z^2 = 5 - 4 = 1$ (Pitágoras: el error es lo que la proyección no captura).'
+    resultado: 'El punto se guarda con un solo número, $z = 2$, y se reconstruye como $(1{,}2;\ 1{,}6)$ con error 1. Los puntos que están cerca de la recta de $\mathbf{w}$ se reconstruyen casi perfecto; los que están lejos, mal. Un autoencoder no lineal reemplaza la recta por una curva (o una superficie) aprendida.'
+  - tipo: tabla
+    titulo: Variantes y usos
+    columnas: ['Variante', 'Qué cambia', 'Para qué sirve']
+    filas:
+      - ['Autoencoder común', 'Cuello de botella chico', 'Comprimir, visualizar (con código de 2 dimensiones), preentrenar']
+      - ['Con ruido (*denoising*)', 'La entrada tiene ruido; la salida esperada es la versión limpia', 'Limpiar imágenes o señales; aprender representaciones más robustas']
+      - ['Para anomalías', 'Se entrena solo con datos normales', 'Lo anómalo se reconstruye mal: error alto = alerta']
+      - ['Disperso (*sparse*)', 'Penaliza que se activen muchas neuronas del código', 'Representaciones interpretables']
+      - ['Variacional (VAE)', 'El codificador da una distribución $\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)$; se agrega una penalización KL', 'Generar datos nuevos muestreando $\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$']
+    nota: 'En un autoencoder común, el espacio latente puede tener «huecos»: puntos que no corresponden a nada razonable. El VAE lo ordena para que cualquier punto cercano al origen decodifique en algo plausible.'
+  - tipo: formula
+    titulo: El autoencoder variacional
+    latex: '\mathbf{z} = \ca{\boldsymbol{\mu}} + \cb{\boldsymbol{\sigma}} \odot \boldsymbol{\varepsilon},\ \ \boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, I) \qquad L = \|\mathbf{x} - \hat{\mathbf{x}}\|^2 + \cc{\tfrac{1}{2}\sum_j \left(\mu_j^2 + \sigma_j^2 - 1 - \ln \sigma_j^2\right)}'
+    lectura: '«el código es la media más el desvío por un ruido normal; la pérdida es el error de reconstrucción más la divergencia KL entre la distribución del código y la normal estándar».'
+    partes:
+      - {simbolo: '\boldsymbol{\mu}', color: a, significado: 'La media del código que propone el codificador para esta entrada.'}
+      - {simbolo: '\boldsymbol{\sigma}', color: b, significado: 'Su desvío: cuánta incertidumbre tiene. El codificador da $\boldsymbol{\mu}$ y $\ln \boldsymbol{\sigma}^2$.'}
+      - {simbolo: '\boldsymbol{\varepsilon}', significado: 'Ruido normal estándar. Escribir $\mathbf{z}$ así (el **truco de reparametrización**) deja el azar «afuera» y permite derivar respecto de $\boldsymbol{\mu}$ y $\boldsymbol{\sigma}$.'}
+      - {simbolo: '\tfrac{1}{2}\sum(\ldots)', color: c, significado: 'La divergencia KL entre $\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)$ y $\mathcal{N}(\mathbf{0}, I)$: vale 0 solo si $\boldsymbol{\mu} = \mathbf{0}$ y $\boldsymbol{\sigma} = \mathbf{1}$. Empuja los códigos a ordenarse alrededor del origen.'}
+    cuando: 'para generar: después de entrenar, se sortea $\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$ y se decodifica. Las dos partes de la pérdida tiran en sentidos opuestos: reconstruir bien (códigos precisos y separados) contra parecerse a la normal (códigos ordenados y superpuestos).'
+  - tipo: codigo
+    titulo: El autoencoder en Python puro
+    texto: 'El ejemplo resuelto: codificar y reconstruir varios puntos con la misma dirección, y medir el error.'
+    codigo: |
+      w = (3 / 5, 4 / 5)
+      puntos = [(2, 1), (3, 4), (-1, 2)]
+      for x, y in puntos:
+          z = w[0] * x + w[1] * y                # codificar: un número
+          xr, yr = z * w[0], z * w[1]            # decodificar: volver al plano
+          error = (x - xr) ** 2 + (y - yr) ** 2
+          print((x, y), "-> z =", round(z, 2), "-> reconstrucción", (round(xr, 2), round(yr, 2)), "error", round(error, 2))
+    consigna: 'El punto $(3, 4)$ está justo sobre la recta de $\mathbf{w}$: su error es 0. El $(-1, 2)$ está casi perpendicular: se reconstruye muy mal (error 4). Si estos fueran los datos de entrenamiento, el descenso por gradiente giraría $\mathbf{w}$ para repartir mejor el error.'
+  - tipo: codigo
+    titulo: Un autoencoder lineal entrenado, contra PCA
+    texto: '300 puntos en 3D que en realidad viven cerca de un plano. Un autoencoder lineal $3 \to 2 \to 3$, entrenado con descenso por gradiente, llega al mismo error que PCA con 2 componentes.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      # 300 puntos en 3D que viven cerca de un plano (2 dimensiones "de verdad")
+      Z = rng.normal(0, 1, size=(300, 2))
+      A = np.array([[1.0, 0.5, 0.2], [0.0, 1.0, -0.6]])
+      X = Z @ A + rng.normal(0, 0.1, size=(300, 3))
+      X = X - X.mean(axis=0)
+
+      # autoencoder lineal 3 -> 2 -> 3, entrenado con descenso por gradiente
+      W_cod = rng.normal(0, 0.1, size=(3, 2))
+      W_dec = rng.normal(0, 0.1, size=(2, 3))
+      eta = 0.05
+      for paso in range(2001):
+          Zc = X @ W_cod                       # codificar
+          Xr = Zc @ W_dec                      # decodificar
+          E = Xr - X
+          perdida = np.mean(np.sum(E ** 2, axis=1))
+          G = 2 * E / len(X)
+          W_dec -= eta * Zc.T @ G
+          W_cod -= eta * X.T @ (G @ W_dec.T)
+          if paso % 500 == 0:
+              print(f"paso {paso:4d}  error de reconstrucción {perdida:.4f}")
+
+      # la mejor reconstrucción lineal posible con 2 dimensiones: PCA
+      U, s, Vt = np.linalg.svd(X, full_matrices=False)
+      X_pca = X @ Vt[:2].T @ Vt[:2]
+      print(f"PCA con 2 componentes:         {np.mean(np.sum((X_pca - X) ** 2, axis=1)):.4f}")
+      print("varianza que se pierde (3.ª componente):", round(s[2] ** 2 / len(X), 4))
+    consigna: 'El error final del autoencoder (0,0099) coincide con el de PCA y con la varianza de la tercera componente: lo único que no se puede reconstruir es el ruido fuera del plano. Las matrices que aprende no son necesariamente las de PCA, pero generan el mismo plano. Con activaciones no lineales y más capas, el autoencoder puede superar a PCA cuando los datos viven sobre una superficie curva.'
+ejemplo_vida:
+  titulo: Describir una cara por teléfono
+  texto: 'Si tuvieras que describirle a alguien por teléfono la cara de una persona para que la dibuje, no le dictarías el color de cada punto: dirías «pelo corto y oscuro, anteojos, cara redonda, sonriendo». Diez palabras alcanzan para una reconstrucción razonable. Vos hacés de codificador, las diez palabras son el código latente, y quien dibuja es el decodificador. Si la persona tuviera algo muy raro que no entra en tu vocabulario, el dibujo saldría mal: así se detectan anomalías.'
+  calculo: '\text{foto de } 100 \times 100 = 10\,000 \text{ números} \ \longrightarrow\ \text{código de } 16 \text{ números}: \ \text{compresión } 625 : 1'
+ejemplo_empresa:
+  titulo: Detectar fraude sin ejemplos de fraude
+  texto: 'Un banco tiene millones de transacciones normales y muy pocos fraudes confirmados, demasiado pocos para entrenar un clasificador. Entrenaron un autoencoder con 30 variables de cada transacción y un código de 6 dimensiones, usando solo transacciones normales. En producción, calculan el error de reconstrucción de cada transacción nueva: las normales se reconstruyen bien (error típico $0{,}02$), y las que superan $0{,}15$ se mandan a revisión. Así detectaron patrones de fraude que nunca habían visto antes.'
+  calculo: '\text{alerta si } \|\mathbf{x} - \hat{\mathbf{x}}\|^2 > 0{,}15 \quad (\text{percentil 99{,}5 de las transacciones normales})'
+errores_comunes:
+  - error: 'Usar un código tan grande como la entrada.'
+    correccion: 'La red puede aprender a copiar (la identidad) sin descubrir nada. El cuello de botella, el ruido o la regularización son los que obligan a aprender estructura.'
+  - error: 'Pensar que el autoencoder necesita etiquetas.'
+    correccion: 'La «etiqueta» de cada ejemplo es el propio ejemplo: es aprendizaje no supervisado.'
+  - error: 'Creer que un autoencoder lineal hace algo distinto de PCA.'
+    correccion: 'Con activaciones lineales y error cuadrático, encuentra el mismo subespacio que las primeras componentes principales.'
+  - error: 'Muestrear puntos al azar del espacio latente de un autoencoder común para generar datos.'
+    correccion: 'Puede haber zonas vacías que decodifican en basura; para generar se usa el VAE, que ordena el espacio latente.'
+  - error: 'En un VAE, muestrear $\mathbf{z}$ directamente de $\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)$ y no poder derivar.'
+    correccion: 'Se usa la reparametrización $\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\varepsilon}$: el azar queda en $\boldsymbol{\varepsilon}$, que no depende de los parámetros.'
+resumen:
+  - 'Un autoencoder aprende a reconstruir su entrada pasando por un cuello de botella: codificador, código latente y decodificador.'
+  - 'Se entrena sin etiquetas, minimizando el error de reconstrucción $\|\mathbf{x} - \hat{\mathbf{x}}\|^2$.'
+  - 'El autoencoder lineal encuentra el mismo subespacio que PCA; el no lineal puede comprimir datos sobre superficies curvas.'
+  - 'Usos: comprimir, quitar ruido, detectar anomalías (error de reconstrucción alto).'
+  - 'El VAE codifica distribuciones, usa $\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\varepsilon}$ y agrega una penalización KL.'
+  - 'Con un VAE se generan datos nuevos sorteando $\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$ y decodificando.'
+items_opcion_multiple:
+  - id: au-01
+    pregunta: '¿Qué se usa como salida esperada al entrenar un autoencoder común?'
+    opciones:
+      - {id: a, texto: 'La misma entrada.'}
+      - {id: b, texto: 'Una etiqueta de clase.', por_que: 'No usa etiquetas: es no supervisado.'}
+      - {id: c, texto: 'El código latente.', por_que: 'El código no se conoce de antemano: lo inventa la red.'}
+      - {id: d, texto: 'Ruido normal.', por_que: 'Eso aparece en el VAE, pero como parte del código, no como salida.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Se minimiza $\|\mathbf{x} - \hat{\mathbf{x}}\|^2$: la red aprende a reconstruir lo que recibe.'
+  - id: au-02
+    pregunta: 'Un autoencoder lineal con código de 2 dimensiones y error cuadrático, ¿a qué es equivalente?'
+    opciones:
+      - {id: a, texto: 'A proyectar sobre el plano de las 2 primeras componentes principales (PCA).'}
+      - {id: b, texto: 'A una regresión lineal.', por_que: 'La regresión predice una variable a partir de otras; acá se reconstruyen todas.'}
+      - {id: c, texto: 'A k-medias con 2 grupos.', por_que: 'K-medias asigna cada punto a un centro; no proyecta.'}
+      - {id: d, texto: 'A nada conocido.', por_que: 'Es un resultado clásico: recupera el subespacio de PCA.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Minimizar el error cuadrático de reconstrucción con una proyección lineal es exactamente el problema que resuelve PCA.'
+  - id: au-03
+    pregunta: 'Un autoencoder entrenado solo con radiografías normales recibe una radiografía con una lesión rara. ¿Qué esperás?'
+    opciones:
+      - {id: a, texto: 'Un error de reconstrucción alto: la lesión no se parece a nada de lo que aprendió a comprimir.'}
+      - {id: b, texto: 'Un error de reconstrucción bajo, igual que las demás.', por_que: 'El código solo captura lo típico; lo raro se pierde.'}
+      - {id: c, texto: 'Que la clasifique como lesión.', por_que: 'No es un clasificador; lo que da es un error de reconstrucción.'}
+      - {id: d, texto: 'Que el código latente sea cero.', por_que: 'El código será algún vector; lo que delata la anomalía es la mala reconstrucción.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es la base de la detección de anomalías con autoencoders.'
+  - id: au-04
+    pregunta: 'En un VAE, ¿para qué sirve el término KL de la pérdida?'
+    opciones:
+      - {id: a, texto: 'Para que las distribuciones de los códigos se parezcan a $\mathcal{N}(\mathbf{0}, I)$, así el espacio latente queda ordenado y se puede muestrear.'}
+      - {id: b, texto: 'Para reconstruir mejor.', por_que: 'Al contrario: compite con la reconstrucción.'}
+      - {id: c, texto: 'Para que el código sea de dimensión 1.', por_que: 'La dimensión se elige en la arquitectura.'}
+      - {id: d, texto: 'Para eliminar el ruido de la entrada.', por_que: 'Eso es el autoencoder con ruido, otra variante.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Sin el KL, el VAE podría usar $\sigma$ casi 0 y códigos muy separados, y el espacio latente tendría huecos.'
+  - id: au-05
+    pregunta: '¿Qué hace el truco de reparametrización $\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\varepsilon}$?'
+    opciones:
+      - {id: a, texto: 'Separa el azar ($\boldsymbol{\varepsilon}$) de los parámetros, para poder retropropagar el gradiente a $\boldsymbol{\mu}$ y $\boldsymbol{\sigma}$.'}
+      - {id: b, texto: 'Elimina el azar del modelo.', por_que: 'El azar sigue, pero en $\boldsymbol{\varepsilon}$, que no depende de los parámetros.'}
+      - {id: c, texto: 'Normaliza las entradas.', por_que: 'Actúa sobre el código, no sobre la entrada.'}
+      - {id: d, texto: 'Reduce la dimensión del código.', por_que: '$\mathbf{z}$ tiene la misma dimensión que $\boldsymbol{\mu}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\partial \mathbf{z} / \partial \boldsymbol{\mu} = 1$ y $\partial \mathbf{z} / \partial \boldsymbol{\sigma} = \boldsymbol{\varepsilon}$: derivadas comunes.'
+ejercicios:
+  - id: au-parametros
+    enunciado: 'Un autoencoder tiene la arquitectura $[[n]] \to [[h]] \to [[k]] \to [[h]] \to [[n]]$ (capas densas con sesgo). ¿Cuántos parámetros tiene el codificador ($[[n]] \to [[h]] \to [[k]]$)? ¿Y el autoencoder completo? ¿Cuántas veces se comprime la entrada?'
+    parametros:
+      n: {valores: [64, 784, 1024]}
+      h: {valores: [32, 128, 256]}
+      k: {valores: [2, 8, 16, 32]}
+    condicion: n > h and h > k
+    respuestas:
+      - {nombre: c, etiqueta: 'codificador', expr: (n + 1)*h + (h + 1)*k, formato: entero}
+      - {nombre: t, etiqueta: 'total', expr: (n + 1)*h + (h + 1)*k + (k + 1)*h + (h + 1)*n, formato: entero}
+      - {nombre: r, etiqueta: 'compresión (veces)', expr: n/k}
+    pistas:
+      - 'Cada capa densa de $a$ a $b$ tiene $(a + 1)\,b$ parámetros.'
+    solucion:
+      - formula: '\text{codificador: } [[= n + 1]] \cdot [[h]] + [[= h + 1]] \cdot [[k]] = [[= (n + 1)*h]] + [[= (h + 1)*k]] = [[= (n + 1)*h + (h + 1)*k]]'
+      - formula: '\text{decodificador: } [[= k + 1]] \cdot [[h]] + [[= h + 1]] \cdot [[n]] = [[= (k + 1)*h + (h + 1)*n]] \qquad \text{total: } [[= (n + 1)*h + (h + 1)*k + (k + 1)*h + (h + 1)*n]]'
+      - formula: '\frac{[[n]]}{[[k]]} = [[= n/k]]'
+    paso_clave: 'El decodificador es el espejo del codificador, con sesgos distintos.'
+  - id: au-reconstruir
+    enunciado: 'Un autoencoder lineal usa $\mathbf{w} = \left(\frac{[[a]]}{[[c]]},\ \frac{[[b]]}{[[c]]}\right)$ (de largo 1): $z = \mathbf{w} \cdot \mathbf{x}$ y $\hat{\mathbf{x}} = z\,\mathbf{w}$. Para $\mathbf{x} = ([[x1]],\ [[x2]])$, calculá $z$, las dos componentes de $\hat{\mathbf{x}}$ y el error $\|\mathbf{x} - \hat{\mathbf{x}}\|^2$.'
+    parametros:
+      a: {valores: [3, 4, 5, 12]}
+      x1: {min: -3, max: 4}
+      x2: {min: -3, max: 4}
+    condicion: x1 != 0 or x2 != 0
+    derivados:
+      b: 4 if a == 3 else (3 if a == 4 else (12 if a == 5 else 5))
+      c: 5 if a == 3 or a == 4 else 13
+      z: (a*x1 + (4 if a == 3 else (3 if a == 4 else (12 if a == 5 else 5)))*x2)/(5 if a == 3 or a == 4 else 13)
+    respuestas:
+      - {nombre: z, etiqueta: '$z$', expr: z}
+      - {nombre: r1, etiqueta: '$\hat{x}_1$', expr: z*a/c}
+      - {nombre: r2, etiqueta: '$\hat{x}_2$', expr: z*b/c}
+      - {nombre: e, etiqueta: 'error', expr: x1*x1 + x2*x2 - z*z}
+    pistas:
+      - 'El error también se puede calcular como $\|\mathbf{x}\|^2 - z^2$.'
+    solucion:
+      - formula: 'z = \frac{[[a]] \cdot ([[x1]]) + [[b]] \cdot ([[x2]])}{[[c]]} = [[z]] \qquad \hat{\mathbf{x}} = [[z]] \cdot \left(\frac{[[a]]}{[[c]]},\ \frac{[[b]]}{[[c]]}\right) = ([[= z*a/c]];\ [[= z*b/c]])'
+      - formula: '\|\mathbf{x} - \hat{\mathbf{x}}\|^2 = \|\mathbf{x}\|^2 - z^2 = [[= x1*x1 + x2*x2]] - [[= z*z]] = [[= x1*x1 + x2*x2 - z*z]]'
+    paso_clave: 'Codificar es proyectar; el error es lo que queda perpendicular a la recta.'
+  - id: au-error
+    enunciado: 'Un autoencoder reconstruye tres ejemplos. Las entradas son $([[a1]],\ [[a2]])$, $([[b1]],\ [[b2]])$ y $([[c1]],\ [[c2]])$, y las reconstrucciones, $([[= a1 + d1]],\ [[a2]])$, $([[b1]],\ [[= b2 + d2]])$ y $([[= c1 + d3]],\ [[= c2 - d3]])$. ¿Cuál es el error de reconstrucción medio (promedio de $\|\mathbf{x} - \hat{\mathbf{x}}\|^2$)? Si el umbral de anomalía es [[u]], ¿cuántos ejemplos son anómalos?'
+    parametros:
+      a1: {min: -3, max: 3}
+      a2: {min: -3, max: 3}
+      b1: {min: -3, max: 3}
+      b2: {min: -3, max: 3}
+      c1: {min: -3, max: 3}
+      c2: {min: -3, max: 3}
+      d1: {valores: [-1, 1]}
+      d2: {valores: [-2, 2, 3]}
+      d3: {valores: [-1, 1, 2]}
+      u: {valores: [3, 5]}
+    respuestas:
+      - {nombre: m, etiqueta: 'error medio', expr: (d1*d1 + d2*d2 + 2*d3*d3)/3}
+      - {nombre: k, etiqueta: 'anómalos', expr: '(1 if d1*d1 > u else 0) + (1 if d2*d2 > u else 0) + (1 if 2*d3*d3 > u else 0)', formato: entero}
+    pistas:
+      - 'Restá componente a componente y elevá al cuadrado.'
+    solucion:
+      - formula: '\|\mathbf{x}_1 - \hat{\mathbf{x}}_1\|^2 = [[= d1*d1]] \qquad \|\mathbf{x}_2 - \hat{\mathbf{x}}_2\|^2 = [[= d2*d2]] \qquad \|\mathbf{x}_3 - \hat{\mathbf{x}}_3\|^2 = [[= d3*d3]] + [[= d3*d3]] = [[= 2*d3*d3]]'
+      - formula: '\text{medio} = \frac{[[= d1*d1]] + [[= d2*d2]] + [[= 2*d3*d3]]}{3} = [[= (d1*d1 + d2*d2 + 2*d3*d3)/3]]'
+      - texto: 'Superan el umbral [[u]]: [[= (1 if d1*d1 > u else 0) + (1 if d2*d2 > u else 0) + (1 if 2*d3*d3 > u else 0)]] ejemplo(s).'
+    paso_clave: 'Un error de reconstrucción alto marca un ejemplo como raro.'
+  - id: au-vae
+    enunciado: 'El codificador de un VAE con código de una dimensión da $\mu = [[mu]]$ y $\sigma^2 = [[s2]]$. Con el ruido sorteado $\varepsilon = [[= e2/10]]$, ¿cuánto vale $z$? ¿Cuánto vale la divergencia KL, $\frac{1}{2}(\mu^2 + \sigma^2 - 1 - \ln \sigma^2)$? (Redondeá el KL a 4 decimales.)'
+    parametros:
+      mu: {min: -2, max: 2}
+      s2: {valores: [1, 4, 9]}
+      e2: {valores: [-15, -5, 5, 10]}
+    condicion: mu != 0 or s2 != 1
+    respuestas:
+      - {nombre: z, etiqueta: '$z$', expr: mu + sqrt(s2)*e2/10}
+      - {nombre: kl, etiqueta: 'KL', expr: 'round((mu*mu + s2 - 1 - ln(s2))/2, 4)'}
+    pistas:
+      - '$\sigma = \sqrt{\sigma^2}$ y $z = \mu + \sigma\varepsilon$.'
+    solucion:
+      - formula: 'z = [[mu]] + \sqrt{[[s2]]} \cdot ([[= e2/10]]) = [[mu]] + [[= sqrt(s2)]] \cdot ([[= e2/10]]) = [[= mu + sqrt(s2)*e2/10]]'
+      - formula: '\mathrm{KL} = \tfrac{1}{2}\left([[= mu*mu]] + [[s2]] - 1 - \ln [[s2]]\right) \approx [[= round((mu*mu + s2 - 1 - ln(s2))/2, 4)]]'
+    paso_clave: 'El KL es 0 solo con $\mu = 0$ y $\sigma = 1$; crece al alejarse de la normal estándar.'
+  - id: au-anomalia
+    enunciado: 'Los errores de reconstrucción de 10 transacciones normales fueron 1, 2, 2, 3, 3, 3, 4, 4, 5 y [[m]] (en milésimas). Se fija el umbral de alerta en la media más [[k]] desvíos (desvío poblacional, dividiendo por 10). ¿Cuánto valen la media y el umbral? (Redondeá a 4 decimales.)'
+    parametros:
+      m: {valores: [5, 6, 13]}
+      k: {valores: [2, 3]}
+    derivados:
+      med: (27 + m)/10
+      var: (93 + m*m)/10 - ((27 + m)/10)**2
+    respuestas:
+      - {nombre: me, etiqueta: 'media', expr: med}
+      - {nombre: u, etiqueta: 'umbral', expr: 'round(med + k*sqrt(var), 4)'}
+    pistas:
+      - 'La suma de los nueve primeros es 27 y la de sus cuadrados es 93.'
+      - '$\sigma^2 = \overline{x^2} - \bar{x}^2$.'
+    solucion:
+      - formula: '\bar{x} = \frac{27 + [[m]]}{10} = [[med]] \qquad \overline{x^2} = \frac{93 + [[= m*m]]}{10} = [[= (93 + m*m)/10]] \qquad \sigma^2 = [[= (93 + m*m)/10]] - [[med]]^2 = [[= round(var, 4)]]'
+      - formula: '\text{umbral} = [[med]] + [[k]] \cdot \sqrt{[[= round(var, 4)]]} \approx [[= round(med + k*sqrt(var), 4)]]'
+    paso_clave: 'El umbral se calibra con la distribución de errores de los datos normales.'
+  - id: au-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      w = np.array([0.6, 0.8])
+      p1 = [[[x1]], [[y1]]]
+      p2 = [[[x2]], [[y2]]]
+      X = np.array([p1, p2], dtype=float)
+      z = X @ w
+      X_rec = np.outer(z, w)
+      errores = ((X - X_rec) ** 2).sum(axis=1)
+      print(round(errores[0], 2))
+      print(round(errores[1], 2))
+      ```
+    parametros:
+      x1: {min: -2, max: 4}
+      y1: {min: -2, max: 4}
+      x2: {min: -2, max: 4}
+      y2: {min: -2, max: 4}
+    respuestas:
+      - {nombre: e1, etiqueta: 'Primera línea', expr: 'round(x1*x1 + y1*y1 - (0.6*x1 + 0.8*y1)**2, 2)'}
+      - {nombre: e2, etiqueta: 'Segunda línea', expr: 'round(x2*x2 + y2*y2 - (0.6*x2 + 0.8*y2)**2, 2)'}
+    pistas:
+      - 'El error de cada fila es $\|\mathbf{x}\|^2 - z^2$, con $z = 0{,}6\,x + 0{,}8\,y$.'
+    solucion:
+      - formula: 'z_1 = 0{,}6 \cdot ([[x1]]) + 0{,}8 \cdot ([[y1]]) = [[= 0.6*x1 + 0.8*y1]] \qquad \text{error}_1 = [[= x1*x1 + y1*y1]] - [[= (0.6*x1 + 0.8*y1)**2]] = [[= x1*x1 + y1*y1 - (0.6*x1 + 0.8*y1)**2]]'
+      - formula: 'z_2 = 0{,}6 \cdot ([[x2]]) + 0{,}8 \cdot ([[y2]]) = [[= 0.6*x2 + 0.8*y2]] \qquad \text{error}_2 = [[= x2*x2 + y2*y2]] - [[= (0.6*x2 + 0.8*y2)**2]] = [[= x2*x2 + y2*y2 - (0.6*x2 + 0.8*y2)**2]]'
+    paso_clave: '`np.outer(z, w)` arma una reconstrucción por fila: $z_i\,\mathbf{w}$.'
+ejercicios_papel:
+  - id: au-papel
+    enunciado: |
+      En papel. Sea $\mathbf{w}$ un vector de largo 1, $z = \mathbf{w} \cdot \mathbf{x}$ y $\hat{\mathbf{x}} = z\,\mathbf{w}$.
+
+      1. Mostrá que $(\mathbf{x} - \hat{\mathbf{x}}) \cdot \mathbf{w} = 0$: el error es perpendicular a $\mathbf{w}$.
+      2. Usá Pitágoras para probar que $\|\mathbf{x} - \hat{\mathbf{x}}\|^2 = \|\mathbf{x}\|^2 - z^2$.
+      3. Calculá el error para $\mathbf{w} = \left(\frac{5}{13},\ \frac{12}{13}\right)$ y $\mathbf{x} = ([[a]],\ [[b]])$.
+    parametros:
+      a: {min: -3, max: 5}
+      b: {min: -3, max: 5}
+    condicion: a != 0 or b != 0
+    respuestas:
+      - {nombre: e, etiqueta: '$\|\mathbf{x} - \hat{\mathbf{x}}\|^2$', expr: a*a + b*b - ((5*a + 12*b)/13)**2}
+    pistas:
+      - '$\hat{\mathbf{x}} \cdot \mathbf{w} = z\,(\mathbf{w} \cdot \mathbf{w}) = z$.'
+    solucion:
+      - formula: '(\mathbf{x} - \hat{\mathbf{x}}) \cdot \mathbf{w} = z - z\,\|\mathbf{w}\|^2 = z - z = 0 \qquad \|\mathbf{x}\|^2 = \|\hat{\mathbf{x}}\|^2 + \|\mathbf{x} - \hat{\mathbf{x}}\|^2 = z^2 + \|\mathbf{x} - \hat{\mathbf{x}}\|^2'
+      - formula: 'z = \frac{5 \cdot ([[a]]) + 12 \cdot ([[b]])}{13} = \frac{[[= 5*a + 12*b]]}{13} \qquad \|\mathbf{x} - \hat{\mathbf{x}}\|^2 = [[= a*a + b*b]] - \frac{[[= (5*a + 12*b)**2]]}{169} = [[= a*a + b*b - ((5*a + 12*b)/13)**2]]'
+    paso_clave: 'La reconstrucción lineal es una proyección ortogonal; el error es el cateto perpendicular.'

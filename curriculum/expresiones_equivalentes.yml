@@ -1,0 +1,286 @@
+id: expresiones_equivalentes
+titulo: Expresiones equivalentes
+objetivos:
+  - Saber qué quiere decir que dos expresiones sean equivalentes.
+  - Usar la propiedad distributiva para sacar paréntesis.
+  - Sacar factor común (el camino inverso).
+  - Juntar términos semejantes ($3x + 5x = 8x$) y saber qué no se puede juntar.
+  - Comprobar o descartar una equivalencia probando con números.
+intuicion: |
+  En la unidad anterior, para el perímetro de un rectángulo de base $x$ y altura $x + 3$ escribimos $2x + 2(x + 3)$. Otra persona podría escribir $4x + 6$. ¿Quién tiene razón? **Los dos**: con cualquier número que pongas en $x$, las dos cuentas dan lo mismo. Son **expresiones equivalentes**.
+
+  Transformar una expresión en otra equivalente es como cambiar de ropa: la persona es la misma, pero a veces conviene otro formato. $4x + 6$ es más corta para calcular; $2(x + 3)$ muestra que el resultado siempre es par.
+
+  Para estar seguros de que dos expresiones son equivalentes hace falta una **propiedad** (no alcanza con probar un número). Pero para mostrar que **no** lo son, alcanza con **un solo número** donde den distinto.
+bloques:
+  - tipo: geometria
+    titulo: La distributiva es un rectángulo partido en dos
+    texto: 'El área del rectángulo grande es $a \cdot (x + b)$. Partido en dos pedazos es $a \cdot x + a \cdot b$. Es la misma área contada de dos maneras.'
+    x: [-1, 13]
+    y: [-1, 7]
+    parametros:
+      - {nombre: x, etiqueta: 'x', min: 1, max: 8, paso: 1, valor: 5}
+      - {nombre: a, etiqueta: 'a (altura)', min: 1, max: 5, paso: 1, valor: 3}
+      - {nombre: b, etiqueta: 'b', min: 1, max: 4, paso: 1, valor: 2}
+    puntos:
+      - {id: A, x: '0', y: '0', oculto: true}
+      - {id: B, x: x, y: '0', oculto: true}
+      - {id: C, x: 'x + b', y: '0', oculto: true}
+      - {id: D, x: 'x + b', y: a, oculto: true}
+      - {id: E, x: x, y: a, oculto: true}
+      - {id: F, x: '0', y: a, oculto: true}
+    figuras:
+      - {tipo: poligono, vertices: [A, B, E, F], color: a}
+      - {tipo: poligono, vertices: [B, C, D, E], color: b}
+    cuadricula: true
+    formula: '\underbrace{[[a]] \cdot ([[x]] + [[b]])}_{\text{todo junto}} = \underbrace{\ca{[[a]] \cdot [[x]]}}_{[[= a*x]]} + \underbrace{\cb{[[a]] \cdot [[b]]}}_{[[= a*b]]} = [[= a*(x + b)]]'
+    explicacion: 'El rectángulo azul tiene [[= a*x]] cuadraditos y el otro [[= a*b]]: en total [[= a*(x + b)]], igual que [[a]] por [[= x + b]].'
+    consigna: 'Mové $x$, $a$ y $b$. Las dos maneras de contar siempre coinciden: por eso $a(x + b) = ax + ab$.'
+  - tipo: formula
+    titulo: Propiedad distributiva y factor común
+    latex: '\ca{a}\,(\cb{x} + \cc{b}) \;=\; \ca{a}\cb{x} + \ca{a}\cc{b}'
+    lectura: «a por la suma de x y b es a por x más a por b».
+    partes:
+      - {simbolo: '\ca{a}', color: a, significado: 'El número de afuera: multiplica a **cada** término de adentro.'}
+      - {simbolo: '\cb{x} + \cc{b}', color: b, significado: 'Lo que está entre paréntesis. Puede tener más términos o restas: $3(x - 2) = 3x - 6$.'}
+      - {simbolo: '\rightarrow', color: c, significado: 'De izquierda a derecha es **distribuir** (sacar el paréntesis). De derecha a izquierda es **sacar factor común**: $6x + 9 = 3(2x + 3)$.'}
+    cuando: 'para simplificar cuentas, resolver ecuaciones y para calcular rápido: $7 \cdot 102 = 7 \cdot 100 + 7 \cdot 2 = 714$.'
+  - tipo: grafico
+    titulo: ¿Son equivalentes? Si lo son, sus gráficos coinciden
+    x: [-5, 5]
+    y: [-15, 15]
+    funciones:
+      - {expr: '2*(x + 3)', etiqueta: '2(x + 3)'}
+      - {expr: '2*x + c', etiqueta: '2x + c'}
+    parametros:
+      - {nombre: c, etiqueta: 'c', min: -6, max: 8, paso: 1, valor: 3}
+    puntos:
+      - {x: '1', y: '8', etiqueta: '2(1 + 3) = 8'}
+      - {x: '1', y: '2 + c', etiqueta: '2 · 1 + [[c]] = [[= 2 + c]]'}
+    formula: '2(x + 3) \overset{?}{=} 2x + [[c]] \qquad x = 1: \quad 8 \text{ contra } [[= 2 + c]]'
+    consigna: 'Buscá el valor de $c$ que hace que las dos rectas se superpongan. Si queda $c = 3$ (el error típico), con $x = 1$ ya dan distinto.'
+  - tipo: tabla
+    titulo: Términos semejantes
+    texto: 'Se pueden sumar solo los términos que tienen **la misma parte con letras** (la misma letra, con el mismo exponente). Es como sumar manzanas con manzanas.'
+    columnas: ['Expresión', '¿Se puede juntar?', 'Resultado']
+    filas:
+      - ['$3x + 5x$', 'Sí, los dos son «$x$»', '$8x$']
+      - ['$7a - 2a + a$', 'Sí ($a$ es $1a$)', '$6a$']
+      - ['$4x + 3$', 'No: uno tiene $x$ y el otro no', '$4x + 3$']
+      - ['$2x^2 + 5x$', 'No: $x^2$ y $x$ son distintos', '$2x^2 + 5x$']
+      - ['$3x + 2y - x + 4y$', 'Juntando por letra', '$2x + 6y$']
+      - ['$x \cdot x$', 'Es un producto, no una suma', '$x^2$']
+  - tipo: ejemplo_resuelto
+    titulo: Simplificar paso a paso
+    enunciado: 'Simplificá $3(2x - 4) - 2(x - 5)$.'
+    pasos:
+      - texto: Distribuyo el 3.
+        formula: '3(2x - 4) = 6x - 12'
+      - texto: 'Distribuyo el $-2$: cambia el signo de **los dos** términos.'
+        formula: '-2(x - 5) = -2x + 10'
+        por_que: '$-2 \cdot (-5) = +10$. Es el error más común: escribir $-10$.'
+      - texto: Junto todo.
+        formula: '6x - 12 - 2x + 10'
+      - texto: Agrupo los semejantes.
+        formula: '(6x - 2x) + (-12 + 10) = 4x - 2'
+      - texto: 'Compruebo con un número, por ejemplo $x = 1$: $3(-2) - 2(-4) = -6 + 8 = 2$ y $4 - 2 = 2$.'
+    resultado: '$4x - 2$'
+  - tipo: ejemplo_resuelto
+    titulo: Sacar factor común
+    enunciado: 'Escribí $12x + 18$ como un producto.'
+    pasos:
+      - texto: 'Busco el mayor número que divide a 12 y a 18: el mcd.'
+        formula: '\text{mcd}(12, 18) = 6'
+      - texto: Divido cada término por 6 y lo escribo adentro del paréntesis.
+        formula: '12x + 18 = 6(2x + 3)'
+      - texto: Verifico distribuyendo.
+        formula: '6 \cdot 2x + 6 \cdot 3 = 12x + 18 \checkmark'
+    resultado: '$6(2x + 3)$'
+ejemplo_vida:
+  titulo: Cuentas mentales
+  texto: 'Para pagar 4 entradas de 2490 pesos, pensá $2490 = 2500 - 10$:'
+  calculo: '4 \cdot (2500 - 10) = 10\,000 - 40 = 9960'
+ejemplo_empresa:
+  titulo: Dos maneras de presupuestar
+  texto: 'Una imprenta cobra a cada uno de 3 clientes 500 por diseño y 20 por copia ($c$ copias). El total es $3(500 + 20c)$, que es lo mismo que $1500 + 60c$: 1500 fijos y 60 por cada copia.'
+  calculo: '3(500 + 20c) = 1500 + 60c'
+errores_comunes:
+  - error: '$2(x + 3) = 2x + 3$.'
+    correccion: 'El 2 multiplica a todo lo de adentro: $2x + 6$. Probá con $x = 1$: $8 \ne 5$.'
+  - error: '$-(x - 4) = -x - 4$.'
+    correccion: 'El menos cambia el signo de cada término: $-x + 4$.'
+  - error: '$3x + 2 = 5x$.'
+    correccion: '$3x$ y $2$ no son semejantes: no se juntan. Con $x = 2$: $8 \ne 10$.'
+  - error: '$x + x = x^2$.'
+    correccion: '$x + x = 2x$ (sumar dos veces). $x \cdot x = x^2$ (multiplicar).'
+  - error: 'Probar que son equivalentes con un solo número que funciona.'
+    correccion: '$x + 2$ y $2x$ dan igual con $x = 2$, pero no son equivalentes. Un número sirve para **descartar**, no para confirmar.'
+resumen:
+  - 'Equivalentes: dan lo mismo para **cualquier** valor de la letra.'
+  - 'Distributiva: $a(x + b) = ax + ab$; el de afuera multiplica a todos.'
+  - 'Factor común: el camino inverso, $ax + ab = a(x + b)$.'
+  - 'Solo se suman términos semejantes (misma parte con letras).'
+  - 'Un contraejemplo alcanza para mostrar que no son equivalentes.'
+items_opcion_multiple:
+  - id: ee-01
+    pregunta: '$5(x - 3)$ es equivalente a:'
+    opciones:
+      - {id: a, texto: '$5x - 3$', por_que: 'El 5 también multiplica al 3.'}
+      - {id: b, texto: '$5x - 15$'}
+      - {id: c, texto: '$5x + 15$', por_que: '$5 \cdot (-3) = -15$, no $+15$.'}
+      - {id: d, texto: '$2x$', por_que: 'No se puede restar $5 - 3$: el 5 multiplica.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$5 \cdot x - 5 \cdot 3 = 5x - 15$.'
+  - id: ee-02
+    pregunta: '¿Cuánto da $4a + 3b - a + 2b$?'
+    opciones:
+      - {id: a, texto: '$8ab$', por_que: '$a$ y $b$ no son semejantes: no se juntan.'}
+      - {id: b, texto: '$5a + 5b$', por_que: 'Revisá: $4a - a$ es $3a$.'}
+      - {id: c, texto: '$3a + 5b$'}
+      - {id: d, texto: '$3a + b$', por_que: 'Es $3b + 2b$, se suman.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$(4a - a) + (3b + 2b) = 3a + 5b$.'
+  - id: ee-03
+    pregunta: 'Sacando factor común, $15x - 10$ queda:'
+    opciones:
+      - {id: a, texto: '$5(3x - 2)$'}
+      - {id: b, texto: '$5(3x - 10)$', por_que: 'El 10 también se divide por 5.'}
+      - {id: c, texto: '$10(5x - 1)$', por_que: '$10 \cdot 5x = 50x$, no $15x$.'}
+      - {id: d, texto: '$5x$', por_que: '$15x$ y $10$ no se pueden restar.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El mcd es 5: $15x : 5 = 3x$ y $10 : 5 = 2$.'
+  - id: ee-04
+    pregunta: '¿Cuál es equivalente a $-(2x - 7)$?'
+    opciones:
+      - {id: a, texto: '$-2x - 7$', por_que: 'El menos cambia el signo de los dos términos.'}
+      - {id: b, texto: '$2x + 7$', por_que: 'También le cambia el signo a $2x$.'}
+      - {id: c, texto: '$-2x + 7$'}
+      - {id: d, texto: '$2x - 7$', por_que: 'Eso es sin el menos de afuera.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Es $-1 \cdot (2x - 7) = -2x + 7$.'
+  - id: ee-05
+    pregunta: 'Juan dice que $x^2$ y $2x$ son equivalentes porque con $x = 2$ los dos dan 4. ¿Qué le respondés?'
+    opciones:
+      - {id: a, texto: 'Que tiene razón.', por_que: 'Un número que coincide no alcanza para confirmar.'}
+      - {id: b, texto: 'Que no: con $x = 3$ dan 9 y 6.'}
+      - {id: c, texto: 'Que hay que probar con $x = 0$.', por_que: 'Con 0 también coinciden (0 y 0); no ayuda.'}
+      - {id: d, texto: 'Que son equivalentes solo para números pares.', por_que: 'Con $x = 4$: 16 y 8.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Un contraejemplo alcanza para mostrar que no son equivalentes.'
+ejercicios:
+  - id: ee-distribuir
+    enunciado: 'Escribí sin paréntesis: $[[a]](x [[b|signo]])$. Respondé el coeficiente de $x$ y el número suelto.'
+    parametros:
+      a: {valores: [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]}
+      b: {valores: [-9, -7, -5, -4, -2, 1, 3, 4, 6, 8]}
+    respuestas:
+      - {nombre: m, etiqueta: Coeficiente de x, expr: a, formato: entero}
+      - {nombre: n, etiqueta: Número suelto, expr: a * b, formato: entero}
+    pistas:
+      - 'El [[a]] multiplica a $x$ y también a [[b]].'
+      - '$[[a]] \cdot ([[b]]) = [[= a*b]]$.'
+    solucion:
+      - texto: Multiplico cada término por [[a]].
+        formula: '[[a]] \cdot x + ([[a]]) \cdot ([[b]]) = [[a|coef]]x [[= a*b | signo]]'
+    paso_clave: El de afuera multiplica a todos los de adentro (con su signo).
+  - id: ee-semejantes
+    enunciado: 'Simplificá $[[a]]x [[b|signo]] [[c|scoef]]x [[d|signo]]$. Respondé el coeficiente de $x$ y el número suelto.'
+    parametros:
+      a: {valores: [2, 3, 4, 5, 6, 7, 8, 9]}
+      b: {valores: [-8, -6, -5, -3, 2, 4, 7, 9]}
+      c: {valores: [-7, -5, -4, -2, -1, 2, 3, 6]}
+      d: {valores: [-9, -7, -4, -2, 1, 3, 5, 8]}
+    condicion: a + c != 0 and b + d != 0
+    respuestas:
+      - {nombre: m, etiqueta: Coeficiente de x, expr: a + c, formato: entero}
+      - {nombre: n, etiqueta: Número suelto, expr: b + d, formato: entero}
+    pistas:
+      - 'Juntá por un lado los términos con $x$ y por otro los números.'
+    solucion:
+      - texto: Agrupo los semejantes.
+        formula: '([[a]] [[c|signo]])x + ([[b]] [[d|signo]])'
+      - texto: Opero.
+        formula: '[[= a + c | coef]]x [[= b + d | signo]]'
+    paso_clave: Solo se juntan términos semejantes.
+  - id: ee-doble
+    enunciado: 'Simplificá $[[a]](x [[b|signo]]) - [[c]](x [[d|signo]])$. Respondé el coeficiente de $x$ y el número suelto.'
+    parametros:
+      a: {valores: [2, 3, 4, 5, 6]}
+      b: {valores: [-5, -4, -3, -2, 1, 2, 3, 4]}
+      c: {valores: [2, 3, 4, 5]}
+      d: {valores: [-6, -5, -3, -1, 1, 2, 5]}
+    condicion: a != c
+    respuestas:
+      - {nombre: m, etiqueta: Coeficiente de x, expr: a - c, formato: entero}
+      - {nombre: n, etiqueta: Número suelto, expr: a * b - c * d, formato: entero}
+    pistas:
+      - 'Distribuí cada paréntesis por separado. El segundo se multiplica por $-[[c]]$.'
+      - '$-[[c]] \cdot ([[d]]) = [[= -c*d]]$.'
+    solucion:
+      - texto: Distribuyo.
+        formula: '[[a]]x [[= a*b | signo]] - [[c]]x [[= -c*d | signo]]'
+      - texto: Agrupo.
+        formula: '[[= a - c | coef]]x [[= a*b - c*d | signo]]'
+    paso_clave: 'El menos delante del paréntesis cambia todos los signos de adentro.'
+  - id: ee-factor
+    enunciado: 'Sacá el mayor factor común posible (positivo) en $[[p]]x [[q|signo]]$. ¿Cuál es el factor que sale afuera?'
+    parametros:
+      f: {valores: [2, 3, 4, 5, 6, 7, 8, 9]}
+      u: {valores: [1, 2, 3, 5, 7]}
+      v: {valores: [-7, -5, -3, -2, -1, 1, 2, 3, 5]}
+    derivados:
+      p: f * u
+      q: f * v
+    condicion: gcd(u, v) == 1 and gcd(u, abs(v)) == 1
+    respuestas:
+      - {nombre: r, etiqueta: Factor común, expr: f, formato: entero}
+    pistas:
+      - 'Buscá el mcd entre [[p]] y [[= abs(q)]].'
+    solucion:
+      - texto: El mayor divisor común.
+        formula: '\text{mcd}([[p]], [[= abs(q)]]) = [[f]]'
+      - texto: Divido cada término.
+        formula: '[[p]]x [[q|signo]] = [[f]]([[u|coef]]x [[v|signo]])'
+    paso_clave: 'El factor común es el mcd de los coeficientes.'
+  - id: ee-contraejemplo
+    enunciado: 'Martina dice que $[[a]](x + [[b]])$ es lo mismo que $[[a]]x + [[b]]$. Calculá las dos expresiones con $x = [[x]]$ para ver si tiene razón. ¿Cuánto da cada una?'
+    parametros:
+      a: {valores: [2, 3, 4, 5]}
+      b: {valores: [1, 2, 3, 4, 5, 6]}
+      x: {valores: [1, 2, 3, 5, 10]}
+    respuestas:
+      - {nombre: r, etiqueta: Primera expresión, expr: a * (x + b), formato: entero}
+      - {nombre: s, etiqueta: Segunda expresión, expr: a * x + b, formato: entero}
+    pistas:
+      - 'En la primera, primero sumás adentro del paréntesis.'
+    solucion:
+      - texto: Primera.
+        formula: '[[a]]([[x]] + [[b]]) = [[a]] \cdot [[= x + b]] = [[= a*(x + b)]]'
+      - texto: Segunda.
+        formula: '[[a]] \cdot [[x]] + [[b]] = [[= a*x + b]]'
+      - texto: 'Dan distinto: no son equivalentes. Lo correcto es $[[a]]x + [[= a*b]]$.'
+    paso_clave: Un contraejemplo alcanza.
+ejercicios_papel:
+  - id: ee-papel-perimetro
+    enunciado: |
+      Un terreno tiene forma de rectángulo con base $x + [[a]]$ y altura $x$ (en metros). Al lado hay un cuadrado de lado $x$.
+
+      1. Escribí el perímetro del rectángulo de dos maneras distintas y mostrá que son equivalentes.
+      2. Escribí el área total (rectángulo + cuadrado) sin paréntesis.
+      3. Sacá factor común en el perímetro.
+
+      ¿Cuánto mide el perímetro del rectángulo si $x = [[x]]$?
+    parametros:
+      a: {valores: [2, 3, 4, 5, 6]}
+      x: {valores: [5, 8, 10, 12, 15]}
+    respuestas:
+      - {nombre: r, etiqueta: Perímetro (m), expr: 4 * x + 2 * a, formato: entero}
+    pistas:
+      - 'Dos bases y dos alturas.'
+    solucion:
+      - texto: Perímetro.
+        formula: '2(x + [[a]]) + 2x = 4x + [[= 2*a]] = 2(2x + [[a]])'
+      - texto: 'Área total: $x(x + [[a]]) + x^2 = x^2 + [[a]]x + x^2 = 2x^2 + [[a]]x$.'
+      - texto: Reemplazo.
+        formula: '4 \cdot [[x]] + [[= 2*a]] = [[= 4*x + 2*a]] \text{ m}'
+    paso_clave: Distribuir y juntar semejantes.

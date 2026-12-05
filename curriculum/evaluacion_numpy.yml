@@ -1,0 +1,507 @@
+id: evaluacion_numpy
+titulo: 'Evaluar modelos en código: escalado, validación cruzada y métricas'
+objetivos:
+  - Separar entrenamiento, validación y prueba, y saber qué decisión se toma con cada uno.
+  - Programar la validación cruzada de $k$ pliegues desde cero y usarla para elegir un hiperparámetro como $\lambda$.
+  - Ajustar el escalado (y cualquier otra transformación) **dentro** de cada pliegue, para no filtrar información.
+  - Calcular la matriz de confusión, la precisión, la exhaustividad y el $F_1$ con NumPy.
+  - Construir la curva ROC ordenando puntajes y calcular el AUC de dos maneras.
+intuicion: |
+  Entrenar un modelo es la parte fácil. La pregunta difícil es otra: **¿qué tan bien va a andar con datos que todavía no existen?** Todo lo que hagas para responderla tiene que simular esa situación: el modelo no puede haber visto, ni de reojo, los datos con que lo evaluás.
+
+  Por eso los datos se separan. Con el **entrenamiento** se ajustan los pesos. Con la **validación** se toman decisiones: qué grado, qué $\lambda$, qué umbral. Y la **prueba** se guarda bajo llave hasta el final, para dar un único número honesto. Si con pocos datos no alcanza para apartar una validación fija, se usa la **validación cruzada**: se parte el entrenamiento en $k$ pliegues y cada uno hace de validación una vez.
+
+  Hay una trampa que cuesta ver: la **fuga de información**. Si estandarizás, elegís variables o completás datos faltantes usando **todos** los datos antes de partir, el modelo ya «espió» la validación. El error estimado sale mejor que el real, a veces muchísimo mejor. La regla es simple de decir: todo lo que se aprende de los datos se aprende dentro del entrenamiento de cada pliegue.
+
+  Por último, un solo número no cuenta toda la historia. Con clases desbalanceadas, la exactitud engaña; la matriz de confusión, la precisión, la exhaustividad y la curva ROC muestran **qué tipo de errores** comete el modelo. En esta unidad vas a programar todo eso con NumPy, sin bibliotecas que lo escondan.
+bloques:
+  - tipo: tabla
+    titulo: Tres conjuntos, tres trabajos
+    columnas: ['Conjunto', 'Para qué se usa', 'Qué no se hace con él']
+    filas:
+      - ['Entrenamiento', 'Ajustar los pesos, y también la media y el desvío del escalado.', 'Medir el error final: el modelo ya lo conoce.']
+      - ['Validación (o validación cruzada)', 'Elegir hiperparámetros: grado, $\lambda$, $k$ vecinos, umbral.', 'Ajustar pesos ni el escalado.']
+      - ['Prueba', 'Medir **una vez**, al final, el error del modelo elegido.', 'Tomar decisiones: si lo usás para elegir, deja de ser una prueba.']
+    nota: 'Una división típica es 60 % / 20 % / 20 %. Con la validación cruzada, la validación sale del mismo entrenamiento y queda 80 % / 20 %.'
+  - tipo: formula
+    titulo: El error de validación cruzada
+    latex: '\text{CV}(\lambda) = \frac{1}{\cc{k}} \sum_{f=1}^{\cc{k}} \ca{E_f}\big(\cb{\hat{h}_{-f}}\big)'
+    lectura: '«el error de validación cruzada con lambda es el promedio, sobre los k pliegues, del error en el pliegue f del modelo entrenado sin el pliegue f».'
+    partes:
+      - {simbolo: 'k', color: c, significado: 'La cantidad de pliegues. Lo usual es 5 o 10. Con $k = n$ (uno por dato) se llama *dejar uno afuera*.'}
+      - {simbolo: '\hat{h}_{-f}', color: b, significado: 'El modelo entrenado con todos los pliegues **menos** el $f$, con el hiperparámetro $\lambda$ que se está probando.'}
+      - {simbolo: 'E_f', color: a, significado: 'Su error (por ejemplo, el ECM) medido en el pliegue $f$, que no vio al entrenar.'}
+    cuando: 'para comparar hiperparámetros. Se calcula $\text{CV}(\lambda)$ para cada candidato, se elige el de menor error y se **reentrena con todo el entrenamiento** usando ese $\lambda$. Recién ahí se mira la prueba.'
+  - tipo: datos
+    titulo: Cinco pliegues, uno por vez
+    texto: 'Los 20 puntos llenos son el entrenamiento, repartidos en 5 pliegues de 4. Con «pliegue» elegís cuál queda afuera: se pinta de otro color y el polinomio se ajusta con los otros 16. Los 40 círculos huecos son la prueba: la validación cruzada nunca los mira. A la derecha, el error según el grado.'
+    x: [0, 6]
+    y: [-2, 2]
+    datos: {funcion: 'sin(x)', n: 20, n_prueba: 40, ruido: 0.3, desde: 0.2, hasta: 5.8, semilla: 5}
+    parametros:
+      - {nombre: g, etiqueta: 'grado', min: 0, max: 10, paso: 1, valor: 3}
+      - {nombre: f, etiqueta: 'pliegue afuera (0 = ninguno)', min: 0, max: 5, paso: 1, valor: 1}
+    modelo: {tipo: polinomio, grado: 'g', pliegues: '5', pliegue: 'f', verdad: true, max_grado: 10}
+    panel: true
+    formula: '\text{ECM en el pliegue afuera} = [[ecm_pliegue|3]] \qquad \text{ECM de validación cruzada} = [[ecm_cv|3]] \qquad \text{ECM de prueba} = [[ecm_prueba|3]]'
+    consigna: 'Con grado 3, recorré los pliegues del 1 al 5: el polinomio cambia un poco y el error del pliegue afuera sube y baja. La validación cruzada es el promedio de esos cinco errores. Ahora poné grado 8 y recorré de nuevo. En el pliegue 3 el error pasa de 1000: ese pliegue se lleva el punto de más a la izquierda, el polinomio tiene que extrapolar hasta ahí y se desploma. En el panel, la curva de validación cruzada tiene su mínimo en grado 3, igual que la de prueba, aunque se calculó **sin mirar la prueba**. Para grados altos sube antes que la de prueba: cada modelo se entrena con 16 puntos en vez de 20, así que la validación cruzada es un poco pesimista. Pero elige bien. La de entrenamiento, en cambio, baja siempre y no sirve para elegir.'
+  - tipo: codigo
+    titulo: Partir en pliegues
+    texto: 'Primero se mezclan los índices (los datos pueden venir ordenados) y después se parten en $k$ grupos casi iguales.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(3)
+      n, k = 10, 3
+      orden = rng.permutation(n)  # mezclar antes de partir
+      pliegues = np.array_split(orden, k)
+      for f in range(k):
+          val = pliegues[f]
+          ent = np.concatenate([pliegues[j] for j in range(k) if j != f])
+          print("pliegue", f, "validación:", np.sort(val), "entrenamiento:", np.sort(ent))
+    consigna: 'Cada índice aparece en validación exactamente una vez. Con 10 datos y 3 pliegues, `array_split` arma grupos de 4, 3 y 3: el resto de la división se reparte entre los primeros.'
+  - tipo: codigo
+    titulo: Elegir λ con validación cruzada
+    texto: 'Ridge con 30 variables en escalas muy distintas, de las cuales solo 3 importan. El escalado se ajusta **dentro** de `ridge_fit`, así que en cada pliegue usa solo los datos de entrenamiento de ese pliegue.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      def ridge_fit(X, y, lam):
+          # escalado DENTRO del ajuste: media y desvío salen solo de estos datos
+          media, desvio = X.mean(axis=0), X.std(axis=0)
+          Z = (X - media) / desvio
+          d = Z.shape[1]
+          w = np.linalg.solve(Z.T @ Z + lam * len(y) * np.eye(d), Z.T @ (y - y.mean()))
+          return {"media": media, "desvio": desvio, "w": w, "b": y.mean()}
+
+      def ridge_predict(m, X):
+          return ((X - m["media"]) / m["desvio"]) @ m["w"] + m["b"]
+
+      def error_cv(X, y, lam, k=5, semilla=0):
+          pliegues = np.array_split(np.random.default_rng(semilla).permutation(len(y)), k)
+          errores = []
+          for f in range(k):
+              val = pliegues[f]
+              ent = np.concatenate([pliegues[j] for j in range(k) if j != f])
+              m = ridge_fit(X[ent], y[ent], lam)
+              errores.append(np.mean((ridge_predict(m, X[val]) - y[val]) ** 2))
+          return np.mean(errores)
+
+      # 90 ejemplos (60 para entrenar, 30 de prueba), 30 variables; solo 3 importan
+      rng = np.random.default_rng(4)
+      n, d = 90, 30
+      X = rng.normal(size=(n, d)) * rng.uniform(1, 100, d)  # escalas muy distintas
+      w_real = np.zeros(d)
+      w_real[:3] = [2, -1, 0.5]
+      y = (X / X.std(axis=0)) @ w_real + rng.normal(0, 1, n)
+      Xtr, ytr, Xte, yte = X[:60], y[:60], X[60:], y[60:]
+
+      lams = [0.0001, 0.001, 0.01, 0.1, 1, 10]
+      cv = [error_cv(Xtr, ytr, lam) for lam in lams]
+      for lam, e in zip(lams, cv):
+          print(f"lambda = {lam:<7} error CV = {e:.3f}")
+      mejor = lams[int(np.argmin(cv))]
+      final = ridge_fit(Xtr, ytr, mejor)  # se reentrena con TODO el entrenamiento
+      print("elegido:", mejor, "| error en prueba:", round(np.mean((ridge_predict(final, Xte) - yte) ** 2), 3))
+    consigna: 'El error de validación cruzada baja hasta $\lambda = 0{,}1$ y después sube: con $\lambda$ chico el modelo usa las 27 variables inútiles para ajustar ruido; con $\lambda$ grande achica también los 3 pesos que importan. Se elige 0,1, se reentrena con los 60 ejemplos y recién ahí se mira la prueba, una sola vez. El error de prueba (1,75) se parece al de validación cruzada (1,61): la estimación fue honesta. El ruido tiene varianza 1, así que ningún modelo podría bajar de 1.'
+  - tipo: codigo
+    titulo: 'La fuga: elegir variables antes de partir'
+    texto: 'Un experimento con datos de **puro ruido**: 2000 variables al azar y etiquetas al azar. Ningún modelo puede acertar más del 50 %. Se eligen las 20 variables más correlacionadas con la etiqueta y se clasifica con el centroide más cercano.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      # Datos de puro ruido: las etiquetas no tienen nada que ver con X
+      rng = np.random.default_rng(7)
+      n, d = 50, 2000
+      X = rng.normal(size=(n, d))
+      y = rng.integers(0, 2, n)
+
+      def elegir(X, y, cuantas=20):
+          # las variables más correlacionadas con y
+          Xc, yc = X - X.mean(axis=0), y - y.mean()
+          corr = np.abs(Xc.T @ yc) / (np.linalg.norm(Xc, axis=0) * np.linalg.norm(yc))
+          return np.argsort(corr)[-cuantas:]
+
+      def centroides(Xe, ye, Xv):
+          c0, c1 = Xe[ye == 0].mean(axis=0), Xe[ye == 1].mean(axis=0)
+          return (np.linalg.norm(Xv - c1, axis=1) < np.linalg.norm(Xv - c0, axis=1)).astype(int)
+
+      pliegues = np.array_split(rng.permutation(n), 5)
+
+      def cv(elegir_adentro):
+          columnas = elegir(X, y)  # con TODOS los datos: fuga
+          aciertos = []
+          for f in range(5):
+              val = pliegues[f]
+              ent = np.concatenate([pliegues[j] for j in range(5) if j != f])
+              if elegir_adentro:
+                  columnas = elegir(X[ent], y[ent])  # solo con el entrenamiento del pliegue
+              pred = centroides(X[ent][:, columnas], y[ent], X[val][:, columnas])
+              aciertos.append(np.mean(pred == y[val]))
+          return round(np.mean(aciertos), 2)
+
+      print("elegir variables antes de partir:", cv(False))
+      print("elegir variables dentro de cada pliegue:", cv(True))
+    consigna: 'Eligiendo las variables con todos los datos, la validación cruzada dice 94 % de aciertos... ¡sobre ruido puro! Entre 2000 variables al azar siempre hay 20 que, por casualidad, se parecen a las etiquetas de **estos** 50 ejemplos, incluidos los de validación. Haciendo la elección dentro de cada pliegue, el resultado vuelve a ser el de una moneda (46 %). La misma fuga, más chica, pasa con el escalado, con el relleno de datos faltantes o con cualquier paso que mire los datos.'
+  - tipo: codigo
+    titulo: La matriz de confusión con NumPy
+    texto: 'Comparaciones elemento a elemento y `&` (y lógico) cuentan cada tipo de acierto y de error.'
+    codigo: |
+      import numpy as np
+
+      y    = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])
+      yhat = np.array([1, 1, 1, 0, 1, 0, 0, 0, 0, 0])
+      vp = np.sum((yhat == 1) & (y == 1))
+      fp = np.sum((yhat == 1) & (y == 0))
+      fn = np.sum((yhat == 0) & (y == 1))
+      vn = np.sum((yhat == 0) & (y == 0))
+      precision = vp / (vp + fp)
+      exhaustividad = vp / (vp + fn)
+      f1 = 2 * precision * exhaustividad / (precision + exhaustividad)
+      print(vp, fp, fn, vn)
+      print(precision, exhaustividad, f1)
+    consigna: 'De 4 positivos encontró 3 (exhaustividad 0,75), y de sus 4 alarmas 3 eran ciertas (precisión 0,75). Fijate en el panel de variables cómo `(yhat == 1) & (y == 1)` es un vector de verdaderos y falsos, y `np.sum` cuenta los verdaderos.'
+  - tipo: ejemplo_resuelto
+    titulo: El AUC contando pares
+    enunciado: 'Un modelo dio estos puntajes. Positivos: $0{,}9$ y $0{,}6$. Negativos: $0{,}7$, $0{,}2$ y $0{,}1$. Calculá el AUC.'
+    pasos:
+      - texto: 'El AUC es la probabilidad de que un positivo elegido al azar tenga más puntaje que un negativo elegido al azar. Hay $2 \cdot 3 = 6$ pares (positivo, negativo).'
+        formula: '(0{,}9;\ 0{,}7) \quad (0{,}9;\ 0{,}2) \quad (0{,}9;\ 0{,}1) \quad (0{,}6;\ 0{,}7) \quad (0{,}6;\ 0{,}2) \quad (0{,}6;\ 0{,}1)'
+      - texto: 'Contá los pares bien ordenados (el positivo gana).'
+        formula: '0{,}9 \text{ gana los 3} \qquad 0{,}6 \text{ gana 2 (pierde con } 0{,}7)'
+        por_que: 'Si hubiera empates, cada uno cuenta medio par.'
+      - texto: 'Dividí por el total.'
+        formula: '\text{AUC} = \frac{5}{6} \approx 0{,}83'
+    resultado: 'El AUC es $\frac{5}{6}$. Solo importa el **orden** de los puntajes: si multiplicás todos por 10 o les aplicás la sigmoide, el AUC no cambia. Un AUC de 0,5 es ordenar al azar; 1 es ordenar perfecto.'
+  - tipo: codigo
+    titulo: Curva ROC y AUC desde cero
+    texto: 'Se ordenan los ejemplos de mayor a menor puntaje y se va bajando el umbral de a un ejemplo: cada positivo sube la curva, cada negativo la corre a la derecha.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      def roc(puntaje, y):
+          orden = np.argsort(-puntaje)  # de mayor a menor puntaje
+          y = y[orden]
+          vpr = np.concatenate([[0], np.cumsum(y) / y.sum()])  # tasa de verdaderos positivos
+          fpr = np.concatenate([[0], np.cumsum(1 - y) / (1 - y).sum()])  # tasa de falsos positivos
+          return fpr, vpr
+
+      def auc_trapecios(fpr, vpr):
+          return np.sum((fpr[1:] - fpr[:-1]) * (vpr[1:] + vpr[:-1]) / 2)
+
+      def auc_pares(puntaje, y):
+          pos, neg = puntaje[y == 1], puntaje[y == 0]
+          return np.mean(pos[:, None] > neg[None, :]) + 0.5 * np.mean(pos[:, None] == neg[None, :])
+
+      rng = np.random.default_rng(5)
+      y = (rng.random(200) < 0.3).astype(int)
+      puntaje = rng.normal(0, 1, 200) + 1.2 * y  # los positivos tienden a puntuar más alto
+      fpr, vpr = roc(puntaje, y)
+      print("AUC por trapecios:", round(auc_trapecios(fpr, vpr), 4))
+      print("AUC por pares:    ", round(auc_pares(puntaje, y), 4))
+      print("AUC al azar:      ", round(auc_pares(rng.normal(size=200), y), 4))
+    consigna: 'Las dos maneras dan exactamente lo mismo (0,8166): el área bajo la curva ROC **es** la proporción de pares bien ordenados. `pos[:, None] > neg[None, :]` usa *broadcasting* para comparar cada positivo con cada negativo de una vez. Con puntajes al azar, el AUC da cerca de 0,5.'
+ejemplo_vida:
+  titulo: Los exámenes de práctica y el examen final
+  texto: 'Para prepararte para un examen estudiás con ejercicios (entrenamiento) y te tomás simulacros para decidir qué repasar (validación). Si un amigo te pasa las preguntas del examen final y las practicás, tu nota va a ser altísima... pero no dice nada de cuánto sabés. Eso es la fuga de información. Y si te tomás cinco simulacros distintos en vez de uno, la idea de cuánto sabés es más confiable: eso es la validación cruzada.'
+  calculo: '\text{nota estimada} = \frac{7 + 6 + 8 + 7 + 6}{5} = 6{,}8'
+ejemplo_empresa:
+  titulo: El modelo que era demasiado bueno
+  texto: 'Un hospital entrenó un modelo para predecir qué pacientes vuelven a internarse dentro de un mes. En la validación cruzada dio un AUC de 0,94 y lo pusieron en uso; con pacientes nuevos dio 0,68. Revisando el código, encontraron que habían completado los valores faltantes con promedios calculados sobre todos los pacientes y elegido las 50 mejores variables antes de partir en pliegues. Al mover esos dos pasos adentro de cada pliegue, la validación cruzada dio 0,71: más baja, pero cierta. Desde entonces, cada paso que «aprende» de los datos vive dentro del mismo objeto que el modelo.'
+  calculo: '\text{AUC con fuga} = 0{,}94 \qquad \text{AUC sin fuga} = 0{,}71 \qquad \text{AUC real} = 0{,}68'
+errores_comunes:
+  - error: 'Estandarizar (o elegir variables, o completar faltantes) con todos los datos antes de la validación cruzada.'
+    correccion: 'Cada paso que calcula algo con los datos se ajusta con el entrenamiento de cada pliegue y se aplica a su validación. Si no, el error estimado es optimista.'
+  - error: 'Elegir el hiperparámetro mirando el error de prueba.'
+    correccion: 'Entonces la prueba se convirtió en validación y ya no hay un número honesto. Se elige con validación cruzada y la prueba se mira una sola vez.'
+  - error: 'Partir en pliegues sin mezclar los datos.'
+    correccion: 'Si vienen ordenados (por fecha, por clase), un pliegue puede tener solo una clase. Se mezclan con `rng.permutation` (y con clases raras, se estratifica). Con series de tiempo es al revés: no se mezcla y se valida siempre con el futuro.'
+  - error: 'Quedarse con el modelo de uno de los pliegues.'
+    correccion: 'Los $k$ modelos sirven solo para estimar el error. Elegido el hiperparámetro, se reentrena una vez con todo el entrenamiento.'
+  - error: 'Informar solo la exactitud con clases desbalanceadas.'
+    correccion: 'Con 98 % de negativos, el modelo que siempre dice «negativo» tiene 98 % de exactitud y exhaustividad 0. Mirá la matriz de confusión, precisión, exhaustividad y AUC.'
+resumen:
+  - 'Entrenamiento para los pesos, validación para las decisiones, prueba una sola vez al final.'
+  - 'Validación cruzada: $k$ pliegues, cada uno valida una vez; se promedian los $k$ errores.'
+  - 'Todo lo que se aprende de los datos (escalado, selección, relleno) va **dentro** de cada pliegue.'
+  - 'Con el hiperparámetro elegido se reentrena con todo el entrenamiento.'
+  - 'Matriz de confusión con `np.sum((yhat == 1) & (y == 1))` y sus compañeros.'
+  - 'AUC = proporción de pares (positivo, negativo) bien ordenados = área bajo la ROC.'
+items_opcion_multiple:
+  - id: va-01
+    pregunta: 'Antes de la validación cruzada, alguien estandariza todas las variables con la media y el desvío de **todos** los datos. ¿Qué pasa?'
+    opciones:
+      - {id: a, texto: 'Se filtra información de los pliegues de validación: el error estimado tiende a ser optimista.'}
+      - {id: b, texto: 'Nada: estandarizar no usa las etiquetas.', por_que: 'Aunque no use las etiquetas, la media y el desvío incluyen los datos de validación. Con el escalado la fuga suele ser chica, pero existe; con pasos que usan las etiquetas es enorme.'}
+      - {id: c, texto: 'El modelo da error al predecir.', por_que: 'Funciona sin errores: el problema es que la evaluación deja de ser honesta.'}
+      - {id: d, texto: 'El error estimado es pesimista.', por_que: 'Al revés: el modelo «vio» algo de la validación, así que le va mejor que con datos nuevos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El escalado se ajusta en el entrenamiento de cada pliegue y se aplica a su validación.'
+  - id: va-02
+    pregunta: 'Con 5 pliegues y 6 valores de $\lambda$ candidatos, ¿cuántas veces se entrena el modelo en total, contando el entrenamiento final?'
+    opciones:
+      - {id: a, texto: '$5 \cdot 6 + 1 = 31$'}
+      - {id: b, texto: '6', por_que: 'Cada $\lambda$ necesita 5 entrenamientos, uno por pliegue.'}
+      - {id: c, texto: '30', por_que: 'Falta el entrenamiento final con todo el entrenamiento y el $\lambda$ elegido.'}
+      - {id: d, texto: '11', por_que: 'Los pliegues y los candidatos se multiplican, no se suman.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Por eso la validación cruzada es cara: el costo crece con $k$ y con la cantidad de candidatos.'
+  - id: va-03
+    pregunta: 'Un modelo tiene AUC = 0,5. ¿Qué significa?'
+    opciones:
+      - {id: a, texto: 'Ordena a positivos y negativos como si fuera al azar.'}
+      - {id: b, texto: 'Acierta la mitad de las veces con umbral 0,5.', por_que: 'El AUC no depende de ningún umbral: mide el orden de los puntajes.'}
+      - {id: c, texto: 'Es un modelo perfecto para la mitad de los datos.', por_que: 'Es un promedio sobre todos los pares.'}
+      - {id: d, texto: 'Que hay la misma cantidad de positivos que de negativos.', por_que: 'El AUC no depende de las proporciones de clases.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Un positivo al azar le gana a un negativo al azar la mitad de las veces: lo mismo que tirar una moneda.'
+  - id: va-04
+    pregunta: 'Si bajás el umbral de decisión de 0,5 a 0,2, ¿qué suele pasar?'
+    opciones:
+      - {id: a, texto: 'Sube la exhaustividad y baja la precisión.'}
+      - {id: b, texto: 'Sube la precisión y baja la exhaustividad.', por_que: 'Al revés: con un umbral bajo, el modelo dice «positivo» más seguido.'}
+      - {id: c, texto: 'Sube el AUC.', por_que: 'El AUC no depende del umbral.'}
+      - {id: d, texto: 'No cambia nada.', por_que: 'Cambian las predicciones y la matriz de confusión.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Más alarmas: encuentra más positivos (VP sube, FN baja) pero también hay más falsas alarmas (FP sube).'
+  - id: va-05
+    pregunta: 'Probaste 40 combinaciones de hiperparámetros mirando el error de **prueba** y te quedaste con la mejor. ¿Qué tan confiable es ese error?'
+    opciones:
+      - {id: a, texto: 'Es optimista: elegiste justo la combinación a la que la prueba le favoreció por casualidad.'}
+      - {id: b, texto: 'Es exacto, porque la prueba no se usó para entrenar.', por_que: 'Se usó para elegir, y elegir también es aprender de los datos.'}
+      - {id: c, texto: 'Es pesimista.', por_que: 'Elegir el mínimo de 40 errores con ruido da un número más bajo que el real.'}
+      - {id: d, texto: 'Depende del modelo.', por_que: 'Pasa con cualquier modelo: es un efecto de elegir el mínimo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Para tener un número honesto hace falta otro conjunto que no haya intervenido en ninguna decisión.'
+ejercicios:
+  - id: va-pliegues
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      pliegues = np.array_split(np.arange([[n]]), [[k]])
+      print(len(pliegues[0]))
+      print(len(pliegues[-1]))
+      ```
+    parametros:
+      n: {valores: [10, 11, 13, 14, 17, 22, 23]}
+      k: {valores: [3, 4]}
+    respuestas:
+      - {nombre: p0, etiqueta: 'Primera línea', expr: ceil(n/k)}
+      - {nombre: p1, etiqueta: 'Segunda línea', expr: floor(n/k)}
+    pistas:
+      - '`array_split` arma grupos casi iguales: si la división no es exacta, los primeros pliegues llevan uno más.'
+      - '$[[n]] = [[k]] \cdot [[= floor(n/k)]] + [[= n - k*floor(n/k)]]$.'
+    solucion:
+      - formula: '[[n]] = [[k]] \cdot [[= floor(n/k)]] + [[= n - k*floor(n/k)]]'
+      - texto: 'Los primeros $[[= n - k*floor(n/k)]]$ pliegues tienen $[[= floor(n/k)]] + 1$ datos y el resto, $[[= floor(n/k)]]$. El primero tiene $[[= ceil(n/k)]]$ y el último, $[[= floor(n/k)]]$.'
+    paso_clave: 'Con $n$ datos y $k$ pliegues, cada pliegue tiene $\lfloor n/k \rfloor$ o $\lceil n/k \rceil$ datos.'
+  - id: va-desbalance
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (El «modelo» dice siempre 0.)
+
+      ```python
+      import numpy as np
+
+      y = np.array([0] * [[a]] + [1] * [[b]])
+      yhat = np.zeros_like(y)
+      print((yhat == y).mean())
+      print(yhat[y == 1].mean())
+      ```
+    parametros:
+      a: {valores: [90, 95, 96, 98]}
+      b: {valores: [2, 4, 5, 10]}
+    respuestas:
+      - {nombre: ex, etiqueta: 'Primera línea (exactitud)', expr: a/(a + b)}
+      - {nombre: re, etiqueta: 'Segunda línea (exhaustividad)', expr: '0'}
+    pistas:
+      - 'Acierta en todos los ceros y falla en todos los unos.'
+      - '`yhat[y == 1]` son las predicciones para los positivos de verdad: su promedio es la exhaustividad.'
+    solucion:
+      - formula: '\text{exactitud} = \frac{[[a]]}{[[a]] + [[b]]} \approx [[= round(a/(a + b), 4)]] \qquad \text{exhaustividad} = \frac{0}{[[b]]} = 0'
+      - texto: 'Una exactitud altísima con un modelo que no detecta nada: por eso con clases desbalanceadas se mira la exhaustividad.'
+    paso_clave: 'La exactitud de no hacer nada es la proporción de la clase mayoritaria.'
+  - id: va-matriz
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      y    = np.array([1] * [[vp]] + [1] * [[fn]] + [0] * [[fp]] + [0] * [[vn]])
+      yhat = np.array([1] * [[vp]] + [0] * [[fn]] + [1] * [[fp]] + [0] * [[vn]])
+      vp = np.sum((yhat == 1) & (y == 1))
+      fp = np.sum((yhat == 1) & (y == 0))
+      fn = np.sum((yhat == 0) & (y == 1))
+      precision = vp / (vp + fp)
+      exhaustividad = vp / (vp + fn)
+      print(precision)
+      print(exhaustividad)
+      print(2 * precision * exhaustividad / (precision + exhaustividad))
+      ```
+    parametros:
+      vp: {min: 2, max: 8}
+      fn: {min: 1, max: 4}
+      fp: {min: 1, max: 5}
+      vn: {min: 5, max: 20}
+    respuestas:
+      - {nombre: pr, etiqueta: 'Primera línea (precisión)', expr: vp/(vp + fp)}
+      - {nombre: ex, etiqueta: 'Segunda línea (exhaustividad)', expr: vp/(vp + fn)}
+      - {nombre: f1, etiqueta: 'Tercera línea (F1)', expr: 2*vp/(2*vp + fp + fn)}
+    pistas:
+      - 'Alineá `y` con `yhat`: los primeros $[[vp]]$ son positivos predichos como positivos, los siguientes $[[fn]]$ son positivos predichos como negativos, y así.'
+      - 'El $F_1$ también se puede escribir $\frac{2\,VP}{2\,VP + FP + FN}$.'
+    solucion:
+      - formula: 'VP = [[vp]] \quad FN = [[fn]] \quad FP = [[fp]] \quad VN = [[vn]]'
+      - formula: '\text{precisión} = \frac{[[vp]]}{[[= vp + fp]]} \qquad \text{exhaustividad} = \frac{[[vp]]}{[[= vp + fn]]} \qquad F_1 = \frac{[[= 2*vp]]}{[[= 2*vp + fp + fn]]} \approx [[= round(2*vp/(2*vp + fp + fn), 4)]]'
+    paso_clave: 'Precisión: de las alarmas, cuántas son ciertas. Exhaustividad: de los positivos, cuántos se encontraron.'
+  - id: va-umbral
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      p = np.array([ [[p1]], [[p2]], [[p3]], [[p4]], [[p5]], [[p6]] ]) / 10
+      y = np.array([1, 1, 1, 0, 0, 0])
+      yhat = (p >= [[t]] / 10).astype(int)
+      print(yhat.sum())
+      print(yhat[y == 1].mean())
+      ```
+    parametros:
+      p1: {min: 3, max: 9}
+      p2: {min: 3, max: 9}
+      p3: {min: 3, max: 9}
+      p4: {min: 1, max: 7}
+      p5: {min: 1, max: 7}
+      p6: {min: 1, max: 7}
+      t: {valores: [4, 5, 6]}
+    derivados:
+      i1: max(0, min(1, p1 - t + 1))
+      i2: max(0, min(1, p2 - t + 1))
+      i3: max(0, min(1, p3 - t + 1))
+      i4: max(0, min(1, p4 - t + 1))
+      i5: max(0, min(1, p5 - t + 1))
+      i6: max(0, min(1, p6 - t + 1))
+    respuestas:
+      - {nombre: alarmas, etiqueta: 'Primera línea (cuántos predice positivos)', expr: i1 + i2 + i3 + i4 + i5 + i6}
+      - {nombre: ex, etiqueta: 'Segunda línea (exhaustividad)', expr: (i1 + i2 + i3)/3}
+    pistas:
+      - 'El umbral es $[[= t/10]]$: cuenta las probabilidades mayores o iguales.'
+      - 'Los tres primeros son los positivos de verdad: la segunda línea es la proporción de ellos que superan el umbral.'
+    solucion:
+      - texto: 'Con umbral $[[= t/10]]$, las predicciones son $([[i1]];\ [[i2]];\ [[i3]];\ [[i4]];\ [[i5]];\ [[i6]])$.'
+      - formula: '\text{alarmas} = [[= i1 + i2 + i3 + i4 + i5 + i6]] \qquad \text{exhaustividad} = \frac{[[= i1 + i2 + i3]]}{3}'
+    paso_clave: 'Un umbral más bajo da más alarmas y más exhaustividad.'
+  - id: va-auc
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Es el AUC contando pares.)
+
+      ```python
+      import numpy as np
+
+      pos = np.array([ [[a]], [[b]] ]) / 10
+      neg = np.array([ [[c]], [[d]], [[g]] ]) / 10
+      print(np.mean(pos[:, None] > neg[None, :]))
+      ```
+    parametros:
+      a: {valores: [4, 6, 8]}
+      b: {valores: [2, 4, 6]}
+      c: {valores: [1, 3, 5, 7]}
+      d: {valores: [1, 3, 5]}
+      g: {valores: [3, 5, 7, 9]}
+    derivados:
+      gana_a: max(0, min(1, a - c)) + max(0, min(1, a - d)) + max(0, min(1, a - g))
+      gana_b: max(0, min(1, b - c)) + max(0, min(1, b - d)) + max(0, min(1, b - g))
+    respuestas:
+      - {nombre: auc, etiqueta: 'AUC', expr: (gana_a + gana_b)/6}
+    pistas:
+      - '`pos[:, None] > neg[None, :]` es una tabla de $2 \times 3$: compara cada positivo con cada negativo.'
+      - 'Contá cuántos negativos le gana $[[= a/10]]$ y cuántos le gana $[[= b/10]]$.'
+    solucion:
+      - texto: '$[[= a/10]]$ le gana a $[[gana_a]]$ negativos y $[[= b/10]]$ le gana a $[[gana_b]]$.'
+      - formula: '\text{AUC} = \frac{[[gana_a]] + [[gana_b]]}{6} = \frac{[[= gana_a + gana_b]]}{6} \approx [[= round((gana_a + gana_b)/6, 4)]]'
+    paso_clave: 'AUC = pares bien ordenados / pares totales.'
+  - id: va-cv
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Cada fila tiene los errores de validación de un $\lambda$ en 3 pliegues.
+
+      ```python
+      import numpy as np
+
+      lams = np.array([1, 10, 100])
+      errores = np.array([
+          [ [[a1]], [[a2]], [[a3]] ],
+          [ [[b1]], [[b2]], [[b3]] ],
+          [ [[c1]], [[c2]], [[c3]] ],
+      ]) / 10
+      cv = errores.mean(axis=1)
+      print(cv[0])
+      print(cv[1])
+      print(lams[cv.argmin()])
+      ```
+    parametros:
+      a1: {min: 5, max: 9}
+      a2: {min: 4, max: 9}
+      a3: {min: 5, max: 9}
+      b1: {min: 2, max: 4}
+      b2: {min: 2, max: 4}
+      b3: {min: 2, max: 4}
+      c1: {min: 6, max: 9}
+      c2: {min: 5, max: 9}
+      c3: {min: 6, max: 9}
+    respuestas:
+      - {nombre: cv0, etiqueta: 'Primera línea', expr: (a1 + a2 + a3)/30}
+      - {nombre: cv1, etiqueta: 'Segunda línea', expr: (b1 + b2 + b3)/30}
+      - {nombre: elegido, etiqueta: 'Tercera línea (λ elegido)', expr: '10'}
+    pistas:
+      - '`mean(axis=1)` promedia cada fila: un error de validación cruzada por cada $\lambda$.'
+      - 'Calculá también el promedio de la tercera fila y elegí el menor de los tres.'
+    solucion:
+      - formula: '\text{CV}(1) = \frac{[[= a1/10]] + [[= a2/10]] + [[= a3/10]]}{3} \approx [[= round((a1 + a2 + a3)/30, 4)]] \qquad \text{CV}(10) = \frac{[[= b1/10]] + [[= b2/10]] + [[= b3/10]]}{3} \approx [[= round((b1 + b2 + b3)/30, 4)]]'
+      - formula: '\text{CV}(100) \approx [[= round((c1 + c2 + c3)/30, 4)]] \qquad \Rightarrow \lambda = 10'
+      - texto: 'Con $\lambda = 1$ el modelo sobreajusta y con $\lambda = 100$ subajusta. Ahora se reentrena con todos los datos de entrenamiento y $\lambda = 10$.'
+    paso_clave: 'Se elige el hiperparámetro con menor error promedio de validación.'
+ejercicios_papel:
+  - id: va-papel-loo
+    ejecutar: true
+    enunciado: |
+      En papel: calculá lo que imprime este programa. Es la validación cruzada *dejando uno afuera* de un modelo muy simple, que predice siempre el promedio de los datos con que se entrenó.
+
+      ```python
+      import numpy as np
+
+      y = np.array([[[a]], [[b]], [[c]]])
+      errores = []
+      for i in range(3):
+          resto = np.delete(y, i)
+          errores.append((y[i] - resto.mean()) ** 2)
+      print(np.mean(errores))
+      ```
+
+      1. Para cada dato, calculá el promedio de los otros dos (eso predice el modelo).
+      2. Calculá el error al cuadrado de cada predicción.
+      3. Promediá los tres errores.
+    parametros:
+      a: {min: 1, max: 4}
+      b: {min: 3, max: 7}
+      c: {min: 6, max: 10}
+    respuestas:
+      - {nombre: cv, etiqueta: 'Error de validación cruzada', expr: ((a - (b + c)/2)**2 + (b - (a + c)/2)**2 + (c - (a + b)/2)**2)/3}
+    pistas:
+      - 'Dejando afuera $[[a]]$, el modelo se entrena con $[[b]]$ y $[[c]]$ y predice $[[= (b + c)/2]]$.'
+    solucion:
+      - formula: '([[a]] - [[= (b + c)/2]])^2 = [[= (a - (b + c)/2)**2]] \qquad ([[b]] - [[= (a + c)/2]])^2 = [[= (b - (a + c)/2)**2]] \qquad ([[c]] - [[= (a + b)/2]])^2 = [[= (c - (a + b)/2)**2]]'
+      - formula: '\text{CV} = \frac{[[= (a - (b + c)/2)**2]] + [[= (b - (a + c)/2)**2]] + [[= (c - (a + b)/2)**2]]}{3} \approx [[= round(((a - (b + c)/2)**2 + (b - (a + c)/2)**2 + (c - (a + b)/2)**2)/3, 4)]]'
+    paso_clave: 'Cada dato se predice con un modelo que no lo vio.'

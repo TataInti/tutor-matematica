@@ -1,0 +1,373 @@
+id: ensambles
+titulo: Bosques aleatorios y boosting
+objetivos:
+  - Entender por qué promediar muchos modelos reduce la varianza, y por qué importa que estén poco correlacionados.
+  - Construir muestras bootstrap y estimar el error con los ejemplos que quedan afuera (*out-of-bag*).
+  - Explicar qué agrega un bosque aleatorio respecto del bagging de árboles.
+  - Seguir el boosting por gradiente paso a paso, ajustando cada modelo nuevo a los residuos del anterior.
+  - Comparar bagging y boosting y saber qué hiperparámetros controlan cada uno.
+intuicion: |
+  En una feria le piden a 800 personas que adivinen el peso de un buey. Casi nadie acierta, pero el **promedio** de todas las respuestas queda a menos de un kilo del peso real. Cada persona se equivoca a su manera; al promediar, los errores para arriba y para abajo se compensan. Eso funciona siempre que los errores sean **distintos**: si todos copiaran al que está al lado, el promedio sería tan malo como uno solo.
+
+  Los ensambles aplican esta idea a los modelos. Un árbol de decisión profundo es un «adivino» con mucha varianza: con otra muestra de datos da otro árbol. **Bagging** entrena muchos árboles, cada uno con una muestra distinta de los datos, y los promedia. Un **bosque aleatorio** además obliga a cada árbol a mirar variables distintas, para que se equivoquen de maneras diferentes.
+
+  **Boosting** es otra estrategia: en vez de muchos modelos independientes, arma una cadena de modelos chicos donde cada uno se concentra en corregir lo que los anteriores hicieron mal. Es como estudiar para un examen repasando justo los ejercicios en que te equivocaste. Los bosques y el boosting de árboles son, todavía hoy, los modelos que mejor funcionan con datos en tablas.
+bloques:
+  - tipo: formula
+    titulo: La varianza de un promedio
+    latex: '\operatorname{Var}\left(\frac{1}{\ca{B}} \sum_{b=1}^{B} f_b(\mathbf{x})\right) = \cb{\rho}\,\cc{\sigma^2} + \frac{1 - \cb{\rho}}{\ca{B}}\,\cc{\sigma^2}'
+    lectura: '«la varianza del promedio de B modelos es rho por sigma cuadrado más uno menos rho, sobre B, por sigma cuadrado».'
+    partes:
+      - {simbolo: 'B', color: a, significado: 'Cuántos modelos se promedian. Más modelos achican el segundo término.'}
+      - {simbolo: '\rho', color: b, significado: 'La correlación entre las predicciones de dos modelos. El primer término **no baja** con $B$: es el piso.'}
+      - {simbolo: '\sigma^2', color: c, significado: 'La varianza de la predicción de un modelo solo.'}
+    cuando: 'para entender qué se puede ganar promediando. Con modelos independientes ($\rho = 0$) la varianza baja como $\frac{\sigma^2}{B}$; con modelos muy parecidos ($\rho \approx 1$) promediar no sirve. Por eso los bosques aleatorios buscan árboles **poco correlacionados**. El sesgo no cambia al promediar.'
+  - tipo: grafico
+    titulo: Más modelos, menos varianza… hasta un piso
+    texto: 'Varianza del promedio de $B$ modelos, cada uno con varianza $\sigma^2 = 1$ y correlación $\rho$ entre ellos.'
+    x: [1, 100]
+    y: [0, 1]
+    parametros:
+      - {nombre: ro, etiqueta: 'ρ (correlación entre modelos)', min: 0, max: 1, paso: 0.01, valor: 0.3}
+      - {nombre: bb, etiqueta: 'B (modelos)', min: 1, max: 100, paso: 1, valor: 10}
+    funciones:
+      - {expr: 'ro + (1 - ro)/x', etiqueta: 'varianza del promedio'}
+      - {expr: 'ro + 0*x', etiqueta: 'piso que no se puede bajar'}
+    puntos:
+      - {x: 'bb', y: 'ro + (1 - ro)/bb'}
+    formula: '\operatorname{Var} = [[ro|2]] + \frac{1 - [[ro|2]]}{[[bb]]} = [[= ro + (1 - ro)/bb | 3]]'
+    consigna: 'Con $\rho = 0{,}3$, pasar de 1 a 10 modelos baja la varianza de 1 a 0,37; pasar de 10 a 100 solo la lleva a 0,31. Casi todo se gana con los primeros modelos. Ahora bajá $\rho$ a 0,05: el piso baja y promediar rinde mucho más. Eso es lo que logra un bosque aleatorio al sortear variables.'
+  - tipo: formula
+    titulo: Bagging - promediar modelos entrenados con muestras bootstrap
+    latex: '\hat{f}_{\text{bag}}(\mathbf{x}) = \frac{1}{B} \sum_{b=1}^{B} \ca{\hat{f}_b}(\mathbf{x}) \qquad \cb{\mathcal{D}_b} = n \text{ ejemplos sorteados de } \mathcal{D} \text{ con reposición}'
+    lectura: '«el modelo de bagging promedia B modelos; cada uno se entrena con una muestra bootstrap: n ejemplos sorteados con reposición de los datos originales».'
+    partes:
+      - {simbolo: '\hat{f}_b', color: a, significado: 'El modelo número $b$, normalmente un árbol profundo (sesgo bajo, varianza alta: justo lo que el promedio arregla).'}
+      - {simbolo: '\mathcal{D}_b', color: b, significado: 'Una **muestra bootstrap**: tiene $n$ ejemplos como los datos originales, pero con algunos repetidos y otros ausentes. *Bagging* viene de *bootstrap aggregating*.'}
+    cuando: 'en clasificación se vota (o se promedian las probabilidades). Cada ejemplo queda afuera de alrededor de un tercio de las muestras: esos modelos lo pueden evaluar como si fuera nuevo. Es el error **fuera de la bolsa** (*out-of-bag*), una validación que sale gratis.'
+  - tipo: grafico
+    titulo: Qué fracción queda afuera de cada muestra
+    texto: 'La probabilidad de que un ejemplo **no** salga en ninguno de los $n$ sorteos es $\left(1 - \frac{1}{n}\right)^n$.'
+    x: [1, 50]
+    y: [0, 0.6]
+    parametros:
+      - {nombre: nn, etiqueta: 'n (cantidad de datos)', min: 2, max: 50, paso: 1, valor: 10}
+    funciones:
+      - {expr: '(1 - 1/x)^x', etiqueta: 'fracción afuera de la muestra'}
+      - {expr: 'exp(-1) + 0*x', etiqueta: 'límite 1/e'}
+    puntos:
+      - {x: 'nn', y: '(1 - 1/nn)^nn'}
+    formula: '\left(1 - \frac{1}{[[nn]]}\right)^{[[nn]]} = [[= (1 - 1/nn)^nn | 3]] \qquad \frac{1}{e} \approx 0{,}368'
+    consigna: 'Ya con 10 datos la fracción es 0,349, y se acerca a $\frac{1}{e} \approx 0{,}368$: cada muestra bootstrap deja afuera más o menos el 37 % de los ejemplos y tiene repetidos en su lugar. Es el mismo límite de la unidad de la función exponencial.'
+  - tipo: tabla
+    titulo: Del bagging al bosque aleatorio
+    columnas: ['', 'Bagging de árboles', 'Bosque aleatorio']
+    filas:
+      - ['Datos de cada árbol', 'una muestra bootstrap', 'una muestra bootstrap']
+      - ['Variables en cada pregunta', 'todas', 'un sorteo de $m$ variables, distinto en cada nodo (típico: $m \approx \sqrt{d}$ en clasificación, $\frac{d}{3}$ en regresión)']
+      - ['Correlación entre árboles', 'alta: si una variable es muy fuerte, todos empiezan igual', 'más baja: algunos árboles no pueden usar la variable fuerte']
+      - ['Resultado', 'reduce la varianza', 'la reduce más, porque baja $\rho$']
+    nota: 'Hiperparámetros de un bosque: cantidad de árboles (más es mejor, solo cuesta tiempo), $m$, y la profundidad o el tamaño mínimo de las hojas. Además da una **importancia** de cada variable: cuánto baja la impureza, en promedio, en las preguntas que la usan.'
+  - tipo: formula
+    titulo: Boosting por gradiente
+    latex: 'F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \ca{\eta}\,\cb{h_m}(\mathbf{x}) \qquad \cb{h_m} \text{ se ajusta a los residuos } \cc{r_i = y_i - F_{m-1}(\mathbf{x}_i)}'
+    lectura: '«el modelo después de m rondas es el anterior más eta veces un modelo chico, entrenado para predecir los residuos que dejó el anterior».'
+    partes:
+      - {simbolo: '\eta', color: a, significado: 'La **tasa de aprendizaje** (entre 0,01 y 0,3). Cada modelo corrige solo una parte de lo que falta: pasos chicos generalizan mejor, pero hacen falta más rondas.'}
+      - {simbolo: 'h_m', color: b, significado: 'Un modelo débil, por ejemplo un árbol de profundidad 1 a 6. Solo, predice mal; sumado a cientos, muy bien.'}
+      - {simbolo: 'r_i', color: c, significado: 'Los **residuos**: lo que todavía falta explicar. Con error cuadrático, son menos el gradiente de la pérdida respecto de la predicción: cada ronda es un paso de **descenso por el gradiente**, pero en el espacio de las funciones.'}
+    cuando: 'se arranca con $F_0$ igual al promedio de $y$ y se repite. El número de rondas se elige con validación (parada temprana): demasiadas rondas sobreajustan. Para clasificación se usa el gradiente de la entropía cruzada en vez de los residuos.'
+  - tipo: ejemplo_resuelto
+    titulo: Dos rondas de boosting a mano
+    enunciado: 'Cuatro ejemplos: $x = 1, 2, 3, 4$ con $y = 2, 4, 9, 11$. Hacé una ronda de boosting con un árbol de una sola pregunta (un tocón) y $\eta = 0{,}5$.'
+    pasos:
+      - texto: 'Ronda 0: predecir el promedio para todos.'
+        formula: 'F_0 = \frac{2 + 4 + 9 + 11}{4} = 6{,}5 \qquad \text{residuos: } -4{,}5;\ -2{,}5;\ 2{,}5;\ 4{,}5 \qquad \text{ECM} = 13{,}25'
+      - texto: 'El tocón se ajusta a los residuos: la mejor pregunta es $x \le 2{,}5$, y cada lado predice el promedio de sus residuos.'
+        formula: 'h_1(x) = \begin{cases} -3{,}5 & x \le 2{,}5 \\ \phantom{-}3{,}5 & x > 2{,}5 \end{cases}'
+        por_que: 'Promedio de $-4{,}5$ y $-2{,}5$ a la izquierda; de $2{,}5$ y $4{,}5$ a la derecha.'
+      - texto: 'Actualizar con $\eta = 0{,}5$.'
+        formula: 'F_1 = 6{,}5 + 0{,}5 \cdot (\pm 3{,}5) \ \Rightarrow \ 4{,}75;\ 4{,}75;\ 8{,}25;\ 8{,}25 \qquad \text{residuos: } -2{,}75;\ -0{,}75;\ 0{,}75;\ 2{,}75'
+        por_que: 'Solo se corrige la mitad de lo que el tocón propone: el resto queda para las rondas siguientes.'
+      - texto: 'Nuevo error.'
+        formula: '\text{ECM} = \frac{2{,}75^2 + 0{,}75^2 + 0{,}75^2 + 2{,}75^2}{4} = 4{,}0625'
+    resultado: 'Con un solo tocón, el ECM bajó de $13{,}25$ a $4{,}06$. La ronda siguiente ajusta un tocón nuevo a los residuos $-2{,}75;\ -0{,}75;\ 0{,}75;\ 2{,}75$, y así cada modelo se ocupa de lo que falta.'
+  - tipo: tabla
+    titulo: Bagging contra boosting
+    columnas: ['', 'Bagging y bosques', 'Boosting']
+    filas:
+      - ['Cómo se entrenan los modelos', 'en paralelo, independientes', 'en cadena: cada uno depende de los anteriores']
+      - ['Modelos base', 'árboles profundos (sesgo bajo, varianza alta)', 'árboles chicos (sesgo alto, varianza baja)']
+      - ['Qué reducen', 'la varianza', 'sobre todo el sesgo']
+      - ['¿Más modelos sobreajusta?', 'no: solo se estabiliza', 'sí: hay que parar a tiempo con validación']
+      - ['Hiperparámetros clave', 'cantidad de árboles, $m$', 'rondas, $\eta$, profundidad de los árboles']
+      - ['En la práctica', 'robusto, casi sin ajustar', 'suele ganar, pero hay que ajustarlo']
+  - tipo: codigo
+    titulo: Una muestra bootstrap, paso a paso
+    texto: 'Sortear $n$ índices con reposición y ver cuáles quedaron afuera.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      n = 10
+      indices = rng.integers(0, n, size=n)  # n sorteos con reposición
+      print("muestra:", np.sort(indices))
+
+      afuera = np.setdiff1d(np.arange(n), indices)
+      print("quedaron afuera:", afuera, "→ fracción", len(afuera) / n)
+
+      grande = rng.integers(0, 100_000, size=100_000)
+      print("con n = 100 000, fracción afuera:", 1 - len(np.unique(grande)) / 100_000)
+    consigna: 'En la muestra chica hay índices repetidos y otros que no aparecen. Con muchos datos, la fracción que queda afuera se acerca a $\frac{1}{e} \approx 0{,}368$.'
+  - tipo: codigo
+    titulo: Boosting con tocones, desde cero
+    texto: 'Datos con ruido alrededor de $\sin x$. Cada ronda ajusta un tocón a los residuos y suma una fracción $\eta$ de su predicción. Se mide el error contra los datos y contra la curva verdadera.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(3)
+      x = np.sort(rng.uniform(0, 6, 80))
+      y = np.sin(x) + rng.normal(0, 0.3, 80)
+      xv = np.linspace(0, 6, 200)  # para comparar con la curva verdadera
+      yv = np.sin(xv)
+
+      def tocon(x, r):
+          """El árbol de una pregunta que mejor predice r."""
+          mejor = (np.inf, None, 0.0, 0.0)
+          for v in (x[:-1] + x[1:]) / 2:
+              izq = x <= v
+              a, b = r[izq].mean(), r[~izq].mean()
+              error = ((r - np.where(izq, a, b)) ** 2).sum()
+              if error < mejor[0]:
+                  mejor = (error, v, a, b)
+          return mejor[1:]
+
+      eta = 0.3
+      F = np.full_like(y, y.mean())
+      Fv = np.full_like(xv, y.mean())
+      for m in range(1, 301):
+          v, a, b = tocon(x, y - F)  # ajustar a los residuos
+          F += eta * np.where(x <= v, a, b)
+          Fv += eta * np.where(xv <= v, a, b)
+          if m in (1, 5, 20, 50, 100, 300):
+              print(f"ronda {m:3d}: ECM con los datos {((y - F) ** 2).mean():.3f}, con la curva verdadera {((yv - Fv) ** 2).mean():.3f}")
+    consigna: 'El error con los datos baja siempre. El error con la curva verdadera baja, llega a un mínimo y después sube un poco: el boosting empieza a copiar el ruido. Por eso se elige la cantidad de rondas con validación. Probá `eta = 1`: llega antes al mínimo, pero el mínimo es peor.'
+ejemplo_vida:
+  titulo: Preguntar a varios médicos
+  texto: 'Ante un diagnóstico difícil, pedir una segunda y una tercera opinión ayuda, pero solo si los médicos piensan distinto. Tres médicos que estudiaron con el mismo libro y miran los mismos análisis cometen los mismos errores (correlación alta). Tres de especialidades distintas, que se fijan en cosas distintas, se corrigen entre sí. Si cada uno acierta el 70 % de las veces y se equivocan de forma independiente, la mayoría acierta el 78 %.'
+  calculo: 'P(\text{mayoría acierta}) = 0{,}7^3 + 3 \cdot 0{,}7^2 \cdot 0{,}3 = 0{,}343 + 0{,}441 = 0{,}784'
+ejemplo_empresa:
+  titulo: Predecir quién deja de ser cliente
+  texto: 'Una empresa de telefonía tiene una tabla con 40 variables por cliente (antigüedad, consumo, reclamos, plan) y quiere saber quién va a darse de baja. Un bosque de 500 árboles funciona bien sin ajustar casi nada y su importancia de variables muestra que los reclamos del último mes pesan más que el precio. Después prueba boosting de árboles con parada temprana: gana 2 puntos de AUC, lo suficiente para que la campaña de retención llegue a cientos de clientes más.'
+  calculo: '\text{AUC: bosque } 0{,}86 \quad \to \quad \text{boosting } 0{,}88'
+errores_comunes:
+  - error: 'Promediar modelos casi iguales y esperar una gran mejora.'
+    correccion: 'La varianza del promedio tiene un piso $\rho\sigma^2$. Si los modelos están muy correlacionados, promediar no ayuda: hay que diversificarlos (muestras bootstrap, sorteo de variables).'
+  - error: 'Pensar que el bagging reduce el sesgo.'
+    correccion: 'El promedio tiene el mismo sesgo que cada modelo. Por eso el bagging usa árboles profundos (sesgo bajo) y deja que el promedio baje la varianza.'
+  - error: 'Hacer boosting con muchas rondas sin validar.'
+    correccion: 'El boosting sigue bajando el error de entrenamiento y termina sobreajustando. Se elige la cantidad de rondas con validación (parada temprana).'
+  - error: 'Usar una tasa de aprendizaje grande para terminar rápido.'
+    correccion: 'Con $\eta$ chica se necesitan más rondas, pero se generaliza mejor. Es el mismo equilibrio del descenso por el gradiente.'
+  - error: 'Leer la importancia de variables como causa.'
+    correccion: 'Indica qué variables usa el modelo para predecir, no qué las causa. Dos variables correlacionadas se reparten la importancia.'
+resumen:
+  - 'Promediar $B$ modelos: $\operatorname{Var} = \rho\sigma^2 + \frac{1 - \rho}{B}\sigma^2$. Ayuda si los modelos están poco correlacionados.'
+  - 'Bagging: modelos entrenados con muestras bootstrap y promediados. Cada muestra deja afuera $\approx 37\,\%$ de los datos, que sirven para validar (*out-of-bag*).'
+  - 'Bosque aleatorio: bagging de árboles más un sorteo de variables en cada pregunta, para bajar la correlación.'
+  - 'Boosting: $F_m = F_{m-1} + \eta\,h_m$, con cada $h_m$ ajustado a los residuos (el gradiente de la pérdida).'
+  - 'Bagging baja la varianza; boosting baja el sesgo y necesita parada temprana.'
+items_opcion_multiple:
+  - id: en-01
+    pregunta: 'Se promedian 1000 modelos con varianza $\sigma^2 = 4$ y correlación $\rho = 0{,}5$ entre ellos. ¿Cuánto vale, aproximadamente, la varianza del promedio?'
+    opciones:
+      - {id: a, texto: '2'}
+      - {id: b, texto: '0,004', por_que: 'Eso valdría si fueran independientes ($\frac{4}{1000}$).'}
+      - {id: c, texto: '4', por_que: 'Promediar algo ayuda si $\rho < 1$.'}
+      - {id: d, texto: '0,5', por_que: 'El piso es $\rho\sigma^2$, no $\rho$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$0{,}5 \cdot 4 + \frac{0{,}5}{1000} \cdot 4 \approx 2$. El primer término no baja con más modelos.'
+  - id: en-02
+    pregunta: '¿Qué agrega un bosque aleatorio al bagging de árboles?'
+    opciones:
+      - {id: a, texto: 'En cada pregunta, cada árbol solo puede elegir entre un sorteo de las variables.'}
+      - {id: b, texto: 'Árboles más profundos.', por_que: 'La profundidad se elige igual en los dos.'}
+      - {id: c, texto: 'Entrenar cada árbol con los errores del anterior.', por_que: 'Eso es boosting.'}
+      - {id: d, texto: 'Usar todos los datos en cada árbol.', por_que: 'Los dos usan muestras bootstrap.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El sorteo de variables hace que los árboles se parezcan menos entre sí (baja $\rho$), y el promedio reduce más la varianza.'
+  - id: en-03
+    pregunta: 'En boosting por gradiente con error cuadrático, ¿a qué se ajusta cada modelo nuevo?'
+    opciones:
+      - {id: a, texto: 'A los residuos $y_i - F_{m-1}(\mathbf{x}_i)$ del modelo acumulado.'}
+      - {id: b, texto: 'A una muestra bootstrap de los datos originales.', por_que: 'Eso es bagging.'}
+      - {id: c, texto: 'A los valores $y_i$ originales.', por_que: 'Así cada modelo repetiría lo mismo.'}
+      - {id: d, texto: 'A las predicciones del modelo anterior.', por_que: 'Se ajusta a lo que **falta**, la diferencia entre $y$ y la predicción.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los residuos son lo que falta explicar; con error cuadrático son menos el gradiente de la pérdida.'
+  - id: en-04
+    pregunta: 'Un bosque aleatorio pasa de 200 a 2000 árboles. ¿Qué pasa con el error de prueba?'
+    opciones:
+      - {id: a, texto: 'Se estabiliza: no sobreajusta por tener más árboles, solo tarda más.'}
+      - {id: b, texto: 'Sube mucho por sobreajuste.', por_que: 'Promediar más árboles no agrega complejidad: el promedio se estabiliza.'}
+      - {id: c, texto: 'Baja a cero.', por_que: 'El piso $\rho\sigma^2$ y el sesgo no desaparecen.'}
+      - {id: d, texto: 'Se vuelve aleatorio.', por_que: 'Al contrario: con más árboles el promedio es más estable.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Más árboles acercan el promedio a su límite. En boosting, en cambio, más rondas sí pueden sobreajustar.'
+  - id: en-05
+    pregunta: '¿Por qué el bagging usa árboles profundos y el boosting árboles chicos?'
+    opciones:
+      - {id: a, texto: 'Bagging reduce varianza (necesita modelos con poco sesgo); boosting reduce sesgo (parte de modelos simples y los va sumando).'}
+      - {id: b, texto: 'Por velocidad nada más.', por_que: 'La razón es qué error reduce cada método.'}
+      - {id: c, texto: 'Es al revés.', por_que: 'Un bosque de tocones tendría mucho sesgo y el promedio no lo arregla.'}
+      - {id: d, texto: 'Da lo mismo.', por_que: 'Cambia mucho el resultado.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Promediar no baja el sesgo, así que el bagging necesita modelos con poco sesgo. El boosting suma correcciones: puede empezar con modelos muy simples.'
+ejercicios:
+  - id: en-varianza
+    enunciado: 'Cada modelo tiene varianza $\sigma^2 = [[s2]]$ y la correlación entre dos modelos cualesquiera es $\rho = [[= r/100]]$. ¿Cuál es la varianza del promedio de $B = [[b]]$ modelos? ¿Y el piso al que se acerca con infinitos modelos?'
+    parametros:
+      s2: {valores: [1, 2, 4, 9]}
+      r: {valores: [0, 10, 20, 30, 50, 80]}
+      b: {valores: [5, 10, 25, 100]}
+    respuestas:
+      - {nombre: v, etiqueta: 'varianza del promedio', expr: r/100*s2 + (1 - r/100)/b*s2}
+      - {nombre: piso, etiqueta: 'piso', expr: r/100*s2}
+    pistas:
+      - 'Usá $\rho\sigma^2 + \frac{1 - \rho}{B}\sigma^2$. El piso es el primer término.'
+    solucion:
+      - formula: '[[= r/100]] \cdot [[s2]] + \frac{1 - [[= r/100]]}{[[b]]} \cdot [[s2]] = [[= r/100*s2]] + [[= (1 - r/100)/b*s2]] = [[= r/100*s2 + (1 - r/100)/b*s2]]'
+      - texto: 'Con $B \to \infty$ el segundo término desaparece: el piso es $\rho\sigma^2 = [[= r/100*s2]]$.'
+    paso_clave: 'Promediar solo achica la parte no correlacionada de la varianza.'
+  - id: en-cuantos
+    enunciado: 'Con modelos de varianza $\sigma^2 = 1$ y correlación $\rho = [[= r/100]]$, ¿cuántos modelos hacen falta como mínimo para que la varianza del promedio quede a menos del 10 % por encima del piso, es decir, $\operatorname{Var} \le 1{,}1\,\rho$?'
+    parametros:
+      r: {valores: [10, 20, 25, 40, 50]}
+    derivados:
+      p: r/100
+    respuestas:
+      - {nombre: b, etiqueta: 'B mínimo', expr: ceil((1 - p)/(p/10)), formato: entero}
+    pistas:
+      - 'Planteá $\rho + \frac{1 - \rho}{B} \le 1{,}1\rho$, o sea $\frac{1 - \rho}{B} \le 0{,}1\rho$, y despejá $B$.'
+    solucion:
+      - formula: 'B \ge \frac{1 - \rho}{0{,}1\,\rho} = \frac{[[= 1 - p]]}{[[= p/10]]} = [[= (1 - p)/(p/10)]]'
+      - texto: 'Como $B$ es entero, el mínimo es $[[= ceil((1 - p)/(p/10))]]$. Cuanto más correlacionados están los modelos, **menos** modelos alcanzan para llegar cerca del piso (pero el piso es más alto).'
+    paso_clave: 'Despejar $B$ de la desigualdad.'
+  - id: en-bootstrap
+    enunciado: 'Se arma una muestra bootstrap de $n = [[n]]$ ejemplos. ¿Qué probabilidad tiene un ejemplo dado de quedar afuera de la muestra? ¿Cuántos ejemplos quedan afuera, en promedio?'
+    parametros:
+      n: {valores: [5, 10, 20, 50, 1000]}
+    respuestas:
+      - {nombre: p, etiqueta: 'probabilidad de quedar afuera', expr: exp(n*ln(1 - 1/n))}
+      - {nombre: m, etiqueta: 'cantidad esperada afuera', expr: n*exp(n*ln(1 - 1/n))}
+    pistas:
+      - 'En cada uno de los $[[n]]$ sorteos, la probabilidad de **no** elegir ese ejemplo es $1 - \frac{1}{[[n]]}$. Los sorteos son independientes.'
+      - 'La cantidad esperada es $n$ por la probabilidad (linealidad de la esperanza).'
+    solucion:
+      - formula: '\left(1 - \tfrac{1}{[[n]]}\right)^{[[n]]} \approx [[= round(exp(n*ln(1 - 1/n)), 4)]] \qquad [[n]] \cdot [[= round(exp(n*ln(1 - 1/n)), 4)]] \approx [[= round(n*exp(n*ln(1 - 1/n)), 4)]]'
+      - texto: 'A medida que $n$ crece, la probabilidad se acerca a $\frac{1}{e} \approx 0{,}368$.'
+    paso_clave: 'Quedar afuera es no salir en ninguno de los $n$ sorteos independientes.'
+  - id: en-voto
+    enunciado: 'Hay $[[b]]$ clasificadores independientes y cada uno acierta con probabilidad $[[= r/100]]$. Se decide por mayoría. ¿Con qué probabilidad acierta la mayoría?'
+    parametros:
+      b: {valores: [3, 5]}
+      r: {valores: [55, 60, 70, 80]}
+    derivados:
+      p: r/100
+      q: 1 - r/100
+      acierto: (comb(3, 2)*p**2*q + p**3) if b == 3 else (comb(5, 3)*p**3*q**2 + comb(5, 4)*p**4*q + p**5)
+    respuestas:
+      - {nombre: pm, etiqueta: 'P(la mayoría acierta)', expr: acierto}
+    pistas:
+      - 'La mayoría acierta si aciertan al menos $[[= (b + 1)/2]]$ de los $[[b]]$. Cada cantidad de aciertos tiene probabilidad binomial $\binom{[[b]]}{k} p^k (1 - p)^{[[b]] - k}$.'
+    solucion:
+      - texto: 'Se suman las probabilidades binomiales de $k = [[= (b + 1)/2]], \ldots, [[b]]$ aciertos con $p = [[p]]$.'
+      - formula: 'P(\text{mayoría acierta}) \approx [[= round(acierto, 4)]]'
+      - texto: 'Es más que $[[p]]$: votar mejora si cada clasificador es mejor que el azar **y** sus errores son independientes.'
+    paso_clave: 'El voto de la mayoría es una cola de la distribución binomial.'
+  - id: en-boosting
+    enunciado: 'Tres ejemplos con $x = 1, 2, 3$ e $y = [[y1]], [[y2]], [[y3]]$. El boosting arranca con $F_0$ igual al promedio de $y$. El primer tocón pregunta «¿$x \le 1{,}5$?» y predice el promedio de los residuos de cada lado. Con $\eta = [[= h/10]]$, calculá $F_0$ y $F_1$ en $x = 1$ y en $x = 3$.'
+    parametros:
+      y1: {min: 1, max: 5}
+      y2: {min: 6, max: 10}
+      y3: {min: 8, max: 14}
+      h: {valores: [1, 3, 5, 10]}
+    derivados:
+      f0: (y1 + y2 + y3)/3
+      hi: y1 - f0
+      hd: (y2 + y3)/2 - f0
+    respuestas:
+      - {nombre: f0, etiqueta: 'F₀', expr: f0}
+      - {nombre: f1a, etiqueta: 'F₁(1)', expr: f0 + h/10*hi}
+      - {nombre: f1c, etiqueta: 'F₁(3)', expr: f0 + h/10*hd}
+    pistas:
+      - 'Residuos: $y_i - F_0$. A la izquierda de $1{,}5$ solo está el primer ejemplo; a la derecha, los otros dos.'
+    solucion:
+      - formula: 'F_0 = \frac{[[y1]] + [[y2]] + [[y3]]}{3} \approx [[= round(f0, 4)]] \qquad h_1 = \begin{cases} [[= round(hi, 4)]] & x \le 1{,}5 \\ [[= round(hd, 4)]] & x > 1{,}5 \end{cases}'
+      - formula: 'F_1(1) = [[= round(f0, 4)]] + [[= h/10]] \cdot ([[= round(hi, 4)]]) \approx [[= round(f0 + h/10*hi, 4)]] \qquad F_1(3) \approx [[= round(f0 + h/10*hd, 4)]]'
+      - texto: 'Con $\eta = 1$ el tocón corrige todo lo que puede de una vez; con $\eta$ chica, solo una parte.'
+    paso_clave: 'Cada ronda suma una fracción $\eta$ del modelo ajustado a los residuos.'
+  - id: en-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? Cada fila de `pred` son las predicciones de un modelo para tres ejemplos.
+
+      ```python
+      import numpy as np
+
+      pred = np.array([
+          [[[a]], [[b]], [[c]]],
+          [[[d]], 4, 6],
+          [2, [[e]], 5],
+      ])
+      y = np.array([3, 5, 5])
+      promedio = pred.mean(axis=0)
+      print(promedio[0])
+      print(((promedio - y) ** 2).mean())
+      print(((pred[0] - y) ** 2).mean())
+      ```
+    parametros:
+      a: {min: 1, max: 6}
+      b: {min: 3, max: 8}
+      c: {min: 2, max: 8}
+      d: {min: 1, max: 6}
+      e: {min: 3, max: 8}
+    derivados:
+      m1: (a + d + 2)/3
+      m2: (b + 4 + e)/3
+      m3: (c + 6 + 5)/3
+    respuestas:
+      - {nombre: m1, etiqueta: 'Primera línea', expr: m1}
+      - {nombre: ens, etiqueta: 'Segunda línea', expr: ((m1 - 3)**2 + (m2 - 5)**2 + (m3 - 5)**2)/3}
+      - {nombre: uno, etiqueta: 'Tercera línea', expr: ((a - 3)**2 + (b - 5)**2 + (c - 5)**2)/3}
+    pistas:
+      - '`pred.mean(axis=0)` promedia cada **columna**: la predicción del ensamble para cada ejemplo.'
+    solucion:
+      - texto: 'Promedios por columna: $[[= round(m1, 6)]]$, $[[= round(m2, 6)]]$ y $[[= round(m3, 6)]]$.'
+      - texto: 'ECM del ensamble: $\frac{1}{3}\left[([[= round(m1, 4)]] - 3)^2 + ([[= round(m2, 4)]] - 5)^2 + ([[= round(m3, 4)]] - 5)^2\right] \approx [[= round(((m1 - 3)**2 + (m2 - 5)**2 + (m3 - 5)**2)/3, 6)]]$.'
+      - texto: 'ECM del primer modelo solo: $[[= round(((a - 3)**2 + (b - 5)**2 + (c - 5)**2)/3, 6)]]$.'
+    paso_clave: 'El ensamble promedia por columnas; su error se compara con el de cada modelo.'
+ejercicios_papel:
+  - id: en-papel-varianza
+    enunciado: |
+      Sean $f_1, \ldots, f_B$ variables aleatorias con la misma varianza $\sigma^2$ y correlación $\rho$ entre cada par (o sea, $\operatorname{Cov}(f_i, f_j) = \rho\sigma^2$ si $i \ne j$).
+
+      1. Escribí $\operatorname{Var}\left(\sum_b f_b\right)$ como la suma de todas las varianzas y covarianzas.
+      2. Contá cuántos términos de cada tipo hay y deducí que $\operatorname{Var}\left(\frac{1}{B}\sum_b f_b\right) = \rho\sigma^2 + \frac{1 - \rho}{B}\sigma^2$.
+      3. Con $\sigma^2 = [[s2]]$, $\rho = [[= r/10]]$ y $B = [[b]]$, calculá la varianza del promedio.
+
+      Escribí la varianza del promedio.
+    parametros:
+      s2: {valores: [1, 4, 9]}
+      r: {valores: [1, 2, 5]}
+      b: {valores: [4, 10, 20]}
+    respuestas:
+      - {nombre: v, etiqueta: 'varianza del promedio', expr: r/10*s2 + (1 - r/10)/b*s2}
+    pistas:
+      - '$\operatorname{Var}\left(\sum_b f_b\right) = \sum_i \sum_j \operatorname{Cov}(f_i, f_j)$: hay $B$ términos con $i = j$ y $B(B - 1)$ con $i \ne j$.'
+    solucion:
+      - texto: '$\operatorname{Var}\left(\sum_b f_b\right) = B\sigma^2 + B(B - 1)\rho\sigma^2$.'
+      - texto: 'Dividiendo por $B^2$: $\frac{\sigma^2}{B} + \frac{B - 1}{B}\rho\sigma^2 = \rho\sigma^2 + \frac{1 - \rho}{B}\sigma^2$.'
+      - texto: 'Con los datos: $[[= r/10]] \cdot [[s2]] + \frac{[[= 1 - r/10]]}{[[b]]} \cdot [[s2]] = [[= r/10*s2 + (1 - r/10)/b*s2]]$.'
+    paso_clave: 'La varianza de una suma es la suma de todas las covarianzas; las correlaciones no se diluyen al promediar.'

@@ -1,0 +1,195 @@
+id: eventos
+titulo: Experimentos, eventos y probabilidad clásica
+objetivos:
+  - Identificar el experimento aleatorio y su espacio muestral.
+  - Describir eventos como conjuntos de resultados.
+  - Calcular probabilidades con la regla de Laplace (casos favorables sobre casos posibles).
+  - Reconocer cuándo los resultados son equiprobables y cuándo no.
+intuicion: |
+  La probabilidad mide **qué tan esperable** es que algo pase, con un número entre 0 (imposible) y 1 (seguro).
+
+  - El **experimento** es lo que hacemos: tirar un dado, sacar una carta, elegir un cliente al azar.
+  - El **espacio muestral** $\Omega$ es el conjunto de **todos** los resultados posibles: al tirar un dado, $\Omega = \{1, 2, 3, 4, 5, 6\}$.
+  - Un **evento** es un conjunto de resultados que nos interesa: «sale par» es $\{2, 4, 6\}$.
+
+  Si todos los resultados son **igual de probables**, la probabilidad de un evento es simplemente **contar**: cuántos resultados le sirven, dividido cuántos hay en total.
+bloques:
+  - tipo: formula
+    titulo: La regla de Laplace
+    latex: 'P(\ca{A}) = \frac{\cb{\text{casos favorables}}}{\cc{\text{casos posibles}}} = \frac{\cb{|A|}}{\cc{|\Omega|}}'
+    lectura: «la probabilidad de A es la cantidad de casos favorables sobre la cantidad de casos posibles».
+    partes:
+      - {simbolo: 'A', color: a, significado: 'El evento: un subconjunto del espacio muestral.'}
+      - {simbolo: '|A|', color: b, significado: 'Cuántos resultados cumplen el evento.'}
+      - {simbolo: '|\Omega|', color: c, significado: 'Cuántos resultados posibles hay en total.'}
+    cuando: '**solo** cuando todos los resultados son igual de probables (dado equilibrado, moneda justa, elección al azar).'
+  - tipo: fraccion
+    titulo: La probabilidad como parte del total
+    modo: barra
+    numerador: 3
+    denominador: 6
+    max: 12
+    amplificar: false
+    consigna: 'Pensá cada parte como un resultado posible y las pintadas como los favorables. Con un dado, «sale par» son 3 de 6.'
+  - tipo: tabla
+    titulo: Dos dados, 36 resultados
+    texto: 'Al tirar dos dados hay $6 \cdot 6 = 36$ resultados igual de probables. Cada celda es la **suma** de los dos dados.'
+    columnas: ['', '1', '2', '3', '4', '5', '6']
+    filas:
+      - ['**1**', '2', '3', '4', '5', '6', '7']
+      - ['**2**', '3', '4', '5', '6', '7', '8']
+      - ['**3**', '4', '5', '6', '7', '8', '9']
+      - ['**4**', '5', '6', '7', '8', '9', '10']
+      - ['**5**', '6', '7', '8', '9', '10', '11']
+      - ['**6**', '7', '8', '9', '10', '11', '12']
+    nota: 'La suma 7 aparece 6 veces (la diagonal), así que $P(\text{suma } 7) = \frac{6}{36} = \frac{1}{6}$. La suma 2 aparece una sola vez: $\frac{1}{36}$.'
+  - tipo: ejemplo_resuelto
+    titulo: Una urna
+    enunciado: 'Una urna tiene 5 bolillas rojas, 3 azules y 2 verdes. Se saca una al azar. ¿Cuál es la probabilidad de que **no** sea roja?'
+    pasos:
+      - texto: 'Casos posibles: todas las bolillas.'
+        formula: '|\Omega| = 5 + 3 + 2 = 10'
+      - texto: 'Casos favorables: las que no son rojas (azules o verdes).'
+        formula: '|A| = 3 + 2 = 5'
+      - texto: Aplico Laplace.
+        formula: 'P(\text{no roja}) = \frac{5}{10} = \frac{1}{2} = 0{,}5'
+        por_que: '«Al azar» quiere decir que cada bolilla tiene la misma chance. Por eso vale contar.'
+    resultado: '0,5 (o 50 %)'
+  - tipo: ejemplo_resuelto
+    titulo: Cuidado con los resultados que no son equiprobables
+    enunciado: '¿La probabilidad de que la suma de dos dados sea 7 es $\frac{1}{11}$, porque hay 11 sumas posibles (de 2 a 12)?'
+    pasos:
+      - texto: 'Las sumas posibles son 11, pero **no son igual de probables**: la suma 7 se puede formar de 6 maneras y la 2 de una sola.'
+      - texto: 'Hay que usar los 36 resultados (dado 1, dado 2), que sí son equiprobables.'
+        formula: 'P(\text{suma } 7) = \frac{6}{36} = \frac{1}{6}'
+        por_que: 'Laplace solo funciona con resultados igual de probables. Siempre preguntate: ¿cada caso tiene la misma chance?'
+    resultado: 'No: es $\frac{1}{6}$, no $\frac{1}{11}$.'
+ejemplo_vida:
+  titulo: Un sorteo
+  texto: 'En un sorteo con 200 números compraste 5. Tu probabilidad de ganar es:'
+  calculo: 'P = \frac{5}{200} = 0{,}025 = 2{,}5\,\%'
+ejemplo_empresa:
+  titulo: Control de calidad
+  texto: 'En un lote de 500 piezas hay 15 defectuosas. Si un inspector elige una al azar:'
+  calculo: 'P(\text{defectuosa}) = \frac{15}{500} = 0{,}03'
+errores_comunes:
+  - error: 'Usar Laplace con resultados que no son igual de probables (por ejemplo, las 11 sumas de dos dados).'
+    correccion: 'Contá sobre resultados equiprobables: los 36 pares (dado 1, dado 2).'
+  - error: 'Obtener una probabilidad mayor que 1 o negativa.'
+    correccion: 'Una probabilidad siempre está entre 0 y 1. Si te da más, revisá: seguro pusiste el total abajo al revés.'
+  - error: 'Olvidar casos del espacio muestral (por ejemplo, contar (1, 2) y no (2, 1)).'
+    correccion: 'Con dos dados, (1, 2) y (2, 1) son resultados distintos: pensá en un dado rojo y uno azul.'
+resumen:
+  - 'Espacio muestral $\Omega$: todos los resultados posibles. Evento: un subconjunto.'
+  - 'Laplace: $P(A) = \frac{|A|}{|\Omega|}$, solo con resultados equiprobables.'
+  - '$0 \le P(A) \le 1$: 0 es imposible, 1 es seguro.'
+  - 'Con dos dados hay 36 resultados igual de probables.'
+items_opcion_multiple:
+  - id: ev-01
+    pregunta: 'Se tira un dado equilibrado. ¿Cuál es la probabilidad de que salga un número mayor que 4?'
+    opciones:
+      - {id: a, texto: '$\frac{1}{3}$'}
+      - {id: b, texto: '$\frac{1}{2}$', por_que: '«Mayor que 4» son el 5 y el 6, no el 4.'}
+      - {id: c, texto: '$\frac{4}{6}$', por_que: 'Eso es la probabilidad de 4 o menos.'}
+      - {id: d, texto: '$\frac{1}{6}$', por_que: 'Hay dos resultados favorables, no uno.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Favorables: 5 y 6 (2 casos) de 6 posibles: $\frac{2}{6} = \frac{1}{3}$.'
+  - id: ev-02
+    pregunta: '¿Cuántos resultados tiene el espacio muestral de tirar tres monedas?'
+    opciones:
+      - {id: a, texto: '3', por_que: 'Cada moneda tiene 2 resultados y se combinan: $2 \cdot 2 \cdot 2$.'}
+      - {id: b, texto: '6', por_que: 'Es $2^3$, no $2 \cdot 3$.'}
+      - {id: c, texto: '8'}
+      - {id: d, texto: '4', por_que: 'Contaste la cantidad de caras posibles (0, 1, 2 o 3), pero esos casos no son igual de probables.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'CCC, CCX, CXC, XCC, CXX, XCX, XXC, XXX: $2^3 = 8$.'
+  - id: ev-03
+    pregunta: 'Con dos dados, ¿cuál es la probabilidad de que la suma sea 10?'
+    opciones:
+      - {id: a, texto: '$\frac{1}{11}$', por_que: 'Las 11 sumas posibles no son igual de probables.'}
+      - {id: b, texto: '$\frac{3}{36}$'}
+      - {id: c, texto: '$\frac{2}{36}$', por_que: 'Faltó un caso: (4, 6), (5, 5) y (6, 4).'}
+      - {id: d, texto: '$\frac{10}{36}$', por_que: 'El 10 es la suma buscada, no la cantidad de casos favorables.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '(4, 6), (5, 5) y (6, 4): 3 casos de 36, o sea $\frac{1}{12}$.'
+  - id: ev-04
+    pregunta: '¿Cuál de estos números **no** puede ser una probabilidad?'
+    opciones:
+      - {id: a, texto: '0', por_que: '0 es la probabilidad de un evento imposible.'}
+      - {id: b, texto: '0,999', por_que: 'Está entre 0 y 1: es una probabilidad muy alta.'}
+      - {id: c, texto: '1,2'}
+      - {id: d, texto: '1', por_que: '1 es la probabilidad de un evento seguro.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Las probabilidades están entre 0 y 1.'
+ejercicios:
+  - id: ev-urna
+    enunciado: 'Una urna tiene [[r]] bolillas rojas, [[a]] azules y [[v]] verdes. Se saca una al azar. ¿Cuál es la probabilidad de que sea [[color]]?'
+    parametros:
+      r: {min: 1, max: 9}
+      a: {min: 1, max: 9}
+      v: {min: 1, max: 9}
+      color: {valores: ['roja', 'azul', 'verde', 'roja o azul', 'no verde']}
+    derivados:
+      f: "r if color == 'roja' else a if color == 'azul' else v if color == 'verde' else r + a"
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: f / (r + a + v)}
+    pistas:
+      - 'Casos posibles: el total de bolillas. ¿Cuántas hay?'
+      - 'Hay [[= r + a + v]] en total. ¿Cuántas cumplen «[[color]]»?'
+    solucion:
+      - texto: 'Casos posibles: $[[r]] + [[a]] + [[v]] = [[= r + a + v]]$.'
+      - texto: 'Casos favorables («[[color]]»): [[f]].'
+      - texto: Laplace.
+        formula: 'P = \frac{[[f]]}{[[= r + a + v]]} = [[= f / (r + a + v) | tfrac]] \approx [[= f / (r + a + v) | 4]]'
+    paso_clave: 'Favorables sobre posibles, con todas las bolillas igual de probables.'
+  - id: ev-dados
+    enunciado: 'Se tiran dos dados equilibrados. ¿Cuál es la probabilidad de que la suma sea [[s]]?'
+    parametros:
+      s: {min: 2, max: 12}
+    derivados:
+      f: 6 - abs(s - 7)
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: f / 36}
+    pistas:
+      - 'Hay 36 resultados igual de probables. Contá los pares (dado 1, dado 2) que suman [[s]].'
+      - 'Hay [[f]] pares que suman [[s]].'
+    solucion:
+      - texto: 'Cuento los pares que suman [[s]] en la tabla de 36: son [[f]].'
+      - texto: Laplace.
+        formula: 'P(\text{suma } [[s]]) = \frac{[[f]]}{36} = [[= f / 36 | tfrac]] \approx [[= f / 36 | 4]]'
+    paso_clave: 'Contar sobre los 36 pares ordenados, que son equiprobables.'
+  - id: ev-dado-condicion
+    enunciado: 'Se tira un dado de [[n]] caras (numeradas de 1 a [[n]]). ¿Cuál es la probabilidad de que salga un múltiplo de [[m]]?'
+    parametros:
+      n: {valores: [6, 8, 10, 12, 20]}
+      m: {valores: [2, 3, 4, 5]}
+    condicion: m < n
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: floor(n / m) / n}
+    pistas:
+      - 'Listá los múltiplos de [[m]] entre 1 y [[n]].'
+      - 'Hay [[= floor(n / m)]] múltiplos de [[m]].'
+    solucion:
+      - texto: 'Múltiplos de [[m]] hasta [[n]]: hay [[= floor(n / m)]].'
+      - texto: Laplace.
+        formula: 'P = \frac{[[= floor(n / m)]]}{[[n]]} = [[= floor(n / m) / n | tfrac]]'
+    paso_clave: 'Contar favorables y dividir por la cantidad de caras.'
+ejercicios_papel:
+  - id: ev-papel-monedas
+    enunciado: |
+      Se tiran tres monedas.
+
+      1. Escribí el espacio muestral completo (usá C para cara y X para cruz).
+      2. ¿Cuántos resultados tiene? ¿Son igual de probables?
+      3. ¿Cuál es la probabilidad de obtener exactamente [[k]] caras?
+    parametros:
+      k: {min: 0, max: 3}
+    respuestas:
+      - {nombre: p, etiqueta: 'P(exactamente [[k]] caras)', expr: 'comb(3, k) / 8'}
+    pistas:
+      - 'Hay $2^3 = 8$ resultados. Marcá los que tienen [[k]] caras.'
+    solucion:
+      - texto: '$\Omega$ = {CCC, CCX, CXC, XCC, CXX, XCX, XXC, XXX}: 8 resultados igual de probables.'
+      - texto: 'Con exactamente [[k]] caras hay [[= comb(3, k)]].'
+        formula: 'P = \frac{[[= comb(3, k)]]}{8} = [[= comb(3, k) / 8]]'
+    paso_clave: 'Listar el espacio muestral completo antes de contar.'

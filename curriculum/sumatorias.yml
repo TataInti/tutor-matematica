@@ -1,0 +1,202 @@
+id: sumatorias
+titulo: Sumatorias (notación Σ)
+objetivos:
+  - Leer la notación $\sum$ como una instrucción de «reemplazar y sumar».
+  - Desarrollar y calcular sumatorias cortas.
+  - Usar las propiedades (sacar constantes, separar sumas) y la fórmula de Gauss.
+  - Escribir un promedio con notación de sumatoria.
+intuicion: |
+  La letra griega $\Sigma$ (sigma mayúscula, la «S» de **suma**) es una forma compacta de escribir sumas largas.
+
+  $$\sum_{k=1}^{4} k^2 \quad\text{significa}\quad 1^2 + 2^2 + 3^2 + 4^2 = 30$$
+
+  Es una **receta**: tomá $k$ desde el valor de abajo hasta el de arriba, reemplazalo en la expresión y sumá todo.
+
+  La vas a ver en casi todas las fórmulas de estadística y, más adelante, de inteligencia artificial: el **promedio**, la **varianza**, el **error** de un pronóstico… Leerla sin miedo es una habilidad clave.
+bloques:
+  - tipo: formula
+    titulo: Las partes de una sumatoria
+    latex: '\sum_{\ca{k = 1}}^{\cb{n}} \cc{a_k}'
+    lectura: «la suma de a sub k, para k desde 1 hasta n».
+    partes:
+      - {simbolo: 'k = 1', color: a, significado: 'El **índice** y dónde empieza. La letra puede ser $k$, $i$, $j$… no importa cuál.'}
+      - {simbolo: 'n', color: b, significado: 'Dónde termina (incluido).'}
+      - {simbolo: 'a_k', color: c, significado: 'Lo que se suma: una expresión que depende de $k$. Por ejemplo $2k - 1$ o $k^2$.'}
+    cuando: 'cada vez que hay que sumar muchos términos que siguen un patrón.'
+  - tipo: sumatoria
+    titulo: Mirá cómo se va sumando
+    termino: '2*k - 1'
+    latex: '(2k - 1)'
+    desde: 1
+    hasta: 6
+    max: 12
+    texto: 'Cada barra es un término $2k - 1$: los números impares. Tocá el botón y mirá la suma parcial.'
+    consigna: 'Cambiá $n$ y mirá el resultado: 1, 4, 9, 16, 25… ¡Sumar los primeros $n$ impares da $n^2$!'
+  - tipo: ejemplo_resuelto
+    titulo: Desarrollar y calcular
+    enunciado: 'Calculá $\sum_{k=2}^{5} (3k + 1)$.'
+    pasos:
+      - texto: 'El índice va de 2 a 5: son 4 términos ($k = 2, 3, 4, 5$).'
+        por_que: 'Cantidad de términos = final − inicio + 1. Es fácil olvidarse del +1.'
+      - texto: Reemplazo cada valor de $k$.
+        formula: '(3 \cdot 2 + 1) + (3 \cdot 3 + 1) + (3 \cdot 4 + 1) + (3 \cdot 5 + 1)'
+      - texto: Calculo cada término y sumo.
+        formula: '7 + 10 + 13 + 16 = 46'
+    resultado: '46'
+  - tipo: tabla
+    titulo: Propiedades útiles
+    columnas: ['Propiedad', 'Regla', 'Por qué']
+    filas:
+      - ['Constante afuera', '$\sum c \cdot a_k = c \sum a_k$', 'Factor común: $2 \cdot 1 + 2 \cdot 2 = 2(1 + 2)$']
+      - ['Separar sumas', '$\sum (a_k + b_k) = \sum a_k + \sum b_k$', 'El orden de la suma no importa']
+      - ['Sumar una constante', '$\sum_{k=1}^{n} c = n \cdot c$', 'Se suma $c$ una vez por cada $k$']
+      - ['Gauss', '$\sum_{k=1}^{n} k = \frac{n(n+1)}{2}$', 'Ver el ejemplo siguiente']
+  - tipo: ejemplo_resuelto
+    titulo: El truco de Gauss
+    enunciado: '¿Cuánto es $1 + 2 + 3 + \cdots + 100$?'
+    pasos:
+      - texto: Escribo la suma dos veces, una al derecho y otra al revés.
+        formula: '\begin{array}{c} 1 + 2 + \cdots + 100 \\ 100 + 99 + \cdots + 1 \end{array}'
+      - texto: 'Sumo en columnas: cada columna da 101, y hay 100 columnas.'
+        formula: '2S = 100 \cdot 101 = 10\,100'
+        por_que: 'Esto contó la suma dos veces (una por fila), así que hay que dividir por 2.'
+      - texto: Divido por 2.
+        formula: 'S = \frac{100 \cdot 101}{2} = 5050'
+    resultado: '$\sum_{k=1}^{100} k = 5050$'
+  - tipo: formula
+    titulo: El promedio con Σ
+    latex: '\bar{x} = \frac{1}{\cb{n}} \sum_{i=1}^{\cb{n}} \ca{x_i}'
+    lectura: «x barra es uno sobre n por la suma de los x sub i».
+    partes:
+      - {simbolo: 'x_i', color: a, significado: 'El dato número $i$: $x_1$ es el primero, $x_2$ el segundo…'}
+      - {simbolo: 'n', color: b, significado: 'Cuántos datos hay.'}
+      - {simbolo: '\bar{x}', significado: 'El promedio (la media). La barra arriba es la notación usual.'}
+    cuando: 'para promedios, y es la base del error cuadrático medio que usa la regresión lineal.'
+ejemplo_vida:
+  titulo: Gastos de la semana
+  texto: 'Si $g_i$ es lo que gastaste el día $i$, el gasto de la semana es $\sum_{i=1}^{7} g_i$ y el promedio diario es esa suma sobre 7.'
+  calculo: '\frac{1}{7}\sum_{i=1}^{7} g_i'
+ejemplo_empresa:
+  titulo: Error de un pronóstico
+  texto: 'Un modelo pronosticó ventas de 3 días: 10, 12, 9. Las reales fueron 11, 12, 7. El error cuadrático medio es el promedio de los errores al cuadrado.'
+  calculo: '\frac{1}{3}\left[(11-10)^2 + (12-12)^2 + (7-9)^2\right] = \frac{1 + 0 + 4}{3} = \frac{5}{3}'
+errores_comunes:
+  - error: 'Contar mal la cantidad de términos: de $k = 3$ a $k = 8$ hay 5.'
+    correccion: 'Hay $8 - 3 + 1 = 6$ términos: 3, 4, 5, 6, 7, 8.'
+  - error: 'Pensar que $\sum k^2 = \left(\sum k\right)^2$.'
+    correccion: 'Con $k = 1, 2$: $1 + 4 = 5$ pero $(1 + 2)^2 = 9$. Elevar y sumar no conmutan.'
+  - error: 'Calcular $\sum_{k=1}^{5} 3 = 3$.'
+    correccion: 'Se suma 3 una vez por cada $k$: $3 + 3 + 3 + 3 + 3 = 15$.'
+resumen:
+  - '$\sum_{k=a}^{b}$: reemplazá $k$ por cada entero de $a$ a $b$ y sumá.'
+  - 'Hay $b - a + 1$ términos.'
+  - 'Las constantes salen afuera; las sumas se separan.'
+  - 'Gauss: $\sum_{k=1}^{n} k = \frac{n(n+1)}{2}$.'
+  - 'Promedio: $\bar{x} = \frac{1}{n}\sum x_i$.'
+items_opcion_multiple:
+  - id: su-01
+    pregunta: '¿Cuánto es $\sum_{k=1}^{4} 2k$?'
+    opciones:
+      - {id: a, texto: '8', por_que: 'Eso es solo el último término ($2 \cdot 4$).'}
+      - {id: b, texto: '20'}
+      - {id: c, texto: '10', por_que: 'Eso es $\sum k$; falta multiplicar por 2.'}
+      - {id: d, texto: '16', por_que: 'Revisá: $2 + 4 + 6 + 8$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$2 + 4 + 6 + 8 = 20$, o también $2 \cdot (1 + 2 + 3 + 4) = 20$.'
+  - id: su-02
+    pregunta: '¿Cuántos términos tiene $\sum_{k=5}^{12} k^2$?'
+    opciones:
+      - {id: a, texto: '7', por_que: 'Te olvidaste de sumar 1: los dos extremos cuentan.'}
+      - {id: b, texto: '8'}
+      - {id: c, texto: '12', por_que: 'No empieza en 1, empieza en 5.'}
+      - {id: d, texto: '17', por_que: 'Se restan los extremos, no se suman.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$12 - 5 + 1 = 8$.'
+  - id: su-03
+    pregunta: '¿Cuánto es $1 + 2 + \cdots + 20$?'
+    opciones:
+      - {id: a, texto: '200', por_que: 'Multiplicaste $20 \cdot 10$; la fórmula es $\frac{20 \cdot 21}{2}$.'}
+      - {id: b, texto: '210'}
+      - {id: c, texto: '420', por_que: 'Eso es $2S$. Falta dividir por 2.'}
+      - {id: d, texto: '400', por_que: 'Eso es $20^2$, la suma de los primeros 20 impares.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{20 \cdot 21}{2} = 210$.'
+  - id: su-04
+    pregunta: 'Si $x_1 = 4$, $x_2 = 7$ y $x_3 = 1$, ¿cuánto es $\frac{1}{3}\sum_{i=1}^{3} x_i$?'
+    opciones:
+      - {id: a, texto: '12', por_que: 'Esa es la suma; falta dividir por 3.'}
+      - {id: b, texto: '4'}
+      - {id: c, texto: '7', por_que: 'Ese es el mayor de los datos, no el promedio.'}
+      - {id: d, texto: '36', por_que: 'Multiplicaste por 3 en lugar de dividir.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{4 + 7 + 1}{3} = \frac{12}{3} = 4$: es el promedio.'
+ejercicios:
+  - id: su-calcular
+    enunciado: 'Calculá $\sum_{k=[[d]]}^{[[h]]} ([[a|coef]]k [[b|signo]])$.'
+    parametros:
+      a: {valores: [1, 2, 3, 4, 5, -1, -2]}
+      b: {min: -5, max: 5, excluir: [0]}
+      d: {min: 0, max: 3}
+      n: {min: 3, max: 6}
+    derivados:
+      h: d + n - 1
+    respuestas:
+      - {nombre: s, etiqueta: Resultado, expr: 'a * (h * (h + 1) / 2 - (d - 1) * d / 2) + b * n', formato: entero}
+    pistas:
+      - 'Escribí un término por cada $k$ desde [[d]] hasta [[h]] (son [[n]] términos).'
+      - 'Con $k = [[d]]$ el término es $[[= a * d + b]]$; con $k = [[h]]$ es $[[= a * h + b]]$.'
+    solucion:
+      - texto: 'Son [[n]] términos, de $k = [[d]]$ a $k = [[h]]$. El primero y el último son:'
+        formula: 'k = [[d]]: \; [[= a * d + b]] \qquad k = [[h]]: \; [[= a * h + b]]'
+      - texto: 'Los términos aumentan de a [[a]], así que la suma es la cantidad de términos por el promedio entre el primero y el último.'
+        formula: '[[n]] \cdot \frac{[[= a * d + b]] + ([[= a * h + b]])}{2} = [[= n * (a * d + b + a * h + b) / 2]]'
+    paso_clave: 'Reemplazar cada valor de $k$ y sumar (o usar primero + último por la cantidad de términos, dividido 2).'
+  - id: su-gauss
+    enunciado: 'Calculá $1 + 2 + 3 + \cdots + [[n]]$.'
+    parametros:
+      n: {min: 10, max: 200}
+    respuestas:
+      - {nombre: s, etiqueta: Suma, expr: n * (n + 1) / 2, formato: entero}
+    pistas:
+      - 'Usá la fórmula de Gauss: $\frac{n(n+1)}{2}$.'
+    solucion:
+      - texto: Fórmula de Gauss con $n = [[n]]$.
+        formula: '\frac{[[n]] \cdot [[= n + 1]]}{2} = \frac{[[= n * (n + 1)]]}{2} = [[= n * (n + 1) / 2]]'
+    paso_clave: 'Emparejar el primero con el último: $n$ veces $(n + 1)$, dividido 2.'
+  - id: su-promedio
+    enunciado: 'Los datos son $x_1 = [[x1]]$, $x_2 = [[x2]]$, $x_3 = [[x3]]$, $x_4 = [[x4]]$ y $x_5 = [[x5]]$. Calculá $\bar{x} = \frac{1}{5}\sum_{i=1}^{5} x_i$.'
+    parametros:
+      x1: {min: 0, max: 20}
+      x2: {min: 0, max: 20}
+      x3: {min: 0, max: 20}
+      x4: {min: 0, max: 20}
+      x5: {min: 0, max: 20}
+    respuestas:
+      - {nombre: m, etiqueta: Promedio, expr: (x1 + x2 + x3 + x4 + x5) / 5}
+    pistas:
+      - 'Primero sumá los cinco datos.'
+      - 'La suma es [[= x1 + x2 + x3 + x4 + x5]]. Dividila por 5.'
+    solucion:
+      - texto: Sumo.
+        formula: '\sum_{i=1}^{5} x_i = [[x1]] + [[x2]] + [[x3]] + [[x4]] + [[x5]] = [[= x1 + x2 + x3 + x4 + x5]]'
+      - texto: Divido por la cantidad de datos.
+        formula: '\bar{x} = \frac{[[= x1 + x2 + x3 + x4 + x5]]}{5} = [[= (x1 + x2 + x3 + x4 + x5) / 5]]'
+    paso_clave: 'El promedio es la suma dividida la cantidad.'
+ejercicios_papel:
+  - id: su-papel-impares
+    enunciado: |
+      1. Calculá $\sum_{k=1}^{n} (2k - 1)$ para $n = 1, 2, 3, 4, 5$. ¿Qué patrón ves?
+      2. Usando las propiedades, mostrá que $\sum_{k=1}^{n} (2k - 1) = 2\sum_{k=1}^{n} k - n$ y simplificalo con la fórmula de Gauss.
+      3. Usalo para calcular la suma de los primeros [[n]] números impares.
+    parametros:
+      n: {min: 10, max: 100}
+    respuestas:
+      - {nombre: s, etiqueta: 'Suma de los primeros [[n]] impares', expr: n**2, formato: entero}
+    pistas:
+      - '$2 \cdot \frac{n(n+1)}{2} - n = n(n + 1) - n$.'
+    solucion:
+      - texto: 'Los valores son 1, 4, 9, 16, 25: los cuadrados perfectos.'
+      - texto: Separo y uso Gauss.
+        formula: '\sum (2k - 1) = 2\sum k - \sum 1 = 2 \cdot \frac{n(n+1)}{2} - n = n^2 + n - n = n^2'
+      - texto: 'Con $n = [[n]]$: $[[n]]^2 = [[= n**2]]$.'
+    paso_clave: 'Separar la sumatoria y aplicar Gauss.'

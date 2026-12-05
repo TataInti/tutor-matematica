@@ -1,0 +1,320 @@
+id: estimacion_map
+titulo: Estimación bayesiana y MAP
+objetivos:
+  - Combinar una distribución previa con la verosimilitud para obtener la posterior.
+  - Usar el modelo Beta–Binomial y pensar la previa como «datos imaginarios».
+  - Calcular el estimador MAP y la media posterior.
+  - Ver que la regularización L2 (ridge) es un MAP con previa normal.
+intuicion: |
+  Tirás una moneda 3 veces y salen 3 caras. La máxima verosimilitud dice $\hat{p} = 1$: la moneda **siempre** da cara. Nadie razonable cree eso. Sabés de antemano que casi todas las monedas son más o menos justas, y 3 tiradas son muy pocas para olvidarlo.
+
+  El enfoque **bayesiano** formaliza ese sentido común. Antes de ver los datos tenés una **previa** (lo que creés sobre el parámetro). Los datos aportan la **verosimilitud**. Con la regla de Bayes, las dos se combinan en la **posterior**: lo que creés después de ver los datos. Con pocos datos la previa pesa mucho; con muchos, mandan los datos.
+
+  El valor más probable de la posterior es el estimador **MAP** (máximo a posteriori). En ML aparece todo el tiempo disfrazado de **regularización**: agregar $\lambda\|\mathbf{w}\|^2$ a la pérdida equivale a suponer, antes de entrenar, que los pesos chicos son más probables. Así se evita que un modelo se crea demasiado lo que vio en pocos datos.
+bloques:
+  - tipo: formula
+    titulo: La regla de Bayes para parámetros
+    latex: '\cc{p(\theta \mid \text{datos})} = \frac{\ca{p(\text{datos} \mid \theta)}\; \cb{p(\theta)}}{p(\text{datos})} \;\propto\; \ca{L(\theta)}\;\cb{p(\theta)}'
+    lectura: '«la posterior es proporcional a la verosimilitud por la previa».'
+    partes:
+      - {simbolo: 'p(\theta)', color: b, significado: 'La **previa**: lo que creés sobre $\theta$ antes de ver datos.'}
+      - {simbolo: 'L(\theta)', color: a, significado: 'La **verosimilitud**: qué tan bien explica cada $\theta$ los datos.'}
+      - {simbolo: 'p(\theta \mid \text{datos})', color: c, significado: 'La **posterior**: lo que creés después. Ahora sí es una distribución sobre $\theta$.'}
+      - {simbolo: 'p(\text{datos})', significado: 'Una constante que no depende de $\theta$ (hace que la posterior integre 1). Para encontrar el máximo no hace falta.'}
+    cuando: 'cuando hay pocos datos, cuando tenés información previa real o cuando querés medir la incertidumbre sobre el parámetro (no solo un valor).'
+  - tipo: formula
+    titulo: Beta–Binomial
+    latex: '\text{previa } \operatorname{Beta}(\cb{a}, \cb{b}) \;+\; \ca{k} \text{ éxitos en } \ca{n} \qquad \Rightarrow\; \text{posterior } \operatorname{Beta}(\cb{a} + \ca{k},\ \cb{b} + \ca{n - k})'
+    lectura: '«con previa Beta, la posterior es otra Beta: se suman los éxitos y los fracasos».'
+    partes:
+      - {simbolo: 'a, b', color: b, significado: 'Los parámetros de la previa. Se pueden pensar como $a - 1$ éxitos y $b - 1$ fracasos **imaginarios** vistos antes.'}
+      - {simbolo: 'k,\ n - k', color: a, significado: 'Los éxitos y fracasos reales.'}
+      - {simbolo: '\operatorname{Beta}(a, b)', significado: 'La densidad en $[0;\ 1]$ proporcional a $p^{a - 1}(1 - p)^{b - 1}$. Con $a = b = 1$ es uniforme (no sabés nada).'}
+    cuando: 'para estimar una proporción (tasa de clics, de conversión, de fallas). MAP: $\frac{a + k - 1}{a + b + n - 2}$. Media posterior: $\frac{a + k}{a + b + n}$.'
+  - tipo: grafico
+    titulo: Previa, verosimilitud y posterior
+    texto: 'Previa $\operatorname{Beta}(a, b)$ (azul), verosimilitud de los datos normalizada (naranja) y posterior (verde). Mové la previa y los datos.'
+    x: [0, 1]
+    y: [0, 6]
+    parametros:
+      - {nombre: a, etiqueta: 'a (previa)', min: 1, max: 20, paso: 1, valor: 5}
+      - {nombre: b, etiqueta: 'b (previa)', min: 1, max: 20, paso: 1, valor: 5}
+      - {nombre: k, etiqueta: 'k (éxitos)', min: 0, max: 40, paso: 1, valor: 3}
+      - {nombre: f, etiqueta: 'f (fracasos)', min: 0, max: 40, paso: 1, valor: 0}
+    funciones:
+      - {expr: 'x^(a - 1) * (1 - x)^(b - 1) * factorial(a + b - 1) / (factorial(a - 1) * factorial(b - 1))', etiqueta: 'previa', desde: 0.001, hasta: 0.999}
+      - {expr: 'x^k * (1 - x)^f * factorial(k + f + 1) / (factorial(k) * factorial(f))', etiqueta: 'verosimilitud', desde: 0.001, hasta: 0.999}
+      - {expr: 'x^(a + k - 1) * (1 - x)^(b + f - 1) * factorial(a + b + k + f - 1) / (factorial(a + k - 1) * factorial(b + f - 1))', etiqueta: 'posterior', desde: 0.001, hasta: 0.999}
+    formula: '\text{MLE} = [[= k/(k + f) | 3]] \qquad \text{MAP} = \frac{[[a]] + [[k]] - 1}{[[a]] + [[b]] + [[= k + f]] - 2} = [[= (a + k - 1)/(a + b + k + f - 2) | 3]] \qquad \text{media} = [[= (a + k)/(a + b + k + f) | 3]]'
+    consigna: 'Con 3 éxitos y 0 fracasos el MLE es 1, pero la posterior (verde) queda cerca de la previa. Subí los datos a 30 éxitos y 10 fracasos: la posterior se pega a la verosimilitud. Probá $a = b = 1$ (previa plana): el MAP coincide con el MLE.'
+  - tipo: ejemplo_resuelto
+    titulo: Una tasa de clics con pocos datos
+    enunciado: 'Un anuncio nuevo tuvo 2 clics en 10 vistas. Por anuncios anteriores, creés que la tasa ronda el 10 %, y lo resumís con una previa $\operatorname{Beta}(2, 18)$. Calculá la posterior, el MAP y la media.'
+    pasos:
+      - texto: 'Sumo éxitos y fracasos.'
+        formula: '\operatorname{Beta}(2 + 2,\ 18 + 8) = \operatorname{Beta}(4, 26)'
+      - texto: 'MAP (la moda de la Beta).'
+        formula: '\frac{4 - 1}{4 + 26 - 2} = \frac{3}{28} \approx 0{,}107'
+      - texto: 'Media posterior.'
+        formula: '\frac{4}{30} \approx 0{,}133'
+        por_que: 'El MLE sería $2/10 = 0{,}2$. La previa «tira» la estimación hacia el 10 % porque 10 vistas son pocas.'
+    resultado: 'Con la previa, la estimación es de 11 a 13 %, más prudente que el 20 % del MLE.'
+  - tipo: formula
+    titulo: Normal con previa normal
+    latex: '\mu_{\text{post}} = \frac{\cb{\tau_0}\,\mu_0 + \ca{n\tau}\,\bar{x}}{\cb{\tau_0} + \ca{n\tau}} \qquad \tau_{\text{post}} = \cb{\tau_0} + \ca{n\tau} \qquad \left(\tau = \tfrac{1}{\sigma^2}\right)'
+    lectura: '«la media posterior es un promedio ponderado de la previa y de los datos, pesados por su precisión».'
+    partes:
+      - {simbolo: '\tau_0 = 1/\sigma_0^2', color: b, significado: 'La **precisión** de la previa: alta si estás muy seguro.'}
+      - {simbolo: 'n\tau = n/\sigma^2', color: a, significado: 'La precisión que aportan $n$ datos con ruido de varianza $\sigma^2$. Crece con $n$.'}
+      - {simbolo: '\tau_{\text{post}}', significado: 'Las precisiones se suman: la posterior siempre es más angosta que la previa y que los datos solos.'}
+    cuando: 'para estimar una media con información previa (por ejemplo, combinar una medición nueva con un historial). Es la base del filtro de Kalman.'
+  - tipo: formula
+    titulo: MAP = regularización
+    latex: '\hat{\mathbf{w}}_{\text{MAP}} = \arg\min_{\mathbf{w}} \Big[\underbrace{\textstyle\sum_i (y_i - \mathbf{w}^T\mathbf{x}_i)^2}_{\ca{-\ln L}} + \underbrace{\lambda\,\|\mathbf{w}\|^2}_{\cb{-\ln p(\mathbf{w})}}\Big]'
+    lectura: '«el MAP con previa normal sobre los pesos es la regresión con penalización L2».'
+    partes:
+      - {simbolo: '-\ln L', color: a, significado: 'La parte de los datos: con ruido normal, la suma de errores al cuadrado.'}
+      - {simbolo: '\lambda\|\mathbf{w}\|^2', color: b, significado: 'La previa normal centrada en 0: penaliza los pesos grandes. $\lambda = \sigma^2/\sigma_0^2$: cuanto más angosta la previa, más fuerte la penalización.'}
+    cuando: 'en cualquier modelo entrenado con «weight decay» o ridge. Con previa de Laplace aparece $\lambda\sum|w_j|$: la regularización L1 (lasso), que lleva pesos a exactamente 0.'
+  - tipo: codigo
+    titulo: Posterior en una grilla y ridge
+    texto: 'Primero, la posterior Beta calculada en una grilla (sirve para cualquier previa). Después, regresión con y sin regularización.'
+    codigo: |
+      import numpy as np
+
+      p = np.linspace(0.001, 0.999, 999)
+      previa = p ** (2 - 1) * (1 - p) ** (18 - 1)          # Beta(2, 18) sin constante
+      verosim = p ** 2 * (1 - p) ** 8                      # 2 clics en 10 vistas
+      post = previa * verosim
+      post = post / post.sum()                             # normalizo en la grilla
+      print("MAP:", p[np.argmax(post)].round(3), " media:", np.sum(p * post).round(3))
+
+      # Ridge: (XᵀX + λI) w = Xᵀy
+      rng = np.random.default_rng(3)
+      X = rng.normal(size=(8, 5))                          # pocos datos, muchas variables
+      y = X @ np.array([1.0, 0, 0, 0, 0]) + rng.normal(0, 0.5, 8)
+      for lam in (0.0, 1.0, 10.0):
+          w = np.linalg.solve(X.T @ X + lam * np.eye(5), X.T @ y)
+          print("λ =", lam, " w =", w.round(2))
+    consigna: 'Con $\lambda = 0$ (MLE) los pesos de las variables que no importan salen grandes por casualidad. Al subir $\lambda$ se achican: la previa dice «sin evidencia fuerte, los pesos son chicos».'
+ejemplo_vida:
+  titulo: El restaurante con pocas reseñas
+  texto: 'Un restaurante tiene 2 reseñas, ambas de 5 estrellas; otro tiene 200 con promedio 4,6. ¿Cuál es mejor? Un enfoque bayesiano agrega «reseñas imaginarias» con el promedio general (por ejemplo, 10 reseñas de 3,8) y así no se deja engañar por dos reseñas.'
+  calculo: '\frac{2 \cdot 5 + 10 \cdot 3{,}8}{12} = 4{,}0 \qquad \frac{200 \cdot 4{,}6 + 10 \cdot 3{,}8}{210} \approx 4{,}56'
+ejemplo_empresa:
+  titulo: Tests A/B bayesianos
+  texto: 'Una tienda compara dos diseños de página. Con previas Beta y los datos de cada versión obtiene dos posteriores, y puede responder directamente «¿cuál es la probabilidad de que B convierta mejor que A?», algo que el enfoque clásico no da.'
+  calculo: 'A: \operatorname{Beta}(1 + 48,\ 1 + 952) \qquad B: \operatorname{Beta}(1 + 63,\ 1 + 937) \;\Rightarrow\; P(p_B > p_A) \approx 0{,}93'
+errores_comunes:
+  - error: 'Creer que el MAP siempre coincide con el MLE.'
+    correccion: 'Solo si la previa es plana (uniforme). Con una previa informativa y pocos datos pueden ser muy distintos.'
+  - error: 'Elegir una previa tan fuerte que los datos no la muevan.'
+    correccion: 'Una previa $\operatorname{Beta}(1000, 1000)$ equivale a 2000 datos imaginarios. La previa tiene que reflejar lo que realmente sabés.'
+  - error: 'Confundir la moda (MAP) con la media posterior.'
+    correccion: 'Para la Beta son $\frac{a - 1}{a + b - 2}$ y $\frac{a}{a + b}$. Coinciden solo si la posterior es simétrica.'
+  - error: 'Pensar que la regularización es un truco sin justificación.'
+    correccion: 'Es un MAP: cada penalización corresponde a una previa sobre los pesos (L2 ↔ normal, L1 ↔ Laplace).'
+resumen:
+  - 'Posterior $\propto$ verosimilitud $\times$ previa.'
+  - 'Beta$(a, b)$ + $k$ éxitos en $n$ → Beta$(a + k,\ b + n - k)$.'
+  - 'MAP $= \frac{a + k - 1}{a + b + n - 2}$; media $= \frac{a + k}{a + b + n}$.'
+  - 'Con muchos datos, MAP y MLE se acercan.'
+  - 'Previa normal sobre los pesos = regularización L2; previa de Laplace = L1.'
+items_opcion_multiple:
+  - id: mp-01
+    pregunta: 'Con previa $\operatorname{Beta}(3, 3)$ y 4 éxitos en 6 intentos, la posterior es'
+    opciones:
+      - {id: a, texto: '$\operatorname{Beta}(7, 5)$'}
+      - {id: b, texto: '$\operatorname{Beta}(7, 9)$', por_que: 'A $b$ se le suman los **fracasos** (2), no los intentos.'}
+      - {id: c, texto: '$\operatorname{Beta}(4, 2)$', por_que: 'Eso ignora la previa.'}
+      - {id: d, texto: '$\operatorname{Beta}(12, 18)$', por_que: 'Se suman, no se multiplican.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$a + k = 3 + 4$ y $b + (n - k) = 3 + 2$.'
+  - id: mp-02
+    pregunta: 'Si la previa es uniforme, el MAP'
+    opciones:
+      - {id: a, texto: 'coincide con el MLE'}
+      - {id: b, texto: 'es siempre 0,5', por_que: 'Depende de los datos.'}
+      - {id: c, texto: 'no existe', por_que: 'Existe: es el máximo de la verosimilitud.'}
+      - {id: d, texto: 'es la media posterior', por_que: 'No necesariamente: la moda y la media pueden diferir.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con previa constante, la posterior es proporcional a la verosimilitud.'
+  - id: mp-03
+    pregunta: 'A medida que juntás más datos, la posterior'
+    opciones:
+      - {id: a, texto: 'depende cada vez menos de la previa'}
+      - {id: b, texto: 'se parece cada vez más a la previa', por_que: 'Es al revés: los datos terminan mandando.'}
+      - {id: c, texto: 'se vuelve más ancha', por_que: 'Más información = más angosta.'}
+      - {id: d, texto: 'no cambia', por_que: 'Cada dato la actualiza.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La verosimilitud crece con $n$ y termina dominando a una previa fija.'
+  - id: mp-04
+    pregunta: 'Agregar $\lambda\|\mathbf{w}\|^2$ a la pérdida de una regresión equivale a'
+    opciones:
+      - {id: a, texto: 'un MAP con previa normal centrada en 0 sobre los pesos'}
+      - {id: b, texto: 'un MAP con previa uniforme', por_que: 'Con previa uniforme no habría penalización.'}
+      - {id: c, texto: 'más datos', por_que: 'Se parece a datos imaginarios, pero viene de la previa.'}
+      - {id: d, texto: 'un MLE con ruido de Laplace', por_que: 'El ruido de Laplace cambia la parte de los datos (error absoluto), no la de los pesos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$-\ln$ de una densidad normal $N(0, \sigma_0^2)$ sobre $\mathbf{w}$ es $\frac{\|\mathbf{w}\|^2}{2\sigma_0^2}$ + cte.'
+  - id: mp-05
+    pregunta: 'En la normal con previa normal, la precisión posterior es'
+    opciones:
+      - {id: a, texto: 'la suma de la precisión previa y la de los datos'}
+      - {id: b, texto: 'el promedio de las dos', por_que: 'Se suman: la posterior siempre es más precisa que cada parte.'}
+      - {id: c, texto: 'la menor de las dos', por_que: 'Combinar información nunca hace perder precisión.'}
+      - {id: d, texto: 'la de la previa', por_que: 'Los datos también aportan.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\tau_{\text{post}} = \tau_0 + n\tau$.'
+ejercicios:
+  - id: mp-beta
+    enunciado: 'Con previa $\operatorname{Beta}([[a]], [[b]])$ observás $[[k]]$ éxitos en $[[n]]$ intentos. Calculá el MAP y la media posterior.'
+    parametros:
+      a: {min: 1, max: 6}
+      b: {min: 1, max: 6}
+      n: {valores: [5, 8, 10, 12, 20]}
+      k: {min: 0, max: 20}
+    condicion: k <= n and a + b + n > 2
+    respuestas:
+      - {nombre: map, etiqueta: 'MAP', expr: (a + k - 1) / (a + b + n - 2)}
+      - {nombre: media, etiqueta: 'Media posterior', expr: (a + k) / (a + b + n)}
+    pistas:
+      - 'La posterior es $\operatorname{Beta}([[= a + k]], [[= b + n - k]])$.'
+    solucion:
+      - texto: 'Posterior.'
+        formula: '\operatorname{Beta}([[a]] + [[k]],\ [[b]] + [[= n - k]]) = \operatorname{Beta}([[= a + k]], [[= b + n - k]])'
+      - texto: 'MAP y media.'
+        formula: '\text{MAP} = \frac{[[= a + k - 1]]}{[[= a + b + n - 2]]} \approx [[= round((a + k - 1)/(a + b + n - 2), 4)]] \qquad \text{media} = \frac{[[= a + k]]}{[[= a + b + n]]} \approx [[= round((a + k)/(a + b + n), 4)]]'
+    paso_clave: 'Sumar éxitos a $a$ y fracasos a $b$.'
+  - id: mp-pocos
+    enunciado: 'Probaste una moneda $[[n]]$ veces y salieron $[[n]]$ caras. Calculá el MLE de $p$ y el MAP con previa $\operatorname{Beta}([[a]], [[a]])$.'
+    parametros:
+      n: {valores: [2, 3, 4, 5]}
+      a: {valores: [2, 3, 5, 10]}
+    respuestas:
+      - {nombre: mle, etiqueta: 'MLE', expr: '1'}
+      - {nombre: map, etiqueta: 'MAP', expr: (a + n - 1) / (2*a + n - 2)}
+    pistas:
+      - 'MLE: proporción observada. MAP: $\frac{a + k - 1}{a + b + n - 2}$.'
+    solucion:
+      - texto: 'MLE: $\frac{[[n]]}{[[n]]} = 1$. Dice que la moneda nunca da seca.'
+      - texto: 'MAP.'
+        formula: '\frac{[[a]] + [[n]] - 1}{2 \cdot [[a]] + [[n]] - 2} = \frac{[[= a + n - 1]]}{[[= 2*a + n - 2]]} \approx [[= round((a + n - 1)/(2*a + n - 2), 4)]]'
+      - texto: 'La previa equivale a $[[= 2*a - 2]]$ tiradas imaginarias, mitad caras y mitad secas, y evita la conclusión extrema.'
+    paso_clave: 'Con pocos datos, la previa evita estimaciones absurdas.'
+  - id: mp-normal
+    enunciado: 'Antes de medir, creés que el tiempo medio de un proceso es $N([[m0]], [[v0]])$ (varianza $[[v0]]$). Medís $n = [[n]]$ veces, con ruido de varianza $\sigma^2 = [[v]]$, y el promedio da $\bar{x} = [[xb]]$. Calculá la media y la varianza posterior.'
+    parametros:
+      m0: {valores: [20, 30, 50]}
+      v0: {valores: [4, 5, 10]}
+      v: {valores: [10, 20, 40]}
+      n: {valores: [2, 4, 5, 10]}
+      d: {valores: [-6, -4, 4, 6, 10]}
+    derivados:
+      xb: m0 + d
+      t0: 1 / v0
+      tn: n / v
+      mp: (t0*m0 + tn*xb) / (t0 + tn)
+      vp: 1 / (t0 + tn)
+    respuestas:
+      - {nombre: media, etiqueta: 'Media posterior', expr: mp}
+      - {nombre: var, etiqueta: 'Varianza posterior', expr: vp}
+    pistas:
+      - 'Precisiones: $\tau_0 = \frac{1}{[[v0]]}$ y $n\tau = \frac{[[n]]}{[[v]]}$.'
+    solucion:
+      - texto: 'Precisiones.'
+        formula: '\tau_0 = \frac{1}{[[v0]]} = [[= round(t0, 4)]] \qquad n\tau = \frac{[[n]]}{[[v]]} = [[= round(tn, 4)]]'
+      - texto: 'Media posterior (promedio ponderado).'
+        formula: '\mu_{\text{post}} = \frac{[[= round(t0, 4)]] \cdot [[m0]] + [[= round(tn, 4)]] \cdot [[xb]]}{[[= round(t0 + tn, 4)]]} \approx [[= round(mp, 3)]]'
+      - texto: 'Varianza posterior.'
+        formula: '\sigma^2_{\text{post}} = \frac{1}{[[= round(t0 + tn, 4)]]} \approx [[= round(vp, 3)]]'
+    paso_clave: 'Promedio ponderado por precisiones; las precisiones se suman.'
+  - id: mp-hipotesis
+    enunciado: 'Una moneda es justa ($p = 0{,}5$) o está cargada ($p = 0{,}8$), con probabilidad previa $\frac{1}{2}$ cada opción. La tirás $[[n]]$ veces y salen $[[k]]$ caras. ¿Cuál es la probabilidad posterior de que esté cargada?'
+    parametros:
+      n: {valores: [4, 5, 6, 8]}
+      k: {min: 2, max: 8}
+    derivados:
+      lc: 0.8**k * 0.2**(n - k)
+      lj: 0.5**n
+    condicion: k <= n
+    respuestas:
+      - {nombre: p, etiqueta: 'P(cargada | datos)', expr: lc / (lc + lj)}
+    pistas:
+      - 'Verosimilitudes: $0{,}8^{[[k]]} \cdot 0{,}2^{[[= n - k]]}$ (cargada) y $0{,}5^{[[n]]}$ (justa). Las previas iguales se cancelan.'
+    solucion:
+      - texto: 'Verosimilitudes de la secuencia observada.'
+        formula: 'L_{\text{cargada}} = 0{,}8^{[[k]]} \cdot 0{,}2^{[[= n - k]]} \approx [[= round(lc, 6)]] \qquad L_{\text{justa}} = 0{,}5^{[[n]]} \approx [[= round(lj, 6)]]'
+      - texto: 'Bayes (las previas de $\frac{1}{2}$ se cancelan).'
+        formula: 'P(\text{cargada} \mid \text{datos}) = \frac{L_{\text{cargada}}}{L_{\text{cargada}} + L_{\text{justa}}} \approx [[= round(lc/(lc + lj), 4)]]'
+    paso_clave: 'Posterior ∝ verosimilitud × previa, normalizado entre las opciones.'
+  - id: mp-ridge
+    enunciado: 'Ajustás $\hat{y} = wx$ (sin ordenada) con datos que cumplen $\sum x_i^2 = [[sxx]]$ y $\sum x_i y_i = [[sxy]]$. Calculá $w$ por mínimos cuadrados y $w$ con penalización $\lambda w^2$, con $\lambda = [[lam]]$.'
+    parametros:
+      sxx: {valores: [4, 5, 10, 20]}
+      sxy: {valores: [6, 10, 15, 30]}
+      lam: {valores: [1, 5, 10]}
+    respuestas:
+      - {nombre: ols, etiqueta: '$w$ sin penalización', expr: sxy / sxx}
+      - {nombre: ridge, etiqueta: '$w$ con penalización', expr: sxy / (sxx + lam)}
+    pistas:
+      - 'Derivá $\sum (y_i - wx_i)^2 + \lambda w^2$ respecto de $w$ e igualá a 0.'
+    solucion:
+      - texto: 'Derivada: $-2\sum x_i(y_i - wx_i) + 2\lambda w = 0 \Rightarrow w(\sum x_i^2 + \lambda) = \sum x_i y_i$.'
+      - texto: 'Sin penalización ($\lambda = 0$).'
+        formula: 'w = \frac{[[sxy]]}{[[sxx]]} = [[= round(sxy/sxx, 4)]]'
+      - texto: 'Con penalización.'
+        formula: 'w = \frac{[[sxy]]}{[[sxx]] + [[lam]]} = [[= round(sxy/(sxx + lam), 4)]]'
+      - texto: 'La penalización achica $w$ hacia 0, como predice una previa normal centrada en 0.'
+    paso_clave: 'Ridge suma $\lambda$ al denominador: «encoge» el peso.'
+  - id: mp-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      a, b = [[a]], [[b]]          # previa Beta(a, b)
+      k, n = [[k]], [[n]]          # datos
+      print((a + k - 1) / (a + b + n - 2))
+      print((a + k) / (a + b + n))
+      ```
+    parametros:
+      a: {min: 1, max: 5}
+      b: {min: 1, max: 5}
+      n: {valores: [6, 8, 10]}
+      k: {min: 0, max: 10}
+    condicion: k <= n
+    respuestas:
+      - {nombre: map, etiqueta: 'Primera línea', expr: (a + k - 1) / (a + b + n - 2)}
+      - {nombre: media, etiqueta: 'Segunda línea', expr: (a + k) / (a + b + n)}
+    pistas:
+      - 'Son el MAP y la media de la posterior $\operatorname{Beta}([[= a + k]], [[= b + n - k]])$.'
+    solucion:
+      - texto: 'Primera: $\frac{[[= a + k - 1]]}{[[= a + b + n - 2]]} \approx [[= round((a + k - 1)/(a + b + n - 2), 4)]]$.'
+      - texto: 'Segunda: $\frac{[[= a + k]]}{[[= a + b + n]]} \approx [[= round((a + k)/(a + b + n), 4)]]$.'
+    paso_clave: 'MAP = moda de la posterior; también se usa la media.'
+ejercicios_papel:
+  - id: mp-papel-gamma
+    enunciado: |
+      Los mensajes por hora siguen una Poisson($\lambda$). Como previa usás una Gamma con densidad proporcional a $\lambda^{[[al]] - 1} e^{-[[be|coef]]\lambda}$. En $n = [[n]]$ horas contaste en total $S = [[s]]$ mensajes.
+
+      1. Escribí la verosimilitud: $\prod \frac{\lambda^{x_i} e^{-\lambda}}{x_i!} \propto \lambda^{S} e^{-n\lambda}$.
+      2. Multiplicá por la previa y reconocé que la posterior es otra Gamma.
+      3. Tomá logaritmo, derivá e igualá a 0 para encontrar el MAP.
+      4. Compará con el MLE, $\bar{x} = S/n$.
+
+      ¿Cuánto vale el MAP de $\lambda$?
+    parametros:
+      al: {valores: [2, 3, 5]}
+      be: {valores: [1, 2]}
+      n: {valores: [4, 5, 10]}
+      s: {valores: [12, 20, 30, 45]}
+    respuestas:
+      - {nombre: map, etiqueta: 'MAP', expr: (al + s - 1) / (be + n)}
+    pistas:
+      - 'La posterior es proporcional a $\lambda^{[[= al + s]] - 1} e^{-[[= be + n]]\lambda}$.'
+    solucion:
+      - texto: 'Log-posterior: $([[= al + s]] - 1)\ln\lambda - [[= be + n]]\lambda$ + cte.'
+      - texto: 'Derivada: $\frac{[[= al + s - 1]]}{\lambda} - [[= be + n]] = 0 \Rightarrow \lambda_{\text{MAP}} = \frac{[[= al + s - 1]]}{[[= be + n]]} \approx [[= round((al + s - 1)/(be + n), 3)]]$.'
+      - texto: 'El MLE sería $\frac{[[s]]}{[[n]]} = [[= round(s/n, 3)]]$: la previa suma $[[= al - 1]]$ al conteo y $[[be]]$ a las horas, como si fueran datos imaginarios.'
+    paso_clave: 'Gamma + Poisson = Gamma: se suman conteos y horas.'

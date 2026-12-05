@@ -1,0 +1,338 @@
+id: hessiano
+titulo: Hessiano y curvatura
+objetivos:
+  - Armar la matriz hessiana con las derivadas segundas.
+  - Encontrar los puntos críticos de una función de dos variables ($\nabla f = \mathbf{0}$).
+  - Clasificar un punto crítico en mínimo, máximo o silla con el determinante del hessiano.
+  - Entender por qué la curvatura afecta al descenso por gradiente.
+intuicion: |
+  En una variable, $f'(x) = 0$ encuentra los puntos planos y $f''$ dice si la curva es una sonrisa (mínimo) o un ceño (máximo).
+
+  En dos variables los puntos planos se encuentran igual: donde **todo** el gradiente es cero. Pero la curvatura es más rica, porque **depende de la dirección**. Puede curvarse hacia arriba en todas las direcciones (un cuenco: mínimo), hacia abajo en todas (una cima: máximo), o hacia arriba en unas y hacia abajo en otras: una **silla de montar**, que no es ni máximo ni mínimo.
+
+  Toda esa información está en la **matriz hessiana** $H$, la tabla de las cuatro derivadas segundas. Un número sacado de ella, su determinante, alcanza para clasificar casi siempre.
+
+  En ML importa por dos motivos. Las sillas abundan en las funciones de error de las redes neuronales: un punto con gradiente cero **no** es necesariamente un mínimo. Y cuando el valle es muy alargado (curvaturas muy distintas en dos direcciones), el descenso por gradiente avanza en zigzag.
+bloques:
+  - tipo: formula
+    titulo: La matriz hessiana
+    latex: 'H_f = \begin{pmatrix} \ca{f_{xx}} & \cc{f_{xy}} \\ \cc{f_{yx}} & \cb{f_{yy}} \end{pmatrix}'
+    lectura: '«el hessiano de f»: las derivadas segundas ordenadas en una tabla.'
+    partes:
+      - {simbolo: 'f_{xx}', color: a, significado: 'La curvatura del corte en la dirección de $x$ (la $f''''$ de ese corte).'}
+      - {simbolo: 'f_{yy}', color: b, significado: 'La curvatura en la dirección de $y$.'}
+      - {simbolo: 'f_{xy} = f_{yx}', color: c, significado: 'Las cruzadas: cuánto cambia la pendiente en $x$ al moverse en $y$. Son iguales, así que $H$ es **simétrica**.'}
+    cuando: 'para medir la curvatura de una función de varias variables. Es el jacobiano del gradiente: con $n$ variables es de $n \times n$.'
+  - tipo: campo
+    titulo: Cuencos, cimas y sillas
+    texto: 'La función es $f(x, y) = a x^2 + b\,xy + c\,y^2$, que tiene un punto crítico en el origen. Su hessiano es constante: $H = \begin{pmatrix} 2a & b \\ b & 2c \end{pmatrix}$.'
+    expr: 'a*x^2 + b*x*y + c*y^2'
+    x: [-2, 2]
+    y: [-2, 2]
+    z: [-14, 14]
+    vista3d: true
+    niveles: 18
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -2, max: 2, paso: 0.25, valor: 1}
+      - {nombre: b, etiqueta: 'b', min: -3, max: 3, paso: 0.25, valor: 0.5}
+      - {nombre: c, etiqueta: 'c', min: -2, max: 2, paso: 0.25, valor: 1}
+    animar: b
+    punto: {x: '0', y: '0'}
+    formula: 'H = \begin{pmatrix} [[= 2*a]] & [[b]] \\ [[b]] & [[= 2*c]] \end{pmatrix} \qquad \det H = [[= 2*a]] \cdot [[= 2*c]] - ([[b]])^2 = [[= 4*a*c - b^2]] \qquad f_{xx} = [[= 2*a]]'
+    consigna: 'Con $a = c = 1$ es un cuenco y $\det H > 0$. Animá $b$: cuando $|b|$ pasa de 2, el determinante se vuelve negativo y el cuenco se convierte en **silla**. Probá también $a$ y $c$ negativos (una cima) y $c = 0$ con $b = 0$ (una canaleta: $\det H = 0$).'
+  - tipo: tabla
+    titulo: El criterio del hessiano
+    texto: 'En un punto crítico $p$ (donde $\nabla f(p) = \mathbf{0}$):'
+    columnas: ['$\det H(p)$', '$f_{xx}(p)$', 'Conclusión', 'Forma']
+    filas:
+      - ['$> 0$', '$> 0$', 'mínimo local', 'cuenco']
+      - ['$> 0$', '$< 0$', 'máximo local', 'cima']
+      - ['$< 0$', 'cualquiera', 'punto silla', 'silla de montar']
+      - ['$= 0$', '—', 'el criterio no decide', 'hay que mirar más de cerca']
+    nota: '¿Por qué $\det H > 0$ asegura que las dos curvaturas tienen el mismo signo? Si $f_{xx}$ y $f_{yy}$ tuvieran signos distintos, $f_{xx} f_{yy}$ sería negativo y $\det H = f_{xx} f_{yy} - f_{xy}^2$ también.'
+  - tipo: ejemplo_resuelto
+    titulo: Encontrar y clasificar
+    enunciado: 'Encontrá y clasificá los puntos críticos de $f(x, y) = x^3 - 3x + y^2$.'
+    pasos:
+      - texto: Gradiente igual a cero.
+        formula: 'f_x = 3x^2 - 3 = 0 \qquad f_y = 2y = 0'
+      - texto: 'De la primera, $x = \pm 1$; de la segunda, $y = 0$.'
+        formula: '\text{puntos críticos: } (1;\ 0) \text{ y } (-1;\ 0)'
+      - texto: Hessiano.
+        formula: 'H = \begin{pmatrix} 6x & 0 \\ 0 & 2 \end{pmatrix}'
+      - texto: 'En $(1;\ 0)$.'
+        formula: '\det H = 6 \cdot 2 - 0 = 12 > 0, \quad f_{xx} = 6 > 0 \quad \Rightarrow \quad \text{mínimo local}'
+      - texto: 'En $(-1;\ 0)$.'
+        formula: '\det H = -6 \cdot 2 - 0 = -12 < 0 \quad \Rightarrow \quad \text{silla}'
+        por_que: 'En la dirección $x$ el corte $x^3 - 3x$ tiene un máximo en $-1$, pero en la dirección $y$ sube ($y^2$): sube en una dirección y baja en otra.'
+    resultado: 'Mínimo local en $(1;\ 0)$ y punto silla en $(-1;\ 0)$.'
+  - tipo: campo
+    titulo: El mismo ejemplo, en el mapa
+    texto: 'Mové el punto. Cerca de cada punto crítico la flecha del gradiente se achica hasta desaparecer. Mirá el signo del determinante en cada uno.'
+    expr: 'x^3 - 3*x + y^2'
+    x: [-2.2, 2.2]
+    y: [-2, 2]
+    z: [-4, 6]
+    vista3d: true
+    niveles: 20
+    parametros:
+      - {nombre: a, etiqueta: 'x', min: -2.2, max: 2.2, paso: 0.05, valor: -1}
+      - {nombre: b, etiqueta: 'y', min: -2, max: 2, paso: 0.05, valor: 0}
+    punto: {x: a, y: b}
+    gradiente: {escala: 0.2}
+    formula: '\nabla f = \begin{pmatrix} [[fx|2]] \\ [[fy|2]] \end{pmatrix} \qquad H = \begin{pmatrix} [[fxx|2]] & [[fxy|2]] \\ [[fxy|2]] & [[fyy|2]] \end{pmatrix} \qquad \det H = [[det|2]]'
+    consigna: 'Alrededor de $(-1;\ 0)$ las curvas de nivel se cruzan formando una X: así se ve una silla en un mapa. Alrededor de $(1;\ 0)$ son óvalos cerrados: un mínimo.'
+  - tipo: formula
+    titulo: La aproximación de segundo orden
+    latex: 'f(p + h) \approx f(p) + \ca{\nabla f(p) \cdot h} + \cb{\tfrac{1}{2}\, h^T H(p)\, h}'
+    lectura: '«cerca de p, f es casi una función cuadrática»: valor, más pendiente, más curvatura.'
+    partes:
+      - {simbolo: '\nabla f \cdot h', color: a, significado: 'El término lineal (el plano tangente). En un punto crítico vale 0.'}
+      - {simbolo: '\tfrac{1}{2} h^T H h', color: b, significado: 'El término de curvatura. En un punto crítico es el que manda: si es positivo para todo $h$, es un mínimo.'}
+    cuando: 'para entender por qué el hessiano clasifica los puntos críticos, y en el método de Newton, que salta directo al mínimo de esta aproximación: $h = -H^{-1}\nabla f$.'
+  - tipo: texto
+    titulo: Curvatura y descenso por gradiente
+    texto: |
+      Si el valle es redondo (curvaturas parecidas en todas las direcciones), el gradiente apunta al fondo y el descenso llega derecho.
+
+      Si el valle es muy **alargado** (una curvatura mucho mayor que otra), el gradiente apunta casi perpendicular al valle: el descenso rebota de una pared a la otra en zigzag y avanza lento por el fondo. Lo vas a ver en la unidad de descenso por gradiente. El cociente entre la curvatura mayor y la menor (el **número de condición**) mide qué tan grave es.
+
+      Usar todo el hessiano (método de Newton) arregla el zigzag, pero una red con un millón de parámetros tendría un hessiano de un billón de entradas. Por eso en ML se usan métodos que **aproximan** la curvatura, como Adam.
+  - tipo: codigo
+    titulo: Clasificar con NumPy
+    texto: 'Un programa que aproxima el hessiano con diferencias y aplica el criterio.'
+    codigo: |
+      def f(x, y):
+          return x**3 - 3*x + y**2
+
+      def hessiano(f, x, y, h=1e-4):
+          fxx = (f(x + h, y) - 2*f(x, y) + f(x - h, y)) / h**2
+          fyy = (f(x, y + h) - 2*f(x, y) + f(x, y - h)) / h**2
+          fxy = (f(x + h, y + h) - f(x + h, y - h) - f(x - h, y + h) + f(x - h, y - h)) / (4 * h**2)
+          return fxx, fxy, fyy
+
+      for punto in [(1, 0), (-1, 0)]:
+          fxx, fxy, fyy = hessiano(f, *punto)
+          det = fxx * fyy - fxy**2
+          if det > 0:
+              tipo = "mínimo" if fxx > 0 else "máximo"
+          elif det < 0:
+              tipo = "silla"
+          else:
+              tipo = "no se sabe"
+          print(punto, round(det, 2), tipo)
+    consigna: 'Agregá el punto `(0, 0)`: no es crítico ($f_x = -3$). El programa igual calcula un determinante, pero el criterio solo tiene sentido donde el gradiente es cero.'
+ejemplo_vida:
+  titulo: El paso de montaña
+  texto: 'Un paso de montaña es un punto silla: yendo de un valle al otro por el camino, es el punto **más alto**; mirando hacia las cumbres de los costados, es el punto **más bajo**. Por eso los caminos cruzan las cordilleras por los pasos: es la menor altura que hay que subir.'
+  calculo: 'h(x, y) = y^2 - x^2 \quad \text{(cerca del paso)} \qquad \det H = (-2)(2) - 0 = -4 < 0'
+ejemplo_empresa:
+  titulo: Dos precios que se afectan
+  texto: 'Una empresa vende dos productos que compiten entre sí. Su ganancia es $G(p, q) = -p^2 - q^2 + pq + 20p + 10q$. El punto crítico da los precios óptimos; el hessiano confirma que es un máximo (y no una silla, que sería un falso óptimo).'
+  calculo: 'G_p = -2p + q + 20 = 0, \; G_q = -2q + p + 10 = 0 \Rightarrow (p, q) = \left(\tfrac{50}{3};\ \tfrac{40}{3}\right) \qquad H = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}, \; \det H = 3 > 0, \; G_{pp} < 0'
+errores_comunes:
+  - error: 'Creer que todo punto con $\nabla f = \mathbf{0}$ es un mínimo o un máximo.'
+    correccion: 'Puede ser una silla. En las redes neuronales las sillas son mucho más comunes que los mínimos malos.'
+  - error: 'Clasificar mirando solo $f_{xx}$ y $f_{yy}$.'
+    correccion: 'Con $f = x^2 + 3xy + y^2$, $f_{xx}$ y $f_{yy}$ son positivas pero $\det H = 4 - 9 < 0$: es una silla. El término cruzado importa.'
+  - error: 'Aplicar el criterio en un punto que no es crítico.'
+    correccion: 'Primero $\nabla f = \mathbf{0}$; recién después el hessiano.'
+  - error: 'Concluir algo cuando $\det H = 0$.'
+    correccion: 'Con determinante 0 el criterio no decide: hay que analizar la función de otra forma.'
+resumen:
+  - '$H = \begin{pmatrix} f_{xx} & f_{xy} \\ f_{xy} & f_{yy} \end{pmatrix}$, simétrica.'
+  - 'Puntos críticos: $\nabla f = \mathbf{0}$.'
+  - '$\det H > 0$: mínimo ($f_{xx} > 0$) o máximo ($f_{xx} < 0$). $\det H < 0$: silla. $\det H = 0$: no decide.'
+  - 'Cerca de $p$: $f \approx f(p) + \nabla f \cdot h + \frac{1}{2} h^T H h$.'
+  - 'Valles alargados (curvaturas muy distintas) hacen zigzaguear al descenso por gradiente.'
+items_opcion_multiple:
+  - id: hs-01
+    pregunta: 'Para $f(x, y) = x^2 y + y^3$, ¿cuánto vale $f_{xy}$?'
+    opciones:
+      - {id: a, texto: '$2x$'}
+      - {id: b, texto: '$2y$', por_que: 'Eso es $f_{xx}$.'}
+      - {id: c, texto: '$6y$', por_que: 'Eso es $f_{yy}$.'}
+      - {id: d, texto: '$x^2 + 3y^2$', por_que: 'Eso es $f_y$, una derivada primera.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$f_x = 2xy$; derivando respecto de $y$: $2x$.'
+  - id: hs-02
+    pregunta: 'En un punto crítico, $f_{xx} = 2$, $f_{yy} = 3$ y $f_{xy} = 4$. El punto es'
+    opciones:
+      - {id: a, texto: 'un mínimo', por_que: '$f_{xx}$ y $f_{yy}$ son positivas, pero $\det H = 6 - 16 < 0$.'}
+      - {id: b, texto: 'un máximo', por_que: 'Para un máximo haría falta $\det H > 0$ y $f_{xx} < 0$.'}
+      - {id: c, texto: 'una silla'}
+      - {id: d, texto: 'no se puede saber', por_que: 'Con $\det H \ne 0$ el criterio decide.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$\det H = 2 \cdot 3 - 4^2 = -10 < 0$.'
+  - id: hs-03
+    pregunta: '¿Cómo se ven las curvas de nivel cerca de un punto silla?'
+    opciones:
+      - {id: a, texto: 'circunferencias u óvalos alrededor del punto', por_que: 'Así se ven alrededor de un mínimo o un máximo.'}
+      - {id: b, texto: 'dos curvas que se cruzan en el punto, formando una X, con hipérbolas alrededor'}
+      - {id: c, texto: 'rectas paralelas', por_que: 'Así se ve una función lineal, que no tiene puntos críticos.'}
+      - {id: d, texto: 'no hay curvas de nivel cerca', por_que: 'Toda función tiene curvas de nivel.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Como $x^2 - y^2 = c$: hipérbolas, y para $c = 0$ dos rectas que se cruzan.'
+  - id: hs-04
+    pregunta: 'El hessiano de una función de 100 variables es una matriz de'
+    opciones:
+      - {id: a, texto: '$100 \times 1$', por_que: 'Ese es el tamaño del gradiente.'}
+      - {id: b, texto: '$100 \times 100$'}
+      - {id: c, texto: '$2 \times 2$', por_que: 'Es de $2 \times 2$ solo con dos variables.'}
+      - {id: d, texto: '$100 \times 200$', por_que: 'Es cuadrada: una fila y una columna por variable.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Una derivada segunda por cada par de variables: $n \times n$.'
+  - id: hs-05
+    pregunta: 'Si un valle tiene curvatura 100 en una dirección y 1 en la otra, el descenso por gradiente'
+    opciones:
+      - {id: a, texto: 'converge en un paso', por_que: 'Eso pasa con curvaturas iguales y el paso justo.'}
+      - {id: b, texto: 'tiende a avanzar en zigzag y lento por el fondo del valle'}
+      - {id: c, texto: 'encuentra un máximo', por_que: 'Sigue bajando; el problema es la forma del valle.'}
+      - {id: d, texto: 'no se ve afectado', por_que: 'La forma del valle afecta mucho al descenso.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Valle alargado: número de condición alto.'
+ejercicios:
+  - id: hs-calcular
+    enunciado: 'Calculá el hessiano de $f(x, y) = [[a|coef]]x^2 [[b|scoef]]xy [[c|scoef]]y^2 [[d|scoef]]x$ y su determinante.'
+    parametros:
+      a: {valores: [-3, -2, -1, 1, 2, 3]}
+      b: {min: -4, max: 4, excluir: [0]}
+      c: {valores: [-3, -2, -1, 1, 2, 3]}
+      d: {min: -5, max: 5, excluir: [0]}
+    respuestas:
+      - {nombre: fxx, etiqueta: '$f_{xx}$', expr: 2*a, formato: entero}
+      - {nombre: fxy, etiqueta: '$f_{xy}$', expr: b, formato: entero}
+      - {nombre: fyy, etiqueta: '$f_{yy}$', expr: 2*c, formato: entero}
+      - {nombre: det, etiqueta: '$\det H$', expr: 4*a*c - b**2, formato: entero}
+    pistas:
+      - '$f_x = [[= 2*a|coef]]x [[b|scoef]]y [[d|signo]]$. El término $[[d|coef]]x$ desaparece en las derivadas segundas.'
+    solucion:
+      - texto: Derivadas primeras.
+        formula: 'f_x = [[= 2*a|coef]]x [[b|scoef]]y [[d|signo]] \qquad f_y = [[b|coef]]x [[= 2*c|scoef]]y'
+      - texto: Derivadas segundas.
+        formula: 'H = \begin{pmatrix} [[= 2*a]] & [[b]] \\ [[b]] & [[= 2*c]] \end{pmatrix} \qquad \det H = [[= 4*a*c]] - [[= b**2]] = [[= 4*a*c - b**2]]'
+    paso_clave: 'Para una cuadrática el hessiano es constante: no depende del punto.'
+  - id: hs-clasificar
+    enunciado: 'La función $f(x, y) = [[a|coef]]x^2 [[b|scoef]]xy [[c|scoef]]y^2$ tiene un punto crítico en el origen. ¿Qué es?'
+    parametros:
+      a: {valores: [-3, -2, -1, 1, 2, 3]}
+      b: {min: -5, max: 5}
+      c: {valores: [-3, -2, -1, 1, 2, 3]}
+    derivados:
+      det: 4*a*c - b**2
+      tipo: "'silla' if det < 0 else ('mínimo' if a > 0 else 'máximo')"
+    condicion: det != 0
+    respuestas:
+      - nombre: t
+        etiqueta: El origen es
+        expr: tipo
+        formato: opcion
+        opciones: ['mínimo', 'máximo', 'silla']
+    pistas:
+      - '$H = \begin{pmatrix} [[= 2*a]] & [[b]] \\ [[b]] & [[= 2*c]] \end{pmatrix}$.'
+      - 'Calculá $\det H$ y, si es positivo, mirá el signo de $f_{xx}$.'
+    solucion:
+      - texto: Determinante.
+        formula: '\det H = [[= 2*a]] \cdot ([[= 2*c]]) - ([[b]])^2 = [[det]]'
+      - texto: 'Con $\det H = [[det]]$ y $f_{xx} = [[= 2*a]]$, es: [[tipo]].'
+    paso_clave: 'Primero el signo del determinante; después, si hace falta, el de $f_{xx}$.'
+  - id: hs-critico
+    enunciado: 'Encontrá el punto crítico de $f(x, y) = x^2 [[k|scoef]]y^2 [[= -2*p | scoef]]x [[= -2*k*q | scoef]]y$ y clasificalo.'
+    parametros:
+      k: {valores: [-3, -2, -1, 1, 2, 3]}
+      p: {min: -4, max: 4, excluir: [0]}
+      q: {min: -4, max: 4, excluir: [0]}
+    derivados:
+      tipo: "'mínimo' if k > 0 else 'silla'"
+    respuestas:
+      - {nombre: x, etiqueta: '$x$ del punto crítico', expr: p, formato: entero}
+      - {nombre: y, etiqueta: '$y$ del punto crítico', expr: q, formato: entero}
+      - nombre: t
+        etiqueta: Tipo
+        expr: tipo
+        formato: opcion
+        opciones: ['mínimo', 'máximo', 'silla']
+    pistas:
+      - 'Igualá a cero $f_x = 2x [[= -2*p | signo]]$ y $f_y = [[= 2*k|coef]]y [[= -2*k*q | signo]]$.'
+      - '$H = \begin{pmatrix} 2 & 0 \\ 0 & [[= 2*k]] \end{pmatrix}$.'
+    solucion:
+      - texto: Gradiente nulo.
+        formula: '2x [[= -2*p | signo]] = 0 \Rightarrow x = [[p]] \qquad [[= 2*k|coef]]y [[= -2*k*q | signo]] = 0 \Rightarrow y = [[q]]'
+      - texto: Hessiano.
+        formula: '\det H = 2 \cdot ([[= 2*k]]) = [[= 4*k]]'
+      - texto: 'Es: [[tipo]].'
+    paso_clave: 'Dos ecuaciones ($f_x = 0$, $f_y = 0$) y después el criterio.'
+  - id: hs-cubica
+    enunciado: 'La función $f(x, y) = x^3 - [[= 3*m**2]]x [[c|scoef]]y^2$ tiene puntos críticos en $(\pm [[m]];\ 0)$. Calculá $\det H$ en $([[m]];\ 0)$ y en $(-[[m]];\ 0)$.'
+    parametros:
+      m: {min: 1, max: 3}
+      c: {valores: [-2, -1, 1, 2]}
+    respuestas:
+      - {nombre: d1, etiqueta: '$\det H$ en $([[m]];\ 0)$', expr: 12*m*c, formato: entero}
+      - {nombre: d2, etiqueta: '$\det H$ en $(-[[m]];\ 0)$', expr: -12*m*c, formato: entero}
+    pistas:
+      - '$H = \begin{pmatrix} 6x & 0 \\ 0 & [[= 2*c]] \end{pmatrix}$.'
+    solucion:
+      - texto: Hessiano.
+        formula: 'H = \begin{pmatrix} 6x & 0 \\ 0 & [[= 2*c]] \end{pmatrix} \Rightarrow \det H = [[= 12*c]]x'
+      - texto: Evalúo.
+        formula: '\det H([[m]], 0) = [[= 12*m*c]] \qquad \det H(-[[m]], 0) = [[= -12*m*c]]'
+      - texto: 'El que tiene determinante negativo es una silla; el otro es un mínimo o un máximo según el signo de $f_{xx} = 6x$.'
+    paso_clave: 'El hessiano cambia de punto a punto cuando $f$ no es cuadrática.'
+  - id: hs-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      fxx, fxy, fyy = [[a]], [[b]], [[c]]
+      det = fxx * fyy - fxy ** 2
+      if det > 0:
+          tipo = "mínimo" if fxx > 0 else "máximo"
+      elif det < 0:
+          tipo = "silla"
+      else:
+          tipo = "no se sabe"
+      print(tipo)
+      ```
+    parametros:
+      a: {min: -4, max: 4, excluir: [0]}
+      b: {min: -3, max: 3}
+      c: {min: -4, max: 4, excluir: [0]}
+    derivados:
+      det: a*c - b**2
+      tipo: "'mínimo' if det > 0 and a > 0 else ('máximo' if det > 0 else ('silla' if det < 0 else 'no se sabe'))"
+    respuestas:
+      - nombre: t
+        etiqueta: Lo que imprime
+        expr: tipo
+        formato: opcion
+        opciones: ['mínimo', 'máximo', 'silla', 'no se sabe']
+    pistas:
+      - '`det` = [[a]] · [[c]] − ([[b]])².'
+    solucion:
+      - texto: 'Determinante: $[[a]] \cdot ([[c]]) - ([[b]])^2 = [[det]]$.'
+      - texto: 'Imprime: [[tipo]].'
+    paso_clave: 'El programa es el criterio del hessiano escrito con if.'
+ejercicios_papel:
+  - id: hs-papel-ganancia
+    enunciado: |
+      Para $f(x, y) = x^2 + xy + y^2 - [[= 3*a]]x$:
+
+      1. Planteá $\nabla f = \mathbf{0}$ y resolvé el sistema.
+      2. Calculá el hessiano y su determinante.
+      3. Clasificá el punto crítico.
+      4. Calculá el valor de $f$ en ese punto.
+
+      Escribí el valor de $f$ en el punto crítico.
+    parametros:
+      a: {valores: [1, 2, 3, 4]}
+    respuestas:
+      - {nombre: v, etiqueta: 'Valor de $f$', expr: -3*a**2}
+    pistas:
+      - '$f_x = 2x + y - [[= 3*a]]$ y $f_y = x + 2y$.'
+    solucion:
+      - texto: 'De $f_y = 0$: $x = -2y$. En $f_x = 0$: $-4y + y = [[= 3*a]]$, así que $y = [[= -a]]$ y $x = [[= 2*a]]$.'
+      - texto: '$H = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$, $\det H = 3 > 0$ y $f_{xx} = 2 > 0$: mínimo.'
+      - texto: '$f([[= 2*a]], [[= -a]]) = [[= 4*a**2]] - [[= 2*a**2]] + [[= a**2]] - [[= 6*a**2]] = [[= -3*a**2]]$.'
+    paso_clave: 'Sistema lineal para el punto crítico; hessiano para clasificarlo.'

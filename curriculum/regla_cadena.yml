@@ -1,0 +1,232 @@
+id: regla_cadena
+titulo: Regla de la cadena
+objetivos:
+  - 'Reconocer una composición de funciones: una función «adentro» de otra.'
+  - Derivar composiciones con la regla de la cadena.
+  - Combinar la regla de la cadena con las demás reglas.
+  - Entender por qué la regla de la cadena es la base del entrenamiento de redes neuronales (backpropagation).
+intuicion: |
+  Muchas funciones están armadas como una **cadena de pasos**: primero se calcula algo, y con ese resultado se calcula otra cosa. Por ejemplo, en $(3x + 1)^5$ primero hacés $u = 3x + 1$ y después elevás $u^5$.
+
+  ¿Cuánto cambia el resultado final si movés $x$ un poquito? Pensalo como engranajes:
+
+  - Si $x$ se mueve 1, $u$ se mueve 3 (la derivada de adentro).
+  - Si $u$ se mueve 1, $u^5$ se mueve $5u^4$ (la derivada de afuera).
+  - Entonces, si $x$ se mueve 1, el resultado se mueve $5u^4 \cdot 3$. **Las velocidades se multiplican.**
+
+  Una red neuronal es una cadena larguísima de pasos (capa tras capa). Para saber cómo afecta cada peso al error final, se multiplican las derivadas de todos los pasos de la cadena, desde el final hacia atrás. Ese algoritmo se llama **backpropagation**, y es exactamente esta regla.
+bloques:
+  - tipo: formula
+    titulo: La regla de la cadena
+    latex: '\big(\ca{f}(\cb{g(x)})\big)'' = \ca{f''}(\cb{g(x)}) \cdot \cb{g''(x)}'
+    lectura: «la derivada de afuera evaluada en lo de adentro, por la derivada de adentro».
+    partes:
+      - {simbolo: 'f', color: a, significado: 'La función de **afuera** (el último paso).'}
+      - {simbolo: 'g(x)', color: b, significado: 'La función de **adentro** (el primer paso). Se deja tal cual dentro de $f''$.'}
+      - {simbolo: 'g''(x)', color: b, significado: 'La derivada de adentro, que multiplica. Es la que más se olvida.'}
+    cuando: 'siempre que haya algo más complicado que $x$ dentro de una potencia, una exponencial, un logaritmo, etc.'
+  - tipo: formula
+    titulo: La misma regla, con notación de Leibniz
+    latex: '\frac{d\,\ca{y}}{d\,\cc{x}} = \frac{d\,\ca{y}}{d\,\cb{u}} \cdot \frac{d\,\cb{u}}{d\,\cc{x}}'
+    lectura: «dy dx es dy du por du dx».
+    partes:
+      - {simbolo: 'u', color: b, significado: 'El paso intermedio. Parece que «se simplifica», y es una buena forma de recordarla.'}
+      - {simbolo: '\frac{dy}{du}', color: a, significado: 'Cuánto cambia el final por cada unidad del intermedio.'}
+      - {simbolo: '\frac{du}{dx}', color: c, significado: 'Cuánto cambia el intermedio por cada unidad de $x$.'}
+    cuando: 'con cadenas de varios pasos: se agregan más factores, uno por eslabón.'
+  - tipo: grafico
+    titulo: Engranajes que multiplican
+    texto: 'La curva es $e^{kx}$: adentro está $u = kx$ (derivada $k$) y afuera $e^u$ (derivada $e^u$). La pendiente de la tangente es $k\,e^{ka}$.'
+    x: [-3, 3]
+    y: [-1, 8]
+    parametros:
+      - {nombre: k, etiqueta: 'k', min: -2, max: 2, paso: 0.25, valor: 0.5}
+      - {nombre: a, etiqueta: 'a', min: -2.5, max: 2.5, paso: 0.25, valor: 1}
+    animar: k
+    funciones:
+      - {expr: 'exp(k*x)', etiqueta: 'e^{kx}'}
+    tangente: {funcion: 0, en: 'a'}
+    formula: '\underbrace{e^{[[k]] \cdot [[a]]}}_{\text{afuera}} \cdot \underbrace{[[k]]}_{\text{adentro}} = [[= exp(k*a) * k | 3]] \qquad \text{pendiente medida} = [[pendiente|3]]'
+    consigna: 'Animá $k$. Con $k$ negativo la curva baja y la pendiente se vuelve negativa: el factor de adentro cambia el signo de todo.'
+  - tipo: ejemplo_resuelto
+    titulo: Tres ejemplos típicos
+    enunciado: 'Derivá $(3x + 1)^5$, $e^{x^2}$ y $\ln(x^2 + 1)$.'
+    pasos:
+      - texto: 'Adentro $3x + 1$ (derivada 3), afuera $u^5$ (derivada $5u^4$).'
+        formula: '\big((3x + 1)^5\big)'' = 5(3x + 1)^4 \cdot 3 = 15(3x + 1)^4'
+      - texto: 'Adentro $x^2$ (derivada $2x$), afuera $e^u$ (derivada $e^u$).'
+        formula: '\big(e^{x^2}\big)'' = e^{x^2} \cdot 2x'
+      - texto: 'Adentro $x^2 + 1$ (derivada $2x$), afuera $\ln u$ (derivada $\frac{1}{u}$).'
+        formula: '\big(\ln(x^2 + 1)\big)'' = \frac{1}{x^2 + 1} \cdot 2x = \frac{2x}{x^2 + 1}'
+        por_que: 'En los tres casos: derivo la de afuera **sin tocar** lo de adentro, y multiplico por la derivada de adentro.'
+    resultado: '$15(3x + 1)^4$, $\ 2x\,e^{x^2}$, $\ \frac{2x}{x^2 + 1}$.'
+  - tipo: grafico
+    titulo: La sigmoide y su derivada
+    texto: 'La **sigmoide** $\sigma(z) = \frac{1}{1 + e^{-z}}$ convierte cualquier número en una probabilidad entre 0 y 1. Con la regla de la cadena se obtiene una derivada muy simple: $\sigma''(z) = \sigma(z)\,(1 - \sigma(z))$.'
+    x: [-6, 6]
+    y: [-0.2, 1.2]
+    parametros:
+      - {nombre: z, etiqueta: 'z', min: -5, max: 5, paso: 0.25, valor: 0}
+    animar: z
+    funciones:
+      - {expr: '1 / (1 + exp(-x))', etiqueta: 'σ(z)'}
+      - {expr: 'exp(-x) / (1 + exp(-x))^2', etiqueta: 'σ''(z)'}
+    tangente: {funcion: 0, en: 'z'}
+    formula: '\sigma([[z]]) = [[fa|3]] \qquad \sigma([[z]])(1 - \sigma([[z]])) = [[= 1/(1 + exp(-z)) * (1 - 1/(1 + exp(-z))) | 3]] = \text{pendiente } [[pendiente|3]]'
+    consigna: 'La derivada es máxima en $z = 0$ (vale $\frac{1}{4}$) y casi 0 en los extremos. Por eso, cuando la sigmoide está «saturada», la red aprende muy despacio.'
+  - tipo: tabla
+    titulo: Las formas más comunes
+    columnas: ['Función', 'Derivada']
+    filas:
+      - ['$(g(x))^n$', '$n\,(g(x))^{n-1} \cdot g''(x)$']
+      - ['$e^{g(x)}$', '$e^{g(x)} \cdot g''(x)$']
+      - ['$\ln(g(x))$', '$\frac{g''(x)}{g(x)}$']
+      - ['$\sqrt{g(x)}$', '$\frac{g''(x)}{2\sqrt{g(x)}}$']
+      - ['$f(ax + b)$', '$a \cdot f''(ax + b)$']
+ejemplo_vida:
+  titulo: Temperatura y altura
+  texto: 'Subiendo una montaña, la temperatura baja 6 °C por kilómetro de altura, y vos subís 0,5 km por hora. ¿Cuánto baja la temperatura por hora?'
+  calculo: '\frac{dT}{dt} = \frac{dT}{dh} \cdot \frac{dh}{dt} = (-6) \cdot 0{,}5 = -3 \ ^\circ\text{C por hora}'
+ejemplo_empresa:
+  titulo: Una neurona con sigmoide
+  texto: 'Una neurona calcula $z = wx + b$ y después $\hat{y} = \sigma(z)$. ¿Cuánto cambia la predicción si cambia el peso $w$?'
+  calculo: '\frac{d\hat{y}}{dw} = \sigma''(z) \cdot \frac{dz}{dw} = \sigma(z)(1 - \sigma(z)) \cdot x'
+errores_comunes:
+  - error: 'Olvidar multiplicar por la derivada de adentro: $\big((3x + 1)^5\big)'' = 5(3x + 1)^4$.'
+    correccion: 'Falta el $\cdot 3$. Preguntate siempre: ¿lo de adentro es solo $x$? Si no, hay cadena.'
+  - error: 'Derivar también lo de adentro dentro de $f''$: $5 \cdot 3^4$.'
+    correccion: 'Dentro de $f''$ va $g(x)$ **sin derivar**: $5(3x + 1)^4$.'
+  - error: 'Escribir $(e^{x^2})'' = e^{2x}$.'
+    correccion: 'La exponencial se copia igual; lo que se agrega es el factor $2x$: $e^{x^2} \cdot 2x$.'
+resumen:
+  - '$(f(g(x)))'' = f''(g(x)) \cdot g''(x)$: afuera (evaluada en adentro) por la derivada de adentro.'
+  - '$\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}$: las tasas se multiplican.'
+  - 'Cadenas largas: un factor por cada eslabón.'
+  - 'Backpropagation = regla de la cadena aplicada desde el error hacia atrás.'
+items_opcion_multiple:
+  - id: rc-01
+    pregunta: '¿Cuál es la derivada de $(2x - 5)^3$?'
+    opciones:
+      - {id: a, texto: '$3(2x - 5)^2$', por_que: 'Falta multiplicar por la derivada de adentro, 2.'}
+      - {id: b, texto: '$6(2x - 5)^2$'}
+      - {id: c, texto: '$3 \cdot 2^2$', por_que: 'Dentro de la potencia va lo de adentro sin derivar.'}
+      - {id: d, texto: '$(2x - 5)^2 \cdot 2$', por_que: 'Falta bajar el exponente 3.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$3(2x - 5)^2 \cdot 2$.'
+  - id: rc-02
+    pregunta: 'La derivada de $e^{5x}$ es'
+    opciones:
+      - {id: a, texto: '$e^{5x}$', por_que: 'Falta el factor de adentro: la derivada de $5x$ es 5.'}
+      - {id: b, texto: '$5x\,e^{5x - 1}$', por_que: 'La regla de la potencia no se aplica a exponenciales.'}
+      - {id: c, texto: '$5e^{5x}$'}
+      - {id: d, texto: '$e^5$', por_que: 'Revisá la regla de la exponencial.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$e^{5x} \cdot 5$.'
+  - id: rc-03
+    pregunta: 'Si $y = f(u)$ con $\frac{dy}{du} = 4$ y $u = g(x)$ con $\frac{du}{dx} = -2$, entonces $\frac{dy}{dx}$ vale'
+    opciones:
+      - {id: a, texto: '2', por_que: 'Las tasas se multiplican, no se suman.'}
+      - {id: b, texto: '-8'}
+      - {id: c, texto: '-2', por_que: 'Dividiste; se multiplica.'}
+      - {id: d, texto: '8', por_que: 'Revisá el signo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$4 \cdot (-2) = -8$.'
+  - id: rc-04
+    pregunta: 'La derivada de $\ln(3x^2 + 1)$ es'
+    opciones:
+      - {id: a, texto: '$\frac{1}{3x^2 + 1}$', por_que: 'Falta multiplicar por la derivada de adentro, $6x$.'}
+      - {id: b, texto: '$\frac{6x}{3x^2 + 1}$'}
+      - {id: c, texto: '$\frac{1}{6x}$', por_que: 'Se deriva lo de afuera evaluado en lo de adentro, por la derivada de adentro.'}
+      - {id: d, texto: '$6x \ln(3x^2 + 1)$', por_que: 'La derivada de $\ln u$ es $\frac{1}{u}$, no $\ln u$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{1}{3x^2 + 1} \cdot 6x$.'
+ejercicios:
+  - id: rc-lineal
+    enunciado: 'Calculá $f''([[x0]])$ para $f(x) = ([[a|coef]]x [[b|signo]])^{[[n]]}$.'
+    parametros:
+      a: {valores: [-3, -2, 2, 3, 4]}
+      b: {min: -4, max: 4, excluir: [0]}
+      n: {min: 2, max: 4}
+      x0: {min: -2, max: 2}
+    respuestas:
+      - {nombre: r, etiqueta: '$f''([[x0]])$', expr: n * a * (a * x0 + b)**(n - 1), formato: entero}
+    pistas:
+      - 'Adentro: $[[a|coef]]x [[b|signo]]$, con derivada [[a]].'
+      - '$f''(x) = [[n]]([[a|coef]]x [[b|signo]])^{[[= n - 1]]} \cdot [[a]]$'
+    solucion:
+      - texto: Regla de la cadena.
+        formula: 'f''(x) = [[n]]([[a|coef]]x [[b|signo]])^{[[= n - 1]]} \cdot ([[a]])'
+      - texto: 'Evalúo: adentro vale $[[= a*x0 + b]]$.'
+        formula: 'f''([[x0]]) = [[n]] \cdot ([[= a*x0 + b]])^{[[= n - 1]]} \cdot ([[a]]) = [[= n*a*(a*x0 + b)**(n - 1)]]'
+    paso_clave: 'Potencia de afuera por derivada de adentro.'
+  - id: rc-cuadratica
+    enunciado: 'Calculá $f''([[x0]])$ para $f(x) = (x^2 [[c|signo]])^{[[n]]}$.'
+    parametros:
+      c: {min: -4, max: 4, excluir: [0]}
+      n: {min: 2, max: 3}
+      x0: {min: -2, max: 2, excluir: [0]}
+    respuestas:
+      - {nombre: r, etiqueta: '$f''([[x0]])$', expr: n * (x0**2 + c)**(n - 1) * 2 * x0, formato: entero}
+    pistas:
+      - 'Adentro: $x^2 [[c|signo]]$, con derivada $2x$.'
+    solucion:
+      - texto: Regla de la cadena.
+        formula: 'f''(x) = [[n]](x^2 [[c|signo]])^{[[= n - 1]]} \cdot 2x'
+      - texto: Evalúo.
+        formula: 'f''([[x0]]) = [[n]] \cdot ([[= x0**2 + c]])^{[[= n - 1]]} \cdot [[= 2*x0]] = [[= n*(x0**2 + c)**(n - 1)*2*x0]]'
+    paso_clave: 'No te olvides del $2x$.'
+  - id: rc-log
+    enunciado: 'Calculá $f''([[x0]])$ para $f(x) = \ln([[a|coef]]x^2 [[b|signo]])$. (Podés escribir una fracción.)'
+    parametros:
+      a: {valores: [1, 2, 3, 4]}
+      b: {min: 1, max: 9}
+      x0: {min: -3, max: 3, excluir: [0]}
+    respuestas:
+      - {nombre: r, etiqueta: '$f''([[x0]])$', expr: 2 * a * x0 / (a * x0**2 + b)}
+    pistas:
+      - '$(\ln u)'' = \frac{u''}{u}$.'
+    solucion:
+      - texto: Regla de la cadena.
+        formula: 'f''(x) = \frac{[[= 2*a|coef]]x}{[[a|coef]]x^2 [[b|signo]]}'
+      - texto: Evalúo.
+        formula: 'f''([[x0]]) = \frac{[[= 2*a*x0]]}{[[= a*x0**2 + b]]} = [[= 2*a*x0 / (a*x0**2 + b) | tfrac]]'
+    paso_clave: 'Logaritmo de algo: derivada de adentro sobre lo de adentro.'
+  - id: rc-sigmoide
+    enunciado: 'En una neurona, la sigmoide dio $\sigma(z) = [[p]]$. Sabiendo que $\sigma''(z) = \sigma(z)\,(1 - \sigma(z))$ y que $z = wx + b$ con $x = [[x]]$, calculá $\sigma''(z)$ y la derivada de la salida respecto de $w$.'
+    parametros:
+      p: {valores: [0.1, 0.2, 0.25, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9]}
+      x: {valores: [-2, -1, 2, 3, 4]}
+    respuestas:
+      - {nombre: s, etiqueta: '$\sigma''(z)$', expr: p * (1 - p)}
+      - {nombre: d, etiqueta: 'Derivada respecto de $w$', expr: p * (1 - p) * x}
+    pistas:
+      - '$\frac{d\sigma}{dw} = \sigma''(z) \cdot \frac{dz}{dw}$ y $\frac{dz}{dw} = x$.'
+    solucion:
+      - texto: Derivada de la sigmoide.
+        formula: '\sigma''(z) = [[p]] \cdot [[= 1 - p]] = [[= p*(1 - p)]]'
+      - texto: Cadena con $z = wx + b$.
+        formula: '\frac{d\sigma}{dw} = [[= p*(1 - p)]] \cdot ([[x]]) = [[= p*(1 - p)*x]]'
+    paso_clave: 'Cada eslabón aporta un factor.'
+ejercicios_papel:
+  - id: rc-papel-tres-eslabones
+    enunciado: |
+      Sea $f(x) = \left(e^{[[k]]x} + 1\right)^{[[n]]}$.
+
+      1. Identificá los eslabones: $u = [[k]]x$, $v = e^u + 1$, $f = v^{[[n]]}$.
+      2. Escribí la derivada de cada eslabón.
+      3. Multiplicalas para obtener $f''(x)$.
+      4. Calculá $f''(0)$.
+
+      Escribí el resultado del punto 4.
+    parametros:
+      k: {valores: [-3, -2, 2, 3]}
+      n: {min: 2, max: 4}
+    respuestas:
+      - {nombre: r, etiqueta: '$f''(0)$', expr: n * 2**(n - 1) * k, formato: entero}
+    pistas:
+      - '$\frac{df}{dx} = \frac{df}{dv} \cdot \frac{dv}{du} \cdot \frac{du}{dx}$.'
+    solucion:
+      - texto: '$\frac{df}{dv} = [[n]]v^{[[= n - 1]]}$, $\frac{dv}{du} = e^u$, $\frac{du}{dx} = [[k]]$.'
+      - texto: '$f''(x) = [[n]](e^{[[k]]x} + 1)^{[[= n - 1]]} \cdot e^{[[k]]x} \cdot ([[k]])$.'
+      - texto: 'En $x = 0$: $e^0 = 1$, así que $f''(0) = [[n]] \cdot 2^{[[= n - 1]]} \cdot 1 \cdot ([[k]]) = [[= n * 2**(n - 1) * k]]$.'
+    paso_clave: 'Tres eslabones, tres factores.'

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block contenido %}
+  <section class="bloque entrar">
+    <h1>Hola</h1>
+    <p>Entrá con tu cuenta de Google. Así tu progreso queda guardado aparte del de los demás, y lo encontrás desde cualquier computadora o celular.</p>
+    {% if error %}<p class="aviso" role="alert">{{ error }}</p>{% endif %}
+    <p class="acciones" style="justify-content: center">
+      <a class="boton" href="/entrar/google?siguiente={{ siguiente | urlencode }}">Entrar con Google</a>
+    </p>
+    <p class="sutil">Solo usamos tu nombre y tu correo para reconocerte.</p>
+  </section>
+{% endblock %}

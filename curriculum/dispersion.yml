@@ -1,0 +1,240 @@
+id: dispersion
+titulo: Cuartiles, varianza y desviación estándar
+objetivos:
+  - Calcular el rango, los cuartiles y el rango intercuartil de un conjunto de datos.
+  - Leer y armar un diagrama de caja, y detectar datos atípicos.
+  - Calcular la varianza y la desviación estándar, e interpretarlas.
+  - Comparar qué tan lejos de la media está un dato usando el puntaje $z$.
+intuicion: |
+  Dos cursos tienen promedio 7 en una prueba. En uno, todos sacaron entre 6 y 8. En el otro, la mitad sacó 10 y la otra mitad 4. El promedio es el mismo, pero los cursos son **muy** distintos.
+
+  Las medidas de **dispersión** dicen qué tan desparramados están los datos:
+
+  - El **rango** mira solo los extremos.
+  - Los **cuartiles** parten los datos ordenados en cuatro partes con la misma cantidad; el **rango intercuartil** es el ancho de la mitad del medio.
+  - La **desviación estándar** es, más o menos, «cuánto se aleja un dato típico de la media».
+bloques:
+  - tipo: estadistica
+    titulo: El diagrama de caja
+    texto: 'Tiempos (en minutos) que tardan 11 estudiantes en llegar a la escuela. Arrastrá los puntos, agregá o sacá datos.'
+    modo: caja
+    datos: [5, 8, 10, 12, 12, 15, 18, 20, 22, 25, 45]
+    x: [0, 50]
+    paso: 1
+    editable: true
+    formula: 'Q_1 = [[q1]] \quad \text{mediana} = [[mediana]] \quad Q_3 = [[q3]] \qquad \text{RIQ} = [[riq]]'
+    explicacion: 'Mínimo [[minimo]], máximo [[maximo]]. La caja va de $Q_1$ a $Q_3$ y contiene la mitad del medio de los datos. Un dato es **atípico** si está más allá de $1{,}5 \cdot \text{RIQ}$ de la caja: acá, por encima de $[[= q3 + 1.5*riq]]$ o por debajo de $[[= q1 - 1.5*riq]]$.'
+    consigna: 'El 45 es atípico: alguien que vive lejos. Arrastralo a 25 y fijate qué cambia (y qué no) en la caja.'
+  - tipo: estadistica
+    titulo: Media y desviación estándar
+    texto: 'Notas de un curso. La franja muestra media ± un desvío.'
+    modo: puntos
+    datos: [4, 5, 6, 6, 7, 7, 7, 8, 8, 9, 10]
+    x: [0, 10]
+    paso: 1
+    editable: true
+    marcar: [media, desvio]
+    formula: '\bar{x} \approx [[= round(media, 2)]] \qquad \sigma^2 \approx [[= round(varianza, 2)]] \qquad \sigma \approx [[= round(desvio, 2)]] \qquad n = [[n]]'
+    explicacion: 'La varianza es el promedio de las distancias a la media **al cuadrado**; el desvío es su raíz, así vuelve a estar en las mismas unidades que los datos.'
+    consigna: 'Juntá todos los datos cerca del 7: el desvío baja. Separalos hacia los extremos: sube. ¿Podés lograr desvío 0?'
+  - tipo: formula
+    titulo: La desviación estándar
+    latex: '\sigma = \sqrt{\frac{\sum (\ca{x_i - \bar{x}})^2}{\cb{n}}}'
+    lectura: «la raíz del promedio de los cuadrados de las distancias a la media».
+    partes:
+      - {simbolo: '\ca{x_i - \bar{x}}', color: a, significado: 'Cuánto se aleja cada dato de la media (positivo o negativo).'}
+      - {simbolo: '(\ldots)^2', color: c, significado: 'Al cuadrado, para que las distancias negativas no cancelen a las positivas.'}
+      - {simbolo: '\cb{n}', color: b, significado: 'Cantidad de datos: se promedia.'}
+    cuando: 'Algunas calculadoras y planillas dividen por $n - 1$ en vez de $n$ (la «desviación muestral»). Con muchos datos casi no cambia. En esta unidad dividimos por $n$.'
+  - tipo: ejemplo_resuelto
+    titulo: Cuartiles y desvío a mano
+    enunciado: 'Datos: 2, 4, 4, 4, 5, 5, 7, 9. Calculá cuartiles, rango intercuartil y desvío.'
+    pasos:
+      - texto: 'Ya están ordenados y son 8. La mediana es el promedio de los dos del medio (4.º y 5.º).'
+        formula: '\text{mediana} = \frac{4 + 5}{2} = 4{,}5'
+      - texto: 'Mitad de abajo: 2, 4, 4, 4. Mitad de arriba: 5, 5, 7, 9. Cada cuartil es la mediana de su mitad.'
+        formula: 'Q_1 = \frac{4 + 4}{2} = 4 \qquad Q_3 = \frac{5 + 7}{2} = 6 \qquad \text{RIQ} = 6 - 4 = 2'
+        por_que: 'Si la cantidad fuera impar, la mediana no se incluye en ninguna mitad.'
+      - texto: 'Media: $\frac{40}{8} = 5$. Distancias a la media al cuadrado:'
+        formula: '9 + 1 + 1 + 1 + 0 + 0 + 4 + 16 = 32 \qquad \sigma^2 = \frac{32}{8} = 4 \qquad \sigma = 2'
+    resultado: '$Q_1 = 4$, mediana $4{,}5$, $Q_3 = 6$, RIQ $= 2$, $\sigma = 2$.'
+ejemplo_vida:
+  titulo: ¿Qué colectivo tomo?
+  texto: 'Dos líneas tardan en promedio 30 minutos. La línea A tiene un desvío de 3 minutos; la B, de 12. Si tenés que llegar a horario, conviene la A: es más **predecible**, aunque el promedio sea igual.'
+  calculo: 'A:\ 30 \pm 3 \qquad B:\ 30 \pm 12'
+ejemplo_empresa:
+  titulo: Control de calidad
+  texto: 'Una fábrica de paquetes de 500 g no puede llenarlos todos exactos. Mide el desvío del peso: si es chico, la máquina es precisa. Si el desvío crece, la máquina necesita mantenimiento aunque la media siga en 500 g.'
+  calculo: '\bar{x} = 500\ \text{g},\ \sigma = 2\ \text{g} \Rightarrow \text{casi todos entre } 494 \text{ y } 506\ \text{g}'
+errores_comunes:
+  - error: 'Calcular cuartiles sin ordenar los datos.'
+    correccion: 'Mediana y cuartiles siempre se buscan en la lista **ordenada**.'
+  - error: 'Promediar las distancias a la media sin elevar al cuadrado.'
+    correccion: 'Esas distancias siempre suman 0 (las de arriba compensan las de abajo). Por eso se elevan al cuadrado.'
+  - error: 'Olvidarse la raíz y dar la varianza como desvío.'
+    correccion: 'La varianza está en unidades al cuadrado (minutos²). El desvío es su raíz.'
+  - error: 'Pensar que sumarle 10 a todos los datos aumenta el desvío.'
+    correccion: 'Todos se corren lo mismo: la media también sube 10 y las distancias no cambian. Multiplicarlos por 2, en cambio, duplica el desvío.'
+resumen:
+  - 'Rango: máximo − mínimo. Muy sensible a un solo dato raro.'
+  - '$Q_1$, mediana y $Q_3$ parten los datos ordenados en cuatro partes iguales. RIQ $= Q_3 - Q_1$.'
+  - 'Atípico: más allá de $1{,}5 \cdot \text{RIQ}$ por fuera de la caja.'
+  - '$\sigma = \sqrt{\frac{\sum (x_i - \bar{x})^2}{n}}$: la distancia típica a la media.'
+  - 'Puntaje $z = \frac{x - \bar{x}}{\sigma}$: cuántos desvíos se aleja un dato de la media.'
+items_opcion_multiple:
+  - id: dis-01
+    pregunta: 'En los datos 3, 5, 7, 8, 9, 11, 15, ¿cuánto vale $Q_1$?'
+    opciones:
+      - {id: a, texto: '5'}
+      - {id: b, texto: '4', por_que: 'Con 7 datos, la mitad de abajo es 3, 5, 7 (sin la mediana): su mediana es 5.'}
+      - {id: c, texto: '8', por_que: 'Esa es la mediana de todos.'}
+      - {id: d, texto: '11', por_que: 'Ese es $Q_3$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Mediana 8; mitad de abajo 3, 5, 7: $Q_1 = 5$.'
+  - id: dis-02
+    pregunta: 'Si a todos los datos se les suma 10, ¿qué pasa con la desviación estándar?'
+    opciones:
+      - {id: a, texto: 'Aumenta 10', por_que: 'La media también aumenta 10, y las distancias a ella no cambian.'}
+      - {id: b, texto: 'No cambia'}
+      - {id: c, texto: 'Se multiplica por 10', por_que: 'Eso pasaría si se **multiplicaran** los datos por 10.'}
+      - {id: d, texto: 'Se hace 0', por_que: 'Solo es 0 si todos los datos son iguales.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Correr todos los datos no cambia qué tan separados están entre sí.'
+  - id: dis-03
+    pregunta: 'Con $Q_1 = 20$ y $Q_3 = 30$, ¿cuál de estos datos es atípico?'
+    opciones:
+      - {id: a, texto: '42', por_que: 'El límite de arriba es $30 + 1{,}5 \cdot 10 = 45$: 42 está adentro.'}
+      - {id: b, texto: '48'}
+      - {id: c, texto: '8', por_que: 'El límite de abajo es $20 - 15 = 5$: 8 está adentro.'}
+      - {id: d, texto: '35', por_que: 'Está fuera de la caja, pero cerca: no es atípico.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'RIQ $= 10$; límites $5$ y $45$. Solo 48 queda afuera.'
+  - id: dis-04
+    pregunta: '¿Por qué en la varianza se elevan al cuadrado las distancias a la media?'
+    opciones:
+      - {id: a, texto: 'Para que el resultado dé más grande', por_que: 'No es el objetivo; de hecho después se saca la raíz.'}
+      - {id: b, texto: 'Porque si no, las positivas y las negativas se cancelan y siempre da 0'}
+      - {id: c, texto: 'Porque los datos pueden ser negativos', por_que: 'Lo que importa es el signo de las **distancias** a la media, no de los datos.'}
+      - {id: d, texto: 'Por costumbre, no cambia nada', por_que: 'Sin el cuadrado, la suma de las distancias da siempre 0.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La suma de $(x_i - \bar{x})$ es siempre 0. Al cuadrado, todas suman.'
+  - id: dis-05
+    pregunta: 'En una prueba la media fue 60 y el desvío 8. Ana sacó 76. ¿Cuál es su puntaje $z$?'
+    opciones:
+      - {id: a, texto: '2'}
+      - {id: b, texto: '16', por_que: 'Esa es la distancia a la media; falta dividir por el desvío.'}
+      - {id: c, texto: '9,5', por_que: 'Dividiste 76 por 8; hay que restar la media primero.'}
+      - {id: d, texto: '0,5', por_que: 'Dividiste al revés.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$z = \frac{76 - 60}{8} = 2$: está dos desvíos por encima de la media.'
+ejercicios:
+  - id: dis-cuartiles
+    enunciado: 'Calculá $Q_1$, la mediana y $Q_3$ de estos datos: $[[= s + k * (7 if t == 0 else 10)]];\ [[= s + k * (2 if t == 0 else 4)]];\ [[= s + k * (9 if t == 0 else 6)]];\ [[= s + k * (4 if t == 0 else 15)]];\ [[= s + k * (12 if t == 0 else 7)]];\ [[= s + k * (5 if t == 0 else 9)]];\ [[= s + k * 3]];\ [[= s + k * (8 if t == 0 else 11)]];\ [[= s + k * (6 if t == 0 else 8)]]$.'
+    parametros:
+      t: {valores: [0, 1]}
+      k: {valores: [1, 2]}
+      s: {valores: [0, 10, 20]}
+    respuestas:
+      - {nombre: q1, etiqueta: 'Q₁', expr: 's + k * (3.5 if t == 0 else 5)'}
+      - {nombre: me, etiqueta: 'Mediana', expr: 's + k * (6 if t == 0 else 8)'}
+      - {nombre: q3, etiqueta: 'Q₃', expr: 's + k * (8.5 if t == 0 else 10.5)'}
+    pistas:
+      - 'Primero ordenalos. Son 9: la mediana es el 5.º.'
+      - 'La mitad de abajo son los 4 primeros (sin la mediana); $Q_1$ es el promedio del 2.º y el 3.º.'
+    solucion:
+      - texto: 'Ordenados: $[[= s + k * (2 if t == 0 else 3)]];\ [[= s + k * (3 if t == 0 else 4)]];\ [[= s + k * (4 if t == 0 else 6)]];\ [[= s + k * (5 if t == 0 else 7)]];\ \mathbf{[[= s + k * (6 if t == 0 else 8)]]};\ [[= s + k * (7 if t == 0 else 9)]];\ [[= s + k * (8 if t == 0 else 10)]];\ [[= s + k * (9 if t == 0 else 11)]];\ [[= s + k * (12 if t == 0 else 15)]]$.'
+      - formula: 'Q_1 = \frac{[[= s + k * (3 if t == 0 else 4)]] + [[= s + k * (4 if t == 0 else 6)]]}{2} = [[= s + k * (3.5 if t == 0 else 5)]] \qquad Q_3 = \frac{[[= s + k * (8 if t == 0 else 10)]] + [[= s + k * (9 if t == 0 else 11)]]}{2} = [[= s + k * (8.5 if t == 0 else 10.5)]]'
+    paso_clave: 'Ordenar, mediana, y la mediana de cada mitad.'
+  - id: dis-atipico
+    enunciado: 'En un conjunto de datos, $Q_1 = [[q1]]$ y $Q_3 = [[q3]]$. ¿El valor [[x]] es atípico?'
+    parametros:
+      q1: {valores: [10, 12, 20, 25, 40]}
+      w: {valores: [4, 6, 8, 10]}
+      e: {valores: [-20, -14, -9, 2, 7, 13, 18, 25]}
+    derivados:
+      q3: q1 + w
+      x: 'q3 + e if e > 0 else q1 + e'
+    condicion: x > 0 and abs(abs(e) - 1.5 * w) > 0.5
+    respuestas:
+      - {nombre: r, etiqueta: '¿Atípico?', expr: "'sí' if x > q3 + 1.5 * w or x < q1 - 1.5 * w else 'no'", formato: opcion, opciones: ['sí', 'no']}
+    pistas:
+      - 'Calculá el RIQ y los límites $Q_1 - 1{,}5 \cdot \text{RIQ}$ y $Q_3 + 1{,}5 \cdot \text{RIQ}$.'
+    solucion:
+      - formula: '\text{RIQ} = [[q3]] - [[q1]] = [[w]] \qquad 1{,}5 \cdot [[w]] = [[= 1.5 * w]]'
+      - formula: '\text{límites: } [[q1]] - [[= 1.5 * w]] = [[= q1 - 1.5 * w]] \quad \text{y} \quad [[q3]] + [[= 1.5 * w]] = [[= q3 + 1.5 * w]]'
+      - texto: '[[x]] [[= "queda fuera de los límites: es atípico." if x > q3 + 1.5 * w or x < q1 - 1.5 * w else "está dentro de los límites: no es atípico."]]'
+    paso_clave: 'Regla de $1{,}5 \cdot \text{RIQ}$.'
+  - id: dis-desvio
+    enunciado: 'Calculá la media y la desviación estándar (dividiendo por $n$) de: $[[= s + k * (2 if t == 0 else 1)]];\ [[= s + k * (4 if t == 0 else 3)]];\ [[= s + k * (4 if t == 0 else 5)]];\ [[= s + k * (4 if t == 0 else 7)]];\ [[= s + k * (5 if t == 0 else 9)]][[= "" if t == 1 else ";\\ "]][[= "" if t == 1 else s + k * 5]][[= "" if t == 1 else ";\\ "]][[= "" if t == 1 else s + k * 7]][[= "" if t == 1 else ";\\ "]][[= "" if t == 1 else s + k * 9]]$. (Si hace falta, redondeá a dos decimales.)'
+    parametros:
+      t: {valores: [0, 1]}
+      k: {valores: [1, 2, 3]}
+      s: {valores: [0, 5, 10]}
+    respuestas:
+      - {nombre: m, etiqueta: 'Media', expr: s + 5 * k}
+      - {nombre: d, etiqueta: 'Desvío', expr: 'k * (2 if t == 0 else sqrt(8))'}
+    pistas:
+      - 'Primero la media. Después, cada dato menos la media, al cuadrado; promediá y sacá la raíz.'
+    solucion:
+      - formula: '\bar{x} = \frac{[[= (s + 5 * k) * (8 if t == 0 else 5)]]}{[[= 8 if t == 0 else 5]]} = [[= s + 5 * k]]'
+      - texto: 'Distancias a la media: $[[= -3 * k if t == 0 else -4 * k]];\ [[= -k if t == 0 else -2 * k]];\ [[= -k if t == 0 else 0]];\ [[= -k if t == 0 else 2 * k]];\ [[= 0 if t == 0 else 4 * k]][[= "" if t == 1 else ";\\ 0;\\ "]][[= "" if t == 1 else 2 * k]][[= "" if t == 1 else ";\\ "]][[= "" if t == 1 else 4 * k]]$.'
+      - formula: '\sigma^2 = \frac{[[= 32 * k * k if t == 0 else 40 * k * k]]}{[[= 8 if t == 0 else 5]]} = [[= 4 * k * k if t == 0 else 8 * k * k]] \qquad \sigma = \sqrt{[[= 4 * k * k if t == 0 else 8 * k * k]]} \approx [[= k * (2 if t == 0 else sqrt(8)) | 2]]'
+    paso_clave: 'Cuadrados de las distancias, promedio y raíz.'
+  - id: dis-z
+    enunciado: 'En una prueba de [[= "Matemática" if q == 0 else "Lengua"]] la media fue [[m1]] y el desvío [[d1]]; en la de [[= "Lengua" if q == 0 else "Matemática"]], la media fue [[m2]] y el desvío [[d2]]. Lucía sacó [[x1]] en la primera y [[x2]] en la segunda. ¿Cuál es su puntaje $z$ en cada una? (Redondeá a dos decimales.)'
+    parametros:
+      q: {valores: [0, 1]}
+      m1: {valores: [55, 60, 65, 70]}
+      d1: {valores: [5, 8, 10]}
+      m2: {valores: [50, 62, 68, 75]}
+      d2: {valores: [4, 6, 12]}
+      a: {valores: [-1, 0, 1, 2]}
+      b: {valores: [-1, 0, 1, 2]}
+    derivados:
+      x1: m1 + a * d1 + 2
+      x2: m2 + b * d2 - 1
+    respuestas:
+      - {nombre: z1, etiqueta: 'z en la primera', expr: (x1 - m1) / d1}
+      - {nombre: z2, etiqueta: 'z en la segunda', expr: (x2 - m2) / d2}
+    pistas:
+      - '$z = \frac{x - \bar{x}}{\sigma}$ en cada prueba.'
+    solucion:
+      - formula: 'z_1 = \frac{[[x1]] - [[m1]]}{[[d1]]} \approx [[= (x1 - m1) / d1 | 2]] \qquad z_2 = \frac{[[x2]] - [[m2]]}{[[d2]]} \approx [[= (x2 - m2) / d2 | 2]]'
+      - texto: 'Le fue relativamente mejor en la [[= "primera" if (x1 - m1) / d1 > (x2 - m2) / d2 else "segunda"]]: ahí está más desvíos por encima (o menos por debajo) de su curso.'
+    paso_clave: 'El puntaje $z$ permite comparar escalas distintas.'
+  - id: dis-transformar
+    enunciado: 'Un conjunto de datos tiene media [[m]] y desviación estándar [[d]]. Si a cada dato [[= "se le suma " if q == 0 else "se lo multiplica por "]][[c]], ¿cuáles son la nueva media y el nuevo desvío?'
+    parametros:
+      q: {valores: [0, 1]}
+      m: {valores: [12, 20, 35, 50]}
+      d: {valores: [2, 3, 4, 5]}
+      c: {valores: [2, 3, 5, 10]}
+    respuestas:
+      - {nombre: m2, etiqueta: 'Nueva media', expr: 'm + c if q == 0 else m * c'}
+      - {nombre: d2, etiqueta: 'Nuevo desvío', expr: 'd if q == 0 else d * c'}
+    pistas:
+      - '¿Cambia la distancia entre los datos? [[= "Si todos se corren lo mismo, no." if q == 0 else "Si todos se multiplican, las distancias también."]]'
+    solucion:
+      - texto: '[[= "Sumar corre todos los datos: la media sube " if q == 0 else "Multiplicar estira todo: la media y las distancias se multiplican por "]][[c]][[= " y el desvío no cambia." if q == 0 else "."]]'
+      - formula: '\bar{x}_{\text{nueva}} = [[= m + c if q == 0 else m * c]] \qquad \sigma_{\text{nuevo}} = [[= d if q == 0 else d * c]]'
+    paso_clave: 'Sumar no cambia la dispersión; multiplicar sí.'
+ejercicios_papel:
+  - id: dis-papel-tiempos
+    enunciado: |
+      Durante dos semanas, anotá cuántos minutos tardás en llegar a la escuela (o en algún trayecto que hagas seguido).
+
+      1. Ordená los datos y calculá mínimo, $Q_1$, mediana, $Q_3$ y máximo.
+      2. Dibujá el diagrama de caja en papel milimetrado. ¿Hay algún día atípico? ¿Qué pasó ese día?
+      3. Calculá la media y el desvío. Con la regla «media ± 2 desvíos», ¿a qué hora tendrías que salir para llegar a tiempo casi siempre?
+
+      Para practicar con números: si los tiempos de 5 días fueron $[[a]];\ [[= a + 2]];\ [[= a + 4]];\ [[= a + 6]];\ [[= a + 8]]$ minutos, ¿cuál es el desvío? (Redondeá a dos decimales.)
+    parametros:
+      a: {valores: [12, 15, 18, 20, 25]}
+    respuestas:
+      - {nombre: d, etiqueta: 'Desvío (min)', expr: sqrt(8)}
+    pistas:
+      - 'La media es $[[= a + 4]]$. Las distancias son $-4, -2, 0, 2, 4$.'
+    solucion:
+      - formula: '\sigma^2 = \frac{16 + 4 + 0 + 4 + 16}{5} = 8 \qquad \sigma = \sqrt{8} \approx 2{,}83'
+      - texto: 'El desvío no depende de $a$: correr todos los datos no cambia la dispersión.'
+    paso_clave: 'Promedio de las distancias al cuadrado, y raíz.'

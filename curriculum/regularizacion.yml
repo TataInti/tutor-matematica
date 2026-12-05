@@ -1,0 +1,324 @@
+id: regularizacion
+titulo: 'Regularización: ridge y lasso'
+objetivos:
+  - Escribir la pérdida de ridge y de lasso, y explicar qué castiga cada una.
+  - Calcular la solución de ridge, $(X^{\top}X + \lambda I)^{-1}X^{\top}\mathbf{y}$, y el encogimiento de lasso en casos simples.
+  - Entender con la geometría por qué lasso deja pesos exactamente en cero y ridge no.
+  - Elegir $\lambda$ con validación y saber por qué hay que estandarizar antes.
+  - Ver la regularización como una estimación MAP con una distribución previa.
+intuicion: |
+  En la unidad anterior viste que un modelo muy flexible, con pocos datos, se vuelve loco: el polinomio de grado 9 pasaba por todos los puntos con ondas enormes. Si mirás sus coeficientes, son gigantes (miles), con signos alternados que se cancelan entre sí.
+
+  La **regularización** le pone un precio a eso. En vez de minimizar solo el error, minimizamos **error + λ · tamaño de los pesos**. El modelo puede seguir usando todos sus parámetros, pero cada peso grande le cuesta. Es como un presupuesto: solo vale la pena gastar en un peso si mejora mucho el ajuste.
+
+  Hay dos formas clásicas de medir el «tamaño»: la suma de cuadrados (**ridge**, o L2) y la suma de valores absolutos (**lasso**, o L1). Se parecen, pero tienen una diferencia importante: lasso **apaga** variables (las deja en cero exacto), y así elige solo, las que importan.
+bloques:
+  - tipo: formula
+    titulo: Ridge (L2)
+    latex: 'L_{\text{ridge}}(\mathbf{w}) = \ca{\sum_{i=1}^{n} (\hat{y}_i - y_i)^2} + \cb{\lambda}\,\cc{\sum_{j=1}^{p} w_j^2}'
+    lectura: '«la pérdida de ridge es la suma de errores al cuadrado más lambda por la suma de los pesos al cuadrado».'
+    partes:
+      - {simbolo: '\sum (\hat{y}_i - y_i)^2', color: a, significado: 'El ajuste a los datos, como en mínimos cuadrados.'}
+      - {simbolo: '\lambda', color: b, significado: 'La **fuerza** de la regularización, un hiperparámetro. Con $\lambda = 0$ es mínimos cuadrados; con $\lambda$ enorme, todos los pesos van a cero.'}
+      - {simbolo: '\sum w_j^2', color: c, significado: 'La **penalización**: $\lVert \mathbf{w} \rVert_2^2$. No incluye el término independiente $b$ (penalizarlo correría todas las predicciones).'}
+    cuando: 'cuando hay muchas características, características correlacionadas o pocos datos. También se llama *weight decay* (decaimiento de pesos) en redes neuronales.'
+  - tipo: formula
+    titulo: Lasso (L1)
+    latex: 'L_{\text{lasso}}(\mathbf{w}) = \ca{\sum_{i=1}^{n} (\hat{y}_i - y_i)^2} + \cb{\lambda}\,\cc{\sum_{j=1}^{p} \lvert w_j \rvert}'
+    lectura: '«igual que ridge, pero penaliza la suma de los valores absolutos de los pesos».'
+    partes:
+      - {simbolo: '\sum (\hat{y}_i - y_i)^2', color: a, significado: 'El ajuste a los datos.'}
+      - {simbolo: '\lambda', color: b, significado: 'La fuerza de la penalización.'}
+      - {simbolo: '\sum \lvert w_j \rvert', color: c, significado: 'La norma L1, $\lVert \mathbf{w} \rVert_1$. Su derivada no se achica cerca de cero: empuja con la misma fuerza a los pesos chicos, hasta dejarlos en cero.'}
+    cuando: 'cuando sospechás que solo unas pocas características importan: lasso hace **selección de variables**. No tiene fórmula cerrada; se resuelve con métodos iterativos.'
+  - tipo: datos
+    titulo: El polinomio de grado 9, ahora regularizado
+    texto: 'Los mismos 12 datos de la unidad anterior y un polinomio de grado 9, con ridge. Movés $\lambda$ en escala logarítmica: cada paso multiplica $\lambda$ por 10.'
+    x: [0, 6]
+    y: [-2, 2]
+    datos: {funcion: 'sin(x)', n: 12, n_prueba: 40, ruido: 0.3, desde: 0.2, hasta: 5.8, semilla: 5}
+    parametros:
+      - {nombre: k, etiqueta: 'k (λ = 10 a la k)', min: -9, max: 1, paso: 1, valor: -9}
+    modelo: {tipo: polinomio, grado: '9', lambda: '10^k', verdad: true, max_grado: 11}
+    panel: true
+    formula: '\lambda = 10^{[[k]]} \qquad \text{ECM de entrenamiento} = [[ecm|3]] \qquad \text{ECM de prueba} = [[ecm_prueba|3]] \qquad \lVert \mathbf{w} \rVert = [[norma|1]]'
+    consigna: 'Con $\lambda = 10^{-9}$ (casi nada) el polinomio ondula y el tamaño de los pesos es enorme. Subí $\lambda$: con $10^{-4}$ o $10^{-3}$ el polinomio de grado 9 se comporta como uno de grado bajo, y el error de prueba es mínimo. Con $\lambda = 10$ queda casi plano (subajuste). El gráfico de la derecha muestra el error para cada grado con el $\lambda$ elegido: con regularización, los grados altos ya no se disparan.'
+  - tipo: campo
+    titulo: Por qué lasso deja pesos en cero
+    texto: 'Las curvas son el error de ajuste, mínimo en $(2;\ 0{,}5)$. La curva gruesa es el conjunto de pesos con la misma penalización que la solución: un círculo con ridge ($q = 0$) y un rombo con lasso ($q = 1$). La solución (el punto) es donde se tocan.'
+    expr: '(x - 2)^2 + (y - 0.5)^2'
+    x: [-1.7, 3]
+    y: [-1.7, 3]
+    ejes: ['w₁', 'w₂']
+    nombre: 'error'
+    niveles: [0.05, 0.25, 0.6, 1.1, 1.8, 2.7, 3.8, 5.1, 6.6]
+    parametros:
+      - {nombre: l, etiqueta: 'λ', min: 0, max: 4, paso: 0.05, valor: 1.2}
+      - {nombre: q, etiqueta: 'q (0 ridge, 1 lasso)', min: 0, max: 1, paso: 0.5, valor: 1}
+    restriccion: '(1 - q)*(x^2 + y^2) + q*(abs(x) + abs(y)) - ((1 - q)*((max(0, 2 - l*q/2)/(1 + l*(1 - q)))^2 + (max(0, 0.5 - l*q/2)/(1 + l*(1 - q)))^2) + q*(max(0, 2 - l*q/2)/(1 + l*(1 - q)) + max(0, 0.5 - l*q/2)/(1 + l*(1 - q))))'
+    punto: {x: 'max(0, 2 - l*q/2)/(1 + l*(1 - q))', y: 'max(0, 0.5 - l*q/2)/(1 + l*(1 - q))'}
+    formula: '\hat{w}_1 = [[px|3]] \qquad \hat{w}_2 = [[py|3]]'
+    consigna: 'Con lasso ($q = 1$) y $\lambda = 1{,}2$ el rombo toca las curvas en una **punta**, sobre el eje: $\hat{w}_2 = 0$ exacto. Las puntas sobresalen, así que es muy probable que el contacto sea ahí. Pasá a ridge ($q = 0$): el círculo no tiene puntas y los dos pesos se achican, pero ninguno llega a cero. Con $q = 0{,}5$ (red elástica) se mezclan las dos.'
+  - tipo: grafico
+    titulo: Cómo se achica un peso según λ
+    texto: 'Un caso simple: el peso sin regularizar sería $a$. Con ridge queda $\frac{a}{1 + \lambda}$; con lasso, $\max\left(0,\ a - \frac{\lambda}{2}\right)$ (para $a > 0$).'
+    x: [0, 6]
+    y: [0, 3]
+    parametros:
+      - {nombre: a, etiqueta: 'a (peso sin regularizar)', min: 0.2, max: 3, paso: 0.1, valor: 2}
+    funciones:
+      - {expr: 'a/(1 + x)', etiqueta: 'ridge'}
+      - {expr: 'max(0, a - x/2)', etiqueta: 'lasso'}
+    formula: '\text{lasso llega a cero en } \lambda = 2a = [[= 2*a | 1]] \qquad \text{ridge en } \lambda = 4\text{: } [[= a/5 | 3]]'
+    consigna: 'Ridge achica en **proporción**: nunca llega a cero. Lasso **resta** una cantidad fija y, cuando el peso se acaba, lo deja en cero. Por eso a lasso se lo llama *soft thresholding* (umbral suave).'
+  - tipo: formula
+    titulo: La solución de ridge
+    latex: '\hat{\mathbf{w}}_{\text{ridge}} = (X^{\top}X + \ca{\lambda I})^{-1}\,X^{\top}\mathbf{y}'
+    lectura: '«como las ecuaciones normales, pero sumando lambda en la diagonal».'
+    partes:
+      - {simbolo: '\lambda I', color: a, significado: 'Suma $\lambda$ a cada elemento de la diagonal. Hace que la matriz sea **siempre invertible** (para $\lambda > 0$), aunque haya más características que datos o columnas repetidas.'}
+    cuando: 'sale de igualar a cero el gradiente: $2X^{\top}(X\mathbf{w} - \mathbf{y}) + 2\lambda\mathbf{w} = \mathbf{0}$. Si hay término independiente, la entrada de la diagonal que le corresponde no lleva $\lambda$ (o se centran los datos y se lo calcula aparte).'
+  - tipo: ejemplo_resuelto
+    titulo: Ridge con una sola variable
+    enunciado: 'Datos $(1;\ 2)$, $(2;\ 3)$, $(3;\ 7)$ y modelo $\hat{y} = w\,x$ (sin término independiente). Compará $\hat{w}$ con $\lambda = 0$ y con $\lambda = 6$, usando $L = \sum (w\,x_i - y_i)^2 + \lambda w^2$.'
+    pasos:
+      - texto: 'Derivamos e igualamos a cero.'
+        formula: '2\sum x_i(w\,x_i - y_i) + 2\lambda w = 0 \quad \Rightarrow \quad \hat{w} = \frac{\sum x_i y_i}{\sum x_i^2 + \lambda}'
+      - texto: 'Las sumas.'
+        formula: '\sum x_i y_i = 2 + 6 + 21 = 29 \qquad \sum x_i^2 = 1 + 4 + 9 = 14'
+      - texto: 'Sin regularizar y con $\lambda = 6$.'
+        formula: '\hat{w}_0 = \frac{29}{14} \approx 2{,}07 \qquad \hat{w}_6 = \frac{29}{14 + 6} = 1{,}45'
+        por_que: 'El $\lambda$ se suma al denominador: achica el peso. Cuantos más datos haya ($\sum x_i^2$ más grande), menos se nota el mismo $\lambda$: con muchos datos, los datos mandan.'
+    resultado: 'La regularización llevó el peso de 2,07 a 1,45. El ajuste a estos tres datos empeora un poco, pero el modelo depende menos de cada dato en particular.'
+  - tipo: tabla
+    titulo: Ridge, lasso y red elástica
+    columnas: ['', 'Ridge (L2)', 'Lasso (L1)', 'Red elástica']
+    filas:
+      - ['Penalización', '$\lambda \sum w_j^2$', '$\lambda \sum \lvert w_j \rvert$', 'una mezcla de las dos']
+      - ['Efecto en los pesos', 'los achica a todos, en proporción', 'deja muchos en cero exacto', 'deja algunos en cero']
+      - ['Variables correlacionadas', 'reparte el peso entre ellas', 'elige una casi al azar', 'tiende a elegirlas en grupo']
+      - ['Solución', 'fórmula cerrada', 'iterativa', 'iterativa']
+      - ['Interpretación MAP', 'previa normal', 'previa de Laplace', '—']
+  - tipo: formula
+    titulo: Regularizar es usar una previa
+    latex: '\hat{\mathbf{w}}_{\text{MAP}} = \operatorname*{arg\,max}_{\mathbf{w}} \big[\ca{\ln p(\mathbf{y} \mid \mathbf{w})} + \cb{\ln p(\mathbf{w})}\big] \qquad \cb{w_j \sim \mathcal{N}(0, \tau^2)} \ \Rightarrow \ \lambda = \frac{\sigma^2}{\tau^2}'
+    lectura: '«maximizar la posterior es maximizar la verosimilitud más el logaritmo de la previa; con una previa normal, sale ridge».'
+    partes:
+      - {simbolo: '\ln p(\mathbf{y} \mid \mathbf{w})', color: a, significado: 'Con ruido normal de varianza $\sigma^2$, es $-\frac{1}{2\sigma^2}\sum (\hat{y}_i - y_i)^2$ más una constante: el error cuadrático.'}
+      - {simbolo: 'w_j \sim \mathcal{N}(0, \tau^2)', color: b, significado: 'La previa: «creo que los pesos son chicos, del orden de $\tau$». Su logaritmo es $-\frac{1}{2\tau^2}\sum w_j^2$: la penalización de ridge.'}
+    cuando: 'para interpretar $\lambda$: mucho ruido ($\sigma$ grande) o una previa estrecha ($\tau$ chico) piden más regularización. Con una previa de Laplace sale lasso.'
+  - tipo: codigo
+    titulo: Ridge con NumPy para varios λ
+    texto: 'Polinomio de grado 9 sobre $x$ reescalada a $[-1;\ 1]$. La solución cerrada no penaliza el término independiente.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(5)
+      x = rng.uniform(0, 6, 12)
+      y = np.sin(x) + rng.normal(0, 0.3, 12)
+      x_p = rng.uniform(0, 6, 200)
+      y_p = np.sin(x_p) + rng.normal(0, 0.3, 200)
+
+      def potencias(x):
+          u = (x - 3) / 3
+          return np.column_stack([u ** g for g in range(10)])
+
+      X, Xp = potencias(x), potencias(x_p)
+      I = np.eye(10)
+      I[0, 0] = 0            # no penalizamos el término independiente
+
+      for lam in [0, 0.001, 0.1, 10]:
+          w = np.linalg.solve(X.T @ X + lam * I, X.T @ y)
+          ecm = np.mean((X @ w - y) ** 2)
+          ecm_p = np.mean((Xp @ w - y_p) ** 2)
+          print(f"λ = {lam:6}  |w| = {np.linalg.norm(w):9.1f}  ECM entr. = {ecm:.3f}  ECM prueba = {ecm_p:.3f}")
+    consigna: 'Con $\lambda = 0$, los pesos son enormes y el error de prueba es malo. Un $\lambda$ chiquito ya ordena todo. Con $\lambda = 10$ el modelo queda demasiado rígido. El mejor $\lambda$ se elige con validación cruzada, nunca con la prueba.'
+ejemplo_vida:
+  titulo: El presupuesto de las excusas
+  texto: 'Un estudiante explica cada nota con una teoría distinta: «me fue mal porque llovió», «porque dormí 6 horas y no 7», «porque el examen fue un martes». Con 10 exámenes puede «explicar» todo, pero esas teorías no predicen nada. Si cada teoría le costara un esfuerzo, se quedaría solo con las que de verdad explican mucho (estudió o no estudió). Eso hace lasso: cada variable cuesta, y solo sobreviven las que pagan su precio.'
+  calculo: '\text{error} + \lambda \cdot (\text{cantidad de teorías}) \ \longrightarrow \ \text{pocas teorías que expliquen mucho}'
+ejemplo_empresa:
+  titulo: Qué variables predicen la demanda
+  texto: 'Un supermercado tiene 300 variables para predecir la demanda de cada producto (clima, día, promociones, feriados, precios de la competencia…). Con lasso y $\lambda$ elegido por validación cruzada, solo 25 variables quedan con peso distinto de cero. El modelo es más fácil de explicar y, en datos de prueba, predice mejor que mínimos cuadrados con las 300.'
+  calculo: '300 \text{ variables} \ \xrightarrow{\text{lasso}} \ 25 \text{ con } w_j \ne 0'
+errores_comunes:
+  - error: 'Regularizar sin estandarizar las variables.'
+    correccion: 'La penalización compara pesos entre sí, y el tamaño de un peso depende de las unidades de su variable. Antes de regularizar, se estandariza cada característica (promedio 0, desvío 1).'
+  - error: 'Penalizar el término independiente.'
+    correccion: 'El término independiente solo corre todas las predicciones; penalizarlo sesga el modelo sin reducir su complejidad. Se deja afuera de la penalización.'
+  - error: 'Elegir $\lambda$ mirando el error de entrenamiento.'
+    correccion: 'El error de entrenamiento siempre es mínimo con $\lambda = 0$. Se elige con validación (o validación cruzada).'
+  - error: 'Esperar que ridge deje pesos en cero.'
+    correccion: 'Ridge achica en proporción y no llega a cero. Para seleccionar variables se usa lasso.'
+resumen:
+  - 'Regularizar: minimizar error + $\lambda$ · tamaño de los pesos.'
+  - 'Ridge: $\lambda \sum w_j^2$; solución $(X^{\top}X + \lambda I)^{-1}X^{\top}\mathbf{y}$, siempre invertible.'
+  - 'Lasso: $\lambda \sum \lvert w_j \rvert$; deja pesos en cero exacto (selección de variables).'
+  - 'Geometría: el rombo de L1 tiene puntas sobre los ejes; el círculo de L2 no.'
+  - '$\lambda$ se elige con validación cruzada; antes, estandarizar; el término independiente no se penaliza.'
+  - 'Ridge es MAP con previa normal; lasso, con previa de Laplace.'
+items_opcion_multiple:
+  - id: rg-01
+    pregunta: '¿Qué pasa con los pesos de ridge cuando $\lambda \to \infty$?'
+    opciones:
+      - {id: a, texto: 'Tienden a cero.'}
+      - {id: b, texto: 'Tienden a los de mínimos cuadrados.', por_que: 'Eso pasa con $\lambda \to 0$.'}
+      - {id: c, texto: 'Crecen sin límite.', por_que: 'La penalización los castiga cada vez más.'}
+      - {id: d, texto: 'No cambian.', por_que: '$\lambda$ entra en la solución: $(X^{\top}X + \lambda I)^{-1}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con una penalización enorme, cualquier peso distinto de cero cuesta más de lo que mejora el ajuste.'
+  - id: rg-02
+    pregunta: 'Querés un modelo que use solo unas pocas de tus 200 variables. ¿Qué conviene?'
+    opciones:
+      - {id: a, texto: 'Lasso.'}
+      - {id: b, texto: 'Ridge.', por_que: 'Ridge achica todos los pesos pero no los deja en cero.'}
+      - {id: c, texto: 'Mínimos cuadrados sin regularizar.', por_que: 'Usa todas las variables, y con 200 probablemente sobreajuste.'}
+      - {id: d, texto: 'Aumentar el grado del polinomio.', por_que: 'Agrega complejidad en lugar de quitarla.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La penalización L1 deja muchos pesos en cero exacto: selecciona variables.'
+  - id: rg-03
+    pregunta: 'Una variable está en metros y otra en milímetros. Sin estandarizar, ridge'
+    opciones:
+      - {id: a, texto: 'castiga distinto a las dos, por una cuestión de unidades'}
+      - {id: b, texto: 'las trata igual', por_que: 'La de milímetros necesita un peso 1000 veces más chico para el mismo efecto, así que casi no paga penalización.'}
+      - {id: c, texto: 'elimina la de metros', por_que: 'Ridge no elimina variables.'}
+      - {id: d, texto: 'no se puede aplicar', por_que: 'Se puede, pero el resultado depende arbitrariamente de las unidades.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Por eso se estandariza antes: así la penalización compara efectos, no unidades.'
+  - id: rg-04
+    pregunta: 'Ridge equivale a una estimación MAP con'
+    opciones:
+      - {id: a, texto: 'una previa normal centrada en cero para cada peso'}
+      - {id: b, texto: 'una previa uniforme', por_que: 'Con previa uniforme, MAP es igual a máxima verosimilitud: no hay regularización.'}
+      - {id: c, texto: 'una previa de Laplace', por_que: 'Esa da lasso.'}
+      - {id: d, texto: 'ninguna previa', por_que: 'Sin previa es máxima verosimilitud.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El logaritmo de la normal es $-\frac{w^2}{2\tau^2}$: la penalización cuadrática.'
+  - id: rg-05
+    pregunta: '¿Por qué $X^{\top}X + \lambda I$ es invertible para cualquier $\lambda > 0$?'
+    opciones:
+      - {id: a, texto: 'Porque sus autovalores son los de $X^{\top}X$ (que son $\ge 0$) más $\lambda$, así que todos son positivos.'}
+      - {id: b, texto: 'Porque $X^{\top}X$ siempre es invertible.', por_que: 'No: si hay columnas repetidas o más variables que datos, no lo es.'}
+      - {id: c, texto: 'Porque $\lambda I$ es invertible.', por_que: 'La suma de una invertible con otra matriz no tiene por qué serlo.'}
+      - {id: d, texto: 'Porque es simétrica.', por_que: 'Hay matrices simétricas no invertibles.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Sumar $\lambda I$ corre todos los autovalores en $\lambda$; ninguno queda en cero.'
+ejercicios:
+  - id: rg-ridge1d
+    enunciado: 'Modelo $\hat{y} = w\,x$ sin término independiente, datos $(1;\ [[y1]])$, $(2;\ [[y2]])$, $(3;\ [[y3]])$ y pérdida $\sum (w\,x_i - y_i)^2 + \lambda w^2$. Calculá $\hat{w}$ sin regularizar ($\lambda = 0$) y con $\lambda = [[l]]$.'
+    parametros:
+      y1: {min: 1, max: 5}
+      y2: {min: 2, max: 8}
+      y3: {min: 3, max: 10}
+      l: {valores: [1, 2, 6, 10, 14]}
+    derivados:
+      sxy: y1 + 2*y2 + 3*y3
+    respuestas:
+      - {nombre: w0, etiqueta: 'sin regularizar', expr: sxy / 14}
+      - {nombre: wl, etiqueta: 'con $\lambda = [[l]]$', expr: sxy / (14 + l)}
+    pistas:
+      - '$\hat{w} = \frac{\sum x_i y_i}{\sum x_i^2 + \lambda}$, con $\sum x_i^2 = 1 + 4 + 9 = 14$.'
+    solucion:
+      - texto: '$\sum x_i y_i = [[y1]] + 2 \cdot [[y2]] + 3 \cdot [[y3]] = [[sxy]]$ y $\sum x_i^2 = 14$.'
+      - formula: '\hat{w}_0 = \frac{[[sxy]]}{14} = [[= sxy/14]] \qquad \hat{w}_{[[l]]} = \frac{[[sxy]]}{14 + [[l]]} = [[= sxy/(14 + l)]]'
+    paso_clave: 'Ridge suma $\lambda$ al denominador: el peso se achica.'
+  - id: rg-lasso
+    enunciado: 'Para un solo peso, minimizar $(w - a)^2 + \lambda\lvert w \rvert$ da $\hat{w} = \operatorname{signo}(a)\,\max\left(0,\ \lvert a \rvert - \frac{\lambda}{2}\right)$. Con $a = [[a]]$, calculá $\hat{w}$ para $\lambda = [[l1]]$ y para $\lambda = [[l2]]$.'
+    parametros:
+      a: {valores: [-3, -2.5, -1.5, 1.5, 2, 2.5, 3, 4]}
+      l1: {valores: [1, 2]}
+      l2: {valores: [6, 8, 10]}
+    respuestas:
+      - {nombre: w1, etiqueta: '$\lambda = [[l1]]$', expr: '(1 if a > 0 else -1) * max(0, abs(a) - l1/2)'}
+      - {nombre: w2, etiqueta: '$\lambda = [[l2]]$', expr: '(1 if a > 0 else -1) * max(0, abs(a) - l2/2)'}
+    pistas:
+      - 'Restale $\frac{\lambda}{2}$ al valor absoluto de $a$. Si da negativo, el peso queda en cero.'
+    solucion:
+      - texto: 'Con $\lambda = [[l1]]$: $\lvert a \rvert - \frac{[[l1]]}{2} = [[= abs(a) - l1/2]]$, así que $\hat{w} = [[= (1 if a > 0 else -1) * max(0, abs(a) - l1/2)]]$.'
+      - texto: 'Con $\lambda = [[l2]]$: $\lvert a \rvert - \frac{[[l2]]}{2} = [[= abs(a) - l2/2]]$, así que $\hat{w} = [[= (1 if a > 0 else -1) * max(0, abs(a) - l2/2)]]$.'
+    paso_clave: 'Lasso resta una cantidad fija; si el peso no alcanza a pagarla, queda en cero.'
+  - id: rg-penalizacion
+    enunciado: 'Un modelo tiene pesos $\mathbf{w} = ([[w1]];\ [[w2]];\ [[w3]])$ y suma de errores al cuadrado $[[s]]$. Con $\lambda = [[l]]$, calculá la pérdida de ridge y la de lasso.'
+    parametros:
+      w1: {min: -4, max: 4}
+      w2: {min: -4, max: 4}
+      w3: {min: -4, max: 4}
+      s: {min: 5, max: 40}
+      l: {valores: [0.1, 0.5, 1, 2]}
+    respuestas:
+      - {nombre: r, etiqueta: 'ridge', expr: s + l*(w1**2 + w2**2 + w3**2)}
+      - {nombre: la, etiqueta: 'lasso', expr: s + l*(abs(w1) + abs(w2) + abs(w3))}
+    pistas:
+      - 'Ridge suma $\lambda \sum w_j^2$; lasso suma $\lambda \sum \lvert w_j \rvert$.'
+    solucion:
+      - formula: '\sum w_j^2 = [[= w1**2]] + [[= w2**2]] + [[= w3**2]] = [[= w1**2 + w2**2 + w3**2]] \qquad \sum \lvert w_j \rvert = [[= abs(w1) + abs(w2) + abs(w3)]]'
+      - formula: 'L_{\text{ridge}} = [[s]] + [[l]] \cdot [[= w1**2 + w2**2 + w3**2]] = [[= s + l*(w1**2 + w2**2 + w3**2)]] \qquad L_{\text{lasso}} = [[s]] + [[l]] \cdot [[= abs(w1) + abs(w2) + abs(w3)]] = [[= s + l*(abs(w1) + abs(w2) + abs(w3))]]'
+    paso_clave: 'La pérdida regularizada es el error más $\lambda$ por la penalización.'
+  - id: rg-map
+    enunciado: 'El ruido de los datos tiene desvío $\sigma = [[s]]$ y la previa de cada peso es normal con media 0 y desvío $\tau = [[t]]$. ¿Qué $\lambda$ de ridge corresponde (con la pérdida $\sum (\hat{y}_i - y_i)^2 + \lambda \sum w_j^2$)? ¿Y si el desvío de la previa se duplica?'
+    parametros:
+      s: {valores: [1, 2, 3]}
+      t: {valores: [0.5, 1, 2]}
+    respuestas:
+      - {nombre: l, etiqueta: '$\lambda$', expr: s**2 / t**2}
+      - {nombre: l2, etiqueta: '$\lambda$ con $2\tau$', expr: s**2 / (4*t**2)}
+    pistas:
+      - '$\lambda = \frac{\sigma^2}{\tau^2}$.'
+    solucion:
+      - formula: '\lambda = \frac{[[s]]^2}{([[t]])^2} = [[= s**2/t**2]]'
+      - texto: 'Con $2\tau$ el denominador se multiplica por 4: $\lambda = [[= s**2/(4*t**2)]]$. Una previa más ancha («los pesos pueden ser grandes») pide menos regularización.'
+    paso_clave: 'Mucho ruido o previa estrecha → más regularización.'
+  - id: rg-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      X = np.array([ [1, 0], [0, 1], [1, 0], [0, 1] ])
+      y = np.array([[[y1]], [[y2]], [[y3]], [[y4]]])
+      lam = [[l]]
+      w = np.linalg.solve(X.T @ X + lam * np.eye(2), X.T @ y)
+      print(round(w[0], 4))
+      print(round(w[1], 4))
+      ```
+    parametros:
+      y1: {min: 0, max: 9}
+      y2: {min: 0, max: 9}
+      y3: {min: 0, max: 9}
+      y4: {min: 0, max: 9}
+      l: {valores: [1, 2, 3, 6]}
+    respuestas:
+      - {nombre: w0, etiqueta: 'Primera línea', expr: 'round((y1 + y3) / (2 + l), 4)'}
+      - {nombre: w1, etiqueta: 'Segunda línea', expr: 'round((y2 + y4) / (2 + l), 4)'}
+    pistas:
+      - 'Calculá $X^{\top}X$ y $X^{\top}\mathbf{y}$: con estas columnas, $X^{\top}X$ es diagonal.'
+    solucion:
+      - texto: '$X^{\top}X = \begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}$, así que $X^{\top}X + [[l]]I = \begin{pmatrix} [[= 2 + l]] & 0 \\ 0 & [[= 2 + l]] \end{pmatrix}$.'
+      - texto: '$X^{\top}\mathbf{y} = ([[y1]] + [[y3]];\ [[y2]] + [[y4]]) = ([[= y1 + y3]];\ [[= y2 + y4]])$.'
+      - texto: 'Cada peso es su componente dividida por $[[= 2 + l]]$: $[[= round((y1 + y3)/(2 + l), 4)]]$ y $[[= round((y2 + y4)/(2 + l), 4)]]$ (redondeados a 4 decimales).'
+    paso_clave: 'Ridge suma $\lambda$ en la diagonal de $X^{\top}X$.'
+ejercicios_papel:
+  - id: rg-papel-cerrada
+    enunciado: |
+      1. Derivá $L(\mathbf{w}) = \lVert X\mathbf{w} - \mathbf{y} \rVert^2 + \lambda \lVert \mathbf{w} \rVert^2$ respecto de $\mathbf{w}$, igualá a cero y obtené $\hat{\mathbf{w}} = (X^{\top}X + \lambda I)^{-1}X^{\top}\mathbf{y}$.
+      2. Mostrá que si $\mathbf{v}$ es autovector de $X^{\top}X$ con autovalor $\mu \ge 0$, también es autovector de $X^{\top}X + \lambda I$, con autovalor $\mu + \lambda$. Concluí que la matriz es invertible para $\lambda > 0$.
+      3. Con $X^{\top}X = \begin{pmatrix} [[a]] & 0 \\ 0 & [[c]] \end{pmatrix}$, $X^{\top}\mathbf{y} = ([[p]];\ [[q]])$ y $\lambda = [[l]]$, calculá $\hat{\mathbf{w}}$.
+
+      Escribí $\hat{w}_1$.
+    parametros:
+      a: {valores: [2, 4, 6]}
+      c: {valores: [1, 3, 5]}
+      p: {min: 2, max: 12}
+      q: {min: -6, max: 6}
+      l: {valores: [1, 2, 3]}
+    respuestas:
+      - {nombre: w1, etiqueta: '$\hat{w}_1$', expr: p / (a + l)}
+    pistas:
+      - '$\nabla \lVert X\mathbf{w} - \mathbf{y} \rVert^2 = 2X^{\top}(X\mathbf{w} - \mathbf{y})$ y $\nabla \lVert \mathbf{w} \rVert^2 = 2\mathbf{w}$.'
+    solucion:
+      - texto: '$2X^{\top}(X\mathbf{w} - \mathbf{y}) + 2\lambda\mathbf{w} = \mathbf{0} \Rightarrow (X^{\top}X + \lambda I)\mathbf{w} = X^{\top}\mathbf{y}$.'
+      - texto: '$(X^{\top}X + \lambda I)\mathbf{v} = \mu\mathbf{v} + \lambda\mathbf{v} = (\mu + \lambda)\mathbf{v}$. Todos los autovalores son $\ge \lambda > 0$, así que el determinante (su producto) no es cero.'
+      - texto: 'Con matriz diagonal: $\hat{w}_1 = \frac{[[p]]}{[[a]] + [[l]]} = [[= p/(a + l)]]$ y $\hat{w}_2 = \frac{[[q]]}{[[c]] + [[l]]} = [[= q/(c + l)]]$.'
+    paso_clave: 'Sumar $\lambda I$ corre los autovalores hacia arriba: la matriz siempre se puede invertir.'

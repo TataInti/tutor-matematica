@@ -1,0 +1,247 @@
+id: matrices
+titulo: Matrices
+objetivos:
+  - Leer una matriz, su tamaño y cada uno de sus elementos $a_{ij}$.
+  - Sumar matrices, multiplicarlas por un número y trasponerlas.
+  - Multiplicar una matriz por un vector, como combinación de columnas.
+  - Ver una matriz de dos maneras, como tabla de datos y como transformación del plano.
+intuicion: |
+  Una **matriz** es una tabla rectangular de números. Igual que con los vectores, hay dos formas de mirarla:
+
+  - **Como tabla de datos**: cada fila es un dato (una casa, un cliente) y cada columna una característica. Un dataset de 1000 clientes con 5 características es una matriz de $1000 \times 5$.
+  - **Como máquina que transforma vectores**: le das un vector $x$ y te devuelve otro, $Ax$. Puede rotar, estirar, aplastar o espejar el plano.
+
+  Las redes neuronales son, en gran parte, matrices multiplicando vectores una y otra vez. Por eso vale la pena entenderlas con calma.
+bloques:
+  - tipo: formula
+    titulo: Una matriz y sus elementos
+    latex: 'A = \begin{pmatrix} a_{11} & a_{12} & a_{13} \\ a_{21} & a_{22} & a_{23} \end{pmatrix} \qquad a_{\ca{i}\cb{j}}'
+    lectura: «a sub i j es el número de la fila i y la columna j».
+    partes:
+      - {simbolo: 'i', color: a, significado: 'La **fila** (se cuenta de arriba hacia abajo). Siempre va primero.'}
+      - {simbolo: 'j', color: b, significado: 'La **columna** (de izquierda a derecha).'}
+      - {simbolo: '2 \times 3', significado: 'El tamaño: filas × columnas. Esta matriz tiene 2 filas y 3 columnas.'}
+    cuando: 'para ubicar un dato: «el cliente 2, característica 3» es $a_{23}$.'
+  - tipo: tabla
+    titulo: Operaciones elemento a elemento
+    columnas: ['Operación', 'Cómo se hace', 'Ejemplo']
+    filas:
+      - ['Suma $A + B$', 'cada lugar con su lugar (mismo tamaño)', '$\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} + \begin{pmatrix} 0 & 5 \\ -1 & 1 \end{pmatrix} = \begin{pmatrix} 1 & 7 \\ 2 & 5 \end{pmatrix}$']
+      - ['Escalar $kA$', 'cada elemento por $k$', '$3 \begin{pmatrix} 1 & -2 \\ 0 & 4 \end{pmatrix} = \begin{pmatrix} 3 & -6 \\ 0 & 12 \end{pmatrix}$']
+      - ['Traspuesta $A^T$', 'las filas pasan a ser columnas', '$\begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{pmatrix}^T = \begin{pmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{pmatrix}$']
+    nota: 'La traspuesta de una matriz $m \times n$ es $n \times m$, y $(A^T)_{ij} = a_{ji}$.'
+  - tipo: formula
+    titulo: Matriz por vector
+    latex: 'A x = \begin{pmatrix} \ca{a} & \cb{b} \\ \ca{c} & \cb{d} \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = x_1 \ca{\begin{pmatrix} a \\ c \end{pmatrix}} + x_2 \cb{\begin{pmatrix} b \\ d \end{pmatrix}} = \begin{pmatrix} a x_1 + b x_2 \\ c x_1 + d x_2 \end{pmatrix}'
+    lectura: «A por x es una combinación de las columnas de A, con los números de x».
+    partes:
+      - {simbolo: '\begin{pmatrix} a \\ c \end{pmatrix}', color: a, significado: 'La primera columna: es adonde va el vector $(1;\ 0)$.'}
+      - {simbolo: '\begin{pmatrix} b \\ d \end{pmatrix}', color: b, significado: 'La segunda columna: es adonde va el vector $(0;\ 1)$.'}
+      - {simbolo: 'x_1, x_2', significado: 'Cuánto de cada columna se usa. También se puede leer fila por fila: cada componente del resultado es una fila de $A$ «punto» $x$.'}
+    cuando: 'para aplicar una transformación a un vector o un modelo lineal a un dato.'
+  - tipo: vectores
+    titulo: Una matriz transforma el plano
+    modo: transformacion
+    matriz: [[2, 1], [0, 1]]
+    x: [1, 1]
+    texto: 'La cuadrícula gris es el plano original; la de color es cómo queda después de aplicar $A$. Las flechas son las columnas de $A$: adonde van $(1;\ 0)$ y $(0;\ 1)$.'
+    consigna: 'Tocá «Ver la transformación». Probá con $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ (rota 90°), con $\begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}$ (agranda) y con $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ (espejo).'
+  - tipo: ejemplo_resuelto
+    titulo: Multiplicar una matriz por un vector
+    enunciado: 'Calculá $\begin{pmatrix} 2 & -1 \\ 3 & 4 \end{pmatrix} \begin{pmatrix} 5 \\ 2 \end{pmatrix}$.'
+    pasos:
+      - texto: 'Como combinación de columnas: 5 veces la primera más 2 veces la segunda.'
+        formula: '5 \begin{pmatrix} 2 \\ 3 \end{pmatrix} + 2 \begin{pmatrix} -1 \\ 4 \end{pmatrix} = \begin{pmatrix} 10 \\ 15 \end{pmatrix} + \begin{pmatrix} -2 \\ 8 \end{pmatrix}'
+      - texto: Sumo.
+        formula: '= \begin{pmatrix} 8 \\ 23 \end{pmatrix}'
+        por_que: 'Fila por fila da lo mismo: $2 \cdot 5 + (-1) \cdot 2 = 8$ y $3 \cdot 5 + 4 \cdot 2 = 23$.'
+    resultado: '$(8;\ 23)$.'
+  - tipo: tabla
+    titulo: Matrices especiales
+    columnas: ['Nombre', 'Ejemplo', 'Qué hace']
+    filas:
+      - ['Identidad $I$', '$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$', '$Ix = x$: no cambia nada (el «1» de las matrices)']
+      - ['Cero', '$\begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}$', 'manda todo al origen']
+      - ['Diagonal', '$\begin{pmatrix} 3 & 0 \\ 0 & 2 \end{pmatrix}$', 'estira cada eje por separado']
+      - ['Simétrica', '$\begin{pmatrix} 1 & 4 \\ 4 & 5 \end{pmatrix}$', 'es igual a su traspuesta ($A = A^T$)']
+ejemplo_vida:
+  titulo: Una planilla de notas
+  texto: 'Las notas de 3 estudiantes en 2 exámenes forman una matriz $3 \times 2$. El elemento $a_{21}$ es la nota del estudiante 2 en el examen 1.'
+  calculo: 'A = \begin{pmatrix} 7 & 8 \\ 5 & 9 \\ 10 & 6 \end{pmatrix} \qquad a_{21} = 5'
+ejemplo_empresa:
+  titulo: Un modelo lineal para muchos datos
+  texto: 'Si cada fila de $X$ es una casa (ambientes; baños) y $w = (30;\ 15)$ son los pesos del modelo, $Xw$ da el precio estimado de **todas** las casas de una sola vez.'
+  calculo: '\begin{pmatrix} 3 & 1 \\ 2 & 2 \\ 4 & 2 \end{pmatrix} \begin{pmatrix} 30 \\ 15 \end{pmatrix} = \begin{pmatrix} 105 \\ 90 \\ 150 \end{pmatrix}'
+errores_comunes:
+  - error: 'Confundir el orden de los índices: leer $a_{23}$ como fila 3, columna 2.'
+    correccion: 'Siempre **fila primero, columna después**.'
+  - error: 'Sumar matrices de distinto tamaño.'
+    correccion: 'Solo se suman si tienen las mismas filas y las mismas columnas.'
+  - error: 'Multiplicar $Ax$ elemento a elemento.'
+    correccion: 'Cada componente del resultado combina **toda** una fila de $A$ con todo $x$.'
+resumen:
+  - 'Una matriz $m \times n$ tiene $m$ filas y $n$ columnas; $a_{ij}$ es fila $i$, columna $j$.'
+  - 'Suma y escalar: elemento a elemento. $A^T$ cambia filas por columnas.'
+  - '$Ax$ es la combinación de las columnas de $A$ con los números de $x$.'
+  - 'Las columnas de $A$ dicen adonde van $(1;\ 0)$ y $(0;\ 1)$.'
+items_opcion_multiple:
+  - id: ma-01
+    pregunta: 'Una matriz con 4 filas y 3 columnas tiene tamaño'
+    opciones:
+      - {id: a, texto: '$3 \times 4$', por_que: 'Se escriben primero las filas.'}
+      - {id: b, texto: '$4 \times 3$'}
+      - {id: c, texto: '12', por_que: 'Esa es la cantidad de elementos, no el tamaño.'}
+      - {id: d, texto: '7', por_que: 'Las dimensiones no se suman.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Filas × columnas.'
+  - id: ma-02
+    pregunta: 'En $A = \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{pmatrix}$, ¿cuánto vale $a_{21}$?'
+    opciones:
+      - {id: a, texto: '2', por_que: 'Ese es $a_{12}$: fila 1, columna 2.'}
+      - {id: b, texto: '4'}
+      - {id: c, texto: '5', por_que: 'Ese es $a_{22}$.'}
+      - {id: d, texto: '3', por_que: 'Ese es $a_{13}$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Fila 2, columna 1.'
+  - id: ma-03
+    pregunta: 'Si $A$ es $2 \times 5$, entonces $A^T$ es'
+    opciones:
+      - {id: a, texto: '$2 \times 5$', por_que: 'Trasponer cambia filas por columnas.'}
+      - {id: b, texto: '$5 \times 2$'}
+      - {id: c, texto: '$5 \times 5$', por_que: 'Solo se intercambian las dimensiones.'}
+      - {id: d, texto: '$10 \times 1$', por_que: 'Trasponer no aplana la matriz.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Las 2 filas pasan a ser 2 columnas.'
+  - id: ma-04
+    pregunta: 'La primera columna de $A$ es'
+    opciones:
+      - {id: a, texto: 'el resultado de $A \cdot (1;\ 0)$'}
+      - {id: b, texto: 'el resultado de $A \cdot (1;\ 1)$', por_que: 'Eso es la suma de las dos columnas.'}
+      - {id: c, texto: 'el resultado de $A \cdot (0;\ 1)$', por_que: 'Eso da la segunda columna.'}
+      - {id: d, texto: 'siempre $(1;\ 0)$', por_que: 'Solo en la identidad.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$A(1;\ 0) = 1 \cdot \text{col}_1 + 0 \cdot \text{col}_2$.'
+ejercicios:
+  - id: ma-elemento
+    enunciado: |
+      $$A = \begin{pmatrix} [[a11]] & [[a12]] & [[a13]] \\ [[a21]] & [[a22]] & [[a23]] \\ [[a31]] & [[a32]] & [[a33]] \end{pmatrix}$$
+
+      ¿Cuánto vale $a_{[[i]][[j]]}$? ¿Y $(A^T)_{[[i]][[j]]}$?
+    parametros:
+      a11: {min: -9, max: 9}
+      a12: {min: -9, max: 9}
+      a13: {min: -9, max: 9}
+      a21: {min: -9, max: 9}
+      a22: {min: -9, max: 9}
+      a23: {min: -9, max: 9}
+      a31: {min: -9, max: 9}
+      a32: {min: -9, max: 9}
+      a33: {min: -9, max: 9}
+      i: {min: 1, max: 3}
+      j: {min: 1, max: 3}
+    condicion: i != j
+    respuestas:
+      - {nombre: x, etiqueta: '$a_{[[i]][[j]]}$', expr: '(a11 if j == 1 else a12 if j == 2 else a13) if i == 1 else (a21 if j == 1 else a22 if j == 2 else a23) if i == 2 else (a31 if j == 1 else a32 if j == 2 else a33)'}
+      - {nombre: y, etiqueta: '$(A^T)_{[[i]][[j]]}$', expr: '(a11 if i == 1 else a12 if i == 2 else a13) if j == 1 else (a21 if i == 1 else a22 if i == 2 else a23) if j == 2 else (a31 if i == 1 else a32 if i == 2 else a33)'}
+    pistas:
+      - 'Fila primero, columna después.'
+      - '$(A^T)_{[[i]][[j]]} = a_{[[j]][[i]]}$'
+    solucion:
+      - texto: 'Fila [[i]], columna [[j]] de $A$.'
+      - texto: 'En la traspuesta se intercambian los índices: $(A^T)_{[[i]][[j]]} = a_{[[j]][[i]]}$, fila [[j]], columna [[i]] de $A$.'
+    paso_clave: '$a_{ij}$: fila $i$, columna $j$. La traspuesta intercambia $i$ y $j$.'
+  - id: ma-combinar
+    enunciado: 'Con $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$ y $B = \begin{pmatrix} [[e]] & [[f]] \\ [[g]] & [[h]] \end{pmatrix}$, calculá $[[k]]A + B$.'
+    parametros:
+      a: {min: -5, max: 5}
+      b: {min: -5, max: 5}
+      c: {min: -5, max: 5}
+      d: {min: -5, max: 5}
+      e: {min: -5, max: 5}
+      f: {min: -5, max: 5}
+      g: {min: -5, max: 5}
+      h: {min: -5, max: 5}
+      k: {valores: [-2, 2, 3]}
+    respuestas:
+      - {nombre: r11, etiqueta: 'Fila 1, columna 1', expr: k * a + e}
+      - {nombre: r12, etiqueta: 'Fila 1, columna 2', expr: k * b + f}
+      - {nombre: r21, etiqueta: 'Fila 2, columna 1', expr: k * c + g}
+      - {nombre: r22, etiqueta: 'Fila 2, columna 2', expr: k * d + h}
+    pistas:
+      - 'Primero multiplicá cada elemento de $A$ por [[k]].'
+    solucion:
+      - texto: Escalar.
+        formula: '[[k]]A = \begin{pmatrix} [[= k*a]] & [[= k*b]] \\ [[= k*c]] & [[= k*d]] \end{pmatrix}'
+      - texto: Sumo lugar con lugar.
+        formula: '[[k]]A + B = \begin{pmatrix} [[= k*a + e]] & [[= k*b + f]] \\ [[= k*c + g]] & [[= k*d + h]] \end{pmatrix}'
+    paso_clave: 'Elemento a elemento.'
+  - id: ma-por-vector
+    enunciado: 'Calculá $A x$ con $A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$ y $x = \begin{pmatrix} [[x1]] \\ [[x2]] \end{pmatrix}$.'
+    parametros:
+      a: {min: -5, max: 5}
+      b: {min: -5, max: 5}
+      c: {min: -5, max: 5}
+      d: {min: -5, max: 5}
+      x1: {min: -4, max: 4}
+      x2: {min: -4, max: 4}
+    respuestas:
+      - {nombre: y1, etiqueta: 'Primera componente', expr: a * x1 + b * x2}
+      - {nombre: y2, etiqueta: 'Segunda componente', expr: c * x1 + d * x2}
+    pistas:
+      - '[[x1]] veces la primera columna más [[x2]] veces la segunda.'
+      - 'O fila por fila: la primera componente es $[[a]] \cdot ([[x1]]) + [[b]] \cdot ([[x2]])$.'
+    solucion:
+      - texto: Combinación de columnas.
+        formula: '[[x1]] \begin{pmatrix} [[a]] \\ [[c]] \end{pmatrix} + ([[x2]]) \begin{pmatrix} [[b]] \\ [[d]] \end{pmatrix} = \begin{pmatrix} [[= a*x1]] \\ [[= c*x1]] \end{pmatrix} + \begin{pmatrix} [[= b*x2]] \\ [[= d*x2]] \end{pmatrix} = \begin{pmatrix} [[= a*x1 + b*x2]] \\ [[= c*x1 + d*x2]] \end{pmatrix}'
+    paso_clave: '$Ax$ = combinación de columnas (o filas «punto» $x$).'
+  - id: ma-columnas
+    enunciado: 'Una matriz $A$ de $2 \times 2$ manda $(1;\ 0)$ a $([[a]];\ [[c]])$ y $(0;\ 1)$ a $([[b]];\ [[d]])$. ¿Adónde manda $([[x1]];\ [[x2]])$?'
+    parametros:
+      a: {min: -4, max: 4}
+      b: {min: -4, max: 4}
+      c: {min: -4, max: 4}
+      d: {min: -4, max: 4}
+      x1: {min: -3, max: 3, excluir: [0]}
+      x2: {min: -3, max: 3, excluir: [0]}
+    respuestas:
+      - {nombre: y1, etiqueta: 'Primera componente', expr: a * x1 + b * x2}
+      - {nombre: y2, etiqueta: 'Segunda componente', expr: c * x1 + d * x2}
+    pistas:
+      - 'Los vectores dados son las columnas de $A$.'
+      - '$([[x1]];\ [[x2]]) = [[x1]] \cdot (1;\ 0) + ([[x2]]) \cdot (0;\ 1)$'
+    solucion:
+      - texto: 'Armo $A$ con esas columnas.'
+        formula: 'A = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}'
+      - texto: Aplico.
+        formula: 'A \begin{pmatrix} [[x1]] \\ [[x2]] \end{pmatrix} = \begin{pmatrix} [[= a*x1 + b*x2]] \\ [[= c*x1 + d*x2]] \end{pmatrix}'
+    paso_clave: 'Saber adónde van $(1;\ 0)$ y $(0;\ 1)$ alcanza para saber adónde va todo.'
+ejercicios_papel:
+  - id: ma-papel-dataset
+    enunciado: |
+      Una matriz de datos tiene una fila por cliente y las columnas (compras; reclamos):
+
+      $$X = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \\ [[e]] & [[f]] \end{pmatrix}$$
+
+      Un modelo calcula un puntaje de satisfacción $s = X w$ con $w = (2;\ -3)$.
+
+      1. ¿Qué tamaño tienen $X$, $w$ y $s$?
+      2. Calculá $s$.
+      3. Escribí $X^T$.
+
+      Escribí el puntaje más alto.
+    parametros:
+      a: {min: 1, max: 9}
+      b: {min: 0, max: 4}
+      c: {min: 1, max: 9}
+      d: {min: 0, max: 4}
+      e: {min: 1, max: 9}
+      f: {min: 0, max: 4}
+    respuestas:
+      - {nombre: m, etiqueta: Puntaje más alto, expr: 'max(2*a - 3*b, 2*c - 3*d, 2*e - 3*f)', formato: entero}
+    pistas:
+      - 'Cada puntaje es una fila de $X$ «punto» $w$.'
+    solucion:
+      - texto: '$X$ es $3 \times 2$, $w$ tiene 2 componentes y $s$ tiene 3 (uno por cliente).'
+      - texto: '$s = ([[= 2*a - 3*b]];\ [[= 2*c - 3*d]];\ [[= 2*e - 3*f]])$.'
+      - texto: '$X^T = \begin{pmatrix} [[a]] & [[c]] & [[e]] \\ [[b]] & [[d]] & [[f]] \end{pmatrix}$.'
+    paso_clave: 'Matriz de datos por vector de pesos = una predicción por fila.'

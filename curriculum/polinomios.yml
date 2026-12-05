@@ -1,0 +1,285 @@
+id: polinomios
+titulo: 'Polinomios: operaciones, factorización y raíces'
+objetivos:
+  - Reconocer el grado, el coeficiente principal y el término independiente de un polinomio.
+  - Sumar, restar y multiplicar polinomios ordenando los términos por grado.
+  - Dividir por $(x - c)$ con la regla de Ruffini y usar el teorema del resto.
+  - Encontrar raíces y escribir un polinomio factorizado.
+intuicion: |
+  Un polinomio es una expresión hecha solo con sumas, restas y productos de números por potencias de $x$, como
+
+  $$p(x) = 2x^3 - 5x^2 + x + 6$$
+
+  Ya los venís usando: $3x + 1$ es un polinomio de grado 1 y $x^2 - 4$ uno de grado 2. Con los polinomios se hacen cuentas como con los números: se suman, se multiplican y **se dividen**, con resto y todo.
+
+  La idea más útil de la unidad: si $p(c) = 0$, entonces $(x - c)$ es un **factor** de $p$. Encontrar raíces es lo mismo que partir el polinomio en pedazos más simples, como factorizar 60 en $2 \cdot 2 \cdot 3 \cdot 5$.
+bloques:
+  - tipo: tabla
+    titulo: Las partes de un polinomio
+    columnas: ['Nombre', 'Qué es', 'En $p(x) = 2x^3 - 5x^2 + x + 6$']
+    filas:
+      - ['Grado', 'el exponente más grande de $x$', '3']
+      - ['Coeficiente principal', 'el número que acompaña a la potencia más grande', '2']
+      - ['Término independiente', 'el que no tiene $x$; es $p(0)$', '6']
+      - ['Completo y ordenado', 'todas las potencias, de la mayor a la menor', '$2x^3 - 5x^2 + 1x + 6$']
+      - ['Raíz', 'un número $c$ con $p(c) = 0$', '$p(2) = 16 - 20 + 2 + 6 = 4$: el 2 no es raíz']
+    nota: 'Si falta una potencia, en las cuentas se escribe con coeficiente 0: $x^3 - 8$ es $x^3 + 0x^2 + 0x - 8$.'
+  - tipo: ejemplo_resuelto
+    titulo: Multiplicar polinomios
+    enunciado: 'Calculá $(2x - 3)(x^2 + 4x - 1)$.'
+    pasos:
+      - texto: 'Cada término del primero multiplica a cada término del segundo (propiedad distributiva).'
+        formula: '2x \cdot (x^2 + 4x - 1) = 2x^3 + 8x^2 - 2x'
+      - formula: '-3 \cdot (x^2 + 4x - 1) = -3x^2 - 12x + 3'
+      - texto: Junto los términos semejantes.
+        formula: '2x^3 + (8 - 3)x^2 + (-2 - 12)x + 3 = 2x^3 + 5x^2 - 14x + 3'
+        por_que: 'Al multiplicar, los grados se suman: grado 1 por grado 2 da grado 3.'
+    resultado: '$2x^3 + 5x^2 - 14x + 3$'
+  - tipo: ejemplo_resuelto
+    titulo: 'Dividir por $(x - c)$: la regla de Ruffini'
+    enunciado: 'Dividí $p(x) = x^3 - 4x^2 + x + 6$ por $(x - 2)$.'
+    pasos:
+      - texto: 'Escribo los coeficientes completos y ordenados; a la izquierda, el número $c = 2$.'
+        formula: '\begin{array}{c|rrrr} & 1 & -4 & 1 & 6 \\ 2 & & 2 & -4 & -6 \\ \hline & 1 & -2 & -3 & \boxed{0} \end{array}'
+      - texto: 'Bajo el 1. Lo multiplico por 2 y lo sumo al $-4$: da $-2$. Repito: $-2 \cdot 2 = -4$, sumado a 1 da $-3$. Y $-3 \cdot 2 = -6$, sumado a 6 da 0.'
+        por_que: 'Cada «multiplicar por $c$ y sumar» hace lo mismo que la división larga, pero sin escribir las $x$.'
+      - texto: 'Los números de abajo son el cociente (un grado menos) y el último es el resto.'
+        formula: 'x^3 - 4x^2 + x + 6 = (x - 2)(x^2 - 2x - 3) + 0'
+    resultado: 'Cociente $x^2 - 2x - 3$, resto 0. Como el resto es 0, el 2 es raíz.'
+  - tipo: grafico
+    titulo: 'Teorema del resto: el resto es $p(c)$'
+    x: [-3, 5]
+    y: [-12, 12]
+    funciones:
+      - {expr: 'x^3 - 4*x^2 + x + 6', etiqueta: 'p(x) = x^3 - 4x^2 + x + 6'}
+    parametros:
+      - {nombre: c, etiqueta: 'c (divido por x − c)', min: -2, max: 4, paso: 0.5, valor: 1}
+    puntos:
+      - {x: c, y: 'c^3 - 4*c^2 + c + 6', etiqueta: '(c; p(c))'}
+    formula: '\text{resto de } p(x) : (x - [[c]]) = p([[c]]) = [[= c^3 - 4*c^2 + c + 6]]'
+    consigna: 'Mové $c$. El resto de la división es la altura del gráfico en $x = c$. Cuando el punto toca el eje, el resto es 0: $c$ es raíz y $(x - c)$ divide a $p$. ¿Cuáles son las tres raíces?'
+  - tipo: grafico
+    titulo: Raíces y factores
+    x: [-5, 5]
+    y: [-15, 15]
+    funciones:
+      - {expr: 'a*(x - r)*(x - s)*(x - t)', etiqueta: 'p(x)'}
+    parametros:
+      - {nombre: a, etiqueta: 'a (coeficiente principal)', min: -2, max: 2, paso: 0.5, valor: 1}
+      - {nombre: r, etiqueta: 'r', min: -4, max: 4, paso: 0.5, valor: -2}
+      - {nombre: s, etiqueta: 's', min: -4, max: 4, paso: 0.5, valor: 1}
+      - {nombre: t, etiqueta: 't', min: -4, max: 4, paso: 0.5, valor: 3}
+    puntos:
+      - {x: r, y: '0', etiqueta: 'r'}
+      - {x: s, y: '0', etiqueta: 's'}
+      - {x: t, y: '0', etiqueta: 't'}
+    formula: 'p(x) = [[= a | coef]](x [[= -r | signo]])(x [[= -s | signo]])(x [[= -t | signo]])'
+    consigna: 'Cada factor $(x - r)$ hace que el gráfico corte el eje en $r$. Juntá dos raíces en el mismo lugar: el gráfico **rebota** en vez de cruzar (raíz doble). Con $a$ negativo se da vuelta.'
+  - tipo: tabla
+    titulo: Herramientas para factorizar
+    columnas: ['Caso', 'Forma', 'Ejemplo']
+    filas:
+      - ['Factor común', '$ax + ay = a(x + y)$', '$6x^3 - 4x^2 = 2x^2(3x - 2)$']
+      - ['Diferencia de cuadrados', '$a^2 - b^2 = (a - b)(a + b)$', '$x^2 - 25 = (x - 5)(x + 5)$']
+      - ['Trinomio cuadrado perfecto', '$a^2 \pm 2ab + b^2 = (a \pm b)^2$', '$x^2 + 6x + 9 = (x + 3)^2$']
+      - ['Cuadrática con raíces $x_1, x_2$', '$a(x - x_1)(x - x_2)$', '$2x^2 - 2x - 12 = 2(x - 3)(x + 2)$']
+      - ['Raíz encontrada con Ruffini', '$p(x) = (x - c) \cdot q(x)$', '$x^3 - 4x^2 + x + 6 = (x - 2)(x - 3)(x + 1)$']
+    nota: 'Las raíces enteras de un polinomio con coeficientes enteros (y principal 1) dividen al término independiente: para $x^3 - 4x^2 + x + 6$, se prueba con $\pm 1, \pm 2, \pm 3, \pm 6$.'
+ejemplo_vida:
+  titulo: La caja de cartón
+  texto: 'De un cartón de 30 cm por 20 cm se cortan cuadraditos de lado $x$ en las esquinas y se doblan los costados. El volumen de la caja es un polinomio de grado 3. Con $x = 4$:'
+  calculo: 'V(x) = x(30 - 2x)(20 - 2x) \qquad V(4) = 4 \cdot 22 \cdot 12 = 1056\ \text{cm}^3'
+ejemplo_empresa:
+  titulo: Curvas suaves en las pantallas
+  texto: 'Las letras que ves en la pantalla y las curvas de los programas de diseño están hechas con trozos de polinomios de grado 3 (curvas de Bézier). Se usan porque se calculan rápido: solo sumas y productos.'
+  calculo: 'B(t) = (1 - t)^3 P_0 + 3t(1 - t)^2 P_1 + 3t^2(1 - t) P_2 + t^3 P_3'
+errores_comunes:
+  - error: 'Hacer Ruffini sin completar: con $x^3 - 8$ usar solo los coeficientes $1$ y $-8$.'
+    correccion: 'Faltan $x^2$ y $x$: los coeficientes son $1, 0, 0, -8$.'
+  - error: 'Dividir por $(x + 3)$ usando $c = 3$.'
+    correccion: '$x + 3 = x - (-3)$: el número que va en Ruffini es $-3$.'
+  - error: 'Escribir $(x + 3)^2 = x^2 + 9$.'
+    correccion: 'Falta el doble producto: $(x + 3)^2 = x^2 + 6x + 9$.'
+  - error: 'Pensar que el grado de un producto es el producto de los grados.'
+    correccion: 'Se **suman**: $x^2 \cdot x^3 = x^5$.'
+resumen:
+  - 'Grado: la mayor potencia. Coeficiente principal: el que la acompaña. Término independiente: $p(0)$.'
+  - 'En un producto los grados se suman; en un cociente se restan.'
+  - 'Ruffini divide por $(x - c)$ usando solo los coeficientes, completos y ordenados.'
+  - 'Teorema del resto: el resto de dividir por $(x - c)$ es $p(c)$.'
+  - '$c$ es raíz $\iff$ $(x - c)$ es factor. Con todas las raíces: $p(x) = a(x - x_1)(x - x_2)\cdots$'
+items_opcion_multiple:
+  - id: pol-01
+    pregunta: '¿Cuál es el grado de $(x^3 + 2)(4x^2 - x)$?'
+    opciones:
+      - {id: a, texto: '6', por_que: 'Los grados no se multiplican: $x^3 \cdot x^2 = x^5$.'}
+      - {id: b, texto: '5'}
+      - {id: c, texto: '3', por_que: 'Ese es el grado del primer factor solo.'}
+      - {id: d, texto: '4', por_que: 'Revisá: el término de mayor grado es $x^3 \cdot 4x^2 = 4x^5$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'En un producto, los grados se suman: $3 + 2 = 5$.'
+  - id: pol-02
+    pregunta: '¿Cuál es el resto de dividir $p(x) = x^3 - 2x + 5$ por $(x - 2)$?'
+    opciones:
+      - {id: a, texto: '9'}
+      - {id: b, texto: '5', por_que: 'Ese es $p(0)$, el término independiente.'}
+      - {id: c, texto: '1', por_que: 'Ese sería $p(-2)$: dividir por $(x - 2)$ es evaluar en $+2$.'}
+      - {id: d, texto: '0', por_que: 'Para eso 2 tendría que ser raíz; $p(2) = 8 - 4 + 5$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Teorema del resto: $p(2) = 8 - 4 + 5 = 9$.'
+  - id: pol-03
+    pregunta: '¿Cuál es la factorización de $x^2 - 49$?'
+    opciones:
+      - {id: a, texto: '$(x - 7)^2$', por_que: 'Eso da $x^2 - 14x + 49$.'}
+      - {id: b, texto: '$(x - 7)(x + 7)$'}
+      - {id: c, texto: '$(x - 49)(x + 1)$', por_que: 'Eso da $x^2 - 48x - 49$.'}
+      - {id: d, texto: 'No se puede factorizar', por_que: 'Es una diferencia de cuadrados: $x^2 - 7^2$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Diferencia de cuadrados: $a^2 - b^2 = (a - b)(a + b)$.'
+  - id: pol-04
+    pregunta: 'Si $p(-1) = 0$, ¿cuál de estos es un factor de $p(x)$?'
+    opciones:
+      - {id: a, texto: '$(x - 1)$', por_que: 'Ese factor corresponde a la raíz 1, no a $-1$.'}
+      - {id: b, texto: '$(x + 1)$'}
+      - {id: c, texto: '$(x^2 - 1)$', por_que: 'Eso necesitaría que también 1 fuera raíz, y no lo sabemos.'}
+      - {id: d, texto: '$-1$', por_que: 'Un número suelto no indica la raíz.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$c = -1$ es raíz, así que $(x - (-1)) = (x + 1)$ es factor.'
+  - id: pol-05
+    pregunta: 'Para usar Ruffini con $2x^3 - 5x + 1$, ¿qué coeficientes se escriben?'
+    opciones:
+      - {id: a, texto: '$2,\ -5,\ 1$', por_que: 'Falta el $x^2$: hay que poner un 0 en su lugar.'}
+      - {id: b, texto: '$2,\ 0,\ -5,\ 1$'}
+      - {id: c, texto: '$2,\ -5,\ 0,\ 1$', por_que: 'El que falta es el de $x^2$, que va segundo.'}
+      - {id: d, texto: '$1,\ -5,\ 0,\ 2$', por_que: 'Se ordenan de la mayor potencia a la menor.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Completo y ordenado: $2x^3 + 0x^2 - 5x + 1$.'
+ejercicios:
+  - id: pol-valor
+    enunciado: 'Calculá $p([[c]])$ para $p(x) = [[= a | coef]]x^3 [[= b | scoef]]x^2 [[= d | scoef]]x [[e | signo]]$.'
+    parametros:
+      a: {valores: [1, 2, -1, 3]}
+      b: {valores: [-4, -3, -2, -1, 1, 2, 3]}
+      d: {valores: [-5, -3, -1, 1, 2, 4]}
+      e: {min: -9, max: 9}
+      c: {valores: [-2, -1, 2, 3]}
+    respuestas:
+      - {nombre: v, etiqueta: 'p(c)', expr: a * c**3 + b * c**2 + d * c + e, formato: entero}
+    pistas:
+      - 'Reemplazá cada $x$ por $([[c]])$. Primero las potencias: $([[c]])^3 = [[= c**3]]$ y $([[c]])^2 = [[= c**2]]$.'
+    solucion:
+      - texto: Reemplazo.
+        formula: 'p([[c]]) = [[a]] \cdot ([[= c**3]]) [[= b | signo]] \cdot [[= c**2]] [[= d | signo]] \cdot ([[c]]) [[e | signo]] = [[= a * c**3 + b * c**2 + d * c + e]]'
+    paso_clave: 'Las potencias primero, cuidando los signos.'
+  - id: pol-resto
+    enunciado: '¿Cuál es el resto de dividir $p(x) = x^3 [[= b | scoef]]x^2 [[= d | scoef]]x [[e | signo]]$ por $(x [[= -c | signo]])$?'
+    parametros:
+      b: {valores: [-3, -2, -1, 1, 2, 4]}
+      d: {valores: [-6, -4, -1, 1, 3, 5]}
+      e: {min: -8, max: 8}
+      c: {valores: [-3, -2, -1, 1, 2, 3]}
+    respuestas:
+      - {nombre: r, etiqueta: 'Resto', expr: c**3 + b * c**2 + d * c + e, formato: entero}
+    pistas:
+      - 'No hace falta dividir: por el teorema del resto, alcanza con calcular $p([[c]])$.'
+      - '$(x [[= -c | signo]]) = (x - ([[c]]))$.'
+    solucion:
+      - texto: 'Teorema del resto: el resto es $p([[c]])$.'
+        formula: 'p([[c]]) = [[= c**3]] [[= b | signo]] \cdot [[= c**2]] [[= d | signo]] \cdot ([[c]]) [[e | signo]] = [[= c**3 + b * c**2 + d * c + e]]'
+    paso_clave: 'Dividir por $(x - c)$ deja resto $p(c)$.'
+  - id: pol-producto
+    enunciado: 'Desarrollá $([[= a | coef]]x [[m | signo]])(x [[n | signo]])$ y escribilo como $Ax^2 + Bx + C$.'
+    parametros:
+      a: {valores: [1, 2, 3]}
+      m: {valores: [-5, -3, -2, -1, 1, 2, 4]}
+      n: {valores: [-4, -3, -1, 1, 2, 3, 5]}
+    condicion: a * n + m != 0
+    respuestas:
+      - {nombre: A, etiqueta: 'A', expr: a, formato: entero}
+      - {nombre: B, etiqueta: 'B', expr: a * n + m, formato: entero}
+      - {nombre: C, etiqueta: 'C', expr: m * n, formato: entero}
+    pistas:
+      - 'Cada término del primer paréntesis multiplica a cada término del segundo: son cuatro productos.'
+    solucion:
+      - texto: Distributiva.
+        formula: '[[= a | coef]]x \cdot x + [[= a | coef]]x \cdot ([[n]]) + ([[m]]) \cdot x + ([[m]]) \cdot ([[n]])'
+      - texto: Junto los términos con $x$.
+        formula: '= [[= a | coef]]x^2 [[= a * n + m | scoef]]x [[= m * n | signo]]'
+    paso_clave: 'Distributiva y agrupar semejantes.'
+  - id: pol-raices
+    enunciado: 'Sabiendo que $x = [[r]]$ es raíz de $p(x) = x^3 [[= -(r + s + t) | scoef]]x^2 [[= r*s + r*t + s*t | scoef]]x [[= -r*s*t | signo]]$, encontrá las otras dos raíces.'
+    parametros:
+      r: {valores: [-2, -1, 1, 2, 3]}
+      s: {min: -4, max: 5}
+      t: {min: -4, max: 5}
+    condicion: s + t != 0 and s < t and r != s and r != t and s != 0 and t != 0 and r + s + t != 0 and r*s + r*t + s*t != 0
+    respuestas:
+      - {nombre: x1, etiqueta: 'La menor', expr: s, formato: entero}
+      - {nombre: x2, etiqueta: 'La mayor', expr: t, formato: entero}
+    pistas:
+      - 'Dividí por $(x [[= -r | signo]])$ con Ruffini: el cociente es de grado 2.'
+      - 'Las raíces del cociente salen con la fórmula de la cuadrática (o pensando dos números que sumen y multipliquen lo justo).'
+    solucion:
+      - texto: Ruffini con $c = [[r]]$.
+        formula: '\begin{array}{c|rrrr} & 1 & [[= -(r + s + t)]] & [[= r*s + r*t + s*t]] & [[= -r*s*t]] \\ [[r]] & & [[r]] & [[= -r*(s + t)]] & [[= r*s*t]] \\ \hline & 1 & [[= -(s + t)]] & [[= s*t]] & \boxed{0} \end{array}'
+      - texto: Resuelvo el cociente.
+        formula: 'x^2 [[= -(s + t) | scoef]]x [[= s*t | signo]] = 0 \Rightarrow x = [[s]] \ \text{ó}\ x = [[t]]'
+      - texto: 'Factorizado: $p(x) = (x [[= -r | signo]])(x [[= -s | signo]])(x [[= -t | signo]])$.'
+    paso_clave: 'Ruffini baja un grado; después, cuadrática.'
+  - id: pol-diferencia
+    enunciado: 'Factorizá $[[= p*p]]x^2 - [[= q*q]]$ como $(ax - b)(ax + b)$, con $a$ y $b$ positivos.'
+    parametros:
+      p: {min: 2, max: 6}
+      q: {min: 1, max: 9}
+    condicion: p != q
+    respuestas:
+      - {nombre: a, etiqueta: 'a', expr: p, formato: entero}
+      - {nombre: b, etiqueta: 'b', expr: q, formato: entero}
+    pistas:
+      - '¿De qué número es cuadrado $[[= p*p]]x^2$? ¿Y [[= q*q]]?'
+    solucion:
+      - texto: Escribo cada término como un cuadrado.
+        formula: '[[= p*p]]x^2 - [[= q*q]] = ([[= p | coef]]x)^2 - [[q]]^2 = ([[= p | coef]]x - [[q]])([[= p | coef]]x + [[q]])'
+    paso_clave: 'Diferencia de cuadrados: $a^2 - b^2 = (a - b)(a + b)$.'
+  - id: pol-grado
+    enunciado: '¿Cuál es el grado y el coeficiente principal de $([[a]]x^{[[m]]} [[k | signo]])([[b]]x^{[[n]]} - x + 1)$?'
+    parametros:
+      a: {valores: [-3, -2, 2, 3, 4, 5]}
+      b: {valores: [-2, 2, 3, 6]}
+      m: {min: 2, max: 5}
+      n: {min: 2, max: 4}
+      k: {valores: [-7, -1, 3, 8]}
+    respuestas:
+      - {nombre: g, etiqueta: 'Grado', expr: m + n, formato: entero}
+      - {nombre: c, etiqueta: 'Coeficiente principal', expr: a * b, formato: entero}
+    pistas:
+      - 'Solo importa el producto de los términos de mayor grado de cada factor.'
+    solucion:
+      - texto: Término de mayor grado.
+        formula: '([[a]]x^{[[m]]}) \cdot ([[b]]x^{[[n]]}) = [[= a * b]]x^{[[= m + n]]}'
+      - texto: 'Grado [[= m + n]], coeficiente principal [[= a * b]].'
+    paso_clave: 'Los grados se suman y los coeficientes principales se multiplican.'
+ejercicios_papel:
+  - id: pol-papel-caja
+    enunciado: |
+      De un cartón rectangular de [[L]] cm por [[A]] cm se cortan cuadrados de lado $x$ en las cuatro esquinas y se doblan los costados para armar una caja sin tapa. Si podés, hacelo con una hoja de verdad.
+
+      1. Explicá por qué el volumen es $V(x) = x([[L]] - 2x)([[A]] - 2x)$.
+      2. Desarrollá $V(x)$ y escribilo completo y ordenado. ¿Qué grado tiene?
+      3. ¿Cuáles son las raíces de $V$? ¿Qué significan para la caja?
+      4. Calculá el volumen para $x = 1, 2, 3, 4$ y decí cuál conviene más.
+
+      ¿Cuánto vale $V([[c]])$, en cm³?
+    parametros:
+      L: {valores: [20, 24, 30]}
+      A: {valores: [12, 16, 18]}
+      c: {valores: [2, 3, 4, 5]}
+    respuestas:
+      - {nombre: v, etiqueta: 'Volumen (cm³)', expr: c * (L - 2 * c) * (A - 2 * c), formato: entero}
+    pistas:
+      - 'Al cortar dos cuadrados de lado $x$, al largo le quedan $[[L]] - 2x$.'
+    solucion:
+      - texto: Evalúo.
+        formula: 'V([[c]]) = [[c]] \cdot ([[L]] - [[= 2*c]]) \cdot ([[A]] - [[= 2*c]]) = [[c]] \cdot [[= L - 2*c]] \cdot [[= A - 2*c]] = [[= c * (L - 2 * c) * (A - 2 * c)]]'
+      - texto: 'Desarrollado: $V(x) = 4x^3 - [[= 2 * (L + A)]]x^2 + [[= L * A]]x$, de grado 3. Las raíces $0$, $[[= A / 2]]$ y $[[= L / 2]]$ son las cajas «sin volumen».'
+    paso_clave: 'Modelar con un polinomio y evaluarlo.'

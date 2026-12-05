@@ -1,0 +1,397 @@
+id: kmeans
+titulo: Agrupamiento con k-means
+objetivos:
+  - Entender qué es aprender sin etiquetas y qué busca un algoritmo de agrupamiento.
+  - Escribir el objetivo de k-means (la inercia) y ejecutar sus dos pasos, asignar y actualizar, a mano.
+  - Demostrar que el promedio es el punto que minimiza la suma de distancias al cuadrado, y por qué el algoritmo siempre termina.
+  - Reconocer los mínimos locales y cómo los evita una buena inicialización (k-means++ y varios reinicios).
+  - Elegir $k$ con la curva del codo y la silueta, y conocer las limitaciones del método.
+intuicion: |
+  Una cadena de heladerías quiere abrir 3 locales en una ciudad y tiene en un mapa las direcciones de sus clientes. ¿Dónde ponerlos? Una idea natural: ubicar los locales en algún lugar, mandar a cada cliente al local más cercano y después mover cada local al **centro** de los clientes que le tocaron. Ahora algunos clientes quedan más cerca de otro local: se los reasigna, se vuelven a mover los locales… y se repite hasta que nada cambie.
+
+  Eso es **k-means**. Es aprendizaje **no supervisado**: los datos no tienen etiquetas, nadie dice a qué grupo pertenece cada cliente. El algoritmo descubre grupos (*clusters*) de puntos parecidos entre sí. Cada grupo queda representado por su **centroide**, el promedio de sus puntos.
+
+  Funciona muy bien cuando los grupos son nubes redondas de tamaño parecido. Hay que decirle cuántos grupos buscar ($k$), y el resultado depende de dónde se ponen los centros al principio: puede quedarse en una solución mediocre. Por eso se lo corre varias veces y se queda con la mejor.
+bloques:
+  - tipo: formula
+    titulo: Lo que k-means quiere minimizar
+    latex: 'J = \sum_{i=1}^{n} \big\|\ca{\mathbf{x}_i} - \cb{\boldsymbol{\mu}_{c_i}}\big\|^2'
+    lectura: '«la inercia es la suma, sobre todos los puntos, de la distancia al cuadrado entre cada punto y el centro de su grupo».'
+    partes:
+      - {simbolo: '\mathbf{x}_i', color: a, significado: 'Un dato. No tiene etiqueta.'}
+      - {simbolo: '\boldsymbol{\mu}_{c_i}', color: b, significado: 'El centro del grupo al que está asignado el punto $i$; $c_i \in \{1, \ldots, k\}$ es ese grupo.'}
+    cuando: 'para medir qué tan compactos son los grupos. Hay que elegir a la vez las asignaciones $c_i$ y los centros $\boldsymbol{\mu}_j$: es un problema difícil (no convexo), y k-means lo ataca alternando, un tipo de variable por vez.'
+  - tipo: formula
+    titulo: Los dos pasos del algoritmo
+    latex: '\ca{\text{asignar: }} c_i = \arg\min_{j} \|\mathbf{x}_i - \boldsymbol{\mu}_j\|^2 \qquad \cb{\text{actualizar: }} \boldsymbol{\mu}_j = \frac{1}{\cc{n_j}} \sum_{i:\, c_i = j} \mathbf{x}_i'
+    lectura: '«asignar: cada punto va al centro más cercano; actualizar: cada centro se mueve al promedio de los puntos que le tocaron».'
+    partes:
+      - {simbolo: '\text{asignar}', color: a, significado: 'Con los centros fijos, la mejor asignación para cada punto es el centro más cercano. Este paso no puede subir $J$.'}
+      - {simbolo: '\text{actualizar}', color: b, significado: 'Con las asignaciones fijas, el mejor centro de cada grupo es el **promedio** de sus puntos. Este paso tampoco puede subir $J$.'}
+      - {simbolo: 'n_j', color: c, significado: 'Cuántos puntos tiene el grupo $j$.'}
+    cuando: 'se repiten los dos pasos hasta que ninguna asignación cambie. Como $J$ nunca sube y hay una cantidad finita de maneras de asignar, el algoritmo siempre termina, aunque no necesariamente en el mejor agrupamiento posible.'
+  - tipo: datos
+    titulo: k-means paso a paso
+    texto: 'Datos sin etiquetas. Los centros son los rombos de colores. «Paso» alterna entre asignar (los puntos toman el color del centro más cercano) y actualizar (cada centro se mueve al promedio de su grupo). A la derecha, la inercia final según $k$: la curva del codo.'
+    datos:
+      grupos:
+        - {n: 35, mx: -2, my: -1.4, sx: 0.6, sy: 0.6}
+        - {n: 35, mx: 1.8, my: -1, sx: 0.7, sy: 0.6}
+        - {n: 35, mx: 0, my: 2, sx: 0.6, sy: 0.7}
+      semilla: 3
+    parametros:
+      - {nombre: k, etiqueta: 'k (grupos)', min: 1, max: 6, paso: 1, valor: 3}
+    modelo: {tipo: kmeans, k: 'k'}
+    panel: true
+    formula: '\text{iteración } [[iteracion]] \qquad \text{puntos que cambiaron de grupo: } [[cambios]] \qquad J = [[inercia|2]]'
+    consigna: 'Apretá «Paso» varias veces y mirá cómo $J$ baja en cada medio paso. Después usá «Repetir hasta que nada cambie». En el panel, la inercia baja mucho hasta $k = 3$ y después casi nada: ese quiebre (el **codo**) sugiere que hay 3 grupos. Con «Otros centros iniciales», a veces el resultado es peor: dos centros se reparten un grupo y uno solo se queda con dos.'
+  - tipo: ejemplo_resuelto
+    titulo: k-means en una recta, a mano
+    enunciado: 'Puntos: $1, 2, 3, 8, 9, 10, 25$. Con $k = 2$ y centros iniciales $\mu_1 = 1$ y $\mu_2 = 2$, ejecutá k-means hasta que nada cambie.'
+    pasos:
+      - texto: 'Asignar: el 1 va con $\mu_1$; todos los demás están más cerca de $\mu_2 = 2$.'
+        formula: 'G_1 = \{1\} \qquad G_2 = \{2, 3, 8, 9, 10, 25\}'
+      - texto: 'Actualizar: promedios.'
+        formula: '\mu_1 = 1 \qquad \mu_2 = \frac{2 + 3 + 8 + 9 + 10 + 25}{6} = 9{,}5'
+      - texto: 'Asignar otra vez: el punto medio entre los centros es $5{,}25$.'
+        formula: 'G_1 = \{1, 2, 3\} \qquad G_2 = \{8, 9, 10, 25\}'
+      - texto: 'Actualizar.'
+        formula: '\mu_1 = 2 \qquad \mu_2 = \frac{8 + 9 + 10 + 25}{4} = 13'
+      - texto: 'Asignar: el punto medio es $7{,}5$; nadie cambia de grupo. Fin.'
+        formula: 'J = (1 + 0 + 1) + (25 + 16 + 9 + 144) = 196'
+        por_que: 'Cada término es la distancia al cuadrado de un punto a su centro: $(1 - 2)^2$, …, $(25 - 13)^2$.'
+    resultado: 'Dos grupos: $\{1, 2, 3\}$ con centro 2 y $\{8, 9, 10, 25\}$ con centro 13. El 25 tira del centro hacia la derecha: k-means es sensible a los valores atípicos, porque usa promedios y distancias al cuadrado.'
+  - tipo: grafico
+    titulo: El promedio es el mejor centro
+    texto: 'Tres puntos en la recta: $1$, $2$ y $6$. La curva es la suma de las distancias al cuadrado desde un centro $c$ a los tres: $(c - 1)^2 + (c - 2)^2 + (c - 6)^2$.'
+    x: [-1, 8]
+    y: [0, 60]
+    parametros:
+      - {nombre: c, etiqueta: 'c (el centro)', min: -1, max: 8, paso: 0.1, valor: 5}
+    funciones:
+      - {expr: '(x - 1)^2 + (x - 2)^2 + (x - 6)^2', etiqueta: 'suma de distancias al cuadrado'}
+    puntos:
+      - {x: 'c', y: '(c - 1)^2 + (c - 2)^2 + (c - 6)^2'}
+      - {x: '3', y: '14'}
+    formula: 'J(c) = ([[c|1]] - 1)^2 + ([[c|1]] - 2)^2 + ([[c|1]] - 6)^2 = [[= (c - 1)^2 + (c - 2)^2 + (c - 6)^2 | 2]]'
+    consigna: 'Mové $c$ hasta el fondo de la parábola: está en $c = 3$, el promedio $\frac{1 + 2 + 6}{3}$, con $J = 14$. Derivando: $J''(c) = 2\sum (c - x_i) = 0$ da $c = \bar{x}$. Por eso el paso de actualizar usa el promedio: es la mejor posición posible para el centro.'
+  - tipo: tabla
+    titulo: Empezar bien - inicialización
+    columnas: ['Método', 'Cómo elige los centros iniciales', 'Resultado']
+    filas:
+      - ['Al azar', '$k$ puntos de los datos, cualquiera', 'puede caer en mínimos locales malos (dos centros en el mismo grupo)']
+      - ['k-means++', 'el primero al azar; cada siguiente se sortea con probabilidad proporcional a $d^2$, la distancia al cuadrado al centro más cercano ya elegido', 'los centros arrancan separados; mucho más confiable']
+      - ['Varios reinicios', 'correr el algoritmo 10 o más veces con distintos comienzos', 'se queda con la solución de menor $J$']
+    nota: 'En la práctica se combinan: k-means++ con unos 10 reinicios. Así se usa en las bibliotecas habituales.'
+  - tipo: formula
+    titulo: La silueta, para elegir k
+    latex: 's(i) = \frac{\cb{b(i)} - \ca{a(i)}}{\max\{\ca{a(i)},\ \cb{b(i)}\}}'
+    lectura: '«la silueta de un punto compara la distancia promedio a su propio grupo con la distancia promedio al grupo vecino más cercano».'
+    partes:
+      - {simbolo: 'a(i)', color: a, significado: 'Distancia promedio del punto $i$ a los demás puntos de **su** grupo: qué tan bien encaja.'}
+      - {simbolo: 'b(i)', color: b, significado: 'Distancia promedio del punto $i$ a los puntos del grupo **vecino** más cercano.'}
+    cuando: 'vale entre $-1$ y $1$: cerca de 1, el punto está bien agrupado; cerca de 0, está en el borde; negativa, está en el grupo equivocado. Se promedia sobre todos los puntos y se elige el $k$ con mayor silueta promedio. La inercia sola no sirve para elegir $k$: siempre baja al agregar grupos (con $k = n$ vale 0).'
+  - tipo: tabla
+    titulo: Cuándo k-means anda mal
+    columnas: ['Situación', 'Qué pasa', 'Alternativa']
+    filas:
+      - ['Grupos alargados o con formas raras', 'los corta en pedazos redondos', 'mezclas gaussianas, agrupamiento por densidad']
+      - ['Grupos de tamaños o dispersiones muy distintas', 'los grupos grandes «roban» puntos a los chicos', 'mezclas gaussianas']
+      - ['Variables en escalas distintas', 'la variable con números grandes decide todo', 'estandarizar antes']
+      - ['Valores atípicos', 'arrastran a los centros', 'k-medianas o limpiar los datos']
+    nota: 'k-means supone, sin decirlo, grupos redondos y parecidos. La unidad de mezclas gaussianas lo generaliza con probabilidades y formas elípticas.'
+  - tipo: codigo
+    titulo: Una iteración de k-means, paso a paso
+    texto: 'Las distancias de todos los puntos a todos los centros con *broadcasting*, después la asignación y el promedio de cada grupo.'
+    codigo: |
+      import numpy as np
+
+      X = np.array([
+          [1.0, 1.0],
+          [1.5, 2.0],
+          [3.0, 4.0],
+          [5.0, 7.0],
+          [3.5, 5.0],
+          [4.5, 5.0],
+      ])
+      centros = np.array([
+          [1.0, 1.0],
+          [5.0, 7.0],
+      ])
+
+      d2 = ((X[:, None, :] - centros[None, :, :]) ** 2).sum(axis=2)  # tabla 6 × 2
+      grupo = d2.argmin(axis=1)
+      print("asignación:", grupo)
+
+      for j in range(2):
+          centros[j] = X[grupo == j].mean(axis=0)
+      print("centros nuevos:", centros)
+      print("inercia:", ((X - centros[grupo]) ** 2).sum())
+    consigna: '`d2` tiene una fila por punto y una columna por centro. `argmin(axis=1)` elige, en cada fila, la columna más chica. `centros[grupo]` arma, para cada punto, el centro que le tocó: así la inercia sale en una línea.'
+  - tipo: codigo
+    titulo: k-means completo, con k-means++ y la curva del codo
+    texto: 'El algoritmo entero, con inicialización k-means++ y 10 reinicios, para varios valores de $k$.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      medias = np.array([[-2, -1.5], [2, -1], [0, 2], [3, 3]])
+      X = np.vstack([rng.normal(m, 0.6, size=(40, 2)) for m in medias])
+
+      def kmeans_mas_mas(X, k):
+          centros = [X[rng.integers(len(X))]]
+          for _ in range(k - 1):
+              d2 = ((X[:, None, :] - np.array(centros)[None]) ** 2).sum(axis=2).min(axis=1)
+              centros.append(X[rng.choice(len(X), p=d2 / d2.sum())])
+          return np.array(centros, dtype=float)
+
+      def kmeans(X, k, reinicios=10):
+          mejor = (np.inf, None)
+          for _ in range(reinicios):
+              centros = kmeans_mas_mas(X, k)
+              while True:
+                  grupo = ((X[:, None, :] - centros[None]) ** 2).sum(axis=2).argmin(axis=1)
+                  nuevos = np.array([X[grupo == j].mean(axis=0) if np.any(grupo == j) else centros[j] for j in range(k)])
+                  if np.allclose(nuevos, centros):
+                      break
+                  centros = nuevos
+              J = ((X - centros[grupo]) ** 2).sum()
+              if J < mejor[0]:
+                  mejor = (J, centros)
+          return mejor
+
+      for k in range(1, 8):
+          J, centros = kmeans(X, k)
+          print(f"k = {k}: inercia {J:7.1f}")
+    consigna: 'La inercia cae fuerte hasta $k = 4$ (hay 4 nubes) y después baja de a poco: ese es el codo. Fijate que nunca sube: más grupos siempre ajustan mejor, por eso la inercia sola no alcanza para elegir $k$.'
+ejemplo_vida:
+  titulo: Ordenar la ropa
+  texto: 'Al ordenar un placard sin categorías previas, uno arma pilas de cosas parecidas: remeras con remeras, abrigos con abrigos. Si una prenda queda en una pila donde desentona, se la cambia a otra, y la «idea» de cada pila se ajusta a lo que tiene. Con 3 pilas se separa poco; con 30 hay una pila por prenda. El número de pilas útil depende de para qué se ordena.'
+  calculo: 'k = 3: \ \text{livianas, abrigos, pantalones} \qquad k = 30: \ \text{casi una pila por prenda}'
+ejemplo_empresa:
+  titulo: Segmentar clientes
+  texto: 'Un supermercado describe a cada cliente con 5 variables estandarizadas: frecuencia de compra, gasto promedio, proporción de frescos, de marcas propias y de compras online. k-means con $k = 4$ (elegido con la silueta) encuentra segmentos que el equipo de marketing bautiza: «compra grande mensual», «cerca de casa todos los días», «cuidadosos del precio» y «digitales». Cada centroide es el cliente típico del segmento, y las campañas se diseñan para él.'
+  calculo: '\boldsymbol{\mu}_{\text{digitales}} = (0{,}3;\ 0{,}8;\ -0{,}5;\ 0{,}1;\ 2{,}1) \ \text{(en desvíos respecto del promedio)}'
+errores_comunes:
+  - error: 'Elegir $k$ con la inercia más baja.'
+    correccion: 'La inercia siempre baja al agregar grupos; con $k = n$ vale 0. Se busca el codo, se usa la silueta, o se elige según lo que sirva para el problema.'
+  - error: 'Correr k-means una sola vez.'
+    correccion: 'Puede quedar en un mínimo local. Se usa k-means++ y varios reinicios, quedándose con el de menor inercia.'
+  - error: 'No estandarizar las variables.'
+    correccion: 'k-means usa distancias: una variable en pesos y otra en años darían grupos decididos solo por los pesos.'
+  - error: 'Interpretar los grupos como «la verdad».'
+    correccion: 'k-means siempre devuelve $k$ grupos, aunque los datos no tengan grupos. Hay que mirar si tienen sentido.'
+  - error: 'Usarlo con grupos alargados o de tamaños muy distintos.'
+    correccion: 'k-means asume grupos redondos y parecidos. Para otras formas sirven las mezclas gaussianas o los métodos por densidad.'
+resumen:
+  - 'Aprendizaje no supervisado: agrupar datos sin etiquetas.'
+  - 'Objetivo: inercia $J = \sum_i \|\mathbf{x}_i - \boldsymbol{\mu}_{c_i}\|^2$.'
+  - 'Alternar: asignar cada punto al centro más cercano; mover cada centro al promedio de su grupo. $J$ nunca sube y el algoritmo termina.'
+  - 'El promedio minimiza la suma de distancias al cuadrado.'
+  - 'Mínimos locales: usar k-means++ y varios reinicios.'
+  - 'Elegir $k$ con el codo o la silueta $\frac{b - a}{\max(a, b)}$; estandarizar antes.'
+items_opcion_multiple:
+  - id: km-01
+    pregunta: '¿Qué hace el paso de actualizar de k-means?'
+    opciones:
+      - {id: a, texto: 'Mueve cada centro al promedio de los puntos asignados a él.'}
+      - {id: b, texto: 'Asigna cada punto al centro más cercano.', por_que: 'Ese es el otro paso, el de asignar.'}
+      - {id: c, texto: 'Mueve cada centro al punto más cercano.', por_que: 'El centro va al promedio, que en general no es un punto de los datos.'}
+      - {id: d, texto: 'Agrega un centro nuevo.', por_que: '$k$ queda fijo durante todo el algoritmo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con las asignaciones fijas, el promedio es el centro que minimiza la suma de distancias al cuadrado de su grupo.'
+  - id: km-02
+    pregunta: '¿Por qué k-means siempre termina?'
+    opciones:
+      - {id: a, texto: 'Porque ningún paso sube la inercia y hay una cantidad finita de asignaciones posibles.'}
+      - {id: b, texto: 'Porque encuentra el mínimo global.', por_que: 'Termina, pero puede ser en un mínimo local.'}
+      - {id: c, texto: 'Porque se corta a las 100 iteraciones.', por_que: 'En las bibliotecas hay un tope por seguridad, pero el algoritmo termina por sí mismo.'}
+      - {id: d, texto: 'Porque la inercia llega a 0.', por_que: 'Solo llega a 0 si hay tantos grupos como puntos distintos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Si $J$ bajara para siempre tendría que visitar infinitas asignaciones distintas, y solo hay $k^n$.'
+  - id: km-03
+    pregunta: 'La inercia con $k = 1, 2, 3, 4, 5$ es $500, 260, 90, 80, 72$. ¿Qué $k$ sugiere la curva del codo?'
+    opciones:
+      - {id: a, texto: '3'}
+      - {id: b, texto: '5', por_que: 'Tiene la inercia más baja, pero la mejora desde 3 es mínima.'}
+      - {id: c, texto: '1', por_que: 'La inercia baja muchísimo al pasar a 2 y a 3.'}
+      - {id: d, texto: '2', por_que: 'De 2 a 3 todavía baja mucho (de 260 a 90).'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Hasta $k = 3$ cada grupo nuevo baja mucho la inercia; después, casi nada. El quiebre está en 3.'
+  - id: km-04
+    pregunta: 'Un punto tiene silueta $-0{,}4$. ¿Qué significa?'
+    opciones:
+      - {id: a, texto: 'Está más cerca, en promedio, del grupo vecino que del suyo: probablemente está mal asignado.'}
+      - {id: b, texto: 'Está muy bien agrupado.', por_que: 'Eso sería una silueta cercana a 1.'}
+      - {id: c, texto: 'Está justo en el borde.', por_que: 'En el borde la silueta es cercana a 0.'}
+      - {id: d, texto: 'Es un error de cálculo: la silueta no puede ser negativa.', por_que: 'Va de $-1$ a $1$; es negativa cuando $a > b$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Silueta negativa: $a(i) > b(i)$, el punto está más lejos de su grupo que del vecino.'
+  - id: km-05
+    pregunta: 'Los datos tienen dos variables: edad (20 a 80) e ingreso anual (100 000 a 2 000 000). Sin estandarizar, k-means'
+    opciones:
+      - {id: a, texto: 'arma los grupos casi solo según el ingreso.'}
+      - {id: b, texto: 'arma los grupos casi solo según la edad.', por_que: 'Las diferencias de edad son minúsculas al lado de las de ingreso.'}
+      - {id: c, texto: 'pesa las dos variables por igual.', por_que: 'Solo si están en escalas comparables.'}
+      - {id: d, texto: 'no puede funcionar.', por_que: 'Funciona, pero da grupos que ignoran la edad.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La distancia al cuadrado la domina la variable de números grandes. Se estandariza antes.'
+ejercicios:
+  - id: km-asignar
+    enunciado: 'Hay dos centros: $\boldsymbol{\mu}_1 = ([[a1]];\ [[a2]])$ y $\boldsymbol{\mu}_2 = ([[b1]];\ [[b2]])$. Calculá la distancia al cuadrado del punto $\mathbf{x} = ([[x1]];\ [[x2]])$ a cada centro y decí a qué grupo se asigna (1 o 2).'
+    parametros:
+      a1: {min: -3, max: 0}
+      a2: {min: -3, max: 1}
+      b1: {min: 2, max: 5}
+      b2: {min: 0, max: 4}
+      x1: {min: -1, max: 3}
+      x2: {min: -1, max: 3}
+    derivados:
+      d1: (x1 - a1)**2 + (x2 - a2)**2
+      d2: (x1 - b1)**2 + (x2 - b2)**2
+    respuestas:
+      - {nombre: d1, etiqueta: 'distancia² al centro 1', expr: d1, formato: entero}
+      - {nombre: d2, etiqueta: 'distancia² al centro 2', expr: d2, formato: entero}
+      - {nombre: g, etiqueta: 'grupo', expr: 1 if d1 <= d2 else 2, formato: entero}
+    pistas:
+      - 'Para comparar no hace falta la raíz: alcanza con las distancias al cuadrado.'
+    solucion:
+      - formula: '\|\mathbf{x} - \boldsymbol{\mu}_1\|^2 = ([[x1]] - ([[a1]]))^2 + ([[x2]] - ([[a2]]))^2 = [[d1]] \qquad \|\mathbf{x} - \boldsymbol{\mu}_2\|^2 = ([[x1]] - [[b1]])^2 + ([[x2]] - [[b2]])^2 = [[d2]]'
+      - texto: 'Se asigna al grupo $[[= 1 if d1 <= d2 else 2]]$, el del centro más cercano (si empatan, se elige el primero).'
+    paso_clave: 'Asignar es elegir el centro con menor distancia.'
+  - id: km-actualizar
+    enunciado: 'Al grupo 1 le tocaron los puntos $([[p1]];\ [[q1]])$, $([[p2]];\ [[q2]])$, $([[p3]];\ [[q3]])$ y $([[p4]];\ [[q4]])$. ¿Dónde queda su nuevo centro?'
+    parametros:
+      p1: {min: -2, max: 4}
+      p2: {min: -2, max: 4}
+      p3: {min: -2, max: 4}
+      p4: {min: -2, max: 4}
+      q1: {min: -2, max: 4}
+      q2: {min: -2, max: 4}
+      q3: {min: -2, max: 4}
+      q4: {min: -2, max: 4}
+    respuestas:
+      - {nombre: mx, etiqueta: 'primera coordenada', expr: (p1 + p2 + p3 + p4)/4}
+      - {nombre: my, etiqueta: 'segunda coordenada', expr: (q1 + q2 + q3 + q4)/4}
+    pistas:
+      - 'El centro nuevo es el promedio, coordenada por coordenada.'
+    solucion:
+      - formula: '\boldsymbol{\mu}_1 = \left(\frac{[[= p1 + p2 + p3 + p4]]}{4};\ \frac{[[= q1 + q2 + q3 + q4]]}{4}\right) = ([[= (p1 + p2 + p3 + p4)/4]];\ [[= (q1 + q2 + q3 + q4)/4]])'
+    paso_clave: 'Actualizar es promediar los puntos del grupo.'
+  - id: km-inercia
+    enunciado: 'El grupo A tiene los puntos $[[a1]], [[a2]], [[a3]]$ (en una recta) y el grupo B, los puntos $[[b1]], [[b2]]$. Calculá el centro de cada grupo y la inercia total.'
+    parametros:
+      a1: {min: 0, max: 3}
+      a2: {min: 2, max: 5}
+      a3: {min: 1, max: 6}
+      b1: {min: 10, max: 14}
+      b2: {min: 12, max: 18}
+    derivados:
+      ma: (a1 + a2 + a3)/3
+      mb: (b1 + b2)/2
+    respuestas:
+      - {nombre: ma, etiqueta: 'centro de A', expr: ma}
+      - {nombre: mb, etiqueta: 'centro de B', expr: mb}
+      - {nombre: j, etiqueta: 'inercia', expr: (a1 - ma)**2 + (a2 - ma)**2 + (a3 - ma)**2 + (b1 - mb)**2 + (b2 - mb)**2}
+    pistas:
+      - 'Primero los promedios; después sumá las distancias al cuadrado de cada punto a **su** centro.'
+    solucion:
+      - formula: '\mu_A = \frac{[[a1]] + [[a2]] + [[a3]]}{3} \approx [[= round(ma, 4)]] \qquad \mu_B = \frac{[[b1]] + [[b2]]}{2} = [[mb]]'
+      - formula: 'J = \sum_{A} (x - \mu_A)^2 + \sum_{B} (x - \mu_B)^2 \approx [[= round((a1 - ma)**2 + (a2 - ma)**2 + (a3 - ma)**2, 4)]] + [[= (b1 - mb)**2 + (b2 - mb)**2]] = [[= round((a1 - ma)**2 + (a2 - ma)**2 + (a3 - ma)**2 + (b1 - mb)**2 + (b2 - mb)**2, 4)]]'
+    paso_clave: 'La inercia suma las distancias al cuadrado de cada punto a su propio centro.'
+  - id: km-iteracion
+    enunciado: 'Puntos en la recta: $1, 3, [[c]], 10, 12$. Con $k = 2$ y centros iniciales $\mu_1 = [[m1]]$ y $\mu_2 = 11$, hacé **una** asignación y **una** actualización. ¿Dónde quedan los centros?'
+    parametros:
+      c: {valores: [4, 5, 7, 8]}
+      m1: {valores: [1, 2, 3]}
+    derivados:
+      va1: 1 if (c - m1)**2 <= (c - 11)**2 else 0
+      s1: 1 + 3 + (c if va1 == 1 else 0)
+      n1: 2 + va1
+      s2: 10 + 12 + (0 if va1 == 1 else c)
+      n2: 3 - va1
+    respuestas:
+      - {nombre: u1, etiqueta: 'nuevo μ₁', expr: s1 / n1}
+      - {nombre: u2, etiqueta: 'nuevo μ₂', expr: s2 / n2}
+    pistas:
+      - 'El punto $[[c]]$ va al centro más cercano: compará $|[[c]] - [[m1]]|$ con $|[[c]] - 11|$.'
+    solucion:
+      - texto: 'El 1 y el 3 van con $\mu_1$; el 10 y el 12, con $\mu_2$. El $[[c]]$ va con $\mu_{[[= 1 if va1 == 1 else 2]]}$.'
+      - formula: '\mu_1 = \frac{[[s1]]}{[[n1]]} \approx [[= round(s1/n1, 4)]] \qquad \mu_2 = \frac{[[s2]]}{[[n2]]} \approx [[= round(s2/n2, 4)]]'
+    paso_clave: 'Una iteración: asignar con los centros viejos, después promediar.'
+  - id: km-silueta
+    enunciado: 'Un punto está, en promedio, a distancia $a = [[= a/10]]$ de los puntos de su grupo y $b = [[= b/10]]$ de los del grupo vecino más cercano. Calculá su silueta.'
+    parametros:
+      a: {valores: [5, 8, 12, 20, 30]}
+      b: {valores: [6, 10, 15, 25, 40]}
+    respuestas:
+      - {nombre: s, etiqueta: 'silueta', expr: '(b - a)/max(a, b)'}
+    pistas:
+      - '$s = \frac{b - a}{\max(a, b)}$.'
+    solucion:
+      - formula: 's = \frac{[[= b/10]] - [[= a/10]]}{[[= max(a, b)/10]]} \approx [[= round((b - a)/max(a, b), 4)]]'
+      - texto: 'Si es positiva, el punto está más cerca de su grupo que del vecino; si es negativa, convendría cambiarlo de grupo.'
+    paso_clave: 'La silueta compara la cohesión ($a$) con la separación ($b$).'
+  - id: km-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      x = np.array([[[x1]], [[x2]], [[x3]], [[x4]], [[x5]]])
+      centros = np.array([[[c1]], [[c2]]])
+      grupo = np.abs(x[:, None] - centros[None, :]).argmin(axis=1)
+      print(grupo.sum())
+      print(x[grupo == 1].mean())
+      ```
+    parametros:
+      x1: {valores: [0, 1, 2]}
+      x2: {valores: [3, 4]}
+      x3: {valores: [6, 8]}
+      x4: {valores: [9, 10]}
+      x5: {valores: [12, 14]}
+      c1: {valores: [1, 2]}
+      c2: {valores: [10, 11]}
+    derivados:
+      g3: 1 if abs(x3 - c2) < abs(x3 - c1) else 0
+      g2: 1 if abs(x2 - c2) < abs(x2 - c1) else 0
+    respuestas:
+      - {nombre: s, etiqueta: 'Primera línea', expr: 2 + g2 + g3, formato: entero}
+      - {nombre: m, etiqueta: 'Segunda línea', expr: (x4 + x5 + g2*x2 + g3*x3) / (2 + g2 + g3)}
+    pistas:
+      - '`x[:, None] - centros[None, :]` arma una tabla de 5 × 2 con todas las diferencias. `argmin(axis=1)` da 0 o 1 según el centro más cercano.'
+    solucion:
+      - texto: 'Los puntos $[[x4]]$ y $[[x5]]$ van al centro $[[c2]]$ (grupo 1). El $[[x3]]$ va al grupo $[[g3]]$ y el $[[x2]]$ al grupo $[[g2]]$; el $[[x1]]$, al grupo 0.'
+      - texto: '`grupo.sum()` cuenta cuántos están en el grupo 1: $[[= 2 + g2 + g3]]$. La segunda línea es el promedio de esos puntos: $[[= round((x4 + x5 + g2*x2 + g3*x3)/(2 + g2 + g3), 6)]]$.'
+    paso_clave: 'Asignar con `argmin` y promediar con una máscara booleana.'
+ejercicios_papel:
+  - id: km-papel-promedio
+    enunciado: |
+      Sea $J(\boldsymbol{\mu}) = \sum_{i=1}^{n} \|\mathbf{x}_i - \boldsymbol{\mu}\|^2$.
+
+      1. Calculá el gradiente $\nabla J(\boldsymbol{\mu})$ y mostrá que se anula en $\boldsymbol{\mu} = \bar{\mathbf{x}}$, el promedio.
+      2. Explicá por qué ese punto es un mínimo (y no un máximo).
+      3. Deducí que el paso de actualizar de k-means nunca sube la inercia.
+      4. Para los números $[[a]], [[b]], [[c]], [[d]]$ (en una recta), calculá el valor mínimo de $J$.
+
+      Escribí el valor mínimo de $J$.
+    parametros:
+      a: {min: 0, max: 4}
+      b: {min: 2, max: 6}
+      c: {min: 5, max: 9}
+      d: {min: 8, max: 12}
+    derivados:
+      m: (a + b + c + d)/4
+    respuestas:
+      - {nombre: j, etiqueta: 'J mínimo', expr: (a - m)**2 + (b - m)**2 + (c - m)**2 + (d - m)**2}
+    pistas:
+      - '$\nabla_{\boldsymbol{\mu}} \|\mathbf{x}_i - \boldsymbol{\mu}\|^2 = -2(\mathbf{x}_i - \boldsymbol{\mu})$.'
+    solucion:
+      - texto: '$\nabla J = -2\sum_i (\mathbf{x}_i - \boldsymbol{\mu}) = -2\left(\sum_i \mathbf{x}_i - n\boldsymbol{\mu}\right)$, que se anula en $\boldsymbol{\mu} = \frac{1}{n}\sum_i \mathbf{x}_i$.'
+      - texto: 'El hessiano es $2n\,I$, definido positivo: $J$ es convexa y ese punto es su mínimo.'
+      - texto: 'Con las asignaciones fijas, la inercia es una suma de funciones como $J$, una por grupo; poner cada centro en su promedio minimiza cada una, así que no puede subir.'
+      - texto: 'Con los datos, $\bar{x} = [[= round(m, 4)]]$ y $J = [[= round((a - m)**2 + (b - m)**2 + (c - m)**2 + (d - m)**2, 4)]]$.'
+    paso_clave: 'El promedio minimiza la suma de distancias al cuadrado: por eso k-means usa promedios.'

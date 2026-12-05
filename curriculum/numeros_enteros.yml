@@ -1,0 +1,271 @@
+id: numeros_enteros
+titulo: 'Números enteros: recta, orden y regla de los signos'
+objetivos:
+  - Usar números negativos para temperaturas, alturas, deudas y movimientos.
+  - Ubicar enteros en la recta, compararlos y encontrar la distancia entre dos.
+  - Reconocer el opuesto y el valor absoluto de un número.
+  - Sumar y restar enteros pensando en desplazamientos.
+  - Multiplicar y dividir enteros con la regla de los signos.
+intuicion: |
+  Cuando la temperatura baja de cero, cuando un buzo está bajo el nivel del mar o cuando alguien debe plata, los números naturales no alcanzan. Necesitamos números **con signo**: $+5$ (cinco arriba de cero) y $-5$ (cinco abajo).
+
+  Los **enteros** son los naturales, el cero y los negativos: $\ldots, -3, -2, -1, 0, 1, 2, 3, \ldots$
+
+  La recta numérica sigue hacia la izquierda del 0. Sumar es **moverse**: sumar un positivo es ir a la derecha y sumar un negativo es ir a la izquierda.
+bloques:
+  - tipo: recta
+    titulo: 'Sumar es moverse: $a + b$'
+    texto: 'Arrancás en 0, vas hasta $a$ y desde ahí te movés $b$ lugares (a la derecha si $b$ es positivo, a la izquierda si es negativo).'
+    min: -12
+    max: 12
+    parametros:
+      - {nombre: a, etiqueta: 'a (primer movimiento)', min: -10, max: 10, paso: 1, valor: 5}
+      - {nombre: b, etiqueta: 'b (segundo movimiento)', min: -10, max: 10, paso: 1, valor: -8}
+    saltos:
+      - {desde: '0', hasta: a, etiqueta: '[[a]]', color: a}
+      - {desde: a, hasta: a + b, etiqueta: '[[b]]', color: b}
+    puntos:
+      - {x: a + b, etiqueta: '[[= a + b]]', color: c, mover: false}
+    formula: '\ca{[[a]]} + (\cb{[[b]]}) = \cc{[[= a + b]]}'
+    consigna: 'Probá $5 + (-8)$, $-3 + (-4)$ y $-6 + 6$. ¿Cuándo el resultado es negativo?'
+  - tipo: recta
+    titulo: Opuesto, valor absoluto y distancia
+    texto: 'El **opuesto** de $a$ está a la misma distancia del 0, del otro lado. Esa distancia al 0 es el **valor absoluto**, $|a|$.'
+    min: -10
+    max: 10
+    parametros:
+      - {nombre: a, etiqueta: 'a (el número)', min: -9, max: 9, paso: 1, valor: -6}
+    puntos:
+      - {x: a, etiqueta: 'a = [[a]]', color: b}
+      - {x: -a, etiqueta: 'opuesto: [[= -a]]', color: a, mover: false}
+    distancia: {desde: '0', hasta: a, etiqueta: '|[[a]]| = [[= abs(a)]]'}
+    formula: '-([[a]]) = [[= -a]] \qquad |[[a]]| = [[= abs(a)]]'
+    consigna: 'Arrastrá el punto. El valor absoluto nunca es negativo: es una distancia.'
+  - tipo: texto
+    titulo: Comparar enteros
+    texto: |
+      En la recta, **el que está más a la derecha es el mayor**.
+
+      - Cualquier positivo es mayor que cualquier negativo: $1 > -100$.
+      - Entre dos negativos, es mayor el que está **más cerca del 0**: $-2 > -7$. (Hace más frío a $-7$ °C que a $-2$ °C.)
+      - La **distancia** entre dos enteros es cuántos lugares hay de uno a otro: entre $-3$ y $5$ hay $8$, porque $5 - (-3) = 8$.
+  - tipo: formula
+    titulo: Restar es sumar el opuesto
+    latex: '\ca{a} - \cb{b} = \ca{a} + (\cc{-b}) \qquad 3 - 7 = 3 + (-7) = -4 \qquad 2 - (-5) = 2 + 5 = 7'
+    lectura: «a menos b es a más el opuesto de b».
+    partes:
+      - {simbolo: '\ca{a}', color: a, significado: 'Donde estás parado.'}
+      - {simbolo: '- \cb{b}', color: b, significado: 'Restar $b$...'}
+      - {simbolo: '+ (\cc{-b})', color: c, significado: '...es lo mismo que sumar su opuesto. Restar un negativo es moverse a la derecha.'}
+    cuando: 'cada vez que restás enteros. Así toda resta se convierte en una suma con desplazamientos.'
+  - tipo: tabla
+    titulo: ¿Por qué menos por menos da más? Mirá el patrón
+    columnas: ['Cuenta', 'Resultado', 'Qué pasa']
+    filas:
+      - ['$3 \cdot (-2)$', '$-6$', 'Tres veces $-2$: $-2 - 2 - 2$']
+      - ['$2 \cdot (-2)$', '$-4$', 'Cada vez que el primer factor baja 1...']
+      - ['$1 \cdot (-2)$', '$-2$', '...el resultado sube 2']
+      - ['$0 \cdot (-2)$', '$0$', 'Sigue subiendo de a 2']
+      - ['$(-1) \cdot (-2)$', '$2$', 'Para seguir el patrón, tiene que dar $+2$']
+      - ['$(-2) \cdot (-2)$', '$4$', 'Y así: menos por menos da más']
+    nota: 'Otra forma de verlo: multiplicar por $-1$ es «dar vuelta» el número al otro lado del 0. Dar vuelta dos veces deja todo como estaba.'
+  - tipo: formula
+    titulo: La regla de los signos
+    latex: '(\ca{+}) \cdot (\ca{+}) = \ca{+} \qquad (\cb{-}) \cdot (\cb{-}) = \ca{+} \qquad (\ca{+}) \cdot (\cb{-}) = \cb{-} \qquad (\cb{-}) \cdot (\ca{+}) = \cb{-}'
+    lectura: «signos iguales dan positivo, signos distintos dan negativo».
+    partes:
+      - {simbolo: '\ca{+}', color: a, significado: 'Signos iguales: el resultado es positivo.'}
+      - {simbolo: '\cb{-}', color: b, significado: 'Signos distintos: el resultado es negativo.'}
+    cuando: 'en multiplicaciones y divisiones. Para sumar **no** se usa esta regla: se usan los desplazamientos.'
+  - tipo: ejemplo_resuelto
+    titulo: Un cálculo combinado con enteros
+    enunciado: 'Resolver $-3 \cdot 4 - (-10) : 2 + (-2)^3$.'
+    pasos:
+      - texto: Separo en términos.
+        formula: '\underbrace{-3 \cdot 4}_{} \ \underbrace{- (-10) : 2}_{} \ \underbrace{+ (-2)^3}_{}'
+      - texto: Resuelvo cada término con la regla de los signos.
+        formula: '-3 \cdot 4 = -12 \qquad -(-10) : 2 = +10 : 2 = 5 \qquad (-2)^3 = -8'
+        por_que: '$(-2)^3 = (-2)(-2)(-2)$: los dos primeros dan $+4$ y $4 \cdot (-2) = -8$. Una potencia impar de un negativo es negativa.'
+      - texto: Sumo con desplazamientos.
+        formula: '-12 + 5 - 8 = -7 - 8 = -15'
+    resultado: '$-15$'
+ejemplo_vida:
+  titulo: La temperatura de la noche
+  texto: 'A las 18 h hacía 4 °C y a la madrugada bajó 9 grados. La nueva temperatura es 4 + (−9).'
+  calculo: '4 + (-9) = -5 \text{ °C}'
+ejemplo_empresa:
+  titulo: El saldo de una cuenta
+  texto: 'Un negocio tenía un saldo de −2500 pesos (debía plata) y cobró 4000. El saldo nuevo:'
+  calculo: '-2500 + 4000 = 1500 \text{ pesos}'
+errores_comunes:
+  - error: 'Usar la regla de los signos para sumar: $-3 + (-4) = +7$.'
+    correccion: 'La regla de los signos es para multiplicar y dividir. Para sumar, me muevo: desde $-3$, cuatro a la izquierda, llego a $-7$.'
+  - error: 'Pensar que $-8 > -2$ porque 8 es más que 2.'
+    correccion: 'Entre negativos es mayor el que está más cerca del 0: $-2 > -8$.'
+  - error: 'Calcular $-3^2 = 9$.'
+    correccion: 'Sin paréntesis, el exponente afecta solo al 3: $-3^2 = -(3 \cdot 3) = -9$. En cambio, $(-3)^2 = 9$.'
+  - error: 'Restar un negativo como si fuera positivo: $5 - (-2) = 3$.'
+    correccion: 'Restar es sumar el opuesto: $5 - (-2) = 5 + 2 = 7$.'
+resumen:
+  - 'Enteros: naturales, el 0 y los negativos. En la recta, el de más a la derecha es el mayor.'
+  - '$|a|$ es la distancia de $a$ al 0; el opuesto de $a$ es $-a$.'
+  - 'Sumar es moverse; restar es sumar el opuesto.'
+  - 'Multiplicar y dividir: signos iguales dan $+$, signos distintos dan $-$.'
+items_opcion_multiple:
+  - id: ne-01
+    pregunta: ¿Cuánto es $-4 + (-6)$?
+    opciones:
+      - {id: a, texto: '10', por_que: 'Usaste la regla de los signos, que es para multiplicar. Sumar dos negativos es moverse dos veces a la izquierda.'}
+      - {id: b, texto: '$-10$'}
+      - {id: c, texto: '2', por_que: 'Restaste los números. Desde $-4$ hay que moverse 6 a la izquierda.'}
+      - {id: d, texto: '$-2$', por_que: 'Eso sería $-4 + 2$ o $-6 + 4$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Desde $-4$, seis lugares a la izquierda: $-10$.'
+  - id: ne-02
+    pregunta: ¿Cuál es el mayor?
+    opciones:
+      - {id: a, texto: '$-9$', por_que: '$-9$ está más lejos del 0 hacia la izquierda: es el menor.'}
+      - {id: b, texto: '$-5$', por_que: '$-5$ es mayor que $-9$, pero hay uno más a la derecha.'}
+      - {id: c, texto: '$-1$'}
+      - {id: d, texto: '$-12$', por_que: 'Es el más chico de todos.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'En la recta, $-12 < -9 < -5 < -1$: el mayor es el más cercano al 0.'
+  - id: ne-03
+    pregunta: ¿Cuánto es $(-6) \cdot (-3)$?
+    opciones:
+      - {id: a, texto: '$-18$', por_que: 'Signos iguales dan positivo.'}
+      - {id: b, texto: '18'}
+      - {id: c, texto: '$-9$', por_que: 'Eso es una suma; acá hay que multiplicar.'}
+      - {id: d, texto: '2', por_que: 'Eso es una división, $6 : 3$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$6 \cdot 3 = 18$ y, como los dos son negativos, el resultado es positivo.'
+  - id: ne-04
+    pregunta: 'A la mañana hacía $-3$ °C y a la tarde $8$ °C. ¿Cuántos grados subió?'
+    opciones:
+      - {id: a, texto: '5', por_que: 'Restaste $8 - 3$. Desde $-3$ hasta $0$ ya son 3 grados, y de $0$ a $8$ otros 8.'}
+      - {id: b, texto: '11'}
+      - {id: c, texto: '$-11$', por_que: 'La temperatura subió: la diferencia es positiva.'}
+      - {id: d, texto: '24', por_que: 'Multiplicaste. La distancia se calcula restando.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$8 - (-3) = 8 + 3 = 11$.'
+  - id: ne-05
+    pregunta: ¿Cuánto es $-2^4$?
+    opciones:
+      - {id: a, texto: '16', por_que: 'Eso es $(-2)^4$. Sin paréntesis, el menos no se eleva.'}
+      - {id: b, texto: '$-16$'}
+      - {id: c, texto: '$-8$', por_que: 'Multiplicaste base por exponente.'}
+      - {id: d, texto: '8', por_que: 'Revisá: $2^4 = 2 \cdot 2 \cdot 2 \cdot 2 = 16$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$-2^4 = -(2^4) = -16$. En cambio, $(-2)^4 = 16$.'
+ejercicios:
+  - id: ne-suma
+    enunciado: 'Calculá $[[a]] + ([[b]])$ y $[[a]] - ([[b]])$.'
+    parametros:
+      a: {min: -15, max: 15, excluir: [0]}
+      b: {min: -15, max: 15, excluir: [0]}
+    respuestas:
+      - {nombre: s, etiqueta: 'Suma', expr: a + b, formato: entero}
+      - {nombre: r, etiqueta: 'Resta', expr: a - b, formato: entero}
+    pistas:
+      - 'Sumar: desde [[a]], moverte [[b|abs]] lugares hacia la [[= "derecha" if b > 0 else "izquierda"]].'
+      - 'Restar es sumar el opuesto: $[[a]] - ([[b]]) = [[a]] + ([[= -b]])$.'
+    solucion:
+      - texto: La suma es un desplazamiento.
+        formula: '[[a]] + ([[b]]) = [[= a + b]]'
+      - texto: La resta es sumar el opuesto.
+        formula: '[[a]] - ([[b]]) = [[a]] + ([[= -b]]) = [[= a - b]]'
+    paso_clave: Restar un número es sumar su opuesto.
+  - id: ne-producto
+    enunciado: 'Calculá $([[a]]) \cdot ([[b]])$ y $([[c]]) : ([[d]])$.'
+    parametros:
+      a: {min: -12, max: 12, excluir: [0, 1]}
+      b: {min: -9, max: 9, excluir: [0, 1]}
+      d: {min: -9, max: 9, excluir: [0, 1, -1]}
+      q: {min: -9, max: 9, excluir: [0]}
+    derivados:
+      c: d * q
+    respuestas:
+      - {nombre: p, etiqueta: 'Producto', expr: a * b, formato: entero}
+      - {nombre: q, etiqueta: 'Cociente', expr: q, formato: entero}
+    pistas:
+      - 'Multiplicá y dividí los números sin signo; después decidí el signo: iguales dan $+$, distintos dan $-$.'
+    solucion:
+      - texto: 'Producto: [[= abs(a)]] · [[= abs(b)]] = [[= abs(a * b)]], con signo [[= "+" if a * b > 0 else "−"]].'
+        formula: '([[a]]) \cdot ([[b]]) = [[= a * b]]'
+      - texto: 'Cociente: [[= abs(c)]] : [[= abs(d)]] = [[= abs(q)]], con signo [[= "+" if q > 0 else "−"]].'
+        formula: '([[c]]) : ([[d]]) = [[q]]'
+    paso_clave: Signos iguales dan positivo; signos distintos, negativo.
+  - id: ne-distancia
+    enunciado: '¿Cuál es la distancia entre $[[a]]$ y $[[b]]$ en la recta numérica?'
+    parametros:
+      a: {min: -20, max: -1}
+      b: {min: -15, max: 20}
+    condicion: a != b
+    respuestas:
+      - {nombre: r, etiqueta: Distancia, expr: abs(b - a), formato: entero}
+    pistas:
+      - 'Restá el mayor menos el menor.'
+    solucion:
+      - texto: Resto el mayor menos el menor.
+        formula: '[[= max(a, b)]] - ([[= min(a, b)]]) = [[= abs(b - a)]]'
+    paso_clave: 'La distancia es $|b - a|$: siempre positiva.'
+  - id: ne-temperatura
+    enunciado: 'En una ciudad la temperatura era de [[t]] °C a las 20 h. Durante la noche bajó [[b]] grados y a la mañana subió [[s]]. ¿Qué temperatura hace a la mañana?'
+    parametros:
+      t: {min: -5, max: 8}
+      b: {min: 3, max: 12}
+      s: {min: 2, max: 15}
+    respuestas:
+      - {nombre: r, etiqueta: Temperatura (°C), expr: t - b + s, formato: entero}
+    pistas:
+      - '«Bajó» es sumar un negativo; «subió» es sumar un positivo.'
+    solucion:
+      - texto: Escribo los movimientos.
+        formula: '[[t]] + (-[[b]]) + [[s]]'
+      - texto: Resuelvo de izquierda a derecha.
+        formula: '[[= t - b]] + [[s]] = [[= t - b + s]]'
+    paso_clave: Cada subida o bajada es un desplazamiento en la recta.
+  - id: ne-combinado
+    enunciado: 'Resolvé $[[a]] \cdot ([[b]]) - ([[c]]) + ([[d]])^2$.'
+    parametros:
+      a: {min: -6, max: 6, excluir: [0, 1]}
+      b: {min: -6, max: 6, excluir: [0, 1]}
+      c: {min: -12, max: 12, excluir: [0]}
+      d: {min: -5, max: -2}
+    respuestas:
+      - {nombre: r, etiqueta: Resultado, expr: a * b - c + d * d, formato: entero}
+    pistas:
+      - 'Separá en términos: $[[a]] \cdot ([[b]])$, $-([[c]])$ y $([[d]])^2$.'
+      - 'Un negativo al cuadrado da positivo: $([[d]])^2 = [[= d * d]]$.'
+    solucion:
+      - texto: Resuelvo cada término.
+        formula: '[[= a * b]] [[= -c|signo]] + [[= d * d]]'
+      - texto: Sumo.
+        formula: '[[= a * b - c + d * d]]'
+    paso_clave: 'Separar en términos y aplicar la regla de los signos en cada uno.'
+ejercicios_papel:
+  - id: ne-papel-ascensor
+    enunciado: |
+      Un edificio tiene [[s]] subsuelos (pisos $-1$, $-2$, …) y muchos pisos arriba. Un ascensor arranca en el piso [[p]], baja [[b]] pisos, sube [[u]] y vuelve a bajar [[c]].
+
+      1. Escribí el recorrido como una sola suma de enteros.
+      2. Dibujá los movimientos en una recta numérica vertical.
+
+      ¿En qué piso termina?
+    parametros:
+      s: {valores: [3, 4]}
+      p: {min: 2, max: 8}
+      b: {min: 5, max: 10}
+      u: {min: 1, max: 6}
+      c: {min: 1, max: 5}
+    condicion: p - b >= -s and p - b + u - c >= -s
+    respuestas:
+      - {nombre: r, etiqueta: Piso final, expr: p - b + u - c, formato: entero}
+    pistas:
+      - Bajar es sumar un negativo.
+    solucion:
+      - texto: Escribo la suma.
+        formula: '[[p]] + (-[[b]]) + [[u]] + (-[[c]])'
+      - texto: Resuelvo paso a paso.
+        formula: '[[= p - b]] + [[u]] + (-[[c]]) = [[= p - b + u]] + (-[[c]]) = [[= p - b + u - c]]'
+    paso_clave: Cada movimiento es un entero con signo.

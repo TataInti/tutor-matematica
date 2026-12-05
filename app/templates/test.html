@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block titulo %}Comprobar · {{ unidad.titulo }}{% endblock %}
+{% block contenido %}
+  {% include "_cabecera.html" %}
+
+  {% if resultados is not none %}
+    <section class="resultado-test {% if aprobado %}resultado-bien{% else %}resultado-revisar{% endif %}" aria-live="polite">
+      {% if not completo %}
+        <h2>Te faltan preguntas</h2>
+        <p>Respondé todas para ver el resultado.</p>
+      {% elif aprobado %}
+        <h2>{{ correctas }} de {{ total }}: ¡aprobado!</h2>
+        {% if recien_dominada %}
+          <p class="festejo">¡Dominaste esta unidad! En un día te la repregunto para que no se olvide.</p>
+        {% elif estado.practica_correctas < practica_meta %}
+          <p>Ahora toca practicar con ejercicios que cambian de números cada vez.</p>
+        {% endif %}
+        <a class="boton" href="/unidad/{{ unidad_mapa.id }}/practica">Ir a practicar →</a>
+      {% else %}
+        <h2>{{ correctas }} de {{ total }}: todavía no</h2>
+        <p>Necesitás {{ (aprobacion * 100) | round | int }} % para aprobar. Leé la explicación de cada pregunta marcada y volvé a intentarlo: las opciones cambian de orden.</p>
+        <p><a href="/unidad/{{ unidad_mapa.id }}">Volver a la teoría</a> · <a href="/unidad/{{ unidad_mapa.id }}/test">Intentar de nuevo</a></p>
+      {% endif %}
+    </section>
+  {% else %}
+    <section class="bloque">
+      <h2>Comprobá lo que entendiste</h2>
+      <p>Son {{ unidad.items_opcion_multiple | length }} preguntas cortas. No hay apuro: si dudás, volvé a la teoría y después seguís.</p>
+    </section>
+  {% endif %}
+
+  <form method="post" action="/unidad/{{ unidad_mapa.id }}/test" class="test">
+    {% for p in preguntas %}
+      {% set r = resultados[p.id] if resultados else None %}
+      <fieldset class="pregunta {% if r and r.respondida %}{{ 'pregunta-ok' if r.correcta else 'pregunta-mal' }}{% endif %}">
+        <legend><span class="pregunta-num">{{ loop.index }}</span> {{ p.pregunta | md_inline }}</legend>
+        <input type="hidden" name="orden_{{ p.id }}" value="{{ p.opciones | map(attribute='id') | join(',') }}">
+        {% for o in p.opciones %}
+          <label class="opcion {% if r and o.id == p.respuesta_correcta and r.respondida %}opcion-correcta{% endif %} {% if r and r.elegida == o.id and not r.correcta %}opcion-elegida-mal{% endif %}">
+            <input type="radio" name="{{ p.id }}" value="{{ o.id }}" required {% if respuestas.get(p.id) == o.id %}checked{% endif %}>
+            <span class="opcion-letra">{{ letras[loop.index0] }}</span>
+            <span>{{ o.texto | md_inline }}</span>
+          </label>
+        {% endfor %}
+        {% if r and r.respondida %}
+          <div class="explicacion">
+            {% if r.correcta %}<p class="bien">¡Bien!</p>{% else %}<p class="mal">No es esa.</p>{% endif %}
+            {% if r.por_que %}<p><span class="etiqueta">Sobre tu elección</span> {{ r.por_que | md_inline }}</p>{% endif %}
+            <p>{{ p.explicacion_respuesta | md_inline }}</p>
+          </div>
+        {% endif %}
+      </fieldset>
+    {% endfor %}
+    <button type="submit" class="boton">{{ "Corregir otra vez" if resultados else "Corregir" }}</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,270 @@
+id: fracciones_decimales
+titulo: 'Fracciones y decimales: qué significan y cómo se representan'
+objetivos:
+  - Reconocer los distintos significados de una fracción (parte de un todo, reparto, medida).
+  - Ubicar fracciones y decimales en la recta numérica.
+  - Leer décimos, centésimos y milésimos según el lugar de cada cifra.
+  - Pasar de fracción a decimal y de decimal a fracción.
+  - Comparar y ordenar fracciones y decimales.
+intuicion: |
+  Una fracción como $\frac{3}{4}$ puede querer decir varias cosas, y todas son el mismo número:
+
+  - **Parte de un todo**: corto una pizza en 4 porciones iguales y tomo 3.
+  - **Reparto**: reparto 3 chocolates entre 4 chicos en partes iguales. A cada uno le toca $\frac{3}{4}$ de chocolate. Por eso $\frac{3}{4} = 3 : 4$.
+  - **Medida**: en la recta numérica, parto cada unidad en 4 partes y cuento 3. Es el punto $0{,}75$.
+
+  Los **decimales** son otra forma de escribir los mismos números. Después de la coma, los lugares también valen de a diez: décimos, centésimos, milésimos.
+bloques:
+  - tipo: recta
+    titulo: Una fracción es un punto de la recta
+    texto: 'Partí cada unidad en $n$ partes iguales y contá $k$ desde el cero.'
+    min: 0
+    max: 3
+    marcas: 1
+    division: n
+    parametros:
+      - {nombre: n, etiqueta: 'n (partes de cada unidad)', min: 1, max: 12, paso: 1, valor: 4}
+      - {nombre: k, etiqueta: 'k (partes que cuento)', min: 0, max: 36, paso: 1, valor: 3}
+    puntos:
+      - {x: k/n, etiqueta: '[[k]]/[[n]]', color: b}
+    formula: '\frac{[[k]]}{[[n]]} = [[k]] : [[n]] = [[= round(k/n, 4)]]'
+    explicacion: 'Cada parte mide 1/[[n]]. Contaste [[k]] partes.'
+    consigna: 'Con $n = 4$ probá $k = 2$: cae en el mismo lugar que $\frac{1}{2}$ (son equivalentes). Con $n = 3$ probá $k = 1$: el decimal no termina nunca (0,3333…).'
+  - tipo: fraccion
+    titulo: La misma fracción como parte de un todo
+    modo: barra
+    numerador: 3
+    denominador: 4
+    max: 12
+    consigna: 'Mové el numerador y el denominador y compará con la recta de arriba.'
+  - tipo: tabla
+    titulo: Las cifras después de la coma
+    columnas: ['Lugar', 'Vale', 'En 2,375 la cifra es', 'Y aporta']
+    filas:
+      - ['Unidades', '1', '2', '2']
+      - ['Décimos', '$\frac{1}{10} = 0{,}1$', '3', '$\frac{3}{10} = 0{,}3$']
+      - ['Centésimos', '$\frac{1}{100} = 0{,}01$', '7', '$\frac{7}{100} = 0{,}07$']
+      - ['Milésimos', '$\frac{1}{1000} = 0{,}001$', '5', '$\frac{5}{1000} = 0{,}005$']
+    nota: 'Igual que con los naturales: cada lugar vale diez veces menos que el de su izquierda.'
+  - tipo: recta
+    titulo: 'Acercarse con lupa: décimos, centésimos, milésimos'
+    texto: 'Entre dos números siempre caben otros. Acercá la lupa a 2,375 y mirá cómo aparecen nuevas marcas.'
+    zoom: {objetivo: '2.375', nivel: z, etiqueta: '2,375'}
+    parametros:
+      - {nombre: z, etiqueta: 'z (cuántas veces acercás)', min: 0, max: 2, paso: 1, valor: 0}
+    formula: '[[izq]] \le 2{,}375 \le [[der]]'
+    explicacion: 'Ahora cada marca vale [[= 10^(-z-1)]]. El número está entre [[izq]] y [[der]].'
+    consigna: 'Apretá «Acercar» dos veces. En cada paso aparece una cifra decimal más.'
+  - tipo: formula
+    titulo: De fracción a decimal
+    latex: '\frac{\ca{3}}{\cb{8}} = \ca{3} : \cb{8} = 0{,}375 \qquad \frac{\ca{7}}{\cb{20}} = \frac{7 \cdot 5}{20 \cdot 5} = \frac{35}{100} = 0{,}35'
+    lectura: «tres octavos es tres dividido ocho; siete veinteavos es treinta y cinco centésimos».
+    partes:
+      - {simbolo: '\ca{3} : \cb{8}', color: a, significado: 'Una fracción es una división: el numerador dividido el denominador.'}
+      - {simbolo: '\frac{35}{100}', color: b, significado: 'Otro camino: buscar una fracción equivalente con denominador 10, 100 o 1000.'}
+    cuando: 'cuando querés comparar, ubicar en la recta o usar la calculadora.'
+  - tipo: ejemplo_resuelto
+    titulo: De decimal a fracción
+    enunciado: 'Escribir $0{,}45$ como fracción irreducible.'
+    pasos:
+      - texto: Leo el número.
+        formula: '0{,}45 = \text{«cuarenta y cinco centésimos»} = \frac{45}{100}'
+        por_que: 'La última cifra está en el lugar de los centésimos.'
+      - texto: Simplifico dividiendo por el MCD de 45 y 100, que es 5.
+        formula: '\frac{45}{100} = \frac{45 : 5}{100 : 5} = \frac{9}{20}'
+    resultado: '$0{,}45 = \frac{9}{20}$'
+  - tipo: tabla
+    titulo: Equivalencias que conviene saber de memoria
+    columnas: ['Fracción', 'Decimal', 'Porcentaje']
+    filas:
+      - ['$\frac{1}{2}$', '0,5', '50 %']
+      - ['$\frac{1}{4}$', '0,25', '25 %']
+      - ['$\frac{3}{4}$', '0,75', '75 %']
+      - ['$\frac{1}{5}$', '0,2', '20 %']
+      - ['$\frac{1}{10}$', '0,1', '10 %']
+      - ['$\frac{1}{3}$', '0,333…', 'unos 33 %']
+  - tipo: ejemplo_resuelto
+    titulo: Comparar fracciones y decimales
+    enunciado: '¿Qué es más: $\frac{5}{8}$ o $0{,}6$?'
+    pasos:
+      - texto: Paso la fracción a decimal.
+        formula: '\frac{5}{8} = 5 : 8 = 0{,}625'
+      - texto: Comparo cifra por cifra, desde la izquierda. Completo con ceros para que tengan la misma cantidad de decimales.
+        formula: '0{,}625 \quad\text{vs}\quad 0{,}600'
+        por_que: 'Los décimos empatan (6 y 6); en los centésimos gana 2 contra 0.'
+      - texto: Concluyo.
+        formula: '\frac{5}{8} > 0{,}6'
+    resultado: '$\frac{5}{8}$ es mayor.'
+ejemplo_vida:
+  titulo: Repartir pizzas
+  texto: 'Hay 3 pizzas para 4 amigos, en partes iguales. A cada uno le toca la división 3 : 4.'
+  calculo: '3 : 4 = \frac{3}{4} = 0{,}75 \text{ de pizza para cada uno}'
+ejemplo_empresa:
+  titulo: Medidas en una carpintería
+  texto: 'Un tornillo mide $\frac{3}{8}$ de pulgada y la caja dice 0,4 pulgadas. ¿Es el mismo? Se pasa la fracción a decimal.'
+  calculo: '\frac{3}{8} = 0{,}375 \ne 0{,}4'
+errores_comunes:
+  - error: 'Creer que $0{,}25 > 0{,}3$ porque 25 es más que 3.'
+    correccion: 'Se compara lugar por lugar: 0,30 tiene 3 décimos y 0,25 tiene 2. Completar con ceros ayuda: 0,25 < 0,30.'
+  - error: 'Pensar que $\frac{1}{8} > \frac{1}{4}$ porque 8 es más que 4.'
+    correccion: 'Con más partes, cada parte es más chica. Un octavo de pizza es la mitad de un cuarto.'
+  - error: 'Escribir $\frac{3}{4} = 3{,}4$.'
+    correccion: 'La raya de fracción es una división: $\frac{3}{4} = 3 : 4 = 0{,}75$.'
+resumen:
+  - 'Una fracción es parte de un todo, un reparto ($\frac{a}{b} = a : b$) y un punto de la recta.'
+  - 'Después de la coma: décimos, centésimos, milésimos; cada lugar vale diez veces menos.'
+  - 'Fracción → decimal: dividir. Decimal → fracción: leerlo (45 centésimos = $\frac{45}{100}$) y simplificar.'
+  - 'Para comparar decimales, completar con ceros y comparar lugar por lugar.'
+items_opcion_multiple:
+  - id: fd-01
+    pregunta: ¿Cuál es mayor?
+    opciones:
+      - {id: a, texto: '0,25', por_que: '0,25 tiene 2 décimos; 0,3 tiene 3 décimos.'}
+      - {id: b, texto: '0,3'}
+      - {id: c, texto: 'Son iguales', por_que: 'Completá con ceros: 0,25 y 0,30 no son iguales.'}
+      - {id: d, texto: 'No se puede saber', por_que: 'Siempre se pueden comparar: lugar por lugar desde la izquierda.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$0{,}30 > 0{,}25$: en los décimos, 3 le gana a 2.'
+  - id: fd-02
+    pregunta: ¿Qué decimal es $\frac{3}{5}$?
+    opciones:
+      - {id: a, texto: '3,5', por_que: 'La raya es una división, no una coma.'}
+      - {id: b, texto: '0,35', por_que: 'Eso es $\frac{35}{100}$, otro número.'}
+      - {id: c, texto: '0,6'}
+      - {id: d, texto: '1,6', por_que: '$\frac{3}{5}$ es menos que un entero.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$\frac{3}{5} = \frac{6}{10} = 0{,}6$.'
+  - id: fd-03
+    pregunta: Se reparten 2 chocolates entre 5 chicos en partes iguales. ¿Cuánto le toca a cada uno?
+    opciones:
+      - {id: a, texto: '$\frac{5}{2}$ de chocolate', por_que: 'Eso es más de dos chocolates para cada uno. Se divide lo que hay (2) por la cantidad de chicos (5).'}
+      - {id: b, texto: '$\frac{2}{5}$ de chocolate'}
+      - {id: c, texto: '$\frac{1}{5}$ de chocolate', por_que: 'Eso sería si hubiera un solo chocolate.'}
+      - {id: d, texto: '2,5 chocolates', por_que: 'Eso es $5 : 2$, el reparto al revés.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Repartir es dividir: $2 : 5 = \frac{2}{5} = 0{,}4$ de chocolate.'
+  - id: fd-04
+    pregunta: En el número 4,076, ¿cuánto vale el 7?
+    opciones:
+      - {id: a, texto: '7 décimos', por_que: 'En los décimos está el 0.'}
+      - {id: b, texto: '7 centésimos'}
+      - {id: c, texto: '7 milésimos', por_que: 'En los milésimos está el 6.'}
+      - {id: d, texto: '70', por_que: 'El 7 está después de la coma: vale menos que 1.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '4,076: 4 unidades, 0 décimos, 7 centésimos y 6 milésimos.'
+  - id: fd-05
+    pregunta: ¿Qué fracción es $0{,}8$?
+    opciones:
+      - {id: a, texto: '$\frac{8}{100}$', por_que: 'Eso es 0,08: el 8 estaría en los centésimos.'}
+      - {id: b, texto: '$\frac{4}{5}$'}
+      - {id: c, texto: '$\frac{1}{8}$', por_que: '$\frac{1}{8} = 0{,}125$.'}
+      - {id: d, texto: '$\frac{8}{1}$', por_que: 'Eso es 8, no 0,8.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$0{,}8 = \frac{8}{10} = \frac{4}{5}$.'
+ejercicios:
+  - id: fd-a-decimal
+    enunciado: 'Escribí $\frac{[[a]]}{[[b]]}$ como número decimal.'
+    parametros:
+      b: {valores: [2, 4, 5, 8, 10, 20, 25, 50]}
+      a: {min: 1, max: 30}
+    condicion: gcd(a, b) == 1 and a != b
+    respuestas:
+      - {nombre: r, etiqueta: Decimal, expr: a / b}
+    pistas:
+      - 'Una fracción es una división: $[[a]] : [[b]]$.'
+      - 'O buscá una fracción equivalente con denominador 10, 100 o 1000.'
+    solucion:
+      - texto: Divido el numerador por el denominador.
+        formula: '\frac{[[a]]}{[[b]]} = [[a]] : [[b]] = [[= a / b]]'
+    paso_clave: La raya de fracción es una división.
+  - id: fd-a-fraccion
+    enunciado: 'Escribí $[[d]]$ como fracción irreducible.'
+    parametros:
+      n: {min: 1, max: 99}
+      c: {valores: [10, 100]}
+    derivados:
+      d: n / c
+    condicion: n < c and gcd(n, c) > 1
+    respuestas:
+      - {nombre: r, etiqueta: Fracción, expr: d, formato: fraccion_irreducible}
+    pistas:
+      - '¿En qué lugar está la última cifra? Eso dice si son décimos o centésimos.'
+      - 'Escribilo sobre [[c]] y simplificá.'
+    solucion:
+      - texto: Leo el número.
+        formula: '[[d]] = \frac{[[n]]}{[[c]]}'
+      - texto: 'Simplifico por [[= gcd(n, c)]].'
+        formula: '\frac{[[n]]}{[[c]]} = \frac{[[= n / gcd(n, c)]]}{[[= c / gcd(n, c)]]}'
+    paso_clave: 'Leer el decimal como fracción decimal y simplificar.'
+  - id: fd-reparto
+    enunciado: 'Se reparten [[a]] tortas entre [[b]] personas en partes iguales. ¿Qué parte de torta le toca a cada una? (Escribila como fracción irreducible.)'
+    parametros:
+      a: {min: 1, max: 9}
+      b: {min: 2, max: 12}
+    condicion: a != b and a / b != floor(a / b)
+    respuestas:
+      - {nombre: r, etiqueta: Parte de torta, expr: a / b, formato: fraccion_irreducible}
+    pistas:
+      - 'Repartir es dividir lo que hay por la cantidad de personas.'
+    solucion:
+      - texto: Divido las tortas entre las personas.
+        formula: '[[a]] : [[b]] = \frac{[[a]]}{[[b]]} = [[= a / b | tfrac]]'
+    paso_clave: 'Repartir $a$ entre $b$ es $\frac{a}{b}$.'
+  - id: fd-recta
+    enunciado: 'En una recta numérica cada unidad está partida en [[n]] partes iguales. Un punto está en la marca número [[k]] contando desde el 0. ¿Qué número es? (Como fracción.)'
+    parametros:
+      n: {valores: [2, 3, 4, 5, 6, 8, 10]}
+      k: {min: 1, max: 25}
+    condicion: k / n != floor(k / n) and k / n < 3
+    respuestas:
+      - {nombre: r, etiqueta: Número, expr: k / n}
+    pistas:
+      - 'Cada parte mide $\frac{1}{[[n]]}$. ¿Cuántas partes contaste?'
+    solucion:
+      - texto: 'Cada marca vale 1/[[n]] y conté [[k]] marcas.'
+        formula: '[[k]] \cdot \frac{1}{[[n]]} = \frac{[[k]]}{[[n]]}'
+      - texto: 'Como decimal (o mixto), es aproximadamente [[= round(k / n, 3)]].'
+    paso_clave: 'El denominador dice en cuántas partes se corta la unidad; el numerador, cuántas se cuentan.'
+  - id: fd-comparar
+    enunciado: '¿Cuál es mayor: $\frac{[[a]]}{[[b]]}$ o $[[d]]$?'
+    parametros:
+      b: {valores: [4, 5, 8, 20, 25]}
+      a: {min: 1, max: 19}
+      e: {min: 1, max: 99}
+    derivados:
+      d: e / 100
+    condicion: a < b and gcd(a, b) == 1 and abs(a / b - d) >= 1/100 and abs(a / b - d) <= 15/100
+    respuestas:
+      - {nombre: r, etiqueta: Mayor, expr: "'la fracción' if a / b > d else 'el decimal'", formato: opcion, opciones: ['la fracción', 'el decimal']}
+    pistas:
+      - Pasá la fracción a decimal.
+      - 'Completá con ceros y compará lugar por lugar.'
+    solucion:
+      - texto: Paso la fracción a decimal.
+        formula: '\frac{[[a]]}{[[b]]} = [[= a / b]]'
+      - texto: 'Comparo con [[d]].'
+        formula: '[[= a / b]] [[= ">" if a / b > d else "<"]] [[d]]'
+    paso_clave: Llevar los dos números a la misma forma antes de comparar.
+ejercicios_papel:
+  - id: fd-papel-ordenar
+    enunciado: |
+      Ordená de menor a mayor: $\frac{[[a]]}{4}$, $[[d]]$, $\frac{[[c]]}{5}$ y $\frac{1}{2}$.
+
+      Ubicalos en una recta numérica entre 0 y 1 (dibujala en tu hoja).
+
+      Escribí el **mayor** de los cuatro como decimal.
+    parametros:
+      a: {valores: [1, 3]}
+      c: {valores: [1, 2, 3, 4]}
+      e: {valores: [15, 35, 45, 55, 65, 85, 95]}
+    derivados:
+      d: e / 100
+    respuestas:
+      - {nombre: r, etiqueta: El mayor, expr: 'max(max(a / 4, d), max(c / 5, 1/2))'}
+    pistas:
+      - 'Pasá todos a decimal: $\frac{1}{4} = 0{,}25$, $\frac{1}{5} = 0{,}2$.'
+    solucion:
+      - texto: Paso todo a decimal.
+        formula: '\frac{[[a]]}{4} = [[= a / 4]] \quad [[d]] \quad \frac{[[c]]}{5} = [[= c / 5]] \quad \frac{1}{2} = 0{,}5'
+      - texto: 'El mayor es [[= max(max(a / 4, d), max(c / 5, 1/2))]].'
+    paso_clave: Pasar todo a la misma forma para comparar.

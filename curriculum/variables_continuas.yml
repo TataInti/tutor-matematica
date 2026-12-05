@@ -1,0 +1,310 @@
+id: variables_continuas
+titulo: Variables continuas y densidad
+objetivos:
+  - Entender la densidad $f(x)$ y por qué la probabilidad es un área.
+  - Calcular probabilidades con integrales y con la función de distribución $F$.
+  - Calcular la esperanza y la varianza de una variable continua.
+  - Usar las distribuciones uniforme y exponencial.
+intuicion: |
+  Con un dado hay 6 resultados posibles y a cada uno le corresponde una probabilidad. Pero el tiempo que tarda un colectivo, la altura de una persona o el error de una medición pueden ser **cualquier número** de un intervalo. Hay infinitos valores, y la probabilidad de cada uno exacto es 0: nadie mide exactamente 1,7300000… metros.
+
+  La solución es pensar en la probabilidad como **arena repartida sobre una recta**. La **densidad** $f(x)$ es qué tan amontonada está la arena en cada lugar: alta donde hay mucha. La probabilidad de caer entre $a$ y $b$ es cuánta arena hay en ese tramo, o sea, el **área bajo la curva** entre $a$ y $b$. Toda la arena junta es 1.
+
+  Por eso necesitás integrales: las sumas de la unidad de variables discretas se vuelven integrales. $\sum p(x)$ pasa a $\int f(x)\,dx$, y $\sum x\,p(x)$ pasa a $\int x f(x)\,dx$. Todo lo demás (esperanza, varianza, probabilidades) funciona igual.
+bloques:
+  - tipo: formula
+    titulo: La probabilidad es un área
+    latex: 'P(\ca{a} \leq X \leq \cb{b}) = \int_{\ca{a}}^{\cb{b}} \cc{f(x)}\,dx'
+    lectura: '«la probabilidad de que X esté entre a y b es la integral de la densidad entre a y b».'
+    partes:
+      - {simbolo: 'f(x)', color: c, significado: 'La **densidad**: nunca negativa y con área total 1, $\int_{-\infty}^{\infty} f(x)\,dx = 1$.'}
+      - {simbolo: 'a, b', significado: 'Los extremos del intervalo que te interesa.'}
+    cuando: 'con cualquier variable continua. Ojo: $f(x)$ **no es una probabilidad**, puede valer más que 1. Lo que es probabilidad es el área. Y $P(X = a) = 0$, así que da lo mismo $\leq$ que $<$.'
+  - tipo: grafico
+    titulo: Área bajo la densidad exponencial
+    texto: 'La densidad $f(x) = \lambda e^{-\lambda x}$ (para $x \geq 0$) modela tiempos de espera. El área sombreada es $P(a \leq X \leq b)$.'
+    x: [-0.5, 6]
+    y: [-0.1, 2.1]
+    parametros:
+      - {nombre: lam, etiqueta: 'λ (ritmo)', min: 0.2, max: 2, paso: 0.1, valor: 1}
+      - {nombre: a, etiqueta: 'a', min: 0, max: 6, paso: 0.1, valor: 1}
+      - {nombre: b, etiqueta: 'b', min: 0, max: 6, paso: 0.1, valor: 2}
+    funciones:
+      - {expr: 'lam*exp(-lam*x)', etiqueta: 'f(x) = λe^{-λx}', desde: 0, hasta: 6}
+    area: {funcion: 0, desde: 'a', hasta: 'b'}
+    formula: 'P([[a]] \leq X \leq [[b]]) = e^{-[[lam]] \cdot [[a]]} - e^{-[[lam]] \cdot [[b]]} = [[= exp(-lam*a) - exp(-lam*b) | 4]] \quad (\text{área medida: } [[area|4]])'
+    consigna: 'Llevá $a$ a 0 y $b$ a 6: el área es casi 1 (toda la arena). Subí $\lambda$ a 2: la densidad empieza en $f(0) = 2$, más que 1, y sin embargo el área total sigue siendo 1.'
+  - tipo: formula
+    titulo: La función de distribución
+    latex: 'F(x) = P(X \leq x) = \int_{-\infty}^{x} f(t)\,dt \qquad P(a < X \leq b) = \cb{F(b)} - \ca{F(a)}'
+    lectura: '«F de x es la probabilidad acumulada hasta x».'
+    partes:
+      - {simbolo: 'F(x)', significado: 'El área acumulada desde la izquierda hasta $x$. Crece de 0 a 1.'}
+      - {simbolo: 'F(b) - F(a)', significado: 'El área entre $a$ y $b$: lo acumulado hasta $b$ menos lo acumulado hasta $a$.'}
+      - {simbolo: "F'(x) = f(x)", significado: 'Por el teorema fundamental del cálculo, la densidad es la derivada de $F$.'}
+    cuando: 'para calcular probabilidades sin integrar cada vez. Por ejemplo, la exponencial tiene $F(x) = 1 - e^{-\lambda x}$.'
+  - tipo: grafico
+    titulo: Densidad y distribución acumulada
+    texto: 'La densidad (azul) y su acumulada $F$ (naranja). La altura de $F$ en $x = c$ es el área azul a la izquierda de $c$.'
+    x: [-0.5, 6]
+    y: [-0.1, 1.6]
+    parametros:
+      - {nombre: lam, etiqueta: 'λ', min: 0.2, max: 1.5, paso: 0.1, valor: 0.8}
+      - {nombre: c, etiqueta: 'c', min: 0, max: 6, paso: 0.1, valor: 2}
+    funciones:
+      - {expr: 'lam*exp(-lam*x)', etiqueta: 'densidad f', desde: 0, hasta: 6}
+      - {expr: '1 - exp(-lam*x)', etiqueta: 'acumulada F', desde: 0, hasta: 6}
+    area: {funcion: 0, desde: '0', hasta: 'c'}
+    puntos:
+      - {x: 'c', y: '1 - exp(-lam*c)'}
+    formula: 'F([[c]]) = 1 - e^{-[[lam]] \cdot [[c]]} = [[= 1 - exp(-lam*c) | 4]] \qquad \text{área azul} = [[area|4]]'
+    consigna: '$F$ sube rápido donde la densidad es alta y casi no sube donde es baja: la pendiente de $F$ es $f$.'
+  - tipo: formula
+    titulo: Esperanza y varianza
+    latex: 'E[X] = \int_{-\infty}^{\infty} \ca{x}\, f(x)\,dx \qquad \operatorname{Var}(X) = E[X^2] - E[X]^2 = \int \cb{x^2} f(x)\,dx - \mu^2'
+    lectura: '«la esperanza es el promedio de x pesado por la densidad».'
+    partes:
+      - {simbolo: 'x\, f(x)', color: a, significado: 'Cada valor multiplicado por qué tan probable es su zona: igual que $\sum x\,p(x)$, con integral.'}
+      - {simbolo: 'x^2 f(x)', color: b, significado: 'Para $E[X^2]$, que da la varianza con la fórmula corta.'}
+    cuando: 'para resumir una variable continua en un centro y una dispersión. Si la densidad es simétrica alrededor de un punto, la esperanza es ese punto.'
+  - tipo: ejemplo_resuelto
+    titulo: Una densidad triangular
+    enunciado: 'La densidad de $X$ es $f(x) = kx$ para $0 \leq x \leq 2$ (y 0 fuera). Encontrá $k$, $P(X \leq 1)$ y $E[X]$.'
+    pasos:
+      - texto: 'El área total tiene que dar 1.'
+        formula: '\int_0^2 kx\,dx = k\left[\frac{x^2}{2}\right]_0^2 = 2k = 1 \;\Rightarrow\; k = \tfrac{1}{2}'
+      - texto: 'Probabilidad de la primera mitad.'
+        formula: 'P(X \leq 1) = \int_0^1 \tfrac{x}{2}\,dx = \left[\frac{x^2}{4}\right]_0^1 = \tfrac{1}{4}'
+        por_que: 'Aunque es la mitad del intervalo, tiene solo un cuarto de la probabilidad: la densidad es baja cerca de 0.'
+      - texto: Esperanza.
+        formula: 'E[X] = \int_0^2 x \cdot \tfrac{x}{2}\,dx = \left[\frac{x^3}{6}\right]_0^2 = \tfrac{8}{6} = \tfrac{4}{3}'
+    resultado: '$k = \frac{1}{2}$, $P(X \leq 1) = \frac{1}{4}$ y $E[X] = \frac{4}{3} \approx 1{,}33$: el centro se corre hacia donde hay más densidad.'
+  - tipo: tabla
+    titulo: Dos densidades que vas a usar mucho
+    columnas: ['Modelo', 'Densidad', 'Situación', 'Media', 'Varianza']
+    filas:
+      - ['Uniforme en $[a, b]$', '$\frac{1}{b - a}$ en $[a, b]$', 'todo valor del intervalo es igual de probable', '$\frac{a + b}{2}$', '$\frac{(b - a)^2}{12}$']
+      - ['Exponencial($\lambda$)', '$\lambda e^{-\lambda x}$, $x \geq 0$', 'tiempo hasta el próximo evento (llegadas, fallas)', '$\frac{1}{\lambda}$', '$\frac{1}{\lambda^2}$']
+  - tipo: codigo
+    titulo: Simular y comparar con la teoría
+    texto: 'Si generás muchos valores de una variable continua, la proporción que cae en un intervalo se acerca al área bajo la densidad.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      lam = 0.5
+      x = rng.exponential(scale=1 / lam, size=100_000)   # NumPy usa la media 1/λ
+
+      a, b = 1, 3
+      simulado = np.mean((x >= a) & (x <= b))
+      teorico = np.exp(-lam * a) - np.exp(-lam * b)
+      print("simulado:", round(simulado, 4), " teórico:", round(teorico, 4))
+      print("media:", round(x.mean(), 3), " varianza:", round(x.var(), 3))
+
+      u = rng.uniform(2, 8, size=100_000)
+      print("uniforme: media", round(u.mean(), 3), " var", round(u.var(), 3), " (teoría: 5 y 3)")
+    consigna: 'La exponencial con $\lambda = 0{,}5$ tiene media 2 y varianza 4: compará con lo simulado. Cambiá `size` a 100 y fijate cuánto empeora la coincidencia.'
+ejemplo_vida:
+  titulo: Esperar el colectivo
+  texto: 'El colectivo pasa cada 15 minutos y llegás a la parada en un momento al azar. El tiempo de espera es uniforme entre 0 y 15. La probabilidad de esperar más de 10 minutos es el área de 10 a 15.'
+  calculo: 'P(X > 10) = \int_{10}^{15} \tfrac{1}{15}\,dx = \tfrac{5}{15} = \tfrac{1}{3} \qquad E[X] = 7{,}5 \text{ min}'
+ejemplo_empresa:
+  titulo: El tiempo entre fallas
+  texto: 'Un servidor falla en promedio una vez cada 200 días. Si el tiempo hasta la próxima falla es exponencial con $\lambda = 1/200$, se puede estimar la probabilidad de pasar todo un trimestre sin fallas para planificar el mantenimiento.'
+  calculo: 'P(X > 90) = e^{-90/200} = e^{-0{,}45} \approx 0{,}64'
+errores_comunes:
+  - error: 'Creer que $f(x)$ es la probabilidad de que $X$ valga $x$.'
+    correccion: 'Para una variable continua, $P(X = x) = 0$. La densidad puede ser mayor que 1; solo las áreas son probabilidades.'
+  - error: 'Olvidar que el área total tiene que ser 1 al buscar la constante.'
+    correccion: 'Se plantea $\int f(x)\,dx = 1$ sobre todo el rango de $X$ y se despeja la constante.'
+  - error: 'Calcular $E[X]$ como $\int f(x)\,dx$.'
+    correccion: 'Esa integral da 1. La esperanza es $\int x\,f(x)\,dx$.'
+  - error: 'Confundir el $\lambda$ de la exponencial con la media.'
+    correccion: '$\lambda$ es el ritmo (eventos por unidad de tiempo); la media es $1/\lambda$. NumPy pide `scale` = $1/\lambda$.'
+resumen:
+  - 'La densidad $f$ es $\geq 0$ y tiene área total 1.'
+  - '$P(a \leq X \leq b) = \int_a^b f(x)\,dx$, y $P(X = a) = 0$.'
+  - '$F(x) = P(X \leq x)$, $F'' = f$, $P(a < X \leq b) = F(b) - F(a)$.'
+  - '$E[X] = \int x f(x)\,dx$ y $\operatorname{Var}(X) = E[X^2] - \mu^2$.'
+  - 'Uniforme: media $\frac{a + b}{2}$. Exponencial: $F(x) = 1 - e^{-\lambda x}$, media $\frac{1}{\lambda}$.'
+items_opcion_multiple:
+  - id: vc-01
+    pregunta: 'Una densidad vale $f(x) = 3$ en un intervalo de largo $\frac{1}{3}$ (y 0 fuera). ¿Es una densidad válida?'
+    opciones:
+      - {id: a, texto: 'Sí: es positiva y su área es 1'}
+      - {id: b, texto: 'No: una probabilidad no puede valer 3', por_que: '$f(x)$ no es una probabilidad; puede pasar de 1.'}
+      - {id: c, texto: 'No: el área es 3', por_que: 'El área es $3 \cdot \frac{1}{3} = 1$.'}
+      - {id: d, texto: 'Solo si el intervalo empieza en 0', por_que: 'El lugar del intervalo no importa.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Una densidad necesita ser no negativa y tener área total 1. Puede ser mayor que 1 en zonas angostas.'
+  - id: vc-02
+    pregunta: 'Si $X$ es continua, $P(X = 2)$ es'
+    opciones:
+      - {id: a, texto: '$f(2)$', por_que: 'La densidad no es una probabilidad.'}
+      - {id: b, texto: '$0$'}
+      - {id: c, texto: '$F(2)$', por_que: 'Eso es $P(X \leq 2)$.'}
+      - {id: d, texto: 'depende de la densidad', por_que: 'Para cualquier densidad, el área sobre un solo punto es 0.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Es el área de un segmento de ancho 0: $\int_2^2 f(x)\,dx = 0$.'
+  - id: vc-03
+    pregunta: 'Si $F(3) = 0{,}8$ y $F(1) = 0{,}3$, entonces $P(1 < X \leq 3)$ es'
+    opciones:
+      - {id: a, texto: '$0{,}5$'}
+      - {id: b, texto: '$1{,}1$', por_que: 'Una probabilidad no puede superar 1: hay que restar.'}
+      - {id: c, texto: '$0{,}8$', por_que: 'Eso incluye lo que está antes de 1.'}
+      - {id: d, texto: '$0{,}24$', por_que: 'No se multiplican.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$F(3) - F(1) = 0{,}8 - 0{,}3 = 0{,}5$.'
+  - id: vc-04
+    pregunta: 'La duración de una llamada es exponencial con $\lambda = 0{,}25$ por minuto. Su duración media es'
+    opciones:
+      - {id: a, texto: '0,25 minutos', por_que: 'Ese es el ritmo, no la media.'}
+      - {id: b, texto: '4 minutos'}
+      - {id: c, texto: '16 minutos', por_que: 'Esa es la varianza ($1/\lambda^2$).'}
+      - {id: d, texto: '2 minutos', por_que: 'Esa es la desviación estándar de otra exponencial ($\lambda = 0{,}5$).'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Media $= 1/\lambda = 1/0{,}25 = 4$.'
+  - id: vc-05
+    pregunta: '¿Cuál es la relación entre la densidad $f$ y la acumulada $F$?'
+    opciones:
+      - {id: a, texto: '$f$ es la derivada de $F$'}
+      - {id: b, texto: '$F$ es la derivada de $f$', por_que: 'Es al revés: $F$ acumula (integra) a $f$.'}
+      - {id: c, texto: 'son iguales', por_que: '$F$ va de 0 a 1 creciendo; $f$ puede subir y bajar.'}
+      - {id: d, texto: '$F = 1 - f$', por_que: 'Eso no tiene sentido en general.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$F(x) = \int_{-\infty}^x f(t)\,dt$, así que $F''(x) = f(x)$ por el teorema fundamental.'
+ejercicios:
+  - id: vc-uniforme
+    enunciado: '$X$ es uniforme en $[[[a]];\ [[b]]]$. Calculá $P([[c]] \leq X \leq [[d]])$ y $E[X]$.'
+    parametros:
+      a: {min: -2, max: 4}
+      L: {valores: [4, 5, 8, 10]}
+      i: {min: 0, max: 6}
+      w: {min: 1, max: 5}
+    derivados:
+      b: a + L
+      c: a + i
+      d: c + w
+    condicion: d <= b
+    respuestas:
+      - {nombre: p, etiqueta: 'Probabilidad', expr: w / L}
+      - {nombre: m, etiqueta: '$E[X]$', expr: (a + b) / 2}
+    pistas:
+      - 'La densidad es $\frac{1}{[[L]]}$ en todo el intervalo: la probabilidad es largo del tramo sobre largo total.'
+    solucion:
+      - texto: 'Densidad constante $\frac{1}{[[b]] - ([[a]])} = \frac{1}{[[L]]}$.'
+      - texto: 'Área de un rectángulo.'
+        formula: 'P = ([[d]] - ([[c]])) \cdot \frac{1}{[[L]]} = [[= w/L | tfrac]]'
+      - texto: 'La esperanza es el punto medio.'
+        formula: 'E[X] = \frac{[[a]] + [[b]]}{2} = [[= (a + b)/2]]'
+    paso_clave: 'Uniforme: probabilidad = largo del tramo / largo total.'
+  - id: vc-constante
+    enunciado: 'La densidad de $X$ es $f(x) = k\,x^{[[n]]}$ para $0 \leq x \leq [[m]]$ (y 0 fuera). Encontrá $k$.'
+    parametros:
+      n: {valores: [2, 3]}
+      m: {valores: [1, 2, 3]}
+    respuestas:
+      - {nombre: k, etiqueta: '$k$', expr: (n + 1) / m**(n + 1), formato: fraccion_irreducible}
+    pistas:
+      - 'Planteá $\int_0^{[[m]]} k\,x^{[[n]]}\,dx = 1$.'
+    solucion:
+      - texto: 'Integro.'
+        formula: '\int_0^{[[m]]} k\,x^{[[n]]}\,dx = k\left[\frac{x^{[[= n + 1]]}}{[[= n + 1]]}\right]_0^{[[m]]} = k \cdot \frac{[[= m**(n + 1)]]}{[[= n + 1]]}'
+      - texto: 'Igualo a 1 y despejo.'
+        formula: 'k \cdot \frac{[[= m**(n + 1)]]}{[[= n + 1]]} = 1 \;\Rightarrow\; k = [[= (n + 1)/m**(n + 1) | tfrac]]'
+    paso_clave: 'El área total de una densidad es 1.'
+  - id: vc-exponencial
+    enunciado: 'El tiempo (en minutos) hasta que llega un cliente es exponencial con $\lambda = [[lam]]$. Calculá la probabilidad de esperar más de $[[t]]$ minutos y la de esperar entre $[[t]]$ y $[[= 2*t]]$ minutos.'
+    parametros:
+      lam: {valores: [0.1, 0.2, 0.25, 0.5]}
+      t: {valores: [1, 2, 3, 4, 5]}
+    respuestas:
+      - {nombre: mas, etiqueta: '$P(X > [[t]])$', expr: exp(-lam*t)}
+      - {nombre: entre, etiqueta: '$P([[t]] \leq X \leq [[= 2*t]])$', expr: exp(-lam*t) - exp(-2*lam*t)}
+    pistas:
+      - '$F(x) = 1 - e^{-\lambda x}$, así que $P(X > x) = e^{-\lambda x}$.'
+    solucion:
+      - texto: 'Cola derecha.'
+        formula: 'P(X > [[t]]) = e^{-[[lam]] \cdot [[t]]} = e^{-[[= lam*t]]} \approx [[= exp(-lam*t) | 4]]'
+      - texto: 'Diferencia de acumuladas.'
+        formula: 'F([[= 2*t]]) - F([[t]]) = e^{-[[= lam*t]]} - e^{-[[= 2*lam*t]]} \approx [[= exp(-lam*t) - exp(-2*lam*t) | 4]]'
+    paso_clave: 'Exponencial: $P(X > x) = e^{-\lambda x}$.'
+  - id: vc-esperanza
+    enunciado: 'La densidad de $X$ es $f(x) = \frac{2x}{[[= m**2]]}$ para $0 \leq x \leq [[m]]$. Calculá $E[X]$ y $P\left(X \leq [[= m/2]]\right)$.'
+    parametros:
+      m: {valores: [2, 3, 4, 6]}
+    respuestas:
+      - {nombre: e, etiqueta: '$E[X]$', expr: 2*m / 3}
+      - {nombre: p, etiqueta: '$P(X \leq [[= m/2]])$', expr: 1 / 4}
+    pistas:
+      - '$E[X] = \int_0^{[[m]]} x \cdot \frac{2x}{[[= m**2]]}\,dx$.'
+    solucion:
+      - texto: 'Esperanza.'
+        formula: 'E[X] = \frac{2}{[[= m**2]]}\int_0^{[[m]]} x^2\,dx = \frac{2}{[[= m**2]]} \cdot \frac{[[= m**3]]}{3} = [[= 2*m/3 | tfrac]]'
+      - texto: 'Probabilidad.'
+        formula: 'P\left(X \leq [[= m/2]]\right) = \frac{2}{[[= m**2]]} \left[\frac{x^2}{2}\right]_0^{[[= m/2]]} = \frac{[[= m**2/4]]}{[[= m**2]]} = \frac{1}{4}'
+      - texto: 'Pasa lo mismo que en el ejemplo resuelto: la mitad izquierda tiene solo un cuarto de la probabilidad.'
+    paso_clave: '$E[X] = \int x\,f(x)\,dx$.'
+  - id: vc-mediana
+    enunciado: 'Para una exponencial con $\lambda = [[lam]]$, encontrá la **mediana**: el valor $x$ con $F(x) = 0{,}5$. Compará con la media.'
+    parametros:
+      lam: {valores: [0.1, 0.2, 0.25, 0.5, 2]}
+    respuestas:
+      - {nombre: med, etiqueta: 'Mediana', expr: ln(2) / lam}
+      - {nombre: media, etiqueta: 'Media', expr: 1 / lam}
+    pistas:
+      - 'Resolvé $1 - e^{-[[lam]]x} = 0{,}5$, o sea, $e^{-[[lam]]x} = 0{,}5$.'
+    solucion:
+      - texto: 'Logaritmo de los dos lados.'
+        formula: '-[[lam]]\,x = \ln 0{,}5 = -\ln 2 \;\Rightarrow\; x = \frac{\ln 2}{[[lam]]} \approx [[= ln(2)/lam | 3]]'
+      - texto: 'La media es $\frac{1}{[[lam]]} = [[= 1/lam]]$: mayor que la mediana, porque la cola larga a la derecha tira del promedio.'
+    paso_clave: 'La mediana parte el área en dos mitades.'
+  - id: vc-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      x = np.arange(0, 10, 0.5)       # 0; 0,5; 1; ...; 9,5
+      dentro = (x >= [[c]]) & (x < [[d]])
+      print(dentro.mean())
+      ```
+    parametros:
+      c: {min: 0, max: 7}
+      w: {min: 1, max: 5}
+    derivados:
+      d: c + w
+    condicion: d <= 10
+    respuestas:
+      - {nombre: p, etiqueta: 'Lo que imprime', expr: w / 10}
+    pistas:
+      - '`x` tiene 20 valores igualmente espaciados. ¿Cuántos caen en $[[[c]];\ [[d]])$?'
+    solucion:
+      - texto: 'En cada unidad hay 2 valores, así que en $[[[c]];\ [[d]])$ hay $2 \cdot [[w]] = [[= 2*w]]$ de los 20.'
+      - texto: '`mean` de un arreglo de `True`/`False` es la proporción de `True`: $\frac{[[= 2*w]]}{20} = [[= w/10]]$.'
+      - texto: 'Es exactamente $P([[c]] \leq X < [[d]])$ para una uniforme en $[0;\ 10]$: una grilla pareja imita a la uniforme.'
+    paso_clave: 'La proporción de valores en un tramo aproxima el área bajo la densidad.'
+ejercicios_papel:
+  - id: vc-papel-parabola
+    enunciado: |
+      La densidad de $X$ es $f(x) = k\,([[m]]^2 - x^2)$ para $-[[m]] \leq x \leq [[m]]$ (y 0 fuera).
+
+      1. Dibujá la densidad: es una parábola hacia abajo.
+      2. Encontrá $k$ con $\int_{-[[m]]}^{[[m]]} f(x)\,dx = 1$.
+      3. Sin integrar, decí cuánto vale $E[X]$ (pensá en la simetría).
+      4. Calculá $P\left(X > \frac{[[m]]}{2}\right)$.
+
+      ¿Cuánto vale $k$?
+    parametros:
+      m: {valores: [1, 2, 3]}
+    respuestas:
+      - {nombre: k, etiqueta: '$k$', expr: 3 / (4*m**3), formato: fraccion_irreducible}
+    pistas:
+      - '$\int_{-[[m]]}^{[[m]]} ([[= m**2]] - x^2)\,dx = \left[[[= m**2]]x - \frac{x^3}{3}\right]_{-[[m]]}^{[[m]]}$.'
+    solucion:
+      - texto: 'La integral da $2\left([[= m**3]] - \frac{[[= m**3]]}{3}\right) = \frac{4 \cdot [[= m**3]]}{3} = [[= 4*m**3/3 | tfrac]]$, así que $k = [[= 3/(4*m**3) | tfrac]]$.'
+      - texto: 'Por simetría alrededor de 0, $E[X] = 0$.'
+      - texto: '$P\left(X > \frac{[[m]]}{2}\right) = \frac{5}{32} \approx 0{,}156$, igual para cualquier $m$.'
+    paso_clave: 'Área total 1 para hallar la constante; simetría para la esperanza.'

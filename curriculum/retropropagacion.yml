@@ -1,0 +1,407 @@
+id: retropropagacion
+titulo: Retropropagación
+objetivos:
+  - Representar una red como un grafo de operaciones y aplicar la regla de la cadena sobre él.
+  - Calcular a mano los gradientes de una red chica, primero hacia adelante y después hacia atrás.
+  - Conocer las reglas locales de las operaciones básicas (suma, producto, máximo, activaciones).
+  - Escribir las ecuaciones matriciales de la retropropagación para una capa densa.
+  - Verificar un gradiente con diferencias finitas.
+intuicion: |
+  Para entrenar una red con descenso por gradiente hace falta la derivada de la pérdida respecto de **cada** peso. Una red chica tiene miles; una grande, miles de millones. Calcular cada derivada por separado sería imposible. La **retropropagación** (*backpropagation*) las calcula todas juntas, con un costo parecido al de una sola pasada hacia adelante.
+
+  La idea es la regla de la cadena, organizada con inteligencia. Pensá la red como una cadena de operaciones: $x \to z_1 \to h \to \hat{y} \to L$. Si querés saber cuánto cambia $L$ cuando movés $w_1$, multiplicás los «tipos de cambio» de cada eslabón:
+
+  $$\frac{\partial L}{\partial w_1} = \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial h} \cdot \frac{\partial h}{\partial z_1} \cdot \frac{\partial z_1}{\partial w_1}$$
+
+  El truco es el orden: se arranca desde la pérdida y se va **hacia atrás**. Cada derivada parcial que se calcula (por ejemplo $\partial L / \partial h$) se reutiliza para todo lo que está antes. Así nada se calcula dos veces.
+
+  Cada operación solo necesita saber su **derivada local**: una suma reparte el gradiente igual a sus entradas, un producto lo multiplica por «la otra» entrada, una ReLU lo deja pasar si estaba encendida y lo corta si no. Con esas reglas locales y la cadena, la red entera se deriva sola. Así funcionan PyTorch, TensorFlow y JAX por dentro.
+bloques:
+  - tipo: formula
+    titulo: Regla de la cadena para una neurona
+    latex: '\frac{\partial L}{\partial w} = \ca{\frac{\partial L}{\partial \hat{y}}} \cdot \cb{\frac{\partial \hat{y}}{\partial z}} \cdot \cc{\frac{\partial z}{\partial w}} = \ca{(\hat{y} - y)} \cdot \cb{f''(z)} \cdot \cc{x}'
+    lectura: '«la derivada de la pérdida respecto del peso es el error, por la derivada de la activación, por la entrada».'
+    partes:
+      - {simbolo: '\partial L / \partial \hat{y}', color: a, significado: 'Cuánto cambia la pérdida si cambia la salida. Con error cuadrático $\frac{1}{2}(\hat{y} - y)^2$ es $\hat{y} - y$.'}
+      - {simbolo: 'f''(z)', color: b, significado: 'La derivada local de la activación: lo que deja pasar la neurona.'}
+      - {simbolo: 'x', color: c, significado: '$z = wx + b$, así que $\partial z / \partial w = x$: el peso de una entrada grande recibe un gradiente grande.'}
+    cuando: 'para cada peso de la red. Con sigmoide y entropía cruzada, los dos primeros factores se simplifican y queda $\frac{\partial L}{\partial z} = \hat{p} - y$: el error de predicción, sin más.'
+  - tipo: tabla
+    titulo: Reglas locales para ir hacia atrás
+    columnas: ['Operación', 'Hacia adelante', 'Hacia atrás (llega $g = \partial L / \partial \text{salida}$)', 'Cómo pensarla']
+    filas:
+      - ['Suma', '$s = a + b$', '$\bar{a} = g, \quad \bar{b} = g$', 'Reparte el gradiente sin cambiarlo.']
+      - ['Producto', '$m = a \cdot b$', '$\bar{a} = g \cdot b, \quad \bar{b} = g \cdot a$', 'Intercambia: cada entrada recibe el gradiente por la otra.']
+      - ['Máximo', '$m = \max(a, b)$', '$g$ para la mayor, $0$ para la otra', 'Enruta: solo la ganadora recibe gradiente.']
+      - ['ReLU', '$h = \max(0, z)$', '$\bar{z} = g$ si $z > 0$, $0$ si no', 'Una compuerta: abierta o cerrada.']
+      - ['Sigmoide', '$s = \sigma(z)$', '$\bar{z} = g \cdot s(1 - s)$', 'Atenúa: deja pasar a lo sumo un cuarto.']
+      - ['Capa densa', '$\mathbf{z} = W\mathbf{x} + \mathbf{b}$', '$\bar{W} = \mathbf{g}\,\mathbf{x}^{\top}, \ \bar{\mathbf{b}} = \mathbf{g}, \ \bar{\mathbf{x}} = W^{\top}\mathbf{g}$', 'El producto, en versión matricial.']
+    nota: 'La barra ($\bar{a}$) es una notación habitual para «gradiente de la pérdida respecto de $a$». Si una variable se usa en dos lugares, sus gradientes se **suman**.'
+  - tipo: ejemplo_resuelto
+    titulo: Hacia adelante y hacia atrás en una red mínima
+    enunciado: 'Una red con una neurona oculta ReLU y una salida lineal: $z_1 = w_1 x + b_1$, $h = \operatorname{ReLU}(z_1)$, $\hat{y} = w_2 h + b_2$, con pérdida $L = \frac{1}{2}(\hat{y} - y)^2$. Los valores son $x = 1$, $y = 1$, $w_1 = 2$, $b_1 = -1$, $w_2 = 3$, $b_2 = 0$. Calculá todos los gradientes.'
+    pasos:
+      - texto: 'Hacia adelante, guardando cada valor intermedio:'
+        formula: 'z_1 = 2 \cdot 1 - 1 = 1 \quad h = \operatorname{ReLU}(1) = 1 \quad \hat{y} = 3 \cdot 1 + 0 = 3 \quad L = \tfrac{1}{2}(3 - 1)^2 = 2'
+      - texto: 'Hacia atrás, desde la pérdida. Primero, la salida:'
+        formula: '\bar{\hat{y}} = \hat{y} - y = 2'
+      - texto: 'La salida es $w_2 h + b_2$ (un producto y una suma): $w_2$ recibe el gradiente por $h$, el sesgo lo recibe entero, y $h$ lo recibe por $w_2$.'
+        formula: '\bar{w}_2 = 2 \cdot h = 2 \qquad \bar{b}_2 = 2 \qquad \bar{h} = 2 \cdot w_2 = 6'
+      - texto: 'La ReLU estaba encendida ($z_1 = 1 > 0$), así que deja pasar el gradiente:'
+        formula: '\bar{z}_1 = \bar{h} \cdot 1 = 6'
+        por_que: 'Si $z_1$ hubiera sido negativo, $\bar{z}_1 = 0$ y la primera capa no aprendería nada con este ejemplo.'
+      - texto: 'Por último, $z_1 = w_1 x + b_1$:'
+        formula: '\bar{w}_1 = 6 \cdot x = 6 \qquad \bar{b}_1 = 6'
+    resultado: 'Los gradientes son $\bar{w}_2 = 2$, $\bar{b}_2 = 2$, $\bar{w}_1 = 6$ y $\bar{b}_1 = 6$. Con tasa $\eta = 0{,}1$, un paso de descenso deja $w_1 = 1{,}4$, $b_1 = -1{,}6$, $w_2 = 2{,}8$, $b_2 = -0{,}2$, y la nueva predicción es $\hat{y} = 2{,}8 \cdot \operatorname{ReLU}(-0{,}2) - 0{,}2 = -0{,}2$: la pérdida bajó de 2 a $0{,}72$ (¡pero la ReLU se apagó! Con una tasa tan grande, el paso se pasó de largo).'
+  - tipo: formula
+    titulo: La retropropagación en una capa densa
+    latex: '\ca{\boldsymbol{\delta}_{\ell}} = \frac{\partial L}{\partial \mathbf{z}_{\ell}} \qquad \frac{\partial L}{\partial W_{\ell}} = \ca{\boldsymbol{\delta}_{\ell}}\,\cb{\mathbf{h}_{\ell - 1}^{\top}} \qquad \ca{\boldsymbol{\delta}_{\ell - 1}} = \big(W_{\ell}^{\top}\,\ca{\boldsymbol{\delta}_{\ell}}\big) \odot \cc{f''(\mathbf{z}_{\ell - 1})}'
+    lectura: '«delta de la capa es el gradiente respecto de su preactivación; el gradiente de W es delta por la entrada transpuesta; el delta de la capa anterior es W transpuesta por delta, multiplicado componente a componente por la derivada de la activación».'
+    partes:
+      - {simbolo: '\boldsymbol{\delta}_{\ell}', color: a, significado: 'El «error» de la capa $\ell$: un número por neurona. En la última capa, con softmax o sigmoide y entropía cruzada, es $\hat{\mathbf{p}} - \mathbf{y}$.'}
+      - {simbolo: '\mathbf{h}_{\ell - 1}', color: b, significado: 'La entrada que recibió la capa en la pasada hacia adelante (por eso hay que guardarla).'}
+      - {simbolo: 'f''(\mathbf{z}_{\ell - 1})', color: c, significado: 'La derivada de la activación de la capa anterior, evaluada en lo que se calculó hacia adelante.'}
+      - {simbolo: '\odot', significado: 'Producto componente a componente.'}
+    cuando: 'para implementar el entrenamiento de una red. Con un lote de ejemplos en filas, $\frac{\partial L}{\partial W} = H^{\top}\Delta$ (con $W$ de $n_{\text{ent}} \times n_{\text{sal}}$) y el gradiente del sesgo es la suma de las filas de $\Delta$.'
+  - tipo: grafico
+    titulo: Comprobar un gradiente con diferencias finitas
+    texto: 'Una neurona sigmoide con entrada $x = 2$, sesgo 0 y etiqueta $y = 1$. La pérdida, como función del peso, es $L(w) = -\ln \sigma(2w)$. La retropropagación da $L''(w) = (\sigma(2w) - 1) \cdot 2$. La recta naranja es la secante entre $w_0$ y $w_0 + h$: su pendiente es la estimación numérica.'
+    x: [-3, 3]
+    y: [-0.5, 6]
+    parametros:
+      - {nombre: w0, etiqueta: 'w_0', min: -2.5, max: 2, paso: 0.1, valor: -1}
+      - {nombre: h, etiqueta: 'h (paso de la diferencia)', min: 0.01, max: 2, paso: 0.01, valor: 1}
+    funciones:
+      - {expr: '-ln(1/(1 + exp(-2*x)))', etiqueta: 'L(w)'}
+    tangente: {funcion: 0, en: 'w0', h: 'h'}
+    formula: '\text{numérica: } \frac{L(w_0 + h) - L(w_0)}{h} = [[pendiente|4]] \qquad \text{retropropagación: } (\sigma(2w_0) - 1) \cdot 2 = [[= (1/(1 + exp(-2*w0)) - 1)*2 | 4]]'
+    consigna: 'Achicá $h$: la estimación numérica se acerca a la exacta. Esto se usa para **verificar** una implementación de la retropropagación: si los dos números no coinciden con un $h$ chico, hay un error en el código. (En la práctica se usa la diferencia centrada, $\frac{L(w + h) - L(w - h)}{2h}$, que es más precisa.) Fijate también que con $w_0$ grande la pendiente es casi 0: la neurona ya acierta y casi no aprende más.'
+  - tipo: datos
+    titulo: Un paso de retropropagación por vez
+    texto: 'Una red de 4 neuronas ocultas con tanh, entrenada con descenso por gradiente común (sin Adam) sobre el XOR. Cada clic en «Un paso» hace una pasada hacia adelante, una hacia atrás y actualiza los 17 pesos.'
+    datos: {forma: xor, n: 120, ruido: 0.1, semilla: 4}
+    parametros:
+      - {nombre: eta, etiqueta: 'η (tasa de aprendizaje)', min: 0.01, max: 10, paso: 0.01, valor: 0.5}
+    modelo: {tipo: red, ocultas: '4', activacion: tanh, optimizador: gd, tasa: 'eta', pasos: '2000', pasos_por_cuadro: '5', neuronas: true}
+    panel: true
+    formula: '\text{paso } [[paso]] \qquad \text{pérdida} = [[perdida|4]] \qquad \text{exactitud} = [[exactitud|3]] \qquad \|W\| = [[norma_w|2]]'
+    consigna: 'Dale diez veces a «Un paso» y mirá cómo baja la pérdida, de a poco. Después entrená de corrido. Con $\eta = 0{,}01$ avanza muy despacio: después de 1400 pasos la pérdida apenas bajó de $0{,}69$ a $0{,}55$. Con $\eta = 10$ los pasos son tan largos que la pérdida sube y baja a los saltos antes de asentarse (o no se asienta nunca). Cada paso usa exactamente las ecuaciones de esta unidad.'
+  - tipo: codigo
+    titulo: La red mínima, a mano y con chequeo numérico
+    texto: 'El ejemplo resuelto en Python. Primero hacia adelante guardando todo; después hacia atrás, en orden inverso; al final, la comprobación con diferencias centradas.'
+    codigo: |
+      x, y = 1.0, 1.0
+      w1, b1, w2, b2 = 2.0, -1.0, 3.0, 0.0
+
+      # hacia adelante (guardando todo)
+      z1 = w1 * x + b1
+      h = max(0.0, z1)
+      yh = w2 * h + b2
+      L = (yh - y) ** 2 / 2
+      print("adelante: z1 =", z1, " h =", h, " yh =", yh, " L =", L)
+
+      # hacia atrás (de la pérdida a la entrada)
+      dyh = yh - y
+      dw2 = dyh * h
+      db2 = dyh
+      dh = dyh * w2
+      dz1 = dh * (1.0 if z1 > 0 else 0.0)
+      dw1 = dz1 * x
+      db1 = dz1
+      print("atrás: dL/dw2 =", dw2, " dL/dw1 =", dw1, " dL/db1 =", db1)
+
+      # chequeo numérico de dL/dw1
+      eps = 0.001
+      def perdida(w):
+          return (w2 * max(0.0, w * x + b1) + b2 - y) ** 2 / 2
+      print("numérico:", round((perdida(w1 + eps) - perdida(w1 - eps)) / (2 * eps), 4))
+    consigna: 'Cada línea de la parte «hacia atrás» aplica una regla de la tabla. Probá poner `b1 = -3.0`: la ReLU queda apagada y todos los gradientes de la primera capa dan 0 (y el numérico también lo confirma).'
+  - tipo: codigo
+    titulo: Retropropagación completa con NumPy, sobre el XOR
+    texto: 'Una red 2 → 4 → 1 con tanh y salida sigmoide, entrenada con las ecuaciones matriciales. Es lo que hacen las bibliotecas, escrito a mano.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)
+      y = np.array([0, 1, 1, 0], dtype=float)
+
+      rng = np.random.default_rng(1)
+      W1 = rng.normal(0, 1, size=(2, 4))
+      b1 = np.zeros(4)
+      w2 = rng.normal(0, 1, size=4)
+      b2 = 0.0
+      eta = 0.5
+
+      for paso in range(3001):
+          # hacia adelante
+          z1 = X @ W1 + b1
+          h = np.tanh(z1)
+          p = 1 / (1 + np.exp(-(h @ w2 + b2)))
+          perdida = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+          # hacia atrás
+          dz2 = (p - y) / len(y)              # sigmoide + entropía cruzada
+          dw2 = h.T @ dz2
+          db2 = dz2.sum()
+          dh = np.outer(dz2, w2)
+          dz1 = dh * (1 - h ** 2)             # derivada de tanh
+          dW1 = X.T @ dz1
+          db1 = dz1.sum(axis=0)
+          # actualización
+          W1 -= eta * dW1
+          b1 -= eta * db1
+          w2 -= eta * dw2
+          b2 -= eta * db2
+          if paso % 1000 == 0:
+              print("paso", paso, "pérdida", round(perdida, 4))
+
+      print("predicciones:", p.round(3))
+    consigna: 'Seguí las formas: `dz1` es $4 \times 4$ (4 ejemplos, 4 neuronas), igual que `z1`; `dW1 = X.T @ dz1` es $2 \times 4$, igual que `W1`. **Todo gradiente tiene la misma forma que lo que deriva**: es el mejor control para no equivocarse. Las predicciones finales son casi $0, 1, 1, 0$.'
+ejemplo_vida:
+  titulo: ¿De quién fue la culpa?
+  texto: 'Un equipo de cocina saca un plato salado. El jefe le pregunta al último cocinero, que agregó la salsa; él dice que la salsa ya venía con mucha sal del que la preparó, que a su vez culpa al caldo... La culpa se reparte hacia atrás, y cada uno recibe una parte según cuánto influyó. Eso es la retropropagación: el error de la salida se reparte entre todos los pesos, cada uno según cuánto contribuyó. Y cada cocinero corrige su receta en proporción a su parte de la culpa.'
+  calculo: '\text{culpa de } w_1 = \underbrace{(\hat{y} - y)}_{\text{error final}} \cdot \underbrace{w_2}_{\text{cuánto pesó } h} \cdot \underbrace{f''(z_1)}_{\text{¿estaba encendida?}} \cdot \underbrace{x}_{\text{entrada}}'
+ejemplo_empresa:
+  titulo: El error que el chequeo numérico detectó
+  texto: 'Un equipo implementó a mano una capa nueva para un modelo de recomendación. Entrenaba, pero peor que lo esperado. Antes de seguir ajustando hiperparámetros, compararon el gradiente de su código con diferencias centradas para 50 pesos al azar. En 49 coincidían hasta el sexto decimal; en uno, diferían en un factor 2. Era un sesgo que se usaba en dos lugares, y el código no sumaba los dos gradientes. Corregido eso, el modelo mejoró un 4 %. Desde entonces, el chequeo numérico es parte de las pruebas automáticas.'
+  calculo: '\text{error relativo} = \frac{|g_{\text{retro}} - g_{\text{num}}|}{|g_{\text{retro}}| + |g_{\text{num}}|} \quad \begin{cases} < 10^{-6} & \text{bien} \\ \approx 0{,}33 & \text{factor 2: ¡revisar!} \end{cases}'
+errores_comunes:
+  - error: 'Calcular hacia atrás sin haber guardado los valores de la pasada hacia adelante.'
+    correccion: 'Las derivadas locales necesitan $x$, $h$, $z$: se guardan en la ida y se usan en la vuelta. Por eso entrenar usa más memoria que predecir.'
+  - error: 'Olvidarse de sumar gradientes cuando una variable se usa en varios lugares.'
+    correccion: 'Si $a$ alimenta dos caminos, $\bar{a}$ es la suma de lo que llega por cada uno.'
+  - error: 'Multiplicar por la derivada de la activación evaluada en el lugar equivocado.'
+    correccion: '$f''$ se evalúa en la preactivación $z$ de esa capa (o, para sigmoide y tanh, se escribe con la salida: $s(1 - s)$, $1 - h^2$).'
+  - error: 'Obtener un gradiente con forma distinta a la del parámetro.'
+    correccion: '$\partial L / \partial W$ tiene siempre la forma de $W$. Si no coincide, falta una transpuesta o una suma sobre el lote.'
+  - error: 'Pensar que la retropropagación es el algoritmo de entrenamiento.'
+    correccion: 'La retropropagación solo **calcula** los gradientes. El que actualiza los pesos es el optimizador (descenso por gradiente, Adam...).'
+resumen:
+  - 'La retropropagación aplica la regla de la cadena desde la pérdida hacia la entrada, reutilizando cada resultado.'
+  - 'Primero se hace la pasada hacia adelante guardando los valores intermedios; después, la pasada hacia atrás.'
+  - 'Reglas locales: la suma reparte, el producto intercambia, el máximo enruta, la ReLU abre o cierra.'
+  - 'Capa densa: $\partial L / \partial W = \boldsymbol{\delta}\,\mathbf{h}^{\top}$ y $\boldsymbol{\delta}_{\text{anterior}} = (W^{\top}\boldsymbol{\delta}) \odot f''(\mathbf{z})$.'
+  - 'Con sigmoide o softmax y entropía cruzada, el gradiente en la salida es $\hat{p} - y$.'
+  - 'Las diferencias finitas sirven para verificar que los gradientes estén bien calculados.'
+items_opcion_multiple:
+  - id: bp-01
+    pregunta: 'En $m = a \cdot b$ llega el gradiente $g = \partial L / \partial m = 3$, con $a = 2$ y $b = -5$. ¿Cuánto vale $\partial L / \partial a$?'
+    opciones:
+      - {id: a, texto: '$-15$'}
+      - {id: b, texto: '$6$', por_que: 'Ese sería el gradiente multiplicado por $a$; a $a$ le toca el de «la otra» entrada, $b$.'}
+      - {id: c, texto: '$3$', por_que: 'Así se comporta la suma, no el producto.'}
+      - {id: d, texto: '$-10$', por_que: 'Eso es $a \cdot b$, el valor hacia adelante.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{\partial L}{\partial a} = g \cdot b = 3 \cdot (-5) = -15$.'
+  - id: bp-02
+    pregunta: 'Una neurona ReLU tuvo preactivación $z = -2$ en la pasada hacia adelante. ¿Qué gradiente reciben sus pesos por ese ejemplo?'
+    opciones:
+      - {id: a, texto: 'Cero: la ReLU estaba apagada y corta el gradiente.'}
+      - {id: b, texto: 'El mismo que llega desde arriba.', por_que: 'Eso pasa solo si $z > 0$.'}
+      - {id: c, texto: 'El gradiente multiplicado por $-2$.', por_que: 'La derivada de ReLU no es $z$: es 0 o 1.'}
+      - {id: d, texto: 'Un gradiente negativo.', por_que: 'Es exactamente 0.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Para $z < 0$, $\operatorname{ReLU}''(z) = 0$, así que $\bar{z} = 0$ y todos los gradientes de esa neurona por ese ejemplo son 0.'
+  - id: bp-03
+    pregunta: '¿Por qué la retropropagación va de la salida hacia la entrada y no al revés?'
+    opciones:
+      - {id: a, texto: 'Porque así cada gradiente intermedio $\partial L / \partial h$ se calcula una vez y se reutiliza para todos los pesos anteriores.'}
+      - {id: b, texto: 'Porque la regla de la cadena solo vale en ese sentido.', por_que: 'La regla de la cadena se puede aplicar en cualquier orden; el orden hacia atrás es el eficiente cuando hay una sola salida (la pérdida) y muchos parámetros.'}
+      - {id: c, texto: 'Porque los pesos de la salida son los más importantes.', por_que: 'Todos los pesos reciben su gradiente; el orden es por eficiencia.'}
+      - {id: d, texto: 'Porque hacia adelante no se puede derivar.', por_que: 'Existe la diferenciación «hacia adelante», pero es cara cuando hay muchos parámetros.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con una pérdida escalar y millones de parámetros, ir hacia atrás calcula todos los gradientes con un costo comparable a una pasada hacia adelante.'
+  - id: bp-04
+    pregunta: 'Una capa tiene $W$ de forma $128 \times 64$ (se usa como `H @ W`). ¿Qué forma tiene $\partial L / \partial W$?'
+    opciones:
+      - {id: a, texto: '$128 \times 64$'}
+      - {id: b, texto: '$64 \times 128$', por_que: 'El gradiente tiene la forma del parámetro, sin transponer.'}
+      - {id: c, texto: '$64$', por_que: 'Esa es la forma del gradiente del sesgo.'}
+      - {id: d, texto: 'Depende del tamaño del lote.', por_que: 'Los gradientes del lote se suman (o promedian): la forma no depende del lote.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Hay un gradiente por cada peso, así que tiene la misma forma que $W$: $H^{\top}\Delta$ es $(128 \times n)(n \times 64) = 128 \times 64$.'
+  - id: bp-05
+    pregunta: 'Para una salida sigmoide con entropía cruzada, ¿cuánto vale $\partial L / \partial z$ (la preactivación de la salida) si la red predijo $\hat{p} = 0{,}8$ y la etiqueta es $y = 0$?'
+    opciones:
+      - {id: a, texto: '$0{,}8$'}
+      - {id: b, texto: '$-0{,}8$', por_que: 'Es $\hat{p} - y = 0{,}8 - 0$.'}
+      - {id: c, texto: '$0{,}16$', por_que: 'La derivada de la sigmoide, $0{,}8 \cdot 0{,}2$, se cancela con la de la entropía cruzada.'}
+      - {id: d, texto: '$0{,}2$', por_que: 'Eso es $1 - \hat{p}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{\partial L}{\partial z} = \hat{p} - y = 0{,}8$. Positivo: hay que bajar $z$ para bajar la probabilidad de la clase 1.'
+ejercicios:
+  - id: bp-red-minima
+    enunciado: 'Red mínima: $z_1 = w_1 x + b_1$, $h = \operatorname{ReLU}(z_1)$, $\hat{y} = w_2 h + b_2$ y $L = \frac{1}{2}(\hat{y} - y)^2$, con $x = [[x]]$, $y = [[y]]$, $w_1 = [[w1]]$, $b_1 = [[b1]]$, $w_2 = [[w2]]$ y $b_2 = [[b2]]$. Calculá $L$, $\partial L / \partial w_2$ y $\partial L / \partial w_1$.'
+    parametros:
+      x: {min: 1, max: 3}
+      y: {min: -2, max: 3}
+      w1: {min: -2, max: 3}
+      b1: {min: -2, max: 2}
+      w2: {min: -3, max: 3}
+      b2: {min: -2, max: 2}
+    condicion: w1 != 0 and w2 != 0 and w1*x + b1 != 0
+    derivados:
+      z: w1*x + b1
+      h: max(0, w1*x + b1)
+      yh: w2*max(0, w1*x + b1) + b2
+      g: w2*max(0, w1*x + b1) + b2 - y
+      r: 1 if w1*x + b1 > 0 else 0
+    respuestas:
+      - {nombre: L, etiqueta: '$L$', expr: g*g/2}
+      - {nombre: dw2, etiqueta: '$\partial L / \partial w_2$', expr: g*h}
+      - {nombre: dw1, etiqueta: '$\partial L / \partial w_1$', expr: g*w2*r*x}
+    pistas:
+      - 'Hacia adelante: calculá $z_1$, $h$, $\hat{y}$ y $L$.'
+      - 'Hacia atrás: $\bar{\hat{y}} = \hat{y} - y$; $\bar{w}_2 = \bar{\hat{y}}\,h$; $\bar{h} = \bar{\hat{y}}\,w_2$; $\bar{z}_1 = \bar{h} \cdot \operatorname{ReLU}''(z_1)$; $\bar{w}_1 = \bar{z}_1\,x$.'
+    solucion:
+      - formula: 'z_1 = [[z]] \quad h = [[h]] \quad \hat{y} = [[yh]] \quad L = \tfrac{1}{2}([[yh]] [[= -y|signo]])^2 = [[= g*g/2]]'
+      - formula: '\bar{\hat{y}} = [[g]] \qquad \bar{w}_2 = [[g]] \cdot [[h]] = [[= g*h]] \qquad \bar{h} = [[g]] \cdot ([[w2]]) = [[= g*w2]]'
+      - formula: '\bar{z}_1 = [[= g*w2]] \cdot [[r]] = [[= g*w2*r]] \qquad \bar{w}_1 = [[= g*w2*r]] \cdot [[x]] = [[= g*w2*r*x]]'
+      - texto: '[[= "La ReLU estaba encendida, así que el gradiente pasó a la primera capa." if r == 1 else "La ReLU estaba apagada: la primera capa no recibe gradiente por este ejemplo."]]'
+    paso_clave: 'Ir hacia atrás eslabón por eslabón, reutilizando cada resultado.'
+  - id: bp-compuertas
+    enunciado: 'Sea $f = (a + b) \cdot c$ con $a = [[a]]$, $b = [[b]]$, $c = [[c]]$. Calculá $\partial f / \partial a$, $\partial f / \partial b$ y $\partial f / \partial c$ con las reglas locales.'
+    parametros:
+      a: {min: -4, max: 4}
+      b: {min: -4, max: 4}
+      c: {min: -4, max: 4}
+    condicion: c != 0 and a + b != 0
+    respuestas:
+      - {nombre: da, etiqueta: '$\partial f / \partial a$', expr: c}
+      - {nombre: db, etiqueta: '$\partial f / \partial b$', expr: c}
+      - {nombre: dc, etiqueta: '$\partial f / \partial c$', expr: a + b}
+    pistas:
+      - 'Llamá $s = a + b$. El producto $f = s \cdot c$ intercambia; la suma reparte.'
+    solucion:
+      - formula: 's = [[= a + b]] \qquad \bar{f} = 1 \qquad \bar{s} = 1 \cdot c = [[c]] \qquad \bar{c} = 1 \cdot s = [[= a + b]]'
+      - formula: '\bar{a} = \bar{s} = [[c]] \qquad \bar{b} = \bar{s} = [[c]]'
+    paso_clave: 'El producto intercambia y la suma reparte.'
+  - id: bp-sigmoide
+    enunciado: 'Una neurona con sigmoide y entropía cruzada recibe $\mathbf{x} = ([[x1]],\ [[x2]])$ con etiqueta $y = [[y]]$. Sus pesos son $\mathbf{w} = ([[w1]],\ [[w2]])$ y $b = [[b]]$. Calculá $\hat{p}$ y los gradientes $\partial L / \partial w_1$ y $\partial L / \partial b$. (Redondeá a 4 decimales.)'
+    parametros:
+      x1: {min: -2, max: 2}
+      x2: {min: -2, max: 2}
+      y: {valores: [0, 1]}
+      w1: {min: -2, max: 2}
+      w2: {min: -2, max: 2}
+      b: {min: -1, max: 1}
+    condicion: x1 != 0
+    derivados:
+      z: w1*x1 + w2*x2 + b
+      p: 1/(1 + exp(-(w1*x1 + w2*x2 + b)))
+    respuestas:
+      - {nombre: p, etiqueta: '$\hat{p}$', expr: 'round(p, 4)'}
+      - {nombre: dw1, etiqueta: '$\partial L / \partial w_1$', expr: 'round((p - y)*x1, 4)'}
+      - {nombre: db, etiqueta: '$\partial L / \partial b$', expr: 'round(p - y, 4)'}
+    pistas:
+      - 'Con sigmoide y entropía cruzada, $\partial L / \partial z = \hat{p} - y$. Después, $\partial z / \partial w_1 = x_1$ y $\partial z / \partial b = 1$.'
+    solucion:
+      - formula: 'z = [[z]] \qquad \hat{p} = \sigma([[z]]) \approx [[= round(p, 4)]]'
+      - formula: '\frac{\partial L}{\partial b} = \hat{p} - y \approx [[= round(p - y, 4)]] \qquad \frac{\partial L}{\partial w_1} = (\hat{p} - y)\,x_1 \approx [[= round((p - y)*x1, 4)]]'
+    paso_clave: 'El gradiente en la salida es el error de predicción, $\hat{p} - y$.'
+  - id: bp-capa
+    enunciado: 'Una capa oculta ReLU tuvo preactivaciones $\mathbf{z} = ([[z1]],\ [[z2]])$. La capa siguiente tiene la matriz $W = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \end{pmatrix}$ (se usa como $W\mathbf{h}$) y su error es $\boldsymbol{\delta} = ([[g1]],\ [[g2]])$. Calculá $\boldsymbol{\delta}_{\text{oculta}} = (W^{\top}\boldsymbol{\delta}) \odot \operatorname{ReLU}''(\mathbf{z})$.'
+    parametros:
+      z1: {min: -3, max: 3}
+      z2: {min: -3, max: 3}
+      a: {min: -2, max: 2}
+      b: {min: -2, max: 2}
+      c: {min: -2, max: 2}
+      d: {min: -2, max: 2}
+      g1: {min: -2, max: 2}
+      g2: {min: -2, max: 2}
+    condicion: z1 != 0 and z2 != 0 and g1 != 0 and g2 != 0 and ((a*g1 + c*g2 != 0 and z1 > 0) or (b*g1 + d*g2 != 0 and z2 > 0))
+    derivados:
+      t1: a*g1 + c*g2
+      t2: b*g1 + d*g2
+      r1: 1 if z1 > 0 else 0
+      r2: 1 if z2 > 0 else 0
+    respuestas:
+      - {nombre: d1, etiqueta: 'primera componente', expr: t1*r1}
+      - {nombre: d2, etiqueta: 'segunda componente', expr: t2*r2}
+    pistas:
+      - '$W^{\top}\boldsymbol{\delta}$: la primera componente usa la primera **columna** de $W$: $[[a]] \cdot [[g1]] + [[c]] \cdot [[g2]]$.'
+      - 'Después, multiplicá cada componente por 1 si su $z$ es positivo y por 0 si no.'
+    solucion:
+      - formula: 'W^{\top}\boldsymbol{\delta} = \begin{pmatrix} [[a]] \cdot ([[g1]]) [[c|signo]] \cdot ([[g2]]) \\ [[b]] \cdot ([[g1]]) [[d|signo]] \cdot ([[g2]]) \end{pmatrix} = \begin{pmatrix} [[t1]] \\ [[t2]] \end{pmatrix} \qquad \operatorname{ReLU}''(\mathbf{z}) = \begin{pmatrix} [[r1]] \\ [[r2]] \end{pmatrix}'
+      - formula: '\boldsymbol{\delta}_{\text{oculta}} = \begin{pmatrix} [[= t1*r1]] \\ [[= t2*r2]] \end{pmatrix}'
+    paso_clave: 'El error viaja hacia atrás por la transpuesta y la activación lo filtra.'
+  - id: bp-paso
+    enunciado: 'Una neurona lineal $\hat{y} = w x + b$ con pérdida $L = \frac{1}{2}(\hat{y} - y)^2$ tiene $w = [[w]]$ y $b = [[b]]$. Para el ejemplo $x = [[x]]$, $y = [[y]]$, hacé un paso de descenso por gradiente con $\eta = [[= n/100]]$. ¿Cuánto valen los nuevos $w$ y $b$, y la nueva pérdida en ese ejemplo?'
+    parametros:
+      w: {min: -2, max: 3}
+      b: {min: -2, max: 2}
+      x: {min: 1, max: 3}
+      y: {min: -3, max: 4}
+      n: {valores: [5, 10, 20]}
+    condicion: w*x + b != y
+    derivados:
+      g: w*x + b - y
+      wn: w - n/100*(w*x + b - y)*x
+      bn: b - n/100*(w*x + b - y)
+    respuestas:
+      - {nombre: wn, etiqueta: 'nuevo $w$', expr: wn}
+      - {nombre: bn, etiqueta: 'nuevo $b$', expr: bn}
+      - {nombre: Ln, etiqueta: 'nueva $L$', expr: (wn*x + bn - y)**2/2}
+    pistas:
+      - '$\partial L / \partial w = (\hat{y} - y)\,x$ y $\partial L / \partial b = \hat{y} - y$.'
+    solucion:
+      - formula: '\hat{y} - y = [[= w*x + b]] [[= -y|signo]] = [[g]] \qquad \bar{w} = [[g]] \cdot [[x]] = [[= g*x]] \qquad \bar{b} = [[g]]'
+      - formula: 'w \leftarrow [[w]] - [[= n/100]] \cdot ([[= g*x]]) = [[wn]] \qquad b \leftarrow [[b]] - [[= n/100]] \cdot ([[g]]) = [[bn]]'
+      - formula: 'L_{\text{nueva}} = \tfrac{1}{2}([[= wn*x + bn]] [[= -y|signo]])^2 = [[= (wn*x + bn - y)**2/2]] \quad (\text{antes: } [[= g*g/2]])'
+    paso_clave: 'Retropropagación da el gradiente; el optimizador da el paso.'
+  - id: bp-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Hace la pasada hacia adelante y la hacia atrás de $f = \max(a, b) \cdot c$.)
+
+      ```python
+      a, b, c = [[a]], [[b]], [[c]]
+      m = max(a, b)
+      f = m * c
+      dm = c
+      dc = m
+      da = dm if a > b else 0
+      db = dm if b > a else 0
+      print(f)
+      print(da)
+      print(db)
+      print(dc)
+      ```
+    parametros:
+      a: {min: -4, max: 5}
+      b: {min: -4, max: 5}
+      c: {min: -3, max: 4}
+    condicion: a != b and c != 0
+    respuestas:
+      - {nombre: f, etiqueta: 'Primera línea', expr: 'max(a, b)*c'}
+      - {nombre: da, etiqueta: 'Segunda línea', expr: c if a > b else 0}
+      - {nombre: db, etiqueta: 'Tercera línea', expr: c if b > a else 0}
+      - {nombre: dc, etiqueta: 'Cuarta línea', expr: 'max(a, b)'}
+    pistas:
+      - 'El máximo enruta: solo la entrada ganadora recibe el gradiente.'
+    solucion:
+      - formula: 'm = \max([[a]], [[b]]) = [[= max(a, b)]] \qquad f = [[= max(a, b)]] \cdot ([[c]]) = [[= max(a, b)*c]]'
+      - formula: '\bar{m} = c = [[c]] \qquad \bar{c} = m = [[= max(a, b)]] \qquad \bar{a} = [[= c if a > b else 0]] \qquad \bar{b} = [[= c if b > a else 0]]'
+    paso_clave: 'El máximo le pasa todo el gradiente a la ganadora y nada a la otra.'
+ejercicios_papel:
+  - id: bp-papel
+    enunciado: |
+      En papel. La salida de una red de 3 clases tiene puntajes $\mathbf{z} = (\ln [[a]],\ \ln [[b]],\ 0)$, se aplica la softmax y la pérdida es la entropía cruzada $L = -\ln \hat{p}_k$, donde $k$ es la clase correcta. La clase correcta es la 1.
+
+      1. Calculá las tres probabilidades $\hat{p}_1, \hat{p}_2, \hat{p}_3$ como fracciones.
+      2. Mostrá que $\frac{\partial L}{\partial z_j} = \hat{p}_j - y_j$ (derivá $L = -z_k + \ln \sum_j e^{z_j}$).
+      3. Calculá $\frac{\partial L}{\partial z_1}$.
+    parametros:
+      a: {valores: [1, 2, 3, 4]}
+      b: {valores: [1, 2, 3, 5]}
+    respuestas:
+      - {nombre: g, etiqueta: '$\partial L / \partial z_1$', expr: a/(a + b + 1) - 1}
+    pistas:
+      - '$e^{\ln a} = a$, así que la suma de exponenciales es $[[a]] + [[b]] + 1$.'
+      - '$\frac{\partial}{\partial z_j} \ln \sum_i e^{z_i} = \frac{e^{z_j}}{\sum_i e^{z_i}} = \hat{p}_j$.'
+    solucion:
+      - formula: '\hat{\mathbf{p}} = \left(\frac{[[a]]}{[[= a + b + 1]]},\ \frac{[[b]]}{[[= a + b + 1]]},\ \frac{1}{[[= a + b + 1]]}\right)'
+      - formula: 'L = -z_1 + \ln \sum_j e^{z_j} \Rightarrow \frac{\partial L}{\partial z_j} = -y_j + \hat{p}_j'
+      - formula: '\frac{\partial L}{\partial z_1} = \frac{[[a]]}{[[= a + b + 1]]} - 1 = -\frac{[[= b + 1]]}{[[= a + b + 1]]}'
+    paso_clave: 'Con softmax y entropía cruzada, el gradiente es la probabilidad menos la etiqueta.'

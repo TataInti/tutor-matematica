@@ -1,0 +1,244 @@
+id: circunferencia_parabola
+titulo: Circunferencia y parábola como lugares geométricos
+objetivos:
+  - Entender una curva como un **lugar geométrico**, el conjunto de puntos que cumplen una condición.
+  - Escribir la ecuación de una circunferencia con centro $(h;\ k)$ y radio $r$, y encontrar centro y radio completando cuadrados.
+  - Decidir si un punto está adentro, sobre o afuera de una circunferencia.
+  - Reconocer la parábola como los puntos que están a la misma distancia de un foco y de una recta directriz.
+intuicion: |
+  Atá una soga a una estaca y caminá con la soga tirante: tus pasos dibujan una **circunferencia**. La condición es «estar siempre a la misma distancia de la estaca». Escrita con coordenadas y con la fórmula de la distancia, esa condición **es** la ecuación de la circunferencia.
+
+  La parábola sale de otra condición: «estar a la misma distancia de un punto (el **foco**) que de una recta (la **directriz**)». Y tiene una propiedad que se usa en todos lados: los rayos que llegan paralelos al eje rebotan en la parábola y van todos al foco. Por eso las antenas satelitales y los hornos solares tienen esa forma.
+bloques:
+  - tipo: geometria
+    titulo: Todos los puntos a distancia r del centro
+    x: [-7, 7]
+    y: [-6, 6]
+    parametros:
+      - {nombre: hx, etiqueta: 'centro x', min: -4, max: 4, paso: 1, valor: 1}
+      - {nombre: hy, etiqueta: 'centro y', min: -3, max: 3, paso: 1, valor: -1}
+      - {nombre: r, etiqueta: 'radio r', min: 1, max: 5, paso: 0.5, valor: 3}
+      - {nombre: t, etiqueta: 'posición de P (grados)', min: 0, max: 360, paso: 5, valor: 40}
+    puntos:
+      - {id: C, x: hx, y: hy}
+      - {id: P, x: 'hx + r*cos(t*pi/180)', y: 'hy + r*sin(t*pi/180)'}
+      - {id: Q, x: 'hx + r*cos(t*pi/180)', y: hy, oculto: true}
+    figuras:
+      - {tipo: circulo, centro: C, radio: r}
+      - {tipo: segmento, de: C, a: P, color: a}
+      - {tipo: segmento, de: C, a: Q, color: b, punteado: true}
+      - {tipo: segmento, de: Q, a: P, color: c, punteado: true}
+    formula: '(\cb{x [[= -hx | signo]]})^2 + (\cc{y [[= -hy | signo]]})^2 = [[r]]^2 \qquad P:\ (\cb{[[= round(P_x - hx, 2)]]})^2 + (\cc{[[= round(P_y - hy, 2)]]})^2 \approx [[= round((P_x - hx)^2 + (P_y - hy)^2, 2)]]'
+    explicacion: 'La ecuación es Pitágoras: el cateto naranja ($x - h$) al cuadrado más el verde ($y - k$) al cuadrado da el radio al cuadrado. Vale para **todos** los puntos de la circunferencia y para ninguno más.'
+    consigna: 'Arrastrá el centro y mové $P$. La cuenta de la derecha da siempre $r^2$.'
+  - tipo: grafico
+    titulo: 'La parábola: igual distancia al foco y a la directriz'
+    x: [-6, 6]
+    y: [-3, 7]
+    funciones:
+      - {expr: 'x^2/(4*p)', etiqueta: 'parábola'}
+      - {expr: '-p', etiqueta: 'directriz y = −p', punteada: true}
+    parametros:
+      - {nombre: p, etiqueta: 'p (distancia del vértice al foco)', min: 0.5, max: 2.5, paso: 0.25, valor: 1}
+      - {nombre: s, etiqueta: 'x de P', min: -5, max: 5, paso: 0.25, valor: 3}
+    puntos:
+      - {x: '0', y: p, etiqueta: 'F (foco)'}
+      - {x: s, y: 's^2/(4*p)', etiqueta: 'P'}
+      - {x: s, y: '-p', etiqueta: 'D'}
+    formula: 'PF = \sqrt{[[s]]^2 + \left([[= round(s^2/(4*p), 3)]] - [[p]]\right)^2} \approx [[= round(sqrt(s^2 + (s^2/(4*p) - p)^2), 3)]] \qquad PD = [[= round(s^2/(4*p), 3)]] + [[p]] = [[= round(s^2/(4*p) + p, 3)]]'
+    consigna: 'Mové $P$ por la parábola: la distancia al foco $F$ y la distancia a la directriz (bajando derecho hasta $D$) son siempre iguales. Con $p$ más grande, la parábola se abre más.'
+  - tipo: tabla
+    titulo: Las dos ecuaciones
+    columnas: ['Curva', 'Condición', 'Ecuación', 'Datos']
+    filas:
+      - ['Circunferencia', 'distancia al centro $= r$', '$(x - h)^2 + (y - k)^2 = r^2$', 'centro $(h;\ k)$, radio $r$']
+      - ['Parábola (vértice en el origen)', 'distancia al foco $=$ distancia a la directriz', '$x^2 = 4py$, o sea $y = \frac{x^2}{4p}$', 'foco $(0;\ p)$, directriz $y = -p$']
+      - ['Parábola corrida', 'la misma', '$(x - h)^2 = 4p(y - k)$', 'vértice $(h;\ k)$, foco $(h;\ k + p)$']
+    nota: 'La parábola $y = ax^2$ que viste en la función cuadrática es esta misma curva: $a = \frac{1}{4p}$, así que el foco está en $p = \frac{1}{4a}$.'
+  - tipo: ejemplo_resuelto
+    titulo: Centro y radio completando cuadrados
+    enunciado: '¿Qué curva es $x^2 + y^2 - 6x + 4y - 12 = 0$?'
+    pasos:
+      - texto: 'Agrupo las $x$ y las $y$, y paso el número al otro lado.'
+        formula: '(x^2 - 6x) + (y^2 + 4y) = 12'
+      - texto: 'Completo cuadrados: sumo la mitad del coeficiente, al cuadrado, en los dos lados.'
+        formula: '(x^2 - 6x + 9) + (y^2 + 4y + 4) = 12 + 9 + 4'
+        por_que: '$x^2 - 6x + 9 = (x - 3)^2$ es un trinomio cuadrado perfecto.'
+      - formula: '(x - 3)^2 + (y + 2)^2 = 25'
+    resultado: 'Es una circunferencia de centro $(3;\ -2)$ y radio $\sqrt{25} = 5$.'
+ejemplo_vida:
+  titulo: El alcance de una antena
+  texto: 'Una antena de wifi en $(2;\ 3)$ (en decenas de metros) llega hasta 4 decenas de metros. ¿Llega la señal a una casa en $(5;\ 6)$? Comparo la distancia al cuadrado con el radio al cuadrado:'
+  calculo: '(5 - 2)^2 + (6 - 3)^2 = 18 > 16 = 4^2 \ \Rightarrow\ \text{la casa queda afuera}'
+ejemplo_empresa:
+  titulo: Antenas satelitales y faros
+  texto: 'Las antenas satelitales son parabólicas: las señales llegan paralelas desde el satélite y se juntan en el foco, donde va el receptor. Los faros de los autos hacen lo contrario: la lamparita está en el foco y la luz sale en un haz paralelo. Para una antena de 60 cm de ancho y 8 cm de profundidad:'
+  calculo: 'x^2 = 4py:\ 30^2 = 4p \cdot 8 \Rightarrow p = \frac{900}{32} \approx 28{,}1\ \text{cm del fondo}'
+errores_comunes:
+  - error: 'Leer el centro de $(x + 3)^2 + (y - 1)^2 = 16$ como $(3;\ -1)$.'
+    correccion: 'La forma es $(x - h)^2$: $x + 3 = x - (-3)$, así que $h = -3$. El centro es $(-3;\ 1)$.'
+  - error: 'Decir que el radio de $(x - 1)^2 + y^2 = 16$ es 16.'
+    correccion: 'La ecuación tiene $r^2$: el radio es $\sqrt{16} = 4$.'
+  - error: 'Al completar cuadrados, sumar el número solo de un lado.'
+    correccion: 'Para no cambiar la igualdad, lo que se suma a la izquierda se suma también a la derecha.'
+  - error: 'Pensar que el foco está sobre la parábola.'
+    correccion: 'El foco está **adentro**, sobre el eje, a distancia $p$ del vértice.'
+resumen:
+  - 'Lugar geométrico: los puntos que cumplen una condición. La ecuación es esa condición escrita con coordenadas.'
+  - 'Circunferencia: $(x - h)^2 + (y - k)^2 = r^2$.'
+  - 'Si la ecuación está desarrollada, se completan cuadrados para leer centro y radio.'
+  - 'Punto adentro: distancia$^2 < r^2$; sobre: $=$; afuera: $>$.'
+  - 'Parábola: distancia al foco $=$ distancia a la directriz. Con vértice en el origen, $x^2 = 4py$.'
+items_opcion_multiple:
+  - id: cpa-01
+    pregunta: '¿Cuál es el centro y el radio de $(x - 2)^2 + (y + 5)^2 = 9$?'
+    opciones:
+      - {id: a, texto: 'Centro $(2;\ -5)$, radio 3'}
+      - {id: b, texto: 'Centro $(2;\ 5)$, radio 3', por_que: '$y + 5 = y - (-5)$: la $k$ es $-5$.'}
+      - {id: c, texto: 'Centro $(2;\ -5)$, radio 9', por_que: 'El 9 es $r^2$.'}
+      - {id: d, texto: 'Centro $(-2;\ 5)$, radio 3', por_que: 'Cambiaste los dos signos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$h = 2$, $k = -5$ y $r = \sqrt{9} = 3$.'
+  - id: cpa-02
+    pregunta: '¿Cuál es la ecuación de la circunferencia de centro $(0;\ 0)$ que pasa por $(3;\ 4)$?'
+    opciones:
+      - {id: a, texto: '$x^2 + y^2 = 5$', por_que: 'El radio es 5, pero a la derecha va $r^2$.'}
+      - {id: b, texto: '$x^2 + y^2 = 25$'}
+      - {id: c, texto: '$x^2 + y^2 = 7$', por_que: 'Sumaste $3 + 4$; hay que sumar sus cuadrados.'}
+      - {id: d, texto: '$(x - 3)^2 + (y - 4)^2 = 25$', por_que: 'Esa tiene centro en $(3;\ 4)$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$r^2 = 3^2 + 4^2 = 25$.'
+  - id: cpa-03
+    pregunta: 'Para la circunferencia $x^2 + y^2 = 10$, ¿dónde está el punto $(1;\ 3)$?'
+    opciones:
+      - {id: a, texto: 'Adentro', por_que: '$1 + 9 = 10$: está justo sobre la curva.'}
+      - {id: b, texto: 'Sobre la circunferencia'}
+      - {id: c, texto: 'Afuera', por_que: 'Daría más de 10.'}
+      - {id: d, texto: 'En el centro', por_que: 'El centro es $(0;\ 0)$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$1^2 + 3^2 = 10 = r^2$.'
+  - id: cpa-04
+    pregunta: '¿Dónde está el foco de la parábola $x^2 = 8y$?'
+    opciones:
+      - {id: a, texto: '$(0;\ 2)$'}
+      - {id: b, texto: '$(0;\ 8)$', por_que: 'La forma es $x^2 = 4py$: $4p = 8$.'}
+      - {id: c, texto: '$(2;\ 0)$', por_que: 'La parábola abre hacia arriba: el foco está sobre el eje $y$.'}
+      - {id: d, texto: '$(0;\ -2)$', por_que: 'Ese punto está sobre la directriz $y = -2$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$4p = 8 \Rightarrow p = 2$: foco $(0;\ 2)$, directriz $y = -2$.'
+  - id: cpa-05
+    pregunta: '¿Qué es el lugar geométrico de los puntos que están a la misma distancia de $A$ y de $B$?'
+    opciones:
+      - {id: a, texto: 'La mediatriz del segmento $AB$'}
+      - {id: b, texto: 'Una circunferencia', por_que: 'Para eso hace falta igual distancia a **un** punto.'}
+      - {id: c, texto: 'Una parábola', por_que: 'La parábola equidista de un punto y de una **recta**.'}
+      - {id: d, texto: 'El punto medio solo', por_que: 'El punto medio cumple, pero no es el único: hay toda una recta.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es la recta perpendicular a $AB$ por su punto medio: la mediatriz.'
+ejercicios:
+  - id: cpa-radio
+    enunciado: 'Una circunferencia tiene centro $C = ([[h]];\ [[k]])$ y pasa por $P = ([[= h + p]];\ [[= k + q]])$. ¿Cuánto mide su radio?'
+    parametros:
+      t: {valores: [0, 1, 2]}
+      h: {min: -4, max: 4}
+      k: {min: -4, max: 4}
+      sx: {valores: [-1, 1]}
+      sy: {valores: [-1, 1]}
+    derivados:
+      p: 'sx * (3 if t == 0 else (6 if t == 1 else 5))'
+      q: 'sy * (4 if t == 0 else (8 if t == 1 else 12))'
+    respuestas:
+      - {nombre: r, etiqueta: 'Radio', expr: sqrt(p * p + q * q), formato: entero}
+    pistas:
+      - 'El radio es la distancia de $C$ a $P$.'
+    solucion:
+      - formula: 'r = \sqrt{([[p]])^2 + ([[q]])^2} = \sqrt{[[= p * p + q * q]]} = [[= sqrt(p * p + q * q)]]'
+      - texto: 'Ecuación: $(x [[= -h | signo]])^2 + (y [[= -k | signo]])^2 = [[= p * p + q * q]]$.'
+    paso_clave: 'Radio = distancia del centro a un punto de la curva.'
+  - id: cpa-completar
+    enunciado: 'Encontrá el centro y el radio de la circunferencia $x^2 + y^2 [[= -2 * h | scoef]]x [[= -2 * k | scoef]]y [[F | signo]] = 0$.'
+    parametros:
+      h: {valores: [-4, -3, -2, -1, 1, 2, 3, 5]}
+      k: {valores: [-5, -3, -2, -1, 1, 2, 4]}
+      r: {min: 2, max: 7}
+    derivados:
+      F: h * h + k * k - r * r
+    condicion: F != 0
+    respuestas:
+      - {nombre: cx, etiqueta: 'x del centro', expr: h, formato: entero}
+      - {nombre: cy, etiqueta: 'y del centro', expr: k, formato: entero}
+      - {nombre: rr, etiqueta: 'Radio', expr: r, formato: entero}
+    pistas:
+      - 'Agrupá $x$ con $x$ e $y$ con $y$ y completá cuadrados: a $x^2 [[= -2 * h | scoef]]x$ le falta $[[= h * h]]$.'
+    solucion:
+      - formula: '(x^2 [[= -2 * h | scoef]]x + [[= h * h]]) + (y^2 [[= -2 * k | scoef]]y + [[= k * k]]) = [[= -F]] + [[= h * h]] + [[= k * k]]'
+      - formula: '(x [[= -h | signo]])^2 + (y [[= -k | signo]])^2 = [[= r * r]]'
+      - texto: 'Centro $([[h]];\ [[k]])$ y radio $\sqrt{[[= r * r]]} = [[r]]$.'
+    paso_clave: 'Completar cuadrados en $x$ y en $y$.'
+  - id: cpa-posicion
+    enunciado: 'Para la circunferencia $(x [[= -h | signo]])^2 + (y [[= -k | signo]])^2 = [[= r * r]]$, ¿el punto $([[px]];\ [[py]])$ está adentro, sobre o afuera?'
+    parametros:
+      h: {min: -3, max: 3}
+      k: {min: -3, max: 3}
+      r: {valores: [3, 4, 5]}
+      dx: {valores: [-5, -4, -3, -2, 0, 1, 3, 4]}
+      dy: {valores: [-4, -3, -1, 0, 2, 3, 4, 5]}
+    derivados:
+      px: h + dx
+      py: k + dy
+    condicion: h != 0 and k != 0
+    respuestas:
+      - {nombre: s, etiqueta: 'Posición', expr: "'adentro' if (px - h)**2 + (py - k)**2 < r * r else ('sobre' if (px - h)**2 + (py - k)**2 == r * r else 'afuera')", formato: opcion, opciones: ['adentro', 'sobre', 'afuera']}
+    pistas:
+      - 'Reemplazá el punto en el lado izquierdo y compará con [[= r * r]].'
+    solucion:
+      - formula: '([[px]] [[= -h | signo]])^2 + ([[py]] [[= -k | signo]])^2 = [[= (px - h)**2]] + [[= (py - k)**2]] = [[= (px - h)**2 + (py - k)**2]]'
+      - texto: '[[= "Es menor que " if (px - h)**2 + (py - k)**2 < r * r else ("Es igual a " if (px - h)**2 + (py - k)**2 == r * r else "Es mayor que ")]][[= r * r]]: el punto está [[= "adentro" if (px - h)**2 + (py - k)**2 < r * r else ("sobre la circunferencia" if (px - h)**2 + (py - k)**2 == r * r else "afuera")]].'
+    paso_clave: 'Comparar distancia al cuadrado con $r^2$.'
+  - id: cpa-foco
+    enunciado: 'La parábola $x^2 = [[c]]y$ tiene vértice en el origen. ¿A qué altura está su foco? ¿Y cuál es la directriz $y = d$?'
+    parametros:
+      c: {valores: [2, 4, 6, 8, 10, 12, 16, 20]}
+    respuestas:
+      - {nombre: p, etiqueta: 'Altura del foco', expr: c / 4}
+      - {nombre: d, etiqueta: 'd (directriz y = d)', expr: -c / 4}
+    pistas:
+      - 'Compará con $x^2 = 4py$: $4p = [[c]]$.'
+    solucion:
+      - formula: '4p = [[c]] \Rightarrow p = [[= c / 4]]'
+      - texto: 'Foco $(0;\ [[= c / 4]])$ y directriz $y = [[= -c / 4]]$.'
+    paso_clave: '$x^2 = 4py$: el foco está a distancia $p$ arriba del vértice.'
+  - id: cpa-antena
+    enunciado: 'Una antena parabólica mide [[W]] cm de ancho y [[h]] cm de profundidad. ¿A cuántos centímetros del fondo (el vértice) hay que poner el receptor, en el foco? (Redondeá a dos decimales.)'
+    parametros:
+      W: {valores: [40, 50, 60, 80, 90, 120]}
+      h: {valores: [5, 6, 8, 10, 12, 15]}
+    respuestas:
+      - {nombre: p, etiqueta: 'Distancia (cm)', expr: W * W / (16 * h)}
+    pistas:
+      - 'Poné el vértice en el origen. El borde de la antena es el punto $\left(\frac{[[W]]}{2};\ [[h]]\right)$, que cumple $x^2 = 4py$.'
+    solucion:
+      - formula: '\left([[= W / 2]]\right)^2 = 4p \cdot [[h]] \Rightarrow p = \frac{[[= W * W / 4]]}{[[= 4 * h]]} \approx [[= W * W / (16 * h) | 2]]'
+    paso_clave: 'Un punto del borde alcanza para encontrar $p$.'
+ejercicios_papel:
+  - id: cpa-papel-plegado
+    enunciado: |
+      Dibujá una parábola **doblando papel**, sin hacer cuentas.
+
+      1. En una hoja, marcá un punto $F$ a [[p]] cm del borde de abajo (ese borde es la directriz).
+      2. Doblá la hoja de modo que algún punto del borde de abajo caiga justo sobre $F$ y marcá bien el pliegue. Repetí con muchos puntos del borde (20 o 30 pliegues).
+      3. Los pliegues «envuelven» una curva: es una parábola con foco $F$.
+      4. Elegí un punto de la curva, medí su distancia a $F$ y a la directriz. ¿Dan parecido?
+
+      Si ponés el vértice en el origen, ¿a qué altura (en cm) queda el punto de la parábola que está [[x]] cm a la derecha del eje? (Redondeá a dos decimales.)
+    parametros:
+      p: {valores: [2, 3, 4]}
+      x: {valores: [4, 5, 6, 8]}
+    respuestas:
+      - {nombre: y, etiqueta: 'Altura (cm)', expr: x * x / (2 * p)}
+    pistas:
+      - 'Cuidado: [[p]] cm es la distancia de $F$ a la directriz. El vértice está a mitad de camino, así que en $x^2 = 4py$ el $p$ es la mitad.'
+    solucion:
+      - texto: 'El foco está a [[p]] cm de la directriz, así que del vértice al foco hay $\frac{[[p]]}{2} = [[= p / 2]]$ cm. La parábola es $x^2 = 4 \cdot [[= p / 2]]\,y = [[= 2 * p]]y$.'
+      - formula: 'y = \frac{[[x]]^2}{[[= 2 * p]]} \approx [[= x * x / (2 * p) | 2]]'
+    paso_clave: 'El vértice está a mitad de camino entre el foco y la directriz.'

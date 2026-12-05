@@ -1,0 +1,260 @@
+id: movimientos_plano
+titulo: Movimientos en el plano
+objetivos:
+  - Reconocer traslaciones, rotaciones y simetrías (axial y central).
+  - Calcular las coordenadas de la imagen de un punto en cada movimiento.
+  - Saber que estos movimientos no cambian las medidas (son isometrías).
+  - Identificar qué movimiento transforma una figura en otra.
+intuicion: |
+  Pensá en una ficha sobre un tablero. La podés **deslizar** sin girarla (traslación), **girar** alrededor de un punto (rotación) o **darla vuelta** como en un espejo (simetría). En los tres casos la ficha sigue siendo la misma: no se estira ni se achica. Por eso se llaman **isometrías** («igual medida»).
+
+  Estos movimientos están en todos lados: en los guardas y mosaicos, en los logos, en las alas de una mariposa (simetría), en las aspas de un molino (rotación), en una escalera mecánica (traslación). Y en los videojuegos, mover un personaje es sumarle números a sus coordenadas.
+bloques:
+  - tipo: geometria
+    titulo: Traslación
+    texto: 'Cada punto se mueve **lo mismo y en la misma dirección**: el vector $\vec{v} = (a; b)$.'
+    x: [-7, 7]
+    y: [-6, 6]
+    ejes: true
+    parametros:
+      - {nombre: a, etiqueta: 'a (horizontal)', min: -5, max: 5, paso: 1, valor: 3}
+      - {nombre: b, etiqueta: 'b (vertical)', min: -5, max: 5, paso: 1, valor: 2}
+    puntos:
+      - {id: A, x: '-4', y: '-2'}
+      - {id: B, x: '-1', y: '-2'}
+      - {id: C, x: '-3', y: '1'}
+    figuras:
+      - {tipo: poligono, vertices: [A, B, C], color: a}
+      - {tipo: imagen, de: [A, B, C], traslacion: [a, b], color: b, guias: true}
+    formula: 'A(-4; -2) \to A^\prime([[= -4 + a]]; [[= -2 + b]]) \qquad (x; y) \to (x \ca{[[a|signo]]};\ y \cb{[[b|signo]]})'
+    consigna: 'Las flechas punteadas son todas iguales: eso es una traslación.'
+  - tipo: geometria
+    titulo: Rotación alrededor del origen
+    texto: 'Cada punto gira el mismo ángulo alrededor del centro $O$, a la misma distancia. El sentido positivo es contrario a las agujas del reloj.'
+    x: [-7, 7]
+    y: [-6, 6]
+    ejes: true
+    parametros:
+      - {nombre: g, etiqueta: 'ángulo (grados)', min: 0, max: 360, paso: 15, valor: 90}
+    puntos:
+      - {id: O, x: '0', y: '0'}
+      - {id: A, x: '2', y: '1'}
+      - {id: B, x: '5', y: '1'}
+      - {id: C, x: '2', y: '3'}
+    figuras:
+      - {tipo: poligono, vertices: [A, B, C], color: a}
+      - {tipo: imagen, de: [A, B, C], rotacion: {centro: O, angulo: g}, color: b, guias: true}
+    formula: 'A(2; 1) \to A^\prime([[= round(2*cos(g*pi/180) - sin(g*pi/180), 2)]]; [[= round(2*sin(g*pi/180) + cos(g*pi/180), 2)]]) \qquad OA = OA^\prime \approx [[= round(d_OA, 2)]]'
+    explicacion: 'Con 90°: $(x; y) \to (-y; x)$. Con 180°: $(x; y) \to (-x; -y)$, que es lo mismo que la simetría central.'
+    consigna: 'Probá 90°, 180°, 270° y 360°. ¿Qué pasa con 360°?'
+  - tipo: geometria
+    titulo: Simetría axial (espejo)
+    texto: 'Cada punto se refleja del otro lado del eje, a la misma distancia, sobre una perpendicular. Arrastrá $P$ para mover el espejo.'
+    x: [-7, 7]
+    y: [-6, 6]
+    parametros:
+      - {nombre: px, etiqueta: 'P x', min: -6, max: 6, paso: 0.5, valor: 1}
+      - {nombre: py, etiqueta: 'P y', min: -5, max: 5, paso: 0.5, valor: 5}
+    puntos:
+      - {id: Q, x: '0', y: '-5', etiqueta: ''}
+      - {id: P, x: px, y: py, etiqueta: ''}
+      - {id: A, x: '-4', y: '0'}
+      - {id: B, x: '-2', y: '-1'}
+      - {id: C, x: '-2', y: '2'}
+    figuras:
+      - {tipo: recta, por: [Q, P], color: d}
+      - {tipo: poligono, vertices: [A, B, C], color: a}
+      - {tipo: imagen, de: [A, B, C], simetria: {eje: [Q, P]}, color: b, guias: true}
+    formula: 'AB = A^\prime B^\prime \approx [[= round(d_AB, 2)]] \qquad \text{área} = [[= round(area_ABC, 2)]] = [[= round(area_ApBpCp, 2)]]'
+    explicacion: 'La figura reflejada tiene las mismas medidas, pero está «dada vuelta»: si recorrés $A \to B \to C$ en un sentido, la imagen se recorre en el sentido contrario.'
+    consigna: 'Poné el espejo vertical (P arriba de Q) y fijate que la imagen de $(x; y)$ es $(-x; y)$.'
+  - tipo: tabla
+    titulo: Reglas con coordenadas
+    columnas: ['Movimiento', 'Regla', 'Ejemplo con $(3; 1)$']
+    filas:
+      - ['Traslación por $(a; b)$', '$(x + a;\ y + b)$', 'con $(2; -5)$: $(5; -4)$']
+      - ['Simetría respecto del eje $x$', '$(x;\ -y)$', '$(3; -1)$']
+      - ['Simetría respecto del eje $y$', '$(-x;\ y)$', '$(-3; 1)$']
+      - ['Simetría central (respecto del origen)', '$(-x;\ -y)$', '$(-3; -1)$']
+      - ['Rotación de 90° (antihoraria)', '$(-y;\ x)$', '$(-1; 3)$']
+      - ['Rotación de 180°', '$(-x;\ -y)$', '$(-3; -1)$']
+      - ['Rotación de 270° (o 90° horaria)', '$(y;\ -x)$', '$(1; -3)$']
+  - tipo: ejemplo_resuelto
+    titulo: Componer dos movimientos
+    enunciado: 'Al punto $P(2; 5)$ le aplico una simetría respecto del eje $y$ y después una traslación por $(1; -3)$. ¿Dónde queda?'
+    pasos:
+      - texto: Simetría respecto del eje $y$ (cambia el signo de $x$).
+        formula: '(2; 5) \to (-2; 5)'
+      - texto: Traslación (sumo el vector).
+        formula: '(-2 + 1;\ 5 - 3) = (-1; 2)'
+      - texto: 'El orden importa: si primero traslado y después reflejo, queda $(-3; 2)$.'
+    resultado: '$(-1; 2)$'
+ejemplo_vida:
+  titulo: Mover un personaje
+  texto: 'En un videojuego, el personaje está en $(10; 4)$. Cada vez que apretás la flecha derecha, se le suma $(1; 0)$. Después de 5 pasos a la derecha y 2 saltos de $(0; 3)$:'
+  calculo: '(10 + 5;\ 4 + 6) = (15; 10)'
+ejemplo_empresa:
+  titulo: El diseño de una guarda
+  texto: 'Una fábrica de cerámicos diseña un motivo y lo repite con traslaciones de 20 cm. Para la esquina usa una rotación de 90°. Un solo dibujo alcanza para toda la pared.'
+  calculo: '(x; y) \to (x + 20; y) \to (x + 40; y) \to \dots'
+errores_comunes:
+  - error: 'En la simetría respecto del eje $x$, cambiar el signo de la $x$.'
+    correccion: 'El espejo es el eje $x$ (horizontal): el punto pasa de arriba a abajo, así que cambia la $y$.'
+  - error: 'Rotar 90° como $(y; x)$.'
+    correccion: 'La regla es $(-y; x)$. Comprobá con $(1; 0)$: girando 90° tiene que ir a $(0; 1)$.'
+  - error: 'Creer que una figura reflejada es distinta (más chica o deformada).'
+    correccion: 'Los movimientos conservan longitudes, ángulos y áreas; solo cambian la posición (y la simetría da vuelta la orientación).'
+resumen:
+  - 'Traslación: sumar un vector $(a; b)$.'
+  - 'Simetría axial: reflejar sobre un eje; central: $(-x; -y)$.'
+  - 'Rotación: girar alrededor de un centro; 90° es $(-y; x)$.'
+  - 'Todos conservan medidas (isometrías). El orden al componerlos importa.'
+items_opcion_multiple:
+  - id: mp-01
+    pregunta: '¿Cuál es la imagen de $(4; -2)$ por la traslación de vector $(-3; 5)$?'
+    opciones:
+      - {id: a, texto: '$(1; 3)$'}
+      - {id: b, texto: '$(7; -7)$', por_que: 'Restaste el vector en vez de sumarlo.'}
+      - {id: c, texto: '$(-12; -10)$', por_que: 'Multiplicaste las coordenadas.'}
+      - {id: d, texto: '$(1; -7)$', por_que: 'Revisá la $y$: $-2 + 5 = 3$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(4 - 3;\ -2 + 5) = (1; 3)$.'
+  - id: mp-02
+    pregunta: 'El simétrico de $(-5; 2)$ respecto del eje $x$ es:'
+    opciones:
+      - {id: a, texto: '$(5; 2)$', por_que: 'Ese es respecto del eje $y$.'}
+      - {id: b, texto: '$(-5; -2)$'}
+      - {id: c, texto: '$(5; -2)$', por_que: 'Ese es el simétrico central.'}
+      - {id: d, texto: '$(2; -5)$', por_que: 'No se intercambian las coordenadas.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Respecto del eje $x$ cambia el signo de la $y$.'
+  - id: mp-03
+    pregunta: '¿Qué movimiento lleva $(x; y)$ a $(-x; -y)$?'
+    opciones:
+      - {id: a, texto: 'Rotación de 90°', por_que: 'Esa da $(-y; x)$.'}
+      - {id: b, texto: 'Simetría respecto del eje $y$', por_que: 'Esa solo cambia el signo de $x$.'}
+      - {id: c, texto: 'Simetría central (o rotación de 180°)'}
+      - {id: d, texto: 'Traslación', por_que: 'Una traslación suma el mismo vector a todos.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Cambian los dos signos: es la simetría central, que es girar media vuelta.'
+  - id: mp-04
+    pregunta: 'Un triángulo de área 12 se rota 90°. ¿Cuál es el área de la imagen?'
+    opciones:
+      - {id: a, texto: '12'}
+      - {id: b, texto: '24', por_que: 'Rotar no agranda la figura.'}
+      - {id: c, texto: '$-12$', por_que: 'Las áreas no son negativas.'}
+      - {id: d, texto: 'Depende del centro', por_que: 'El centro cambia la posición, no el tamaño.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Las rotaciones conservan las medidas.'
+  - id: mp-05
+    pregunta: 'Al rotar $(3; 1)$ 90° en sentido antihorario alrededor del origen se obtiene:'
+    opciones:
+      - {id: a, texto: '$(1; 3)$', por_que: 'Intercambiaste sin cambiar el signo.'}
+      - {id: b, texto: '$(-1; 3)$'}
+      - {id: c, texto: '$(1; -3)$', por_que: 'Esa es la rotación de 90° en sentido horario.'}
+      - {id: d, texto: '$(-3; -1)$', por_que: 'Esa es la de 180°.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$(x; y) \to (-y; x)$: $(-1; 3)$.'
+ejercicios:
+  - id: mp-traslacion
+    enunciado: '¿Cuál es la imagen del punto $P([[x]]; [[y]])$ por la traslación de vector $\vec{v} = ([[a]]; [[b]])$?'
+    parametros:
+      x: {min: -6, max: 6}
+      y: {min: -6, max: 6}
+      a: {valores: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]}
+      b: {valores: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]}
+    respuestas:
+      - {nombre: px, etiqueta: 'x', expr: x + a, formato: entero}
+      - {nombre: py, etiqueta: 'y', expr: y + b, formato: entero}
+    pistas:
+      - 'Sumá el vector coordenada a coordenada.'
+    solucion:
+      - texto: Sumo.
+        formula: '([[x]] [[a|signo]];\ [[y]] [[b|signo]]) = ([[= x + a]]; [[= y + b]])'
+    paso_clave: 'Traslación = sumar el vector.'
+  - id: mp-simetria
+    enunciado: '¿Cuál es el simétrico de $P([[x]]; [[y]])$ respecto [[= "del eje x" if c == 0 else ("del eje y" if c == 1 else "del origen")]]?'
+    parametros:
+      x: {valores: [-7, -5, -4, -2, -1, 1, 3, 4, 6]}
+      y: {valores: [-6, -5, -3, -1, 2, 3, 5, 7]}
+      c: {valores: [0, 1, 2]}
+    respuestas:
+      - {nombre: px, etiqueta: 'x', expr: 'x if c == 0 else -x', formato: entero}
+      - {nombre: py, etiqueta: 'y', expr: '-y if c != 1 else y', formato: entero}
+    pistas:
+      - '[[= "El espejo es horizontal: el punto pasa de arriba a abajo." if c == 0 else ("El espejo es vertical: el punto pasa de izquierda a derecha." if c == 1 else "Pasa al lado opuesto del origen: cambian los dos signos.")]]'
+    solucion:
+      - texto: '[[= "Cambia el signo de y." if c == 0 else ("Cambia el signo de x." if c == 1 else "Cambian los dos signos.")]]'
+        formula: '([[x]]; [[y]]) \to ([[= x if c == 0 else -x]]; [[= -y if c != 1 else y]])'
+    paso_clave: 'Eje $x$: $(x; -y)$. Eje $y$: $(-x; y)$. Origen: $(-x; -y)$.'
+  - id: mp-rotacion
+    enunciado: 'Rotá el punto $P([[x]]; [[y]])$ [[= "90°" if c == 0 else ("180°" if c == 1 else "270°")]] en sentido antihorario alrededor del origen. ¿Dónde queda?'
+    parametros:
+      x: {valores: [-5, -4, -2, -1, 1, 2, 3, 5, 6]}
+      y: {valores: [-6, -3, -2, -1, 1, 2, 4, 5]}
+      c: {valores: [0, 1, 2]}
+    respuestas:
+      - {nombre: px, etiqueta: 'x', expr: '-y if c == 0 else (-x if c == 1 else y)', formato: entero}
+      - {nombre: py, etiqueta: 'y', expr: 'x if c == 0 else (-y if c == 1 else -x)', formato: entero}
+    pistas:
+      - 'Reglas: 90° es $(-y; x)$; 180° es $(-x; -y)$; 270° es $(y; -x)$.'
+      - 'Comprobá con un dibujo: el punto tiene que quedar a la misma distancia del origen.'
+    solucion:
+      - texto: 'Uso la regla de [[= "90°: (−y; x)" if c == 0 else ("180°: (−x; −y)" if c == 1 else "270°: (y; −x)")]].'
+        formula: '([[x]]; [[y]]) \to ([[= -y if c == 0 else (-x if c == 1 else y)]]; [[= x if c == 0 else (-y if c == 1 else -x)]])'
+    paso_clave: 'Rotar 90° antihorario: $(x; y) \to (-y; x)$.'
+  - id: mp-cual
+    enunciado: 'El punto $([[x]]; [[y]])$ se transformó en $([[= -x if c == 0 else (x if c == 1 else -y)]]; [[= y if c == 0 else (-y if c == 1 else x)]])$. ¿Qué movimiento se aplicó?'
+    parametros:
+      x: {valores: [2, 3, 4, 5, 6]}
+      y: {valores: [1, 7, 8, 9]}
+      c: {valores: [0, 1, 2]}
+    respuestas:
+      - {nombre: r, etiqueta: Movimiento, expr: "'simetría eje y' if c == 0 else ('simetría eje x' if c == 1 else 'rotación 90°')", formato: opcion, opciones: ['simetría eje x', 'simetría eje y', 'rotación 90°', 'traslación']}
+    pistas:
+      - '¿Qué coordenadas cambiaron de signo? ¿Se intercambiaron?'
+    solucion:
+      - texto: '[[= "Solo cambió el signo de x: simetría respecto del eje y." if c == 0 else ("Solo cambió el signo de y: simetría respecto del eje x." if c == 1 else "Se intercambiaron y cambió el signo de la nueva x: rotación de 90°.")]]'
+    paso_clave: 'Mirar qué cambia: signos o lugares.'
+  - id: mp-componer
+    enunciado: 'Al punto $P([[x]]; [[y]])$ le aplico primero una simetría respecto del eje $x$ y después la traslación de vector $([[a]]; [[b]])$. ¿Dónde queda?'
+    parametros:
+      x: {valores: [-4, -2, -1, 1, 3, 5]}
+      y: {valores: [-5, -3, -2, 2, 4, 6]}
+      a: {valores: [-3, -2, 1, 2, 4]}
+      b: {valores: [-4, -1, 2, 3, 5]}
+    respuestas:
+      - {nombre: px, etiqueta: 'x', expr: x + a, formato: entero}
+      - {nombre: py, etiqueta: 'y', expr: -y + b, formato: entero}
+    pistas:
+      - 'Primero cambiá el signo de la $y$, después sumá el vector.'
+    solucion:
+      - texto: Simetría respecto del eje $x$.
+        formula: '([[x]]; [[y]]) \to ([[x]]; [[= -y]])'
+      - texto: Traslación.
+        formula: '([[x]] [[a|signo]];\ [[= -y]] [[b|signo]]) = ([[= x + a]]; [[= -y + b]])'
+    paso_clave: 'Aplicar los movimientos en orden.'
+ejercicios_papel:
+  - id: mp-papel-mosaico
+    enunciado: |
+      En una hoja cuadriculada, dibujá los ejes y el triángulo $A(1; 1)$, $B(4; 1)$, $C(1; 3)$.
+
+      1. Dibujá su imagen por la simetría respecto del eje $y$.
+      2. Dibujá su imagen por la rotación de 90° alrededor del origen.
+      3. Dibujá su imagen por la traslación de vector $([[a]]; [[b]])$.
+      4. Calculá el área de las cuatro figuras.
+
+      ¿Cuál es la coordenada $x$ de la imagen de $B$ por la traslación?
+    parametros:
+      a: {valores: [-5, -4, 2, 3]}
+      b: {valores: [-4, -3, 2, 3]}
+    respuestas:
+      - {nombre: px, etiqueta: 'x de B′', expr: 4 + a, formato: entero}
+    pistas:
+      - 'Traslación: a la $x$ de $B$ le sumás [[a]].'
+    solucion:
+      - texto: 'Simetría respecto del eje $y$: $A^\prime(-1; 1)$, $B^\prime(-4; 1)$, $C^\prime(-1; 3)$. Rotación de 90°: $(-1; 1)$, $(-1; 4)$, $(-3; 1)$.'
+      - texto: Traslación de $B(4; 1)$.
+        formula: '(4 [[a|signo]];\ 1 [[b|signo]]) = ([[= 4 + a]]; [[= 1 + b]])'
+      - texto: 'Las cuatro figuras tienen área $\frac{3 \cdot 2}{2} = 3$: los movimientos no cambian las medidas.'
+    paso_clave: 'Isometría: mismas medidas, distinta posición.'

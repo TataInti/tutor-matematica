@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block titulo %}{{ unidad.titulo }}{% endblock %}
+{% block contenido %}
+  {% include "_cabecera.html" %}
+
+  <section class="bloque objetivos">
+    <h2>Al terminar vas a poder</h2>
+    <ul class="lista-check">
+      {% for o in unidad.objetivos %}<li>{{ o | md_inline }}</li>{% endfor %}
+    </ul>
+    {% if requisitos %}
+      <p class="sutil">Se apoya en:
+        {% for r in requisitos %}<a href="/unidad/{{ r.unidad.id }}">{{ r.unidad.nombre }}</a>{% if r.dominada %} ✓{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}.
+      </p>
+    {% endif %}
+  </section>
+
+  <section class="bloque intuicion">
+    <h2>La idea, en palabras simples</h2>
+    {{ unidad.intuicion | md }}
+  </section>
+
+  {% for b in unidad.bloques %}
+    {{ m.bloque(b, unidad_mapa.id) }}
+  {% endfor %}
+
+  <section class="bloque ejemplos">
+    <h2>Dos situaciones reales</h2>
+    <div class="dos-columnas">
+      {% for clave, etiqueta in (("ejemplo_vida", "En la vida diaria"), ("ejemplo_empresa", "En un proyecto de empresa")) %}
+        {% set e = unidad[clave] %}
+        <article class="tarjeta">
+          <p class="etiqueta">{{ etiqueta }}</p>
+          <h3>{{ e.titulo }}</h3>
+          {{ e.texto | md }}
+          {% if e.calculo %}<div class="calculo">{{ m.formula(e.calculo) }}</div>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="bloque errores">
+    <h2>Errores comunes (y cómo evitarlos)</h2>
+    <ul class="lista-errores">
+      {% for e in unidad.errores_comunes %}
+        <li>
+          <p class="error-texto"><span class="etiqueta etiqueta-mal">Error</span> {{ e.error | md_inline }}</p>
+          <p class="error-correccion"><span class="etiqueta etiqueta-bien">Mejor</span> {{ e.correccion | md_inline }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="bloque ficha" id="ficha">
+    <div class="ficha-encabezado">
+      <h2>Ficha resumen</h2>
+      <button type="button" class="boton-secundario" data-imprimir>Imprimir ficha</button>
+    </div>
+    <ul>
+      {% for r in unidad.resumen %}<li>{{ r | md_inline }}</li>{% endfor %}
+    </ul>
+  </section>
+
+  <nav class="siguiente-paso">
+    <a class="boton" href="/unidad/{{ unidad_mapa.id }}/test">Comprobá lo que entendiste →</a>
+    {% if ia %}<a class="boton-secundario" href="/unidad/{{ unidad_mapa.id }}/tutor">Tengo una duda</a>{% endif %}
+  </nav>
+{% endblock %}

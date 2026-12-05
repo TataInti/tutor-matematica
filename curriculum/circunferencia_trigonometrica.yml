@@ -1,0 +1,247 @@
+id: circunferencia_trigonometrica
+titulo: Ángulos en radianes y circunferencia trigonométrica
+objetivos:
+  - Medir ángulos en radianes y pasar de grados a radianes y al revés.
+  - Calcular longitudes de arco con $s = r \cdot \alpha$.
+  - Definir seno y coseno de cualquier ángulo como coordenadas de un punto de la circunferencia de radio 1.
+  - Saber el signo de seno y coseno en cada cuadrante y usar $\text{sen}^2\alpha + \cos^2\alpha = 1$.
+intuicion: |
+  En el triángulo rectángulo los ángulos llegan a 90° como mucho. Pero una rueda gira 200°, 720°, lo que sea. Necesitamos seno y coseno para **cualquier** ángulo.
+
+  El truco: poné el ángulo en el centro de una circunferencia de radio 1, arrancando en el eje $x$ positivo y girando en contra de las agujas del reloj. El lado que gira corta la circunferencia en un punto $P$. Entonces:
+
+  - el **coseno** es la coordenada $x$ de $P$,
+  - el **seno** es la coordenada $y$ de $P$.
+
+  Para ángulos agudos coincide con lo que ya sabías (la hipotenusa es 1). Y de paso aparece otra forma de medir ángulos: con **cuánto camino** recorre $P$ sobre la circunferencia. Eso son los **radianes**.
+bloques:
+  - tipo: geometria
+    titulo: La circunferencia trigonométrica
+    texto: 'Circunferencia de radio 1 con centro en el origen. El ángulo se mide desde el eje $x$ positivo, en sentido antihorario.'
+    x: [-1.6, 1.6]
+    y: [-1.3, 1.3]
+    ejes: true
+    alto: 380
+    parametros:
+      - {nombre: g, etiqueta: 'ángulo (grados)', min: 0, max: 360, paso: 5, valor: 130}
+    puntos:
+      - {id: O, x: '0', y: '0', oculto: true}
+      - {id: A, x: '1', y: '0', oculto: true}
+      - {id: P, x: 'cos(g*pi/180)', y: 'sin(g*pi/180)'}
+      - {id: Q, x: 'cos(g*pi/180)', y: '0', oculto: true}
+    figuras:
+      - {tipo: circulo, centro: O, radio: '1'}
+      - {tipo: angulo, vertices: [A, O, P], color: a, radio: 30, orientado: true}
+      - {tipo: segmento, de: O, a: P}
+      - {tipo: segmento, de: O, a: Q, color: b}
+      - {tipo: segmento, de: Q, a: P, color: c, punteado: true}
+    formula: '[[g]]° = \frac{[[g]]}{180}\pi \approx [[= round(g*pi/180, 3)]]\ \text{rad} \qquad \cb{\cos [[g]]° = [[= round(cos(g*pi/180), 3)]]} \qquad \cc{\text{sen}\,[[g]]° = [[= round(sin(g*pi/180), 3)]]}'
+    explicacion: 'El segmento **naranja** es el coseno (cuánto se corre $P$ a izquierda o derecha) y el **verde** es el seno (cuánto sube o baja).'
+    consigna: 'Girá $P$ por los cuatro cuadrantes y fijate cuándo el seno y el coseno son negativos. ¿Para qué ángulos vale 0 el coseno? ¿Y el seno?'
+  - tipo: formula
+    titulo: Grados y radianes
+    latex: '\ca{180°} = \cb{\pi\ \text{rad}} \qquad \alpha_{\text{rad}} = \alpha_{°} \cdot \frac{\pi}{180} \qquad s = \cc{r} \cdot \alpha_{\text{rad}}'
+    lectura: «media vuelta son pi radianes».
+    partes:
+      - {simbolo: '\ca{180°}', color: a, significado: 'Media vuelta.'}
+      - {simbolo: '\cb{\pi\ \text{rad}}', color: b, significado: 'En una circunferencia de radio 1, media vuelta recorre un arco de largo $\pi \approx 3{,}14$.'}
+      - {simbolo: '\cc{r}', color: c, significado: 'Con radio $r$, el arco es $r$ veces más largo: $s = r \cdot \alpha$ (con $\alpha$ en radianes).'}
+    cuando: 'Un radián es el ángulo cuyo arco mide lo mismo que el radio: unos 57,3°. Los radianes son la unidad «natural» en física, en cálculo y en las computadoras.'
+  - tipo: tabla
+    titulo: Los ángulos más usados
+    columnas: ['Grados', '0°', '30°', '45°', '60°', '90°', '180°', '270°', '360°']
+    filas:
+      - ['Radianes', '$0$', '$\frac{\pi}{6}$', '$\frac{\pi}{4}$', '$\frac{\pi}{3}$', '$\frac{\pi}{2}$', '$\pi$', '$\frac{3\pi}{2}$', '$2\pi$']
+      - ['$\cos$', '$1$', '$\frac{\sqrt{3}}{2}$', '$\frac{\sqrt{2}}{2}$', '$\frac{1}{2}$', '$0$', '$-1$', '$0$', '$1$']
+      - ['$\text{sen}$', '$0$', '$\frac{1}{2}$', '$\frac{\sqrt{2}}{2}$', '$\frac{\sqrt{3}}{2}$', '$1$', '$0$', '$-1$', '$0$']
+  - tipo: tabla
+    titulo: Signos por cuadrante
+    columnas: ['Cuadrante', 'Ángulos', '$\cos$ ($x$)', '$\text{sen}$ ($y$)', 'Ángulo de referencia']
+    filas:
+      - ['I', '$0°$ a $90°$', '$+$', '$+$', '$\alpha$']
+      - ['II', '$90°$ a $180°$', '$-$', '$+$', '$180° - \alpha$']
+      - ['III', '$180°$ a $270°$', '$-$', '$-$', '$\alpha - 180°$']
+      - ['IV', '$270°$ a $360°$', '$+$', '$-$', '$360° - \alpha$']
+    nota: 'Para calcular $\text{sen}\,150°$: el ángulo de referencia es $180° - 150° = 30°$ y en el II cuadrante el seno es positivo, así que $\text{sen}\,150° = \text{sen}\,30° = \frac{1}{2}$.'
+  - tipo: ejemplo_resuelto
+    titulo: La identidad fundamental
+    enunciado: 'Sabiendo que $\text{sen}\,\alpha = \frac{3}{5}$ y que $\alpha$ está en el II cuadrante, calculá $\cos\alpha$.'
+    pasos:
+      - texto: '$P = (\cos\alpha;\ \text{sen}\,\alpha)$ está a distancia 1 del origen. Por Pitágoras:'
+        formula: '\cos^2\alpha + \text{sen}^2\alpha = 1'
+      - texto: Reemplazo y despejo.
+        formula: '\cos^2\alpha = 1 - \frac{9}{25} = \frac{16}{25} \Rightarrow \cos\alpha = \pm\frac{4}{5}'
+      - texto: 'En el II cuadrante el coseno es negativo.'
+        por_que: 'La raíz da dos candidatos; el cuadrante decide cuál.'
+    resultado: '$\cos\alpha = -\frac{4}{5}$.'
+ejemplo_vida:
+  titulo: La vuelta en bici
+  texto: 'Una rueda de bici tiene 33 cm de radio. Si gira 3 radianes, la bici avanza lo mismo que el arco recorrido:'
+  calculo: 's = r \cdot \alpha = 33 \cdot 3 = 99\ \text{cm}'
+ejemplo_empresa:
+  titulo: Animaciones y juegos
+  texto: 'Para que algo gire en la pantalla (una rueda, la aguja de un reloj, un personaje que orbita), los programas calculan su posición con coseno y seno del ángulo, siempre en radianes.'
+  calculo: 'x = c_x + r\cos\theta \qquad y = c_y + r\,\text{sen}\,\theta'
+errores_comunes:
+  - error: 'Calcular la longitud de arco con el ángulo en grados: $s = 5 \cdot 60 = 300$.'
+    correccion: '$s = r \cdot \alpha$ solo vale en radianes: $60° = \frac{\pi}{3}$, así que $s = 5 \cdot \frac{\pi}{3} \approx 5{,}24$.'
+  - error: 'Pensar que el seno siempre es positivo.'
+    correccion: 'Es la altura de $P$: debajo del eje $x$ (III y IV cuadrante) es negativo.'
+  - error: 'Olvidarse del signo al usar $\text{sen}^2 + \cos^2 = 1$.'
+    correccion: 'La raíz da $\pm$; el cuadrante dice cuál.'
+  - error: 'Escribir $\pi = 180$.'
+    correccion: '$\pi$ es un número ($3{,}14\ldots$). Lo que vale es $\pi$ **radianes** $= 180°$.'
+resumen:
+  - '$180° = \pi$ rad. Para pasar: multiplicar por $\frac{\pi}{180}$ o por $\frac{180}{\pi}$.'
+  - 'Arco: $s = r\alpha$, con $\alpha$ en radianes.'
+  - 'En la circunferencia de radio 1: $P = (\cos\alpha;\ \text{sen}\,\alpha)$.'
+  - 'Signos: I todo $+$; II solo seno $+$; III los dos $-$; IV solo coseno $+$.'
+  - '$\text{sen}^2\alpha + \cos^2\alpha = 1$ para cualquier ángulo.'
+items_opcion_multiple:
+  - id: ctr-01
+    pregunta: '¿Cuántos radianes son 90°?'
+    opciones:
+      - {id: a, texto: '$\frac{\pi}{2}$'}
+      - {id: b, texto: '$\frac{\pi}{4}$', por_que: 'Eso es 45°.'}
+      - {id: c, texto: '$90\pi$', por_que: 'Hay que multiplicar por $\frac{\pi}{180}$, no por $\pi$.'}
+      - {id: d, texto: '$2\pi$', por_que: 'Eso es una vuelta entera, 360°.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$90 \cdot \frac{\pi}{180} = \frac{\pi}{2}$: un cuarto de vuelta.'
+  - id: ctr-02
+    pregunta: '¿En qué cuadrante el coseno es negativo y el seno positivo?'
+    opciones:
+      - {id: a, texto: 'I', por_que: 'En el I los dos son positivos.'}
+      - {id: b, texto: 'II'}
+      - {id: c, texto: 'III', por_que: 'En el III los dos son negativos.'}
+      - {id: d, texto: 'IV', por_que: 'En el IV es al revés: coseno positivo, seno negativo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'II cuadrante: $P$ está a la izquierda ($x < 0$) y arriba ($y > 0$).'
+  - id: ctr-03
+    pregunta: '¿Cuánto vale $\cos 180°$?'
+    opciones:
+      - {id: a, texto: '$0$', por_que: 'Ese es el seno de 180°.'}
+      - {id: b, texto: '$1$', por_que: 'Ese es $\cos 0°$.'}
+      - {id: c, texto: '$-1$'}
+      - {id: d, texto: '$\pi$', por_que: '$\pi$ es la medida del ángulo en radianes, no su coseno.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Con media vuelta, $P = (-1;\ 0)$: el coseno es $-1$.'
+  - id: ctr-04
+    pregunta: '¿Qué largo tiene el arco de una circunferencia de radio 10 cm para un ángulo de 2 radianes?'
+    opciones:
+      - {id: a, texto: '20 cm'}
+      - {id: b, texto: '5 cm', por_que: 'Se multiplica: $s = r \cdot \alpha$.'}
+      - {id: c, texto: '$20\pi$ cm', por_que: 'El ángulo ya está en radianes: no hace falta el $\pi$.'}
+      - {id: d, texto: '0,35 cm', por_que: 'Tomaste 2 como grados.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$s = 10 \cdot 2 = 20$ cm.'
+  - id: ctr-05
+    pregunta: '¿Cuánto vale $\text{sen}\,210°$?'
+    opciones:
+      - {id: a, texto: '$\frac{1}{2}$', por_que: 'El ángulo de referencia es 30°, pero en el III cuadrante el seno es negativo.'}
+      - {id: b, texto: '$-\frac{1}{2}$'}
+      - {id: c, texto: '$-\frac{\sqrt{3}}{2}$', por_que: 'Ese es $\cos 210°$.'}
+      - {id: d, texto: '$210$', por_que: 'El seno de cualquier ángulo está entre $-1$ y $1$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Referencia $210° - 180° = 30°$; III cuadrante: seno negativo. $-\frac{1}{2}$.'
+ejercicios:
+  - id: ctr-radianes
+    enunciado: 'Escribí [[g]]° en radianes, como $k \cdot \pi$. ¿Cuánto vale $k$?'
+    parametros:
+      g: {valores: [15, 20, 36, 40, 72, 120, 135, 150, 210, 225, 240, 270, 300, 315, 330]}
+    respuestas:
+      - {nombre: k, etiqueta: 'k (fracción)', expr: g / 180}
+    pistas:
+      - 'Multiplicá por $\frac{\pi}{180}$ y simplificá la fracción.'
+    solucion:
+      - formula: '[[g]]° = [[g]] \cdot \frac{\pi}{180} = \frac{[[g]]}{180}\pi = [[= g / 180 | tfrac]]\,\pi'
+    paso_clave: 'Multiplicar por $\frac{\pi}{180}$.'
+  - id: ctr-grados
+    enunciado: '¿Cuántos grados son $\frac{[[= p | coef]]\pi}{[[q]]}$ radianes?'
+    parametros:
+      p: {valores: [1, 2, 3, 5, 7]}
+      q: {valores: [3, 4, 6, 9, 12]}
+    condicion: gcd(p, q) == 1 and p < 2 * q
+    respuestas:
+      - {nombre: g, etiqueta: 'Grados', expr: 180 * p / q}
+    pistas:
+      - 'Cambiá $\pi$ por 180°.'
+    solucion:
+      - formula: '\frac{[[p]] \cdot 180°}{[[q]]} = [[= 180 * p / q]]°'
+    paso_clave: '$\pi$ rad $= 180°$.'
+  - id: ctr-signos
+    enunciado: 'Para un ángulo de [[g]]°, ¿qué signo tienen el coseno y el seno?'
+    parametros:
+      g: {valores: [20, 75, 100, 135, 170, 190, 225, 260, 280, 315, 350]}
+    respuestas:
+      - {nombre: c, etiqueta: 'Coseno', expr: "'positivo' if g < 90 or g > 270 else 'negativo'", formato: opcion, opciones: ['positivo', 'negativo']}
+      - {nombre: s, etiqueta: 'Seno', expr: "'positivo' if g < 180 else 'negativo'", formato: opcion, opciones: ['positivo', 'negativo']}
+    pistas:
+      - '¿En qué cuadrante cae? El coseno es la $x$ de $P$ y el seno la $y$.'
+    solucion:
+      - texto: '[[g]]° está en el cuadrante [[= "I" if g < 90 else ("II" if g < 180 else ("III" if g < 270 else "IV"))]]: $P$ está [[= "a la derecha" if g < 90 or g > 270 else "a la izquierda"]] y [[= "arriba" if g < 180 else "abajo"]].'
+    paso_clave: 'Ubicar el cuadrante.'
+  - id: ctr-valor
+    enunciado: '¿Cuánto vale $[[= "\\text{sen}\\," if q == 0 else "\\cos "]][[g]]°$?'
+    parametros:
+      q: {valores: [0, 1]}
+      g: {valores: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]}
+    condicion: 'abs(2 * (sin(g * pi / 180) if q == 0 else cos(g * pi / 180)) - round(2 * (sin(g * pi / 180) if q == 0 else cos(g * pi / 180)))) < 0.000001'
+    respuestas:
+      - {nombre: v, etiqueta: 'Valor', expr: 'round(2 * (sin(g * pi / 180) if q == 0 else cos(g * pi / 180))) / 2'}
+    pistas:
+      - 'Buscá el ángulo de referencia (entre 0° y 90°) y después el signo según el cuadrante.'
+    solucion:
+      - texto: 'Ángulo de referencia: [[= min(g % 180, 180 - g % 180)]]°. [[= "Cuadrante: " if g % 90 != 0 else "Está sobre un eje: "]][[= ("I." if g < 90 else ("II." if g < 180 else ("III." if g < 270 else "IV."))) if g % 90 != 0 else "mirá las coordenadas del punto."]]'
+      - formula: '[[= "\\text{sen}\\," if q == 0 else "\\cos "]][[g]]° = [[= round(2 * (sin(g * pi / 180) if q == 0 else cos(g * pi / 180))) / 2 | tfrac]]'
+    paso_clave: 'Ángulo de referencia y signo del cuadrante.'
+  - id: ctr-identidad
+    enunciado: 'Sabiendo que $\text{sen}\,\alpha = [[= sv | tfrac]]$ y que $\alpha$ está en el cuadrante [[= "II" if c == 2 else ("III" if c == 3 else "IV")]], ¿cuánto vale $\cos\alpha$?'
+    parametros:
+      t: {valores: [0, 1, 2]}
+      c: {valores: [2, 3, 4]}
+    derivados:
+      a: '3 if t == 0 else (5 if t == 1 else 8)'
+      b: '4 if t == 0 else (12 if t == 1 else 15)'
+      h: '5 if t == 0 else (13 if t == 1 else 17)'
+      sv: 'a / h if c == 2 else -a / h'
+      cv: 'b / h if c == 4 else -b / h'
+    respuestas:
+      - {nombre: cs, etiqueta: 'cos α (fracción)', expr: cv}
+    pistas:
+      - 'Usá $\cos^2\alpha = 1 - \text{sen}^2\alpha$ y elegí el signo según el cuadrante.'
+    solucion:
+      - formula: '\cos^2\alpha = 1 - \left([[= sv | tfrac]]\right)^2 = \frac{[[= h * h - a * a]]}{[[= h * h]]} \Rightarrow \cos\alpha = \pm [[= b / h | tfrac]]'
+      - texto: 'En el cuadrante [[= "II" if c == 2 else ("III" if c == 3 else "IV")]] el coseno es [[= "positivo" if c == 4 else "negativo"]]: $\cos\alpha = [[= cv | tfrac]]$.'
+    paso_clave: 'Identidad fundamental y signo del cuadrante.'
+  - id: ctr-arco
+    enunciado: 'Una circunferencia tiene [[r]] cm de radio. ¿Cuánto mide el arco que corresponde a un ángulo central de [[g]]°? (Redondeá a dos decimales.)'
+    parametros:
+      r: {valores: [3, 5, 6, 8, 10, 12]}
+      g: {valores: [30, 45, 60, 72, 100, 120, 150, 200]}
+    respuestas:
+      - {nombre: s, etiqueta: 'Arco (cm)', expr: r * g * pi / 180}
+    pistas:
+      - 'Primero pasá el ángulo a radianes; después $s = r \cdot \alpha$.'
+    solucion:
+      - formula: '\alpha = [[g]] \cdot \frac{\pi}{180} \approx [[= g * pi / 180 | 4]] \qquad s = [[r]] \cdot [[= g * pi / 180 | 4]] \approx [[= r * g * pi / 180 | 2]]'
+    paso_clave: 'Radianes y $s = r\alpha$.'
+ejercicios_papel:
+  - id: ctr-papel-reloj
+    enunciado: |
+      Mirá un reloj de agujas (o dibujá uno con compás).
+
+      1. ¿Cuántos grados gira el minutero en 1 minuto? ¿Y en 20? Pasalo a radianes.
+      2. Marcá en tu dibujo la posición de la punta a las :00, :10, :15 y :40. Poné un sistema de ejes con el origen en el centro y el eje $y$ hacia las 12.
+      3. ¿Por qué las agujas giran «al revés» de los ángulos de la circunferencia trigonométrica?
+
+      Si el minutero mide [[L]] cm, ¿cuántos centímetros recorre su punta en [[m]] minutos? (Redondeá a dos decimales.)
+    parametros:
+      L: {valores: [6, 8, 10, 12, 15]}
+      m: {valores: [5, 10, 15, 20, 25, 40, 45]}
+    respuestas:
+      - {nombre: s, etiqueta: 'Recorrido (cm)', expr: L * 2 * pi * m / 60}
+    pistas:
+      - 'En [[m]] minutos el minutero gira $\frac{[[m]]}{60}$ de vuelta, o sea $\frac{[[m]]}{60} \cdot 2\pi$ radianes.'
+    solucion:
+      - formula: '\alpha = \frac{[[m]]}{60} \cdot 2\pi \approx [[= 2 * pi * m / 60 | 4]] \qquad s = [[L]] \cdot [[= 2 * pi * m / 60 | 4]] \approx [[= L * 2 * pi * m / 60 | 2]]'
+    paso_clave: 'Fracción de vuelta, radianes y arco.'

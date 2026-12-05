@@ -1,0 +1,203 @@
+id: conjuntos
+titulo: Conjuntos
+objetivos:
+  - Describir conjuntos por extensión y por comprensión.
+  - Operar con unión, intersección, diferencia y complemento.
+  - Representar conjuntos en diagramas de Venn.
+  - Contar elementos con el principio de inclusión–exclusión.
+intuicion: |
+  Un conjunto es simplemente una **colección de cosas** (sus elementos), sin orden y sin repetir. Por ejemplo, $A = \{2, 4, 6, 8\}$ es el conjunto de los pares entre 1 y 9.
+
+  Con dos conjuntos podemos preguntar:
+
+  - ¿Qué está en **alguno** de los dos? → la **unión** $A \cup B$.
+  - ¿Qué está en **los dos a la vez**? → la **intersección** $A \cap B$.
+  - ¿Qué está en $A$ **pero no** en $B$? → la **diferencia** $A - B$.
+  - ¿Qué **no** está en $A$? → el **complemento** $A^c$.
+
+  Es el lenguaje que después usa la probabilidad: un **evento** es un conjunto de resultados posibles.
+bloques:
+  - tipo: venn
+    titulo: Jugá con el diagrama de Venn
+    texto: 'Una encuesta a 50 personas: $A$ = hablan inglés, $B$ = hablan portugués. Elegí una región para verla pintada y contada.'
+    total: 50
+    a: 30
+    b: 18
+    ab: 8
+    etiquetas: {a: Inglés, b: Portugués}
+    regiones: ['A', 'B', 'A∩B', 'A∪B', 'A sin B', 'no A']
+    inicial: 'A∪B'
+    editable: true
+    consigna: 'Mové los controles: si la intersección crece, ¿qué pasa con la unión? Fijate que la parte compartida se resta para no contarla dos veces.'
+  - tipo: tabla
+    titulo: Las operaciones
+    texto: 'Con $A = \{1, 2, 3, 4\}$ y $B = \{3, 4, 5\}$, dentro de $U = \{1, 2, 3, 4, 5, 6\}$:'
+    columnas: ['Operación', 'Símbolo', 'Se lee', 'Resultado']
+    filas:
+      - ['Unión', '$A \cup B$', 'A o B (o los dos)', '$\{1, 2, 3, 4, 5\}$']
+      - ['Intersección', '$A \cap B$', 'A y B a la vez', '$\{3, 4\}$']
+      - ['Diferencia', '$A - B$', 'A pero no B', '$\{1, 2\}$']
+      - ['Complemento', '$A^c$', 'lo que no es A', '$\{5, 6\}$']
+      - ['Pertenencia', '$3 \in A$', '3 es elemento de A', 'verdadero']
+      - ['Inclusión', '$\{1, 2\} \subseteq A$', 'todo lo de la izquierda está en A', 'verdadero']
+  - tipo: formula
+    titulo: Contar una unión (inclusión–exclusión)
+    latex: '|A \cup B| = \ca{|A|} + \cb{|B|} - \cc{|A \cap B|}'
+    lectura: «los elementos de A unión B son los de A más los de B, menos los que están en los dos».
+    partes:
+      - {simbolo: '|A|', color: a, significado: 'Cantidad de elementos de $A$ (las barras indican «cantidad»).'}
+      - {simbolo: '|B|', color: b, significado: 'Cantidad de elementos de $B$.'}
+      - {simbolo: '|A \cap B|', color: c, significado: 'Los que están en los dos. Al sumar $|A| + |B|$ se contaron **dos veces**, por eso se restan una vez.'}
+    cuando: 'para contar cuántos cumplen al menos una de dos condiciones.'
+  - tipo: ejemplo_resuelto
+    titulo: Una encuesta
+    enunciado: 'De 50 personas, 30 hablan inglés, 18 portugués y 8 los dos idiomas. ¿Cuántas hablan al menos uno? ¿Cuántas no hablan ninguno?'
+    pasos:
+      - texto: Aplico inclusión–exclusión.
+        formula: '|I \cup P| = 30 + 18 - 8 = 40'
+        por_que: 'Las 8 personas que hablan los dos idiomas están contadas en los 30 y también en los 18. Si no las resto, las cuento dos veces.'
+      - texto: 'Las que no hablan ninguno son el complemento de la unión.'
+        formula: '50 - 40 = 10'
+      - texto: 'Puedo completar el diagrama de afuera hacia adentro: solo inglés $30 - 8 = 22$, solo portugués $18 - 8 = 10$, los dos 8, ninguno 10. Total: $22 + 10 + 8 + 10 = 50$ ✓.'
+    resultado: '40 hablan al menos uno; 10, ninguno.'
+  - tipo: texto
+    titulo: Por extensión y por comprensión
+    texto: |
+      Hay dos formas de describir un conjunto:
+
+      - **Por extensión**: listando los elementos. $A = \{2, 4, 6, 8\}$.
+      - **Por comprensión**: dando una regla. $A = \{x : x \text{ es par y } 1 < x < 9\}$, que se lee «los $x$ tales que $x$ es par y está entre 1 y 9».
+
+      El conjunto sin elementos se llama **vacío** y se escribe $\varnothing$. Dos conjuntos sin elementos en común son **disjuntos**: $A \cap B = \varnothing$.
+ejemplo_vida:
+  titulo: Tus contactos
+  texto: 'Si $T$ son tus contactos del trabajo y $F$ los de la familia, $T \cap F$ son los que están en los dos grupos (quizás un primo que trabaja con vos).'
+  calculo: '|T \cup F| = |T| + |F| - |T \cap F|'
+ejemplo_empresa:
+  titulo: Clientes de dos productos
+  texto: 'Una empresa tiene 1200 clientes de la app y 900 de la web; 400 usan las dos. Clientes distintos:'
+  calculo: '1200 + 900 - 400 = 1700'
+errores_comunes:
+  - error: 'Sumar $|A| + |B|$ para contar la unión.'
+    correccion: 'Los de la intersección quedan contados dos veces. Restá $|A \cap B|$.'
+  - error: 'Confundir unión ($\cup$, «o») con intersección ($\cap$, «y»).'
+    correccion: 'Truco: $\cup$ parece una U de **U**nión, y es la más grande. $\cap$ es la parte compartida, más chica.'
+  - error: 'Repetir elementos: $\{1, 2\} \cup \{2, 3\} = \{1, 2, 2, 3\}$.'
+    correccion: 'En un conjunto cada elemento aparece una sola vez: $\{1, 2, 3\}$.'
+resumen:
+  - 'Unión $\cup$: está en alguno. Intersección $\cap$: está en los dos.'
+  - 'Diferencia $A - B$: está en $A$ y no en $B$. Complemento $A^c$: no está en $A$.'
+  - '$|A \cup B| = |A| + |B| - |A \cap B|$.'
+  - 'Completá los diagramas de Venn de adentro hacia afuera.'
+items_opcion_multiple:
+  - id: co-01
+    pregunta: 'Si $A = \{1, 3, 5, 7\}$ y $B = \{3, 4, 5\}$, ¿cuánto es $A \cap B$?'
+    opciones:
+      - {id: a, texto: '$\{1, 3, 4, 5, 7\}$', por_que: 'Esa es la unión.'}
+      - {id: b, texto: '$\{3, 5\}$'}
+      - {id: c, texto: '$\{1, 7\}$', por_que: 'Eso es $A - B$.'}
+      - {id: d, texto: '$\{4\}$', por_que: 'Eso es $B - A$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Los elementos que están en los dos conjuntos son 3 y 5.'
+  - id: co-02
+    pregunta: 'En un grupo, 25 personas juegan al fútbol, 15 al tenis y 5 a los dos. ¿Cuántas juegan al menos a uno?'
+    opciones:
+      - {id: a, texto: '40', por_que: 'Contaste dos veces a las 5 que juegan a los dos.'}
+      - {id: b, texto: '35'}
+      - {id: c, texto: '45', por_que: 'Sumaste la intersección en lugar de restarla.'}
+      - {id: d, texto: '30', por_que: 'Restaste la intersección dos veces.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$25 + 15 - 5 = 35$.'
+  - id: co-03
+    pregunta: 'Si $U = \{1, 2, 3, 4, 5, 6\}$ y $A = \{2, 4, 6\}$, ¿cuál es $A^c$?'
+    opciones:
+      - {id: a, texto: '$\{1, 3, 5\}$'}
+      - {id: b, texto: '$\{2, 4, 6\}$', por_que: 'Ese es $A$; el complemento es lo que queda afuera.'}
+      - {id: c, texto: '$\varnothing$', por_que: 'Hay elementos de $U$ que no están en $A$.'}
+      - {id: d, texto: '$\{1, 2, 3, 4, 5, 6\}$', por_que: 'Ese es el universo entero.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El complemento son los elementos del universo que no están en $A$.'
+  - id: co-04
+    pregunta: 'Si $A \cap B = \varnothing$, entonces'
+    opciones:
+      - {id: a, texto: '$A$ y $B$ son iguales', por_que: 'Si fueran iguales (y no vacíos), compartirían todo.'}
+      - {id: b, texto: '$A$ y $B$ no tienen elementos en común'}
+      - {id: c, texto: '$A \cup B$ es vacío', por_que: 'La unión puede tener muchos elementos.'}
+      - {id: d, texto: '$A$ está incluido en $B$', por_que: 'Si $A$ estuviera incluido en $B$ (y no fuera vacío), compartirían los elementos de $A$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La intersección vacía significa que son disjuntos.'
+ejercicios:
+  - id: co-union
+    enunciado: 'En un curso de [[t]] estudiantes, [[a]] aprobaron Matemática, [[b]] aprobaron Física y [[ab]] aprobaron las dos. ¿Cuántos aprobaron al menos una?'
+    parametros:
+      t: {valores: [40, 50, 60, 80, 100]}
+      a: {min: 10, max: 60}
+      b: {min: 10, max: 60}
+      ab: {min: 2, max: 30}
+    condicion: ab < a and ab < b and a + b - ab <= t
+    respuestas:
+      - {nombre: u, etiqueta: Al menos una, expr: a + b - ab, formato: entero}
+    pistas:
+      - 'Si sumás [[a]] + [[b]], ¿a quiénes contaste dos veces?'
+      - 'Restá una vez los [[ab]] que aprobaron las dos.'
+    solucion:
+      - texto: Inclusión–exclusión.
+        formula: '|M \cup F| = [[a]] + [[b]] - [[ab]] = [[= a + b - ab]]'
+    paso_clave: 'Sumar los dos grupos y restar una vez la intersección.'
+  - id: co-ninguno
+    enunciado: 'De [[t]] clientes, [[a]] compraron por la app, [[b]] por la web y [[ab]] por los dos canales. ¿Cuántos no compraron por ninguno?'
+    parametros:
+      t: {valores: [100, 120, 150, 200]}
+      a: {min: 20, max: 90}
+      b: {min: 20, max: 90}
+      ab: {min: 5, max: 40}
+    condicion: ab < a and ab < b and a + b - ab < t
+    respuestas:
+      - {nombre: n, etiqueta: Ninguno, expr: t - (a + b - ab), formato: entero}
+    pistas:
+      - 'Calculá primero cuántos compraron por al menos un canal.'
+      - 'Al menos uno: $[[a]] + [[b]] - [[ab]] = [[= a + b - ab]]$. ¿Cuántos quedan afuera?'
+    solucion:
+      - texto: Unión.
+        formula: '[[a]] + [[b]] - [[ab]] = [[= a + b - ab]]'
+      - texto: Complemento de la unión.
+        formula: '[[t]] - [[= a + b - ab]] = [[= t - (a + b - ab)]]'
+    paso_clave: 'Ninguno = total menos la unión.'
+  - id: co-solo-a
+    enunciado: 'En una encuesta, [[a]] personas usan bicicleta y [[ab]] de ellas también usan colectivo. ¿Cuántas usan bicicleta pero **no** colectivo?'
+    parametros:
+      a: {min: 15, max: 90}
+      ab: {min: 2, max: 40}
+    condicion: ab < a
+    respuestas:
+      - {nombre: s, etiqueta: Solo bicicleta, expr: a - ab, formato: entero}
+    pistas:
+      - 'Es la diferencia $B - C$: los de bicicleta, sacando los que también usan colectivo.'
+    solucion:
+      - texto: Diferencia.
+        formula: '|B - C| = |B| - |B \cap C| = [[a]] - [[ab]] = [[= a - ab]]'
+    paso_clave: 'Solo A = A menos la intersección.'
+ejercicios_papel:
+  - id: co-papel-idiomas
+    enunciado: |
+      En un instituto de [[t]] estudiantes: [[i]] estudian inglés, [[f]] francés y [[ifr]] estudian los dos.
+
+      1. Dibujá el diagrama de Venn y completá las cuatro regiones (solo inglés, solo francés, los dos, ninguno).
+      2. Verificá que las cuatro regiones suman [[t]].
+      3. Si elegís un estudiante al azar, ¿qué proporción estudia **solo** un idioma?
+
+      Escribí cuántos estudian exactamente un idioma.
+    parametros:
+      t: {valores: [100, 120, 150, 200]}
+      i: {min: 30, max: 90}
+      f: {min: 20, max: 70}
+      ifr: {min: 5, max: 25}
+    condicion: ifr < i and ifr < f and i + f - ifr < t
+    respuestas:
+      - {nombre: e, etiqueta: Exactamente un idioma, expr: (i - ifr) + (f - ifr), formato: entero}
+    pistas:
+      - 'Empezá por la intersección y después completá «solo inglés» y «solo francés».'
+    solucion:
+      - texto: 'Solo inglés: $[[i]] - [[ifr]] = [[= i - ifr]]$. Solo francés: $[[f]] - [[ifr]] = [[= f - ifr]]$. Los dos: [[ifr]]. Ninguno: $[[t]] - ([[i]] + [[f]] - [[ifr]]) = [[= t - (i + f - ifr)]]$.'
+      - texto: 'Exactamente uno: $[[= i - ifr]] + [[= f - ifr]] = [[= i + f - 2*ifr]]$, una proporción de $\frac{[[= i + f - 2*ifr]]}{[[t]]} \approx [[= (i + f - 2*ifr) / t | 2]]$.'
+    paso_clave: 'Completar el diagrama de adentro hacia afuera.'

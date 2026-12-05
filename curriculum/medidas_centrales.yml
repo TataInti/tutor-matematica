@@ -1,0 +1,260 @@
+id: medidas_centrales
+titulo: Media, mediana y moda
+objetivos:
+  - Calcular la media (promedio), la mediana y la moda de un conjunto de datos.
+  - Calcular la media a partir de una tabla de frecuencias.
+  - Entender qué le pasa a cada medida cuando aparece un dato muy distinto (atípico).
+  - Elegir qué medida describe mejor una situación.
+intuicion: |
+  Si te preguntan «¿cuánto ganan los que trabajan en esta empresa?», no vas a leer la lista de 200 sueldos: buscás **un número** que los represente. Hay tres formas de elegirlo:
+
+  - La **media** (el promedio): si juntáramos todo y lo repartiéramos en partes iguales, ¿cuánto le tocaría a cada uno?
+  - La **mediana**: ordenamos los datos y miramos **el del medio**. La mitad está por debajo y la mitad por arriba.
+  - La **moda**: el valor que **más se repite**.
+
+  Muchas veces dan parecido, pero no siempre. Si en la empresa el dueño gana 100 veces más que el resto, el promedio sube muchísimo, pero la mediana casi no se mueve. Por eso en las noticias sobre sueldos se usa mucho la mediana.
+bloques:
+  - tipo: formula
+    titulo: La media
+    latex: '\bar{x} = \frac{\ca{x_1 + x_2 + \dots + x_n}}{\cb{n}}'
+    lectura: «equis barra es la suma de todos los datos dividido la cantidad de datos».
+    partes:
+      - {simbolo: '\ca{x_1 + \dots + x_n}', color: a, significado: 'La suma de todos los datos (lo que se reparte).'}
+      - {simbolo: '\cb{n}', color: b, significado: 'La cantidad de datos (entre cuántos se reparte).'}
+      - {simbolo: '\bar{x}', color: c, significado: 'La media o promedio. Puede no ser ninguno de los datos (el promedio de hermanos puede ser 1,7).'}
+    cuando: 'datos numéricos sin valores extremos. Con tabla de frecuencias: $\bar{x} = \frac{\sum x_i \cdot f_i}{n}$ (cada valor cuenta tantas veces como aparece).'
+  - tipo: estadistica
+    titulo: Mové los datos y mirá las tres medidas
+    texto: 'Estas son las notas de 9 estudiantes. Arrastrá los puntos (o agregá y sacá datos).'
+    modo: puntos
+    datos: [4, 5, 6, 6, 7, 7, 7, 8, 9]
+    x: [0, 20]
+    paso: 1
+    editable: true
+    marcar: [media, mediana, moda]
+    formula: '\ca{\bar{x} = [[= round(media, 2)]]} \qquad \cb{\text{mediana} = [[mediana]]} \qquad \cc{\text{moda} = [[moda]]} \qquad n = [[n]]'
+    explicacion: 'La suma es [[suma]] y hay [[n]] datos: $[[suma]] : [[n]] \approx [[= round(media, 2)]]$.'
+    consigna: 'Arrastrá el 9 hasta 20 (un dato atípico). La media se va hacia la derecha; la mediana no se mueve. Después agregá un dato y mirá cómo cambia la mediana con una cantidad par.'
+  - tipo: tabla
+    titulo: La mediana, paso a paso
+    columnas: ['Datos', 'Ordenados', 'Cantidad', 'Mediana']
+    filas:
+      - ['7, 3, 9, 5, 4', '3, 4, **5**, 7, 9', '5 (impar)', 'el del medio: 5']
+      - ['8, 2, 6, 10, 4, 12', '2, 4, **6**, **8**, 10, 12', '6 (par)', 'promedio de los dos del medio: $\frac{6 + 8}{2} = 7$']
+    nota: 'Siempre hay que **ordenar** primero. El lugar del medio es $\frac{n + 1}{2}$: con 5 datos, el 3.º; con 6, entre el 3.º y el 4.º.'
+  - tipo: tabla
+    titulo: ¿Cuál conviene usar?
+    columnas: ['Medida', 'Ventaja', 'Cuidado', 'Ejemplo']
+    filas:
+      - ['Media', 'usa todos los datos', 'un dato extremo la arrastra', 'notas de un trimestre']
+      - ['Mediana', 'no le afectan los extremos', 'no usa el valor de cada dato', 'sueldos, precios de casas']
+      - ['Moda', 'sirve también para palabras', 'puede no haber o haber varias', 'talle más vendido, color favorito']
+  - tipo: ejemplo_resuelto
+    titulo: Media con tabla de frecuencias
+    enunciado: 'En un curso, 4 chicos tienen 0 mascotas, 10 tienen 1, 5 tienen 2 y 1 tiene 4. ¿Cuál es el promedio de mascotas?'
+    pasos:
+      - texto: Total de chicos.
+        formula: 'n = 4 + 10 + 5 + 1 = 20'
+      - texto: Total de mascotas (cada valor por su frecuencia).
+        formula: '0 \cdot 4 + 1 \cdot 10 + 2 \cdot 5 + 4 \cdot 1 = 24'
+        por_que: 'Los 5 chicos que tienen 2 mascotas aportan 10 mascotas.'
+      - texto: Reparto.
+        formula: '\bar{x} = \frac{24}{20} = 1{,}2'
+      - texto: 'La mediana: los lugares 10.º y 11.º son ambos 1 (los primeros 4 son 0 y los siguientes 10 son 1). Mediana $= 1$. La moda también es 1.'
+    resultado: '$\bar{x} = 1{,}2$ mascotas; mediana y moda: 1.'
+ejemplo_vida:
+  titulo: El promedio para aprobar
+  texto: 'Tenés notas 6, 5 y 8, y necesitás promedio 7 con cuatro notas. ¿Cuánto tenés que sacar en la última? La suma tiene que ser $4 \cdot 7 = 28$:'
+  calculo: '28 - (6 + 5 + 8) = 9'
+ejemplo_empresa:
+  titulo: El sueldo «típico»
+  texto: 'Una empresa chica tiene 9 empleados que ganan 800 000 pesos y un gerente que gana 5 000 000. El promedio da 1 220 000, que nadie gana. La mediana, 800 000, describe mejor a la mayoría.'
+  calculo: '\frac{9 \cdot 800\,000 + 5\,000\,000}{10} = 1\,220\,000'
+errores_comunes:
+  - error: 'Buscar la mediana sin ordenar los datos.'
+    correccion: 'Primero ordená de menor a mayor; después buscá el del medio.'
+  - error: 'Con tabla de frecuencias, promediar los valores sin tener en cuenta cuántas veces aparece cada uno.'
+    correccion: 'Cada valor se multiplica por su frecuencia: $\frac{\sum x_i f_i}{n}$.'
+  - error: 'Decir que la moda es la frecuencia más alta (por ejemplo, «la moda es 10»).'
+    correccion: 'La moda es el **valor** que más se repite, no cuántas veces se repite.'
+resumen:
+  - 'Media: suma dividido cantidad. Se mueve mucho con datos extremos.'
+  - 'Mediana: el del medio, con los datos ordenados (con cantidad par, promedio de los dos del medio).'
+  - 'Moda: el valor más frecuente; sirve también para variables cualitativas.'
+  - 'Con tabla: $\bar{x} = \frac{\sum x_i f_i}{n}$.'
+items_opcion_multiple:
+  - id: mc-01
+    pregunta: '¿Cuál es la mediana de 9, 2, 7, 4, 5?'
+    opciones:
+      - {id: a, texto: '7', por_que: 'Ese es el del medio sin ordenar.'}
+      - {id: b, texto: '5'}
+      - {id: c, texto: '5,4', por_que: 'Esa es la media.'}
+      - {id: d, texto: '4', por_que: 'Ordená: 2, 4, 5, 7, 9.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Ordenados: 2, 4, **5**, 7, 9.'
+  - id: mc-02
+    pregunta: 'El promedio de 4 números es 10. ¿Cuánto suman?'
+    opciones:
+      - {id: a, texto: '10', por_que: 'Ese es el promedio, no la suma.'}
+      - {id: b, texto: '40'}
+      - {id: c, texto: '2,5', por_que: 'Dividiste en vez de multiplicar.'}
+      - {id: d, texto: '14', por_que: 'La suma es el promedio por la cantidad.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Suma $= \bar{x} \cdot n = 10 \cdot 4 = 40$.'
+  - id: mc-03
+    pregunta: 'A los datos 3, 4, 5, 6, 7 se les agrega el dato 100. ¿Qué medida cambia más?'
+    opciones:
+      - {id: a, texto: 'La media'}
+      - {id: b, texto: 'La mediana', por_que: 'Pasa de 5 a 5,5: casi no cambia.'}
+      - {id: c, texto: 'La moda', por_que: 'No hay valores repetidos en ningún caso.'}
+      - {id: d, texto: 'Ninguna', por_que: 'La media pasa de 5 a 20,8.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La media pasa de 5 a $\frac{125}{6} \approx 20{,}8$; la mediana, de 5 a 5,5.'
+  - id: mc-04
+    pregunta: 'En una zapatería se vendieron talles 37, 38, 38, 39, 38, 40, 37. ¿Cuál es la moda?'
+    opciones:
+      - {id: a, texto: '3', por_que: '3 es cuántas veces aparece; la moda es el valor.'}
+      - {id: b, texto: '38'}
+      - {id: c, texto: '37', por_que: 'Aparece 2 veces; el 38 aparece 3.'}
+      - {id: d, texto: '38,1', por_que: 'Eso es (aproximadamente) la media.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'El 38 aparece 3 veces, más que cualquier otro.'
+  - id: mc-05
+    pregunta: '¿Cuál es la mediana de 2, 4, 6, 8, 10, 12?'
+    opciones:
+      - {id: a, texto: '6', por_que: 'Con cantidad par, hay dos del medio: 6 y 8.'}
+      - {id: b, texto: '8', por_que: 'Hay que promediar los dos del medio.'}
+      - {id: c, texto: '7'}
+      - {id: d, texto: '6,5', por_que: 'Revisá: $\frac{6 + 8}{2}$.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$\frac{6 + 8}{2} = 7$.'
+ejercicios:
+  - id: mc-media
+    enunciado: 'Calculá la media de estos datos: [[x3]], [[x1]], [[x5]], [[x2]], [[x4]].'
+    parametros:
+      x1: {min: 1, max: 10}
+      d1: {min: 0, max: 4}
+      d2: {min: 1, max: 5}
+      d3: {min: 0, max: 4}
+      d4: {min: 1, max: 6}
+    derivados:
+      x2: x1 + d1
+      x3: x2 + d2
+      x4: x3 + d3
+      x5: x4 + d4
+    respuestas:
+      - {nombre: m, etiqueta: Media, expr: (x1 + x2 + x3 + x4 + x5) / 5}
+    pistas:
+      - 'Sumá los cinco datos y dividí por 5.'
+    solucion:
+      - texto: Sumo.
+        formula: '[[x3]] + [[x1]] + [[x5]] + [[x2]] + [[x4]] = [[= x1 + x2 + x3 + x4 + x5]]'
+      - texto: Divido por la cantidad.
+        formula: '\bar{x} = \frac{[[= x1 + x2 + x3 + x4 + x5]]}{5} = [[= (x1 + x2 + x3 + x4 + x5) / 5]]'
+    paso_clave: 'Suma dividido cantidad.'
+  - id: mc-mediana
+    enunciado: 'Calculá la mediana de: [[x4]], [[x1]], [[x6]], [[x3]], [[x5]], [[x2]].'
+    parametros:
+      x1: {min: 1, max: 20}
+      d1: {min: 1, max: 5}
+      d2: {min: 1, max: 6}
+      d3: {min: 1, max: 6}
+      d4: {min: 1, max: 5}
+      d5: {min: 1, max: 8}
+    derivados:
+      x2: x1 + d1
+      x3: x2 + d2
+      x4: x3 + d3
+      x5: x4 + d4
+      x6: x5 + d5
+    respuestas:
+      - {nombre: m, etiqueta: Mediana, expr: (x3 + x4) / 2}
+    pistas:
+      - 'Ordená de menor a mayor. Son 6 datos: ¿cuáles quedan en el medio?'
+    solucion:
+      - texto: Ordeno.
+        formula: '[[x1]],\ [[x2]],\ \ca{[[x3]]},\ \ca{[[x4]]},\ [[x5]],\ [[x6]]'
+      - texto: 'Son 6 datos (par): promedio los dos del medio.'
+        formula: '\frac{[[x3]] + [[x4]]}{2} = [[= (x3 + x4) / 2]]'
+    paso_clave: 'Ordenar primero.'
+  - id: mc-falta
+    enunciado: 'Tus primeras notas son [[a]], [[b]] y [[c]]. ¿Cuánto tenés que sacar en la cuarta para que el promedio de las cuatro sea [[p]]?'
+    parametros:
+      a: {min: 4, max: 9}
+      b: {min: 4, max: 9}
+      c: {min: 4, max: 9}
+      p: {valores: [6, 7, 7.5, 8]}
+    condicion: 4 * p - a - b - c >= 1 and 4 * p - a - b - c <= 10
+    respuestas:
+      - {nombre: x, etiqueta: Nota necesaria, expr: 4 * p - a - b - c}
+    pistas:
+      - 'Para que el promedio de 4 notas sea [[p]], ¿cuánto tienen que sumar?'
+    solucion:
+      - texto: La suma necesaria.
+        formula: '4 \cdot [[p]] = [[= 4*p]]'
+      - texto: Lo que falta.
+        formula: '[[= 4*p]] - ([[a]] + [[b]] + [[c]]) = [[= 4*p - a - b - c]]'
+    paso_clave: 'Suma = promedio · cantidad.'
+  - id: mc-tabla
+    enunciado: 'En un curso se preguntó cuántos libros leyó cada uno en el año: [[f0]] leyeron 0, [[f1]] leyeron 1, [[f2]] leyeron 2 y [[f3]] leyeron 3. ¿Cuál es el promedio de libros leídos? (Redondeá a dos decimales si hace falta).'
+    parametros:
+      f0: {min: 1, max: 8}
+      f1: {min: 3, max: 12}
+      f2: {min: 2, max: 10}
+      f3: {min: 1, max: 6}
+    respuestas:
+      - {nombre: m, etiqueta: Promedio, expr: (f1 + 2 * f2 + 3 * f3) / (f0 + f1 + f2 + f3)}
+    pistas:
+      - 'Primero el total de chicos; después el total de libros (cada valor por su frecuencia).'
+    solucion:
+      - texto: Total de chicos.
+        formula: 'n = [[f0]] + [[f1]] + [[f2]] + [[f3]] = [[= f0 + f1 + f2 + f3]]'
+      - texto: Total de libros.
+        formula: '0 \cdot [[f0]] + 1 \cdot [[f1]] + 2 \cdot [[f2]] + 3 \cdot [[f3]] = [[= f1 + 2*f2 + 3*f3]]'
+      - texto: Promedio.
+        formula: '\frac{[[= f1 + 2*f2 + 3*f3]]}{[[= f0 + f1 + f2 + f3]]} \approx [[= round((f1 + 2*f2 + 3*f3) / (f0 + f1 + f2 + f3), 2)]]'
+    paso_clave: '$\frac{\sum x_i f_i}{n}$.'
+  - id: mc-atipico
+    enunciado: 'Los datos son [[a]], [[b]], [[c]], [[d]] y [[e]]. Calculá la media y la mediana. Después cambiá el último dato por [[g]] y volvé a calcular la media.'
+    parametros:
+      a: {min: 2, max: 6}
+      b: {min: 6, max: 9}
+      c: {min: 9, max: 12}
+      d: {min: 12, max: 15}
+      e: {min: 15, max: 18}
+      g: {valores: [60, 80, 100, 120]}
+    condicion: a < b and b < c and c < d and d < e
+    respuestas:
+      - {nombre: m1, etiqueta: Media original, expr: (a + b + c + d + e) / 5}
+      - {nombre: med, etiqueta: Mediana, expr: c}
+      - {nombre: m2, etiqueta: Media con el atípico, expr: (a + b + c + d + g) / 5}
+    pistas:
+      - 'Ya están ordenados: la mediana es el tercero.'
+    solucion:
+      - texto: Media original.
+        formula: '\frac{[[= a + b + c + d + e]]}{5} = [[= (a + b + c + d + e) / 5]]'
+      - texto: 'Mediana: el del medio, [[c]]. Con el dato [[g]] la mediana sigue siendo [[c]].'
+      - texto: Media nueva.
+        formula: '\frac{[[= a + b + c + d + g]]}{5} = [[= (a + b + c + d + g) / 5]]'
+    paso_clave: 'La media es sensible a los atípicos; la mediana no.'
+ejercicios_papel:
+  - id: mc-papel-familia
+    enunciado: |
+      Pedile a 7 personas de tu familia o tus amigos su edad (o su altura, o cuántas horas duermen).
+
+      1. Anotá los datos, ordenalos y calculá media, mediana y moda.
+      2. Agregá un dato inventado muy grande (por ejemplo, la edad de tu bisabuela). ¿Qué medida cambia más?
+      3. Escribí cuál medida te parece más representativa y por qué.
+
+      Para practicar: ¿cuál es la media de 12, 15, 15, 18, [[x]]?
+    parametros:
+      x: {valores: [40, 45, 50, 55]}
+    respuestas:
+      - {nombre: m, etiqueta: Media, expr: (60 + x) / 5}
+    pistas:
+      - 'Sumá los cinco y dividí por 5.'
+    solucion:
+      - texto: Media.
+        formula: '\frac{12 + 15 + 15 + 18 + [[x]]}{5} = \frac{[[= 60 + x]]}{5} = [[= (60 + x) / 5]]'
+      - texto: 'La mediana es 15 y la moda es 15. El [[x]] tira la media hacia arriba.'
+    paso_clave: 'Comparar media y mediana muestra si hay atípicos.'

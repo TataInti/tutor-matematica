@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block titulo %}Mapa{% endblock %}
+{% block contenido %}
+  <section class="portada">
+    <h1>Tu camino hacia Machine Learning</h1>
+    <p>Un tema por vez, en orden, sin saltos. Cada tema se apoya en los anteriores; cuando lo dominás, se abren los siguientes.</p>
+    <div class="progreso-total" aria-label="Progreso total">
+      <div class="barra-progreso"><span style="width: {{ (100 * total_dominadas / total_unidades) | round(1) }}%"></span></div>
+      <p class="sutil">{{ total_dominadas }} de {{ total_unidades }} temas dominados
+        {% if actividad.dias %}· {{ actividad.dias }} día{{ "s" if actividad.dias != 1 }} de estudio · {{ actividad.correctos }} respuesta{{ "s" if actividad.correctos != 1 }} correcta{{ "s" if actividad.correctos != 1 }}{% endif %}</p>
+    </div>
+  </section>
+
+  {% if primera_vez %}
+    <section class="bloque destacado">
+      <h2>¿Primera vez?</h2>
+      <p>Si ya sabés algunos temas de la secundaria, hacé el <strong>diagnóstico de ubicación</strong>: te pregunto un ejercicio por tema y salteamos lo que ya sabés. Si preferís empezar desde el principio, también está perfecto.</p>
+      <div class="acciones">
+        <a class="boton" href="/ubicacion">Hacer el diagnóstico</a>
+        {% if recomendada %}<a class="boton-secundario" href="/unidad/{{ recomendada.id }}">Empezar desde el principio</a>{% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="dos-columnas">
+    {% if repaso %}
+      <section class="bloque tarjeta-accion repaso-card">
+        <p class="etiqueta">Hoy toca repasar</p>
+        <h2>{{ repaso | length }} tema{{ "s" if repaso|length != 1 }}</h2>
+        <p>{{ repaso[:3] | map(attribute="nombre") | join(", ") }}{% if repaso|length > 3 %}…{% endif %}</p>
+        <a class="boton" href="/repaso">Repasar ahora</a>
+      </section>
+    {% endif %}
+    {% if recomendada %}
+      <section class="bloque tarjeta-accion">
+        <p class="etiqueta">Seguí por acá</p>
+        <h2>{{ recomendada.nombre }}</h2>
+        <p class="sutil">Nivel {{ recomendada.nivel }}{% if not recomendada.archivo %} · sin lecciones todavía{% endif %}</p>
+        <a class="boton" href="/unidad/{{ recomendada.id }}">Ir al tema</a>
+      </section>
+    {% endif %}
+  </div>
+
+  <section class="mapa" aria-label="Mapa del temario">
+    <h2>Mapa del temario</h2>
+    <p class="leyenda">
+      {% for clave, texto in estado_texto.items() %}<span class="estado estado-{{ clave }}">{{ texto }}</span>{% endfor %}
+    </p>
+    {% for n in niveles %}
+      <details class="nivel" {% if n.hechas < n.total and (loop.first or n.hechas > 0 or loop.index0 <= 1) %}open{% endif %}>
+        <summary>
+          <span class="nivel-titulo">Nivel {{ n.numero }} · {{ n.nombre }}</span>
+          {% if n.total %}
+            <span class="nivel-progreso">{{ n.hechas }}/{{ n.total }}</span>
+            <span class="barra-progreso mini"><span style="width: {{ (100 * n.hechas / n.total) | round(1) }}%"></span></span>
+          {% else %}
+            <span class="sutil">próximamente</span>
+          {% endif %}
+        </summary>
+        {% for rama_nombre, items in n.ramas %}
+          <h3 class="rama">{{ rama_nombre }}</h3>
+          <ul class="unidades">
+            {% for item in items %}
+              <li class="unidad-card estado-borde-{{ item.estado }}">
+                <a href="/unidad/{{ item.unidad.id }}">
+                  <span class="unidad-nombre">{{ item.unidad.nombre }}</span>
+                  <span class="estado estado-{{ item.estado }}">{{ estado_texto[item.estado] }}</span>
+                  {% if not item.unidad.archivo %}<span class="sutil">sin lecciones</span>{% endif %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endfor %}
+      </details>
+    {% endfor %}
+  </section>
+{% endblock %}

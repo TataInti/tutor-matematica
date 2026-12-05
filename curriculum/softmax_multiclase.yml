@@ -1,0 +1,350 @@
+id: softmax_multiclase
+titulo: Clasificación multiclase y softmax
+objetivos:
+  - Calcular la función softmax y entenderla como una sigmoide para muchas clases.
+  - Calcular la entropía cruzada multiclase con etiquetas «one-hot».
+  - Deducir que el gradiente respecto de los puntajes es $\hat{\mathbf{p}} - \mathbf{y}$.
+  - Calcular softmax de forma estable restando el máximo.
+  - Comparar softmax con la estrategia «uno contra el resto».
+intuicion: |
+  Hasta ahora había dos clases. Pero muchas veces hay más: reconocer un dígito (10 clases), el idioma de un texto, el tipo de una planta. Ahora el modelo tiene que repartir la probabilidad entre todas las clases, de modo que sumen 1.
+
+  La receta es una generalización directa de la regresión logística. Cada clase $k$ tiene su propio vector de pesos y calcula su **puntaje** $z_k = \mathbf{w}_k^{\top}\mathbf{x} + b_k$. Después, la función **softmax** convierte los puntajes en probabilidades: toma la exponencial de cada uno (todo queda positivo) y divide por la suma (todo suma 1). La clase con mayor puntaje se lleva la mayor probabilidad, pero las demás no quedan en cero.
+
+  Se entrena igual que antes, con entropía cruzada, y el gradiente vuelve a tener la forma de siempre: **probabilidad predicha menos la verdadera**. Esta es exactamente la última capa de casi todas las redes neuronales que clasifican.
+bloques:
+  - tipo: formula
+    titulo: La función softmax
+    latex: '\ca{\hat{p}_k} = \operatorname{softmax}(\mathbf{z})_k = \frac{e^{\cb{z_k}}}{\sum_{j=1}^{\cc{K}} e^{\cb{z_j}}} \qquad \cb{z_k} = \mathbf{w}_k^{\top}\mathbf{x} + b_k'
+    lectura: '«la probabilidad de la clase k es e a la z sub k dividido por la suma de e a la z de todas las clases».'
+    partes:
+      - {simbolo: '\hat{p}_k', color: a, significado: 'La probabilidad que el modelo le da a la clase $k$. Todas son positivas y suman 1.'}
+      - {simbolo: 'z_k', color: b, significado: 'El puntaje (*logit*) de la clase $k$: una regresión lineal propia de cada clase.'}
+      - {simbolo: 'K', color: c, significado: 'La cantidad de clases.'}
+    cuando: 'para clasificar en $K \ge 2$ clases excluyentes (cada ejemplo es de exactamente una). Con $K = 2$ es la regresión logística: $\hat{p}_1 = \sigma(z_1 - z_2)$.'
+  - tipo: grafico
+    titulo: Tres puntajes, tres probabilidades
+    texto: 'Tres clases con puntajes $z_1 = x$ (variable), $z_2 = a$ y $z_3 = c$. La temperatura $T$ divide a todos los puntajes antes de aplicar softmax.'
+    x: [-4, 6]
+    y: [0, 1]
+    parametros:
+      - {nombre: a, etiqueta: 'z_2', min: -2, max: 4, paso: 0.1, valor: 1}
+      - {nombre: c, etiqueta: 'z_3', min: -2, max: 4, paso: 0.1, valor: 0}
+      - {nombre: T, etiqueta: 'T (temperatura)', min: 0.2, max: 4, paso: 0.1, valor: 1}
+      - {nombre: z1, etiqueta: 'z_1', min: -4, max: 6, paso: 0.1, valor: 2}
+    funciones:
+      - {expr: 'exp(x/T)/(exp(x/T) + exp(a/T) + exp(c/T))', etiqueta: 'clase 1'}
+      - {expr: 'exp(a/T)/(exp(x/T) + exp(a/T) + exp(c/T))', etiqueta: 'clase 2'}
+      - {expr: 'exp(c/T)/(exp(x/T) + exp(a/T) + exp(c/T))', etiqueta: 'clase 3'}
+    puntos:
+      - {x: 'z1', y: 'exp(z1/T)/(exp(z1/T) + exp(a/T) + exp(c/T))'}
+    formula: '\mathbf{z} = ([[z1|1]];\ [[a|1]];\ [[c|1]]) \quad \Rightarrow \quad \hat{\mathbf{p}} = ([[= exp(z1/T)/(exp(z1/T) + exp(a/T) + exp(c/T)) | 3]];\ [[= exp(a/T)/(exp(z1/T) + exp(a/T) + exp(c/T)) | 3]];\ [[= exp(c/T)/(exp(z1/T) + exp(a/T) + exp(c/T)) | 3]])'
+    consigna: 'Las tres curvas suman 1 en cada $x$. Cuando $z_1$ supera a los otros por 3 o más, la clase 1 se lleva casi todo: softmax es un «máximo suave». Bajá $T$ a 0,2: se vuelve un máximo duro (todo o nada). Subila a 4: las probabilidades se emparejan. Sumar lo mismo a los tres puntajes no cambia nada (corré $z_1$, $z_2$ y $z_3$ juntos).'
+  - tipo: campo
+    titulo: Las regiones de tres clases
+    texto: 'Tres clases en el plano con puntajes lineales $z_1 = 2x$, $z_2 = -x + 1{,}7y$, $z_3 = -x - 1{,}7y$ (más un corrimiento $b$ en la clase 1). El color es la probabilidad de la **clase 1**.'
+    expr: 'exp(2*x + b)/(exp(2*x + b) + exp(-x + 1.7*y) + exp(-x - 1.7*y))'
+    x: [-3, 3]
+    y: [-3, 3]
+    niveles: [0.1, 0.33, 0.5, 0.9]
+    parametros:
+      - {nombre: b, etiqueta: 'b_1', min: -3, max: 3, paso: 0.1, valor: 0}
+      - {nombre: px, etiqueta: 'x_1', min: -3, max: 3, paso: 0.1, valor: 0.5}
+      - {nombre: py, etiqueta: 'x_2', min: -3, max: 3, paso: 0.1, valor: 1}
+    punto: {x: 'px', y: 'py'}
+    formula: '\hat{p}_1([[px|1]];\ [[py|1]]) = [[f|3]]'
+    consigna: 'Las fronteras entre clases son **rectas** (donde dos puntajes empatan), y se juntan en un punto: el plano queda dividido en tres regiones convexas. Subí $b_1$: la región de la clase 1 crece. Arrastrá el punto para leer la probabilidad.'
+  - tipo: formula
+    titulo: Entropía cruzada con varias clases
+    latex: '\ell = -\sum_{k=1}^{K} \ca{y_k}\,\ln \hat{p}_k = -\ln \hat{p}_{\cb{c}} = -z_{\cb{c}} + \cc{\ln \sum_{j} e^{z_j}}'
+    lectura: '«la pérdida es menos el logaritmo de la probabilidad de la clase correcta».'
+    partes:
+      - {simbolo: 'y_k', color: a, significado: 'La etiqueta en formato **one-hot**: un vector de ceros con un 1 en la clase correcta. Por ejemplo, la clase 3 de 4 es $(0;\ 0;\ 1;\ 0)$.'}
+      - {simbolo: 'c', color: b, significado: 'La clase correcta. De toda la suma solo sobrevive su término.'}
+      - {simbolo: '\ln \sum_j e^{z_j}', color: c, significado: 'El «log-suma-exp», una versión suave del máximo de los puntajes. La pérdida es chica si $z_c$ le gana a ese máximo.'}
+    cuando: 'para entrenar cualquier clasificador multiclase. Con $K = 2$ es la entropía cruzada binaria.'
+  - tipo: formula
+    titulo: El gradiente de siempre
+    latex: '\frac{\partial \ell}{\partial z_k} = \ca{\hat{p}_k} - \cb{y_k} \qquad \nabla_{\mathbf{w}_k}\,\ell = (\ca{\hat{p}_k} - \cb{y_k})\,\mathbf{x}'
+    lectura: '«la derivada respecto de cada puntaje es la probabilidad predicha menos la verdadera».'
+    partes:
+      - {simbolo: '\hat{p}_k', color: a, significado: 'Lo que dijo el modelo.'}
+      - {simbolo: 'y_k', color: b, significado: 'Lo que debía decir: 1 para la clase correcta, 0 para las otras.'}
+    cuando: 'en cada paso de descenso. El puntaje de la clase correcta sube (su derivada es negativa) y los de las demás bajan, más cuanto más probabilidad tenían.'
+  - tipo: ejemplo_resuelto
+    titulo: Softmax, pérdida y gradiente para un ejemplo
+    enunciado: 'Los puntajes son $\mathbf{z} = (2;\ 1;\ 0)$ y la clase correcta es la 2. Calculá las probabilidades, la pérdida y el gradiente respecto de $\mathbf{z}$.'
+    pasos:
+      - texto: 'Exponenciales y su suma.'
+        formula: 'e^{2} \approx 7{,}389 \qquad e^{1} \approx 2{,}718 \qquad e^{0} = 1 \qquad \text{suma} \approx 11{,}107'
+      - texto: 'Probabilidades.'
+        formula: '\hat{\mathbf{p}} \approx (0{,}665;\ 0{,}245;\ 0{,}090)'
+      - texto: 'Pérdida: menos el logaritmo de la probabilidad de la clase 2.'
+        formula: '\ell = -\ln 0{,}245 \approx 1{,}407'
+      - texto: 'Gradiente: $\hat{\mathbf{p}}$ menos el one-hot $(0;\ 1;\ 0)$.'
+        formula: '\nabla_{\mathbf{z}}\,\ell \approx (0{,}665;\ -0{,}755;\ 0{,}090)'
+        por_que: 'El descenso resta el gradiente: el puntaje de la clase 2 sube, y los de las clases 1 y 3 bajan (sobre todo el de la 1, que se llevaba la mayor probabilidad sin merecerla).'
+    resultado: 'El modelo apostaba por la clase 1 (0,665) y la correcta era la 2: pérdida 1,41. Las componentes del gradiente suman 0, porque las probabilidades siempre suman 1.'
+  - tipo: texto
+    titulo: Calcular softmax sin desbordes
+    texto: |
+      Si un puntaje es grande, por ejemplo $z = 1000$, $e^{1000}$ no entra en un número de punto flotante y la cuenta da `inf / inf = nan`. El truco es que **sumar la misma constante a todos los puntajes no cambia softmax**:
+
+      $$\frac{e^{z_k - m}}{\sum_j e^{z_j - m}} = \frac{e^{z_k}\,e^{-m}}{e^{-m}\sum_j e^{z_j}} = \frac{e^{z_k}}{\sum_j e^{z_j}}$$
+
+      Se usa $m = \max_j z_j$: el mayor exponente queda en $e^0 = 1$ y ninguno desborda. Por la misma razón, la pérdida se calcula como $-z_c + m + \ln \sum_j e^{z_j - m}$, sin pasar por $\hat{p}_c$, que podría redondearse a 0. Todas las bibliotecas lo hacen así por dentro.
+  - tipo: tabla
+    titulo: Dos maneras de hacer multiclase
+    columnas: ['', 'Uno contra el resto', 'Softmax']
+    filas:
+      - ['Cómo', '$K$ clasificadores binarios, cada uno «mi clase o no»', 'un solo modelo con $K$ puntajes']
+      - ['Probabilidades', 'no suman 1 (hay que normalizarlas)', 'suman 1 por construcción']
+      - ['Entrenamiento', '$K$ entrenamientos separados', 'uno, conjunto']
+      - ['Parámetros (con $d$ características)', '$K(d + 1)$', '$K(d + 1)$ (uno de los vectores sobra)']
+      - ['Sirve para', 'cualquier clasificador binario (SVM, por ejemplo)', 'modelos probabilísticos y redes neuronales']
+    nota: 'Si cada ejemplo puede tener **varias** etiquetas a la vez (una foto con perro y gato), no se usa softmax: se usa una sigmoide independiente por etiqueta.'
+  - tipo: codigo
+    titulo: Softmax y entrenamiento con NumPy
+    texto: 'Tres nubes de puntos, una por clase. Los pesos forman una matriz $W$ de $2 \times 3$: una columna por clase.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(2)
+      centros = np.array([[2, 0], [-1, 1.7], [-1, -1.7]])
+      X = np.vstack([c + rng.normal(0, 0.8, (50, 2)) for c in centros])
+      clase = np.repeat([0, 1, 2], 50)
+      Y = np.eye(3)[clase]               # one-hot: una fila por ejemplo
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=1, keepdims=True)    # estabilidad
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      W = np.zeros((2, 3))
+      b = np.zeros(3)
+      for paso in range(200):
+          P = softmax(X @ W + b)
+          W -= 0.5 * X.T @ (P - Y) / len(X)
+          b -= 0.5 * (P - Y).mean(axis=0)
+
+      P = softmax(X @ W + b)
+      perdida = -np.mean(np.log(P[np.arange(len(X)), clase]))
+      print("pérdida:", round(perdida, 3))
+      print("exactitud:", np.mean(P.argmax(axis=1) == clase))
+      print("probabilidades del primer ejemplo:", P[0].round(3))
+    consigna: '`np.eye(3)[clase]` arma los one-hot de una vez. La actualización `X.T @ (P - Y)` es la misma fórmula que en la regresión logística, ahora con una columna por clase.'
+ejemplo_vida:
+  titulo: Adivinar el idioma
+  texto: 'Escuchás una frase y tu cabeza le da un «puntaje» a cada idioma según los sonidos: castellano 3, portugués 2, italiano 1. Sin darte cuenta hacés un softmax: «casi seguro castellano, quizás portugués». Si después te dicen que era portugués, ajustás: subís lo que asociás al portugués y bajás lo que te hizo pensar en castellano.'
+  calculo: '\operatorname{softmax}(3;\ 2;\ 1) \approx (0{,}665;\ 0{,}245;\ 0{,}090)'
+ejemplo_empresa:
+  titulo: Clasificar reclamos
+  texto: 'Un centro de atención recibe reclamos de 5 tipos (facturación, técnico, envío, baja, otros). Un modelo con softmax da las 5 probabilidades. Si la mayor supera 0,8, el reclamo va directo al área; si no, lo revisa una persona. Así, el 70 % se deriva solo y los casos dudosos no se pierden.'
+  calculo: '\max_k \hat{p}_k > 0{,}8 \ \Rightarrow \ \text{derivación automática}'
+errores_comunes:
+  - error: 'Calcular softmax directamente con puntajes grandes.'
+    correccion: '$e^{z}$ desborda para $z$ grande. Hay que restar el máximo antes: no cambia el resultado.'
+  - error: 'Usar softmax cuando un ejemplo puede tener varias etiquetas.'
+    correccion: 'Softmax obliga a que las probabilidades sumen 1 (clases excluyentes). Para etiquetas múltiples se usa una sigmoide por etiqueta.'
+  - error: 'Pensar que softmax de $(1;\ 2;\ 3)$ es $(\frac{1}{6};\ \frac{2}{6};\ \frac{3}{6})$.'
+    correccion: 'Softmax exponencia antes de normalizar: da $(0{,}09;\ 0{,}245;\ 0{,}665)$. Diferencias de puntaje se vuelven cocientes de probabilidad: $\frac{\hat{p}_3}{\hat{p}_2} = e^{1}$.'
+  - error: 'Escribir la etiqueta como número (2) en la fórmula de la pérdida.'
+    correccion: 'En $-\sum_k y_k \ln \hat{p}_k$, $\mathbf{y}$ es el vector one-hot; con el número de clase, la pérdida es $-\ln \hat{p}_c$.'
+resumen:
+  - '$\hat{p}_k = \frac{e^{z_k}}{\sum_j e^{z_j}}$: positivas y suman 1.'
+  - 'Con $K = 2$, softmax es la sigmoide de la diferencia de puntajes.'
+  - 'Pérdida: $-\ln \hat{p}_c = -z_c + \ln \sum_j e^{z_j}$.'
+  - 'Gradiente respecto de los puntajes: $\hat{\mathbf{p}} - \mathbf{y}$ (one-hot).'
+  - 'Sumar una constante a los puntajes no cambia nada: se resta el máximo para evitar desbordes.'
+  - 'Las fronteras entre clases son lineales.'
+items_opcion_multiple:
+  - id: sm-01
+    pregunta: 'Si a todos los puntajes se les suma 5, las probabilidades de softmax'
+    opciones:
+      - {id: a, texto: 'no cambian'}
+      - {id: b, texto: 'aumentan todas', por_que: 'No pueden aumentar todas: siempre suman 1.'}
+      - {id: c, texto: 'se vuelven iguales', por_que: 'Las diferencias entre puntajes se mantienen, así que las proporciones también.'}
+      - {id: d, texto: 'se multiplican por $e^5$', por_que: 'El $e^5$ aparece arriba y abajo y se cancela.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{e^{z_k + 5}}{\sum_j e^{z_j + 5}} = \frac{e^{5} e^{z_k}}{e^{5}\sum_j e^{z_j}}$.'
+  - id: sm-02
+    pregunta: 'Con puntajes $(3;\ 3;\ 3;\ 3)$, ¿qué probabilidad da softmax a cada clase?'
+    opciones:
+      - {id: a, texto: '0,25'}
+      - {id: b, texto: '0,75', por_que: 'Con puntajes iguales las probabilidades son iguales, y son 4.'}
+      - {id: c, texto: '$e^3$', por_que: 'Falta dividir por la suma.'}
+      - {id: d, texto: '1', por_que: 'Tienen que sumar 1 entre todas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Cuatro valores iguales que suman 1: $\frac{1}{4}$ cada uno.'
+  - id: sm-03
+    pregunta: 'Un ejemplo es de la clase 1 y el modelo da $\hat{\mathbf{p}} = (0{,}7;\ 0{,}2;\ 0{,}1)$. ¿Cuál es el gradiente respecto de los puntajes?'
+    opciones:
+      - {id: a, texto: '$(-0{,}3;\ 0{,}2;\ 0{,}1)$'}
+      - {id: b, texto: '$(0{,}7;\ 0{,}2;\ 0{,}1)$', por_que: 'Falta restar el one-hot $(1;\ 0;\ 0)$.'}
+      - {id: c, texto: '$(0{,}3;\ -0{,}2;\ -0{,}1)$', por_que: 'Es $\hat{\mathbf{p}} - \mathbf{y}$, no al revés.'}
+      - {id: d, texto: '$(-\ln 0{,}7;\ 0;\ 0)$', por_que: 'Esa es la pérdida, repartida; no el gradiente.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$(0{,}7 - 1;\ 0{,}2 - 0;\ 0{,}1 - 0)$.'
+  - id: sm-04
+    pregunta: 'Con 2 clases, softmax es equivalente a'
+    opciones:
+      - {id: a, texto: 'una sigmoide aplicada a la diferencia de puntajes'}
+      - {id: b, texto: 'una función escalón', por_que: 'Es suave, como la sigmoide.'}
+      - {id: c, texto: 'una regresión lineal', por_que: 'Sigue habiendo una exponencial.'}
+      - {id: d, texto: 'nada conocido', por_que: 'Es exactamente la regresión logística.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{e^{z_1}}{e^{z_1} + e^{z_2}} = \frac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(z_1 - z_2)$.'
+  - id: sm-05
+    pregunta: 'Una foto puede tener perro, gato o ambos. ¿Qué salida conviene?'
+    opciones:
+      - {id: a, texto: 'Una sigmoide independiente para «perro» y otra para «gato».'}
+      - {id: b, texto: 'Softmax sobre {perro, gato}.', por_que: 'Softmax obliga a que sumen 1: no podría decir «los dos con 0,9».'}
+      - {id: c, texto: 'Softmax sobre {perro, gato, ninguno}.', por_que: 'Tampoco permite «ambos».'}
+      - {id: d, texto: 'Regresión lineal.', por_que: 'No da probabilidades.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con etiquetas que no se excluyen, cada una es un problema binario aparte.'
+ejercicios:
+  - id: sm-softmax
+    enunciado: 'Calculá las probabilidades de softmax para los puntajes $\mathbf{z} = ([[z1]];\ [[z2]];\ [[z3]])$.'
+    parametros:
+      z1: {min: -2, max: 3}
+      z2: {min: -2, max: 3}
+      z3: {min: -2, max: 3}
+    derivados:
+      s: exp(z1) + exp(z2) + exp(z3)
+    condicion: not (z1 == z2 and z2 == z3)
+    respuestas:
+      - {nombre: p1, etiqueta: '$\hat{p}_1$', expr: exp(z1) / s}
+      - {nombre: p2, etiqueta: '$\hat{p}_2$', expr: exp(z2) / s}
+      - {nombre: p3, etiqueta: '$\hat{p}_3$', expr: exp(z3) / s}
+    pistas:
+      - 'Exponenciá cada puntaje y dividí por la suma de las tres exponenciales.'
+    solucion:
+      - formula: 'e^{[[z1]]} \approx [[= round(exp(z1), 4)]] \qquad e^{[[z2]]} \approx [[= round(exp(z2), 4)]] \qquad e^{[[z3]]} \approx [[= round(exp(z3), 4)]] \qquad \text{suma} \approx [[= round(s, 4)]]'
+      - formula: '\hat{\mathbf{p}} \approx ([[= round(exp(z1)/s, 4)]];\ [[= round(exp(z2)/s, 4)]];\ [[= round(exp(z3)/s, 4)]])'
+    paso_clave: 'Exponenciar y normalizar.'
+  - id: sm-perdida
+    enunciado: 'Los puntajes son $\mathbf{z} = ([[z1]];\ [[z2]];\ [[z3]])$ y la clase correcta es la $[[c]]$. Calculá la entropía cruzada $\ell = -z_c + \ln \sum_j e^{z_j}$.'
+    parametros:
+      z1: {min: -2, max: 3}
+      z2: {min: -2, max: 3}
+      z3: {min: -2, max: 3}
+      c: {valores: [1, 2, 3]}
+    derivados:
+      zc: z1 if c == 1 else (z2 if c == 2 else z3)
+    respuestas:
+      - {nombre: l, etiqueta: '$\ell$', expr: -zc + ln(exp(z1) + exp(z2) + exp(z3))}
+    pistas:
+      - '$z_c = [[zc]]$. Calculá $\ln(e^{[[z1]]} + e^{[[z2]]} + e^{[[z3]]})$.'
+    solucion:
+      - formula: '\ln(e^{[[z1]]} + e^{[[z2]]} + e^{[[z3]]}) \approx [[= round(ln(exp(z1) + exp(z2) + exp(z3)), 4)]]'
+      - formula: '\ell = -([[zc]]) + [[= round(ln(exp(z1) + exp(z2) + exp(z3)), 4)]] \approx [[= round(-zc + ln(exp(z1) + exp(z2) + exp(z3)), 4)]]'
+    paso_clave: 'La pérdida es chica si el puntaje correcto le gana al log-suma-exp.'
+  - id: sm-gradiente
+    enunciado: 'Un ejemplo es de la clase $[[c]]$ y el modelo predijo $\hat{\mathbf{p}} = ([[= a/10 | 1]];\ [[= b/10 | 1]];\ [[= (10 - a - b)/10 | 1]])$. Calculá el gradiente de la pérdida respecto de los tres puntajes.'
+    parametros:
+      a: {min: 1, max: 7}
+      b: {min: 1, max: 7}
+      c: {valores: [1, 2, 3]}
+    condicion: a + b <= 9
+    respuestas:
+      - {nombre: g1, etiqueta: '$\frac{\partial \ell}{\partial z_1}$', expr: a/10 - (1 if c == 1 else 0)}
+      - {nombre: g2, etiqueta: '$\frac{\partial \ell}{\partial z_2}$', expr: b/10 - (1 if c == 2 else 0)}
+      - {nombre: g3, etiqueta: '$\frac{\partial \ell}{\partial z_3}$', expr: (10 - a - b)/10 - (1 if c == 3 else 0)}
+    pistas:
+      - 'Es $\hat{\mathbf{p}} - \mathbf{y}$, con $\mathbf{y}$ el one-hot de la clase $[[c]]$.'
+    solucion:
+      - texto: 'El one-hot de la clase $[[c]]$ es $([[= 1 if c == 1 else 0]];\ [[= 1 if c == 2 else 0]];\ [[= 1 if c == 3 else 0]])$.'
+      - formula: '\hat{\mathbf{p}} - \mathbf{y} = ([[= a/10 - (1 if c == 1 else 0)]];\ [[= b/10 - (1 if c == 2 else 0)]];\ [[= (10 - a - b)/10 - (1 if c == 3 else 0)]])'
+      - texto: 'Las tres componentes suman 0.'
+    paso_clave: 'Gradiente = predicho menos verdadero.'
+  - id: sm-cociente
+    enunciado: 'Con softmax, la clase A tiene puntaje $[[za]]$ y la clase B, $[[zb]]$. ¿Cuántas veces más probable es A que B según el modelo? ¿Y si todos los puntajes se dividen por una temperatura $T = [[T]]$?'
+    parametros:
+      za: {min: 1, max: 4}
+      d: {min: 1, max: 3}
+      T: {valores: [2, 0.5]}
+    derivados:
+      zb: za - d
+    respuestas:
+      - {nombre: r, etiqueta: 'cociente', expr: exp(d)}
+      - {nombre: rt, etiqueta: 'cociente con temperatura', expr: exp(d / T)}
+    pistas:
+      - '$\frac{\hat{p}_A}{\hat{p}_B} = e^{z_A - z_B}$: la suma del denominador se cancela.'
+    solucion:
+      - formula: '\frac{\hat{p}_A}{\hat{p}_B} = e^{[[za]] - ([[zb]])} = e^{[[d]]} \approx [[= round(exp(d), 4)]]'
+      - formula: '\text{con } T = [[T]]\text{: } e^{[[d]] / [[T]]} = e^{[[= d/T]]} \approx [[= round(exp(d/T), 4)]]'
+      - texto: '[[= "Con T > 1 el cociente se achica: las probabilidades se emparejan." if T > 1 else "Con T < 1 el cociente crece: el modelo se vuelve más categórico."]]'
+    paso_clave: 'Las diferencias de puntaje se vuelven cocientes de probabilidad.'
+  - id: sm-parametros
+    enunciado: 'Un clasificador softmax trabaja con imágenes de $[[a]] \times [[a]]$ píxeles (cada píxel es una característica) y $[[K]]$ clases. ¿Cuántos pesos tiene la matriz $W$ y cuántos parámetros en total, contando los términos independientes?'
+    parametros:
+      a: {valores: [8, 16, 28, 32]}
+      K: {valores: [3, 5, 10, 26]}
+    respuestas:
+      - {nombre: w, etiqueta: 'pesos de $W$', expr: a*a*K, formato: entero}
+      - {nombre: t, etiqueta: 'parámetros en total', expr: a*a*K + K, formato: entero}
+    pistas:
+      - 'Cada clase tiene un peso por característica y un término independiente.'
+    solucion:
+      - texto: 'Características: $[[a]]^2 = [[= a*a]]$. $W$ tiene $[[= a*a]] \times [[K]] = [[= a*a*K]]$ pesos.'
+      - texto: 'Más un término independiente por clase: $[[= a*a*K]] + [[K]] = [[= a*a*K + K]]$.'
+    paso_clave: 'Un vector de pesos y un término independiente por clase.'
+  - id: sm-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las clases se numeran desde 0).
+
+      ```python
+      import numpy as np
+
+      z = np.array([[[z0]], [[z1]], [[z2]]])
+      z = z - z.max()
+      p = np.exp(z) / np.sum(np.exp(z))
+      print(np.argmax(p))
+      print(round(p.max(), 4))
+      print(round(-np.log(p[[[c]]]), 4))
+      ```
+    parametros:
+      z0: {min: -2, max: 4}
+      z1: {min: -2, max: 4}
+      z2: {min: -2, max: 4}
+      c: {valores: [0, 1, 2]}
+    derivados:
+      m: max(z0, z1, z2)
+      s: exp(z0) + exp(z1) + exp(z2)
+      zc: z0 if c == 0 else (z1 if c == 1 else z2)
+    condicion: (1 if z0 == m else 0) + (1 if z1 == m else 0) + (1 if z2 == m else 0) == 1
+    respuestas:
+      - {nombre: k, etiqueta: 'Primera línea', expr: '0 if z0 == m else (1 if z1 == m else 2)', formato: entero}
+      - {nombre: pm, etiqueta: 'Segunda línea', expr: 'round(exp(m) / s, 4)'}
+      - {nombre: l, etiqueta: 'Tercera línea', expr: 'round(ln(s) - zc, 4)'}
+    pistas:
+      - 'Restar el máximo no cambia las probabilidades. `np.argmax` da la posición del mayor.'
+    solucion:
+      - texto: 'El mayor puntaje es $[[m]]$, en la posición $[[= 0 if z0 == m else (1 if z1 == m else 2)]]$.'
+      - texto: 'Su probabilidad: $\frac{e^{[[m]]}}{e^{[[z0]]} + e^{[[z1]]} + e^{[[z2]]}} \approx [[= round(exp(m)/s, 4)]]$.'
+      - texto: 'La pérdida para la clase $[[c]]$: $-\ln \hat{p}_{[[c]]} = \ln \sum_j e^{z_j} - z_{[[c]]} \approx [[= round(ln(s) - zc, 4)]]$.'
+    paso_clave: 'Restar el máximo es solo por estabilidad: el resultado es el mismo.'
+ejercicios_papel:
+  - id: sm-papel-sigmoide
+    enunciado: |
+      1. Mostrá que con dos clases, $\operatorname{softmax}(z_1, z_2)_1 = \sigma(z_1 - z_2)$.
+      2. Para $\ell = -z_c + \ln \sum_j e^{z_j}$, derivá respecto de $z_k$ (separá los casos $k = c$ y $k \ne c$) y mostrá que $\frac{\partial \ell}{\partial z_k} = \hat{p}_k - y_k$.
+      3. Con $\mathbf{z} = ([[z1]];\ [[z2]])$ y clase correcta 1, calculá $\frac{\partial \ell}{\partial z_1}$.
+
+      Escribí esa derivada.
+    parametros:
+      z1: {min: -2, max: 2}
+      z2: {min: -2, max: 2}
+    respuestas:
+      - {nombre: g, etiqueta: '$\frac{\partial \ell}{\partial z_1}$', expr: 1 / (1 + exp(-(z1 - z2))) - 1}
+    pistas:
+      - 'Dividí numerador y denominador por $e^{z_1}$.'
+      - '$\frac{\partial}{\partial z_k} \ln \sum_j e^{z_j} = \frac{e^{z_k}}{\sum_j e^{z_j}} = \hat{p}_k$.'
+    solucion:
+      - texto: '$\frac{e^{z_1}}{e^{z_1} + e^{z_2}} = \frac{1}{1 + e^{z_2 - z_1}} = \sigma(z_1 - z_2)$.'
+      - texto: 'La derivada del log-suma-exp es $\hat{p}_k$, y la de $-z_c$ es $-1$ si $k = c$ y $0$ si no: queda $\hat{p}_k - y_k$.'
+      - texto: '$\hat{p}_1 = \sigma([[= z1 - z2]]) \approx [[= round(1/(1 + exp(-(z1 - z2))), 4)]]$, así que la derivada es $\approx [[= round(1/(1 + exp(-(z1 - z2))) - 1, 4)]]$.'
+    paso_clave: 'Softmax generaliza la sigmoide, y el gradiente conserva la forma $\hat{p} - y$.'

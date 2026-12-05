@@ -1,0 +1,378 @@
+id: convolucion
+titulo: Convoluciones y redes convolucionales
+objetivos:
+  - Calcular a mano una convolución (en la práctica, una correlación cruzada) entre una imagen y un núcleo.
+  - Calcular el tamaño de la salida según el tamaño del núcleo, el relleno y el paso.
+  - Entender por qué compartir pesos reduce muchísimo los parámetros y detecta un patrón en cualquier lugar.
+  - Aplicar ReLU y *pooling*, y contar los parámetros de una capa convolucional con varios canales.
+  - Conocer la estructura de una red convolucional y la idea de campo receptivo.
+intuicion: |
+  Una imagen en color de $224 \times 224$ píxeles tiene $224 \cdot 224 \cdot 3 \approx 150\,000$ números. Una capa densa de 1000 neuronas encima tendría 150 millones de pesos, y además trataría cada píxel como algo independiente: no sabría que dos píxeles vecinos están relacionados, ni que un gato es un gato esté arriba o abajo en la foto.
+
+  Las **convoluciones** aprovechan dos ideas sobre las imágenes:
+
+  - **Localidad**: los patrones útiles (un borde, una esquina, una textura) ocupan una zona chica. Cada neurona mira solo una ventana de, por ejemplo, $3 \times 3$ píxeles.
+  - **Invariancia a la posición**: un borde es un borde en cualquier lugar. La **misma** ventana de pesos (el **núcleo** o *filtro*) se desliza por toda la imagen.
+
+  En cada posición, el núcleo se multiplica elemento a elemento con la ventana de la imagen y se suma todo: un número. Recorriendo todas las posiciones se arma un **mapa de características**, que dice «dónde aparece el patrón que busca este núcleo». Una capa tiene muchos núcleos (canales), y los núcleos **no se programan a mano**: se aprenden con retropropagación, como cualquier peso.
+
+  Una red convolucional apila capas de convolución, ReLU y **pooling** (que achica los mapas quedándose con el máximo de cada bloque). Las primeras capas detectan bordes; las siguientes, combinaciones de bordes (esquinas, curvas); las últimas, partes de objetos. Al final, una capa densa decide la clase.
+bloques:
+  - tipo: formula
+    titulo: Una convolución
+    latex: '\cc{S}[i, j] = \sum_{u=0}^{k-1} \sum_{v=0}^{k-1} \ca{I}[i + u,\ j + v] \cdot \cb{K}[u, v] + b'
+    lectura: '«el valor de la salida en la posición i, j es la suma de los productos de la ventana de la imagen que empieza en i, j por el núcleo, más un sesgo».'
+    partes:
+      - {simbolo: 'I', color: a, significado: 'La imagen de entrada (o el mapa de la capa anterior), una matriz de números.'}
+      - {simbolo: 'K', color: b, significado: 'El núcleo: una matriz chica de $k \times k$ pesos (típicamente $3 \times 3$). Son los parámetros que se aprenden.'}
+      - {simbolo: 'S', color: c, significado: 'El mapa de características: valores grandes donde la ventana se parece al núcleo.'}
+      - {simbolo: 'b', significado: 'Un sesgo por núcleo.'}
+    cuando: 'en cada capa convolucional. En matemática, la «convolución» da vuelta el núcleo antes de multiplicar; las redes no lo hacen (técnicamente es una *correlación cruzada*), pero como el núcleo se aprende, da lo mismo y se le dice convolución igual.'
+  - tipo: convolucion
+    titulo: Un detector de bordes verticales
+    texto: 'La imagen tiene la mitad izquierda oscura (0) y la derecha clara (1). El núcleo resta la columna de la izquierda y suma la de la derecha. Tocá una celda de la salida para ver de dónde sale, o apretá «Recorrer».'
+    imagen: borde
+    nucleo: bordes_verticales
+    consigna: 'Donde la ventana está toda en una zona pareja, la suma da 0: no hay borde. Solo en las dos columnas donde la ventana cruza el cambio de 0 a 1 sale 3. El mapa marca **dónde** está el borde vertical. Si la imagen tuviera el claro a la izquierda, saldría $-3$: el signo dice la dirección del cambio.'
+  - tipo: ejemplo_resuelto
+    titulo: Una convolución a mano
+    enunciado: 'Calculá la convolución de la imagen $I$ de $4 \times 4$ con el núcleo $K$ de $3 \times 3$ (sin relleno, paso 1, sin sesgo).'
+    pasos:
+      - texto: 'Los datos:'
+        formula: 'I = \begin{pmatrix} 1 & 2 & 0 & 1 \\ 0 & 1 & 3 & 1 \\ 2 & 1 & 0 & 0 \\ 1 & 0 & 2 & 1 \end{pmatrix} \qquad K = \begin{pmatrix} 1 & 0 & -1 \\ 1 & 0 & -1 \\ 1 & 0 & -1 \end{pmatrix}'
+      - texto: 'El núcleo entra en $4 - 3 + 1 = 2$ posiciones por fila y 2 por columna: la salida es de $2 \times 2$. Arriba a la izquierda, la ventana son las filas 1 a 3 y las columnas 1 a 3. El núcleo suma la primera columna de la ventana y resta la tercera:'
+        formula: 'S[1,1] = (1 + 0 + 2) - (0 + 3 + 0) = 0'
+      - texto: 'Corriendo la ventana una columna a la derecha:'
+        formula: 'S[1,2] = (2 + 1 + 1) - (1 + 1 + 0) = 2'
+      - texto: 'Y una fila más abajo:'
+        formula: 'S[2,1] = (0 + 2 + 1) - (3 + 0 + 2) = -2 \qquad S[2,2] = (1 + 1 + 0) - (1 + 0 + 1) = 0'
+        por_que: 'Siempre la misma cuenta: el núcleo es el mismo en todas las posiciones (pesos compartidos).'
+    resultado: '$S = \begin{pmatrix} 0 & 2 \\ -2 & 0 \end{pmatrix}$. Con 9 pesos se calcularon 4 salidas; en una imagen de $1000 \times 1000$ los mismos 9 pesos darían casi un millón de salidas.'
+  - tipo: formula
+    titulo: El tamaño de la salida
+    latex: 'n_{\text{sal}} = \left\lfloor \frac{\ca{n} + 2\cb{r} - \cc{k}}{\cd{s}} \right\rfloor + 1'
+    lectura: '«el tamaño de salida es el piso de n más dos r menos k, dividido s, más uno».'
+    partes:
+      - {simbolo: 'n', color: a, significado: 'Tamaño de la entrada (alto o ancho).'}
+      - {simbolo: 'r', color: b, significado: '**Relleno** (*padding*): filas y columnas de ceros que se agregan en cada borde. Con $k = 3$ y $r = 1$, la salida mide lo mismo que la entrada.'}
+      - {simbolo: 'k', color: c, significado: 'Tamaño del núcleo.'}
+      - {simbolo: 's', color: d, significado: '**Paso** (*stride*): cuántas posiciones se corre la ventana cada vez. Con $s = 2$ la salida mide la mitad.'}
+    cuando: 'para diseñar una red y saber qué forma tiene cada mapa. Se aplica por separado al alto y al ancho.'
+  - tipo: convolucion
+    titulo: Núcleos, relleno y paso
+    texto: 'Un siete dibujado en $8 \times 8$. Elegí el núcleo (0 identidad, 1 desenfoque, 2 bordes verticales, 3 bordes horizontales, 4 realce), el relleno y el paso. Después de la convolución se aplica ReLU.'
+    imagen: siete
+    nucleos: [identidad, desenfoque, bordes_verticales, bordes_horizontales, realce]
+    cual: 'k'
+    relleno: 'r'
+    paso: 's'
+    relu: true
+    parametros:
+      - {nombre: k, etiqueta: 'k (núcleo)', min: 0, max: 4, paso: 1, valor: 3}
+      - {nombre: r, etiqueta: 'r (relleno)', min: 0, max: 2, paso: 1, valor: 0}
+      - {nombre: s, etiqueta: 's (paso)', min: 1, max: 3, paso: 1, valor: 1}
+    formula: '\text{salida de } [[alto]] \times [[ancho]]'
+    consigna: 'Con bordes horizontales (3) se enciende el borde de **arriba** de cada trazo, donde se pasa de oscuro (arriba) a claro (abajo); los bordes de abajo dan negativo y la ReLU los borra. Con verticales (2), lo mismo con el borde izquierdo de los trazos. El desenfoque promedia: suaviza. Fijate el tamaño: sin relleno la salida es de $6 \times 6$ ($8 - 3 + 1$); con $r = 1$ vuelve a $8 \times 8$; con $s = 2$ se reduce a la mitad. La ReLU deja solo los valores positivos: «el patrón está acá».'
+  - tipo: convolucion
+    titulo: Diseñá tu núcleo
+    texto: 'Un núcleo con $-1$ alrededor y $c$ en el centro, sobre la cruz. Mirá la fórmula de la celda elegida.'
+    imagen: cruz
+    nucleo: [[-1, -1, -1], [-1, 'c', -1], [-1, -1, -1]]
+    relleno: 1
+    parametros:
+      - {nombre: c, etiqueta: 'c (centro)', min: 0, max: 10, paso: 1, valor: 8}
+    consigna: 'Con $c = 8$ los pesos suman 0: en una zona pareja (toda negra o toda blanca) la salida es 0, y solo se enciende donde hay cambios, es decir, los bordes de la cruz. Con $c = 9$ los pesos suman 1: la imagen se conserva y los bordes se marcan más (es un filtro de **realce**). Con $c = 0$ cada celda resta a sus vecinos: es casi un negativo borroso. En una red, el entrenamiento elige estos números solo.'
+  - tipo: convolucion
+    titulo: Max pooling
+    texto: 'El *pooling* de $2 \times 2$ con paso 2 parte el mapa en bloques y se queda con el máximo de cada uno.'
+    imagen: cruz
+    modo: maxpool
+    tam: 2
+    formula: '\text{salida de } [[alto]] \times [[ancho]]'
+    consigna: 'De $8 \times 8$ pasa a $4 \times 4$: la cuarta parte de los números, sin parámetros que aprender. Si la cruz se corriera un píxel, muchas salidas quedarían iguales: el pooling da un poco de tolerancia a pequeños desplazamientos. Y como achica los mapas, las capas siguientes «ven» una zona más grande de la imagen original.'
+  - tipo: tabla
+    titulo: Capa densa contra capa convolucional
+    columnas: ['', 'Densa', 'Convolucional $3 \times 3$']
+    filas:
+      - ['Entrada', 'Imagen $32 \times 32 \times 3$ (3072 números)', 'Imagen $32 \times 32 \times 3$']
+      - ['Salida', '$32 \times 32 \times 16$ (16 384 números)', '$32 \times 32 \times 16$ (16 núcleos, relleno 1)']
+      - ['Parámetros', '$3072 \cdot 16\,384 + 16\,384 \approx 50$ millones', '$(3 \cdot 3 \cdot 3 + 1) \cdot 16 = 448$']
+      - ['Cada salida mira...', 'todos los píxeles', 'una ventana de $3 \times 3 \times 3$']
+      - ['Si el objeto se corre', 'hay que aprenderlo de nuevo en la otra posición', 'el mismo núcleo lo detecta (el mapa se corre igual)']
+    nota: 'Con varios canales de entrada, cada núcleo tiene profundidad: un núcleo de $3 \times 3$ sobre una entrada de 3 canales tiene $3 \cdot 3 \cdot 3 = 27$ pesos, y suma sobre los tres canales. Una capa con $C_{\text{ent}}$ canales de entrada y $C_{\text{sal}}$ núcleos tiene $(k^2 C_{\text{ent}} + 1)\,C_{\text{sal}}$ parámetros.'
+  - tipo: codigo
+    titulo: Convolución en Python puro, paso a paso
+    texto: 'La misma cuenta del ejemplo resuelto, con dos bucles para las posiciones y dos para la ventana.'
+    codigo: |
+      I = [[1, 2, 0, 1], [0, 1, 3, 1], [2, 1, 0, 0], [1, 0, 2, 1]]
+      K = [[1, 0, -1], [1, 0, -1], [1, 0, -1]]
+      n, k = 4, 3
+      S = []
+      for i in range(n - k + 1):
+          fila = []
+          for j in range(n - k + 1):
+              suma = 0
+              for u in range(k):
+                  for v in range(k):
+                      suma += I[i + u][j + v] * K[u][v]
+              fila.append(suma)
+          S.append(fila)
+      print(S)
+    consigna: 'Los dos bucles de afuera recorren las posiciones de la salida; los de adentro, la ventana. Son $2 \cdot 2 \cdot 9 = 36$ multiplicaciones. Una imagen real de $224 \times 224$ con 64 núcleos de $3 \times 3 \times 3$ necesita unos 87 millones: por eso se calculan en paralelo en una GPU.'
+  - tipo: codigo
+    titulo: Convolución, relleno, paso y pooling con NumPy
+    texto: 'Una función de convolución con relleno y paso, y un max pooling, aplicados a la imagen del borde.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      def conv2d(imagen, nucleo, paso=1, relleno=0):
+          if relleno:
+              imagen = np.pad(imagen, relleno)
+          k = nucleo.shape[0]
+          alto = (imagen.shape[0] - k) // paso + 1
+          ancho = (imagen.shape[1] - k) // paso + 1
+          salida = np.zeros((alto, ancho))
+          for i in range(alto):
+              for j in range(ancho):
+                  ventana = imagen[i * paso:i * paso + k, j * paso:j * paso + k]
+                  salida[i, j] = np.sum(ventana * nucleo)
+          return salida
+
+      def max_pool(x, t=2):
+          a, b = x.shape[0] // t, x.shape[1] // t
+          return x[:a * t, :b * t].reshape(a, t, b, t).max(axis=(1, 3))
+
+      imagen = np.zeros((6, 6))
+      imagen[:, 3:] = 1                      # mitad izquierda oscura, derecha clara
+      bordes = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])
+
+      mapa = conv2d(imagen, bordes)
+      print("mapa de características (4 x 4):")
+      print(mapa)
+      print("con relleno 1, forma:", conv2d(imagen, bordes, relleno=1).shape)
+      print("con paso 2, forma:", conv2d(imagen, bordes, paso=2).shape)
+      print("después de ReLU y max pooling 2 x 2:")
+      print(max_pool(np.maximum(0, mapa)))
+    consigna: '`np.pad` agrega el relleno de ceros. El tamaño de salida es la fórmula de esta unidad, `(n - k) // paso + 1` (con el relleno ya sumado a `n`). El truco de `reshape(a, t, b, t)` agrupa los bloques de $t \times t$ para tomar el máximo de cada uno sin bucles.'
+ejemplo_vida:
+  titulo: Buscar a alguien en una foto grupal
+  texto: 'Para encontrar a un amigo en la foto de un recital no estudiás la foto entera de una vez: vas pasando la mirada por partes, buscando la misma cosa (su cara, su gorra roja) en cada lugar. Eso es una convolución: un mismo «detector» que se desliza por toda la imagen. Si tu amigo está a la izquierda o a la derecha, lo reconocés igual, porque buscás lo mismo en todos lados.'
+  calculo: '\text{foto de } 1000 \times 1000, \text{ ventana de } 3 \times 3: \quad 998 \times 998 \approx 996\,000 \text{ posiciones con los mismos 9 pesos}'
+ejemplo_empresa:
+  titulo: Control de calidad en una fábrica
+  texto: 'Una fábrica de cerámicos fotografía cada pieza en la línea de producción y necesita detectar fisuras. Entrenaron una red convolucional chica (cuatro bloques de convolución, ReLU y pooling, y una capa densa final) con 20 000 fotos etiquetadas. Las primeras capas aprendieron solas núcleos parecidos a detectores de bordes, porque las fisuras son, justamente, bordes finos. Como la red usa pesos compartidos, detecta una fisura en cualquier zona de la pieza aunque en el entrenamiento solo la haya visto en otras. Tiene 300 000 parámetros y clasifica 200 piezas por segundo.'
+  calculo: '\text{primera capa: } (3 \cdot 3 \cdot 1 + 1) \cdot 32 = 320 \text{ parámetros (imágenes en gris, 32 núcleos)}'
+errores_comunes:
+  - error: 'Calcular mal el tamaño de salida, olvidando que el núcleo «no entra» cerca del borde.'
+    correccion: 'Sin relleno, un núcleo de $k \times k$ sobre $n \times n$ da $(n - k + 1) \times (n - k + 1)$.'
+  - error: 'Olvidar los canales al contar parámetros.'
+    correccion: 'Cada núcleo tiene profundidad igual a los canales de entrada: $(k^2 C_{\text{ent}} + 1)\,C_{\text{sal}}$.'
+  - error: 'Pensar que los núcleos se diseñan a mano.'
+    correccion: 'Se inicializan al azar y se aprenden con retropropagación. Los núcleos clásicos (bordes, desenfoque) sirven para entender qué pueden aprender.'
+  - error: 'Creer que el pooling tiene pesos que se entrenan.'
+    correccion: 'El max pooling y el de promedio no tienen parámetros: son una operación fija.'
+  - error: 'Multiplicar matrices (filas por columnas) en vez de elemento a elemento.'
+    correccion: 'En la ventana se multiplica cada píxel por el peso que tiene encima y se suma todo.'
+resumen:
+  - 'Una convolución desliza un núcleo chico por la imagen y en cada posición suma los productos elemento a elemento.'
+  - 'Pesos compartidos: el mismo núcleo en todas las posiciones. Muchos menos parámetros y detección en cualquier lugar.'
+  - 'Tamaño de salida: $\lfloor (n + 2r - k)/s \rfloor + 1$.'
+  - 'Parámetros de una capa: $(k^2 C_{\text{ent}} + 1)\,C_{\text{sal}}$.'
+  - 'El pooling achica los mapas (máximo o promedio por bloque) y no tiene parámetros.'
+  - 'Una red convolucional apila convolución, ReLU y pooling; las capas profundas ven zonas cada vez más grandes.'
+items_opcion_multiple:
+  - id: cv-01
+    pregunta: 'Una imagen de $28 \times 28$ pasa por una convolución de $5 \times 5$, sin relleno y con paso 1. ¿Qué tamaño tiene la salida?'
+    opciones:
+      - {id: a, texto: '$24 \times 24$'}
+      - {id: b, texto: '$28 \times 28$', por_que: 'Eso pasaría con relleno 2.'}
+      - {id: c, texto: '$23 \times 23$', por_que: 'Falta el $+1$: $28 - 5 + 1 = 24$.'}
+      - {id: d, texto: '$5 \times 5$', por_que: 'Ese es el tamaño del núcleo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{28 + 0 - 5}{1} + 1 = 24$.'
+  - id: cv-02
+    pregunta: 'Una capa convolucional recibe 64 canales y tiene 128 núcleos de $3 \times 3$. ¿Cuántos parámetros tiene?'
+    opciones:
+      - {id: a, texto: '$(3 \cdot 3 \cdot 64 + 1) \cdot 128 = 73\,856$'}
+      - {id: b, texto: '$(3 \cdot 3 + 1) \cdot 128 = 1280$', por_que: 'Cada núcleo tiene un peso por canal de entrada en cada posición.'}
+      - {id: c, texto: '$64 \cdot 128 = 8192$', por_que: 'Eso sería una convolución de $1 \times 1$ sin sesgos.'}
+      - {id: d, texto: 'Depende del tamaño de la imagen.', por_que: 'Los pesos se comparten: no dependen del tamaño de la imagen.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Cada núcleo: $3 \cdot 3 \cdot 64 = 576$ pesos y un sesgo. Hay 128.'
+  - id: cv-03
+    pregunta: '¿Qué ventaja da compartir los pesos del núcleo en todas las posiciones?'
+    opciones:
+      - {id: a, texto: 'Muchos menos parámetros, y un patrón aprendido en un lugar se detecta en cualquier otro.'}
+      - {id: b, texto: 'Hace la red más rápida de entrenar porque no necesita retropropagación.', por_que: 'Los núcleos se aprenden con retropropagación.'}
+      - {id: c, texto: 'Permite que cada zona de la imagen tenga su propio detector.', por_que: 'Es al revés: todas las zonas usan el mismo.'}
+      - {id: d, texto: 'Evita tener que usar activaciones.', por_que: 'Después de la convolución se aplica ReLU igual.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es la invariancia a la traslación: si el objeto se corre, el mapa de características se corre igual.'
+  - id: cv-04
+    pregunta: 'Un mapa de $16 \times 16$ con 32 canales pasa por un max pooling de $2 \times 2$ con paso 2. ¿Qué forma tiene la salida?'
+    opciones:
+      - {id: a, texto: '$8 \times 8 \times 32$'}
+      - {id: b, texto: '$8 \times 8 \times 16$', por_que: 'El pooling actúa en cada canal por separado: los canales no cambian.'}
+      - {id: c, texto: '$15 \times 15 \times 32$', por_que: 'Eso sería con paso 1.'}
+      - {id: d, texto: '$16 \times 16 \times 8$', por_que: 'Se achican el alto y el ancho, no los canales.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Cada bloque de $2 \times 2$ da un número, en cada uno de los 32 canales.'
+  - id: cv-05
+    pregunta: 'Dos capas convolucionales seguidas de $3 \times 3$ (paso 1). ¿Qué zona de la imagen original influye en una salida de la segunda capa?'
+    opciones:
+      - {id: a, texto: '$5 \times 5$'}
+      - {id: b, texto: '$3 \times 3$', por_que: 'Cada una de las 9 entradas de la segunda capa ya mira $3 \times 3$ de la imagen.'}
+      - {id: c, texto: '$6 \times 6$', por_que: 'Las ventanas se superponen: cada capa agrega 2, no 3.'}
+      - {id: d, texto: '$9 \times 9$', por_que: 'Eso sería si las ventanas no se superpusieran.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El campo receptivo crece $k - 1 = 2$ por capa: $1 + 2 + 2 = 5$. Con $L$ capas, $1 + 2L$.'
+ejercicios:
+  - id: cv-tamano
+    enunciado: 'Una entrada de $[[n]] \times [[n]]$ pasa por una convolución con núcleo de $[[k]] \times [[k]]$, relleno $r = [[r]]$ y paso $s = [[s]]$. ¿De qué tamaño es la salida (alto)?'
+    parametros:
+      n: {valores: [28, 32, 64, 100, 224]}
+      k: {valores: [3, 5, 7]}
+      r: {valores: [0, 1, 2, 3]}
+      s: {valores: [1, 2]}
+    condicion: r <= (k - 1)/2 + 1
+    respuestas:
+      - {nombre: m, etiqueta: 'alto de la salida', expr: floor((n + 2*r - k)/s) + 1, formato: entero}
+    pistas:
+      - '$n_{\text{sal}} = \left\lfloor \frac{n + 2r - k}{s} \right\rfloor + 1$.'
+    solucion:
+      - formula: 'n_{\text{sal}} = \left\lfloor \frac{[[n]] + 2 \cdot [[r]] - [[k]]}{[[s]]} \right\rfloor + 1 = \left\lfloor [[= (n + 2*r - k)/s]] \right\rfloor + 1 = [[= floor((n + 2*r - k)/s) + 1]]'
+    paso_clave: 'El núcleo entra $n + 2r - k$ posiciones más la primera, saltando de a $s$.'
+  - id: cv-valor
+    enunciado: 'La ventana de una imagen es $\begin{pmatrix} [[a]] & [[b]] & [[c]] \\ [[d]] & [[e2]] & [[f]] \\ [[g]] & [[h]] & [[i]] \end{pmatrix}$ y el núcleo es $\begin{pmatrix} 0 & -1 & 0 \\ -1 & [[m]] & -1 \\ 0 & -1 & 0 \end{pmatrix}$. Con sesgo $b = [[s]]$, ¿cuánto vale la salida? ¿Y después de ReLU?'
+    parametros:
+      a: {min: 0, max: 9}
+      b: {min: 0, max: 9}
+      c: {min: 0, max: 9}
+      d: {min: 0, max: 9}
+      e2: {min: 0, max: 9}
+      f: {min: 0, max: 9}
+      g: {min: 0, max: 9}
+      h: {min: 0, max: 9}
+      i: {min: 0, max: 9}
+      m: {valores: [4, 5]}
+      s: {min: -3, max: 2}
+    condicion: s != 0
+    respuestas:
+      - {nombre: z, etiqueta: 'salida', expr: m*e2 - b - d - f - h + s}
+      - {nombre: r, etiqueta: 'después de ReLU', expr: 'max(0, m*e2 - b - d - f - h + s)'}
+    pistas:
+      - 'Solo cuentan las posiciones donde el núcleo no es 0: el centro y sus cuatro vecinos.'
+    solucion:
+      - formula: '[[m]] \cdot [[e2]] - [[b]] - [[d]] - [[f]] - [[h]] [[s|signo]] = [[= m*e2 - b - d - f - h + s]]'
+      - formula: '\operatorname{ReLU}([[= m*e2 - b - d - f - h + s]]) = [[= max(0, m*e2 - b - d - f - h + s)]]'
+    paso_clave: 'Producto elemento a elemento y suma; los ceros del núcleo ignoran esos píxeles.'
+  - id: cv-parametros
+    enunciado: 'Una capa convolucional recibe $C_{\text{ent}} = [[ci]]$ canales y tiene $C_{\text{sal}} = [[co]]$ núcleos de $[[k]] \times [[k]]$. ¿Cuántos parámetros tiene? Si la salida mide $[[t]] \times [[t]]$, ¿cuántos números tiene el mapa de salida?'
+    parametros:
+      ci: {valores: [1, 3, 16, 32, 64]}
+      co: {valores: [8, 16, 32, 64]}
+      k: {valores: [1, 3, 5]}
+      t: {valores: [8, 14, 28, 32]}
+    respuestas:
+      - {nombre: p, etiqueta: 'parámetros', expr: (k*k*ci + 1)*co, formato: entero}
+      - {nombre: s, etiqueta: 'números en la salida', expr: t*t*co, formato: entero}
+    pistas:
+      - 'Cada núcleo tiene $k \cdot k \cdot C_{\text{ent}}$ pesos y un sesgo.'
+    solucion:
+      - formula: '([[k]] \cdot [[k]] \cdot [[ci]] + 1) \cdot [[co]] = [[= k*k*ci + 1]] \cdot [[co]] = [[= (k*k*ci + 1)*co]]'
+      - formula: '[[t]] \cdot [[t]] \cdot [[co]] = [[= t*t*co]]'
+    paso_clave: 'Los parámetros no dependen del tamaño de la imagen; la salida sí.'
+  - id: cv-pool
+    enunciado: 'Aplicá max pooling de $2 \times 2$ con paso 2 al mapa $\begin{pmatrix} [[a]] & [[b]] & [[c]] & [[d]] \\ [[e2]] & [[f]] & [[g]] & [[h]] \\ [[i]] & [[j]] & [[k]] & [[l]] \\ [[m]] & [[n]] & [[o]] & [[p]] \end{pmatrix}$.'
+    parametros:
+      a: {min: -3, max: 9}
+      b: {min: -3, max: 9}
+      c: {min: -3, max: 9}
+      d: {min: -3, max: 9}
+      e2: {min: -3, max: 9}
+      f: {min: -3, max: 9}
+      g: {min: -3, max: 9}
+      h: {min: -3, max: 9}
+      i: {min: -3, max: 9}
+      j: {min: -3, max: 9}
+      k: {min: -3, max: 9}
+      l: {min: -3, max: 9}
+      m: {min: -3, max: 9}
+      n: {min: -3, max: 9}
+      o: {min: -3, max: 9}
+      p: {min: -3, max: 9}
+    respuestas:
+      - {nombre: s1, etiqueta: 'arriba a la izquierda', expr: 'max(a, b, e2, f)'}
+      - {nombre: s2, etiqueta: 'arriba a la derecha', expr: 'max(c, d, g, h)'}
+      - {nombre: s3, etiqueta: 'abajo a la izquierda', expr: 'max(i, j, m, n)'}
+      - {nombre: s4, etiqueta: 'abajo a la derecha', expr: 'max(k, l, o, p)'}
+    pistas:
+      - 'Partí el mapa en cuatro bloques de $2 \times 2$ y quedate con el mayor de cada uno.'
+    solucion:
+      - formula: '\begin{pmatrix} \max([[a]], [[b]], [[e2]], [[f]]) & \max([[c]], [[d]], [[g]], [[h]]) \\ \max([[i]], [[j]], [[m]], [[n]]) & \max([[k]], [[l]], [[o]], [[p]]) \end{pmatrix} = \begin{pmatrix} [[= max(a, b, e2, f)]] & [[= max(c, d, g, h)]] \\ [[= max(i, j, m, n)]] & [[= max(k, l, o, p)]] \end{pmatrix}'
+    paso_clave: 'Un número por bloque, sin parámetros.'
+  - id: cv-receptivo
+    enunciado: 'Una red apila [[L]] capas convolucionales de $[[k]] \times [[k]]$ con paso 1 (sin pooling). ¿Qué tamaño tiene el campo receptivo de una salida de la última capa, es decir, la zona de la imagen original que influye en ella?'
+    parametros:
+      L: {valores: [2, 3, 4, 5, 8, 10]}
+      k: {valores: [3, 5]}
+    respuestas:
+      - {nombre: c, etiqueta: 'campo receptivo (lado)', expr: 1 + L*(k - 1), formato: entero}
+    pistas:
+      - 'Cada capa agrega $k - 1$ píxeles al lado de la zona que ve.'
+    solucion:
+      - formula: '1 + [[L]] \cdot ([[k]] - 1) = [[= 1 + L*(k - 1)]] \quad \Rightarrow \quad [[= 1 + L*(k - 1)]] \times [[= 1 + L*(k - 1)]]'
+    paso_clave: 'Apilar capas agranda lo que «ve» cada neurona; el pooling lo agranda todavía más rápido.'
+  - id: cv-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Es una convolución en una dimensión: la misma idea, sobre una lista.)
+
+      ```python
+      x = [[[a]], [[b]], [[c]], [[d]], [[e2]]]
+      k = [1, [[m]], -1]
+      for i in range(len(x) - 2):
+          print(x[i] * k[0] + x[i + 1] * k[1] + x[i + 2] * k[2])
+      ```
+    parametros:
+      a: {min: -3, max: 5}
+      b: {min: -3, max: 5}
+      c: {min: -3, max: 5}
+      d: {min: -3, max: 5}
+      e2: {min: -3, max: 5}
+      m: {min: -2, max: 2}
+    condicion: m != 0
+    respuestas:
+      - {nombre: s1, etiqueta: 'Primera línea', expr: a + m*b - c}
+      - {nombre: s2, etiqueta: 'Segunda línea', expr: b + m*c - d}
+      - {nombre: s3, etiqueta: 'Tercera línea', expr: c + m*d - e2}
+    pistas:
+      - 'Con 5 valores y un núcleo de 3 hay $5 - 3 + 1 = 3$ posiciones.'
+    solucion:
+      - formula: '[[a]] [[= m*b|signo]] [[= -c|signo]] = [[= a + m*b - c]] \qquad [[b]] [[= m*c|signo]] [[= -d|signo]] = [[= b + m*c - d]] \qquad [[c]] [[= m*d|signo]] [[= -e2|signo]] = [[= c + m*d - e2]]'
+    paso_clave: 'La ventana avanza de a uno y siempre usa los mismos tres pesos.'
+ejercicios_papel:
+  - id: cv-papel
+    enunciado: |
+      En papel. Una convolución en una dimensión calcula $s_i = x_i w_0 + x_{i+1} w_1$ para $i = 1, 2, 3$, con $\mathbf{x} = ([[x1]],\ [[x2]],\ [[x3]],\ [[x4]])$. La retropropagación trae los gradientes $\bar{s} = ([[g1]],\ [[g2]],\ [[g3]])$.
+
+      1. ¿Por qué $\frac{\partial L}{\partial w_0} = \sum_i \bar{s}_i\,x_i$? (Pista: $w_0$ se usa en las tres posiciones.)
+      2. Calculá $\frac{\partial L}{\partial w_1} = \sum_i \bar{s}_i\,x_{i+1}$.
+    parametros:
+      x1: {min: -2, max: 3}
+      x2: {min: -2, max: 3}
+      x3: {min: -2, max: 3}
+      x4: {min: -2, max: 3}
+      g1: {min: -2, max: 2}
+      g2: {min: -2, max: 2}
+      g3: {min: -2, max: 2}
+    condicion: g1 != 0 and g2 != 0 and g3 != 0
+    respuestas:
+      - {nombre: d, etiqueta: '$\partial L / \partial w_1$', expr: g1*x2 + g2*x3 + g3*x4}
+    pistas:
+      - 'Si una variable se usa en varios lugares, sus gradientes se suman.'
+    solucion:
+      - texto: '1. $w_0$ aparece en $s_1$, $s_2$ y $s_3$, multiplicando a $x_1$, $x_2$ y $x_3$. Por la regla del producto, cada uso aporta $\bar{s}_i\,x_i$, y como es la misma variable, se suman.'
+      - formula: '\frac{\partial L}{\partial w_1} = [[g1]] \cdot ([[x2]]) + [[g2]] \cdot ([[x3]]) + [[g3]] \cdot ([[x4]]) = [[= g1*x2 + g2*x3 + g3*x4]]'
+    paso_clave: 'Con pesos compartidos, el gradiente de un peso suma las contribuciones de todas las posiciones (y es, otra vez, una convolución).'

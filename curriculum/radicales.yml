@@ -1,0 +1,255 @@
+id: radicales
+titulo: 'Radicales: operaciones y racionalización'
+objetivos:
+  - Usar las propiedades de las raíces con el producto y el cociente.
+  - Extraer factores de una raíz ($\sqrt{12} = 2\sqrt{3}$).
+  - Sumar y restar radicales semejantes.
+  - Racionalizar denominadores.
+  - Escribir raíces como potencias de exponente fraccionario.
+intuicion: |
+  En la unidad anterior vimos que $\sqrt{2}$, $\sqrt{3}$ y $\sqrt{8}$ son irracionales. Pero no son números «sueltos»: entre ellos hay relaciones. Por ejemplo, $\sqrt{8} = 2\sqrt{2}$. ¿Por qué? Porque $8 = 4 \cdot 2$ y la raíz de 4 es exacta:
+
+  $$\sqrt{8} = \sqrt{4 \cdot 2} = \sqrt{4} \cdot \sqrt{2} = 2\sqrt{2}$$
+
+  Escribir los radicales en su forma más simple sirve para lo mismo que simplificar fracciones: comparar, sumar y operar sin la calculadora (y sin perder exactitud por redondear).
+bloques:
+  - tipo: geometria
+    titulo: Un cuadrado torcido en la cuadrícula
+    texto: 'El lado del cuadrado va de $O$ a $P(a; b)$. Por Pitágoras mide $\sqrt{a^2 + b^2}$, y su área es $a^2 + b^2$.'
+    x: [-5, 6]
+    y: [-1, 9]
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: 0, max: 4, paso: 1, valor: 2}
+      - {nombre: b, etiqueta: 'b', min: 0, max: 4, paso: 1, valor: 2}
+    puntos:
+      - {id: O, x: '0', y: '0'}
+      - {id: P, x: a, y: b}
+    figuras:
+      - {tipo: cuadrado, lado: [O, P], color: a}
+      - {tipo: segmento, de: O, a: P, color: b, medida: true}
+    formula: '\text{lado} = \sqrt{[[a]]^2 + [[b]]^2} = \sqrt{[[= a^2 + b^2]]} \approx [[= round(sqrt(a^2 + b^2), 3)]]'
+    explicacion: 'Con $a = b = 2$ el área es 8 y el lado es $\sqrt{8}$. Pero ese lado son dos diagonales de cuadraditos, cada una de $\sqrt{2}$: por eso $\sqrt{8} = 2\sqrt{2}$.'
+    consigna: 'Arrastrá $P$. Buscá el cuadrado de área 5, el de área 10 y el de área 18. ¿Podés ver que $\sqrt{18} = 3\sqrt{2}$?'
+  - tipo: formula
+    titulo: Propiedades de las raíces
+    latex: '\sqrt{\ca{a} \cdot \cb{b}} = \sqrt{\ca{a}} \cdot \sqrt{\cb{b}} \qquad \sqrt{\frac{\ca{a}}{\cb{b}}} = \frac{\sqrt{\ca{a}}}{\sqrt{\cb{b}}} \qquad \sqrt[\cc{n}]{a^m} = a^{\frac{m}{\cc{n}}}'
+    lectura: «la raíz de un producto es el producto de las raíces; la de un cociente, el cociente; y una raíz es una potencia con exponente fraccionario».
+    partes:
+      - {simbolo: '\sqrt{a \cdot b}', color: a, significado: 'Se puede separar en un **producto** (y en un cociente). Sirve para extraer factores: $\sqrt{50} = \sqrt{25 \cdot 2} = 5\sqrt{2}$.'}
+      - {simbolo: '\sqrt{a + b}', color: b, significado: '**No** se separa en una suma: $\sqrt{9 + 16} = 5$, pero $\sqrt{9} + \sqrt{16} = 7$.'}
+      - {simbolo: 'a^{\frac{m}{n}}', color: c, significado: 'El índice $n$ va al denominador del exponente: $8^{\frac{2}{3}} = \sqrt[3]{8^2} = 4$.'}
+    cuando: 'valen para $a, b \geq 0$ en las raíces de índice par.'
+  - tipo: tabla
+    titulo: Operaciones con radicales
+    columnas: ['Operación', 'Cómo', 'Ejemplo']
+    filas:
+      - ['Extraer factores', 'buscar el mayor cuadrado que divide', '$\sqrt{72} = \sqrt{36 \cdot 2} = 6\sqrt{2}$']
+      - ['Sumar o restar', 'solo radicales **semejantes** (misma raíz), como términos semejantes', '$3\sqrt{5} + 2\sqrt{5} = 5\sqrt{5}$']
+      - ['Sumar «escondidos»', 'extraer primero', '$\sqrt{12} + \sqrt{3} = 2\sqrt{3} + \sqrt{3} = 3\sqrt{3}$']
+      - ['Multiplicar', 'juntar en una sola raíz', '$\sqrt{6} \cdot \sqrt{3} = \sqrt{18} = 3\sqrt{2}$']
+      - ['Racionalizar', 'multiplicar arriba y abajo para sacar la raíz del denominador', '$\frac{6}{\sqrt{3}} = \frac{6\sqrt{3}}{3} = 2\sqrt{3}$']
+      - ['Racionalizar con conjugado', 'usar $(a + \sqrt{b})(a - \sqrt{b}) = a^2 - b$', '$\frac{1}{\sqrt{2} - 1} = \frac{\sqrt{2} + 1}{2 - 1} = \sqrt{2} + 1$']
+  - tipo: ejemplo_resuelto
+    titulo: Simplificar una expresión con radicales
+    enunciado: 'Calculá $\sqrt{50} - 3\sqrt{8} + \sqrt{18}$.'
+    pasos:
+      - texto: Extraigo factores de cada raíz.
+        formula: '\sqrt{50} = 5\sqrt{2} \qquad \sqrt{8} = 2\sqrt{2} \qquad \sqrt{18} = 3\sqrt{2}'
+      - texto: Reemplazo.
+        formula: '5\sqrt{2} - 3 \cdot 2\sqrt{2} + 3\sqrt{2}'
+      - texto: Ahora son semejantes; opero los coeficientes.
+        formula: '(5 - 6 + 3)\sqrt{2} = 2\sqrt{2}'
+        por_que: 'Es como $5x - 6x + 3x = 2x$ con $x = \sqrt{2}$.'
+    resultado: '$2\sqrt{2} \approx 2{,}83$'
+  - tipo: ejemplo_resuelto
+    titulo: Racionalizar
+    enunciado: 'Escribí $\frac{10}{\sqrt{5}}$ sin raíz en el denominador.'
+    pasos:
+      - texto: Multiplico numerador y denominador por $\sqrt{5}$ (es multiplicar por 1).
+        formula: '\frac{10}{\sqrt{5}} \cdot \frac{\sqrt{5}}{\sqrt{5}} = \frac{10\sqrt{5}}{5}'
+        por_que: '$\sqrt{5} \cdot \sqrt{5} = 5$: la raíz desaparece del denominador.'
+      - texto: Simplifico.
+        formula: '\frac{10\sqrt{5}}{5} = 2\sqrt{5}'
+    resultado: '$2\sqrt{5}$'
+ejemplo_vida:
+  titulo: La diagonal de la baldosa
+  texto: 'Una baldosa cuadrada de 30 cm de lado tiene diagonal $30\sqrt{2}$ cm. Para saber si entra una varilla de 45 cm en diagonal:'
+  calculo: '30\sqrt{2} \approx 30 \cdot 1{,}414 = 42{,}4 \text{ cm} < 45'
+ejemplo_empresa:
+  titulo: Tamaños de papel
+  texto: 'En la serie A, cada hoja es la mitad de la anterior y los lados se dividen por $\sqrt{2}$. Una A3 mide $29{,}7 \times 42$ cm; la A4 se obtiene dividiendo el lado largo por 2:'
+  calculo: '\frac{42}{\sqrt{2}} = 21\sqrt{2} \approx 29{,}7'
+errores_comunes:
+  - error: '$\sqrt{a + b} = \sqrt{a} + \sqrt{b}$.'
+    correccion: 'La raíz se distribuye en productos, no en sumas. $\sqrt{9 + 16} = 5 \neq 7$.'
+  - error: '$2\sqrt{3} + 3\sqrt{2} = 5\sqrt{5}$.'
+    correccion: 'Solo se suman radicales con la misma raíz. $2\sqrt{3} + 3\sqrt{2}$ queda así.'
+  - error: 'Al racionalizar, multiplicar solo el denominador.'
+    correccion: 'Hay que multiplicar arriba y abajo por lo mismo, para no cambiar el valor.'
+  - error: '$\sqrt{12} = 6\sqrt{2}$ (dividir por 2 en vez de buscar un cuadrado).'
+    correccion: 'Se busca un factor que sea cuadrado perfecto: $12 = 4 \cdot 3$, así que $\sqrt{12} = 2\sqrt{3}$.'
+resumen:
+  - '$\sqrt{ab} = \sqrt{a}\sqrt{b}$ y $\sqrt{\frac{a}{b}} = \frac{\sqrt{a}}{\sqrt{b}}$; con sumas, no.'
+  - 'Extraer: buscar el mayor cuadrado perfecto que divide al radicando.'
+  - 'Solo se suman radicales semejantes.'
+  - 'Racionalizar: multiplicar por $\sqrt{b}$ (o por el conjugado) arriba y abajo.'
+  - '$\sqrt[n]{a^m} = a^{m/n}$.'
+items_opcion_multiple:
+  - id: rad-01
+    pregunta: '$\sqrt{45}$ es igual a:'
+    opciones:
+      - {id: a, texto: '$9\sqrt{5}$', por_que: 'El 9 sale de la raíz como 3.'}
+      - {id: b, texto: '$3\sqrt{5}$'}
+      - {id: c, texto: '$5\sqrt{3}$', por_que: '$5^2 \cdot 3 = 75$, no 45.'}
+      - {id: d, texto: '$15\sqrt{3}$', por_que: 'Revisá: $45 = 9 \cdot 5$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\sqrt{9 \cdot 5} = 3\sqrt{5}$.'
+  - id: rad-02
+    pregunta: '$\sqrt{12} + \sqrt{27}$ es igual a:'
+    opciones:
+      - {id: a, texto: '$\sqrt{39}$', por_que: 'Las raíces no se suman juntando los radicandos.'}
+      - {id: b, texto: '$5\sqrt{3}$'}
+      - {id: c, texto: '$6\sqrt{3}$', por_que: '$\sqrt{12} = 2\sqrt{3}$ y $\sqrt{27} = 3\sqrt{3}$: suman 5.'}
+      - {id: d, texto: 'No se puede simplificar', por_que: 'Extrayendo factores quedan semejantes.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$2\sqrt{3} + 3\sqrt{3} = 5\sqrt{3}$.'
+  - id: rad-03
+    pregunta: 'Al racionalizar $\frac{4}{\sqrt{2}}$ se obtiene:'
+    opciones:
+      - {id: a, texto: '$2\sqrt{2}$'}
+      - {id: b, texto: '$4\sqrt{2}$', por_que: 'Falta dividir por el 2 que quedó abajo.'}
+      - {id: c, texto: '$2$', por_que: '$\frac{4}{\sqrt{2}} \approx 2{,}83$, no 2.'}
+      - {id: d, texto: '$\frac{\sqrt{2}}{4}$', por_que: 'Invertiste la fracción.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{4\sqrt{2}}{2} = 2\sqrt{2}$.'
+  - id: rad-04
+    pregunta: '¿Cuánto es $27^{\frac{2}{3}}$?'
+    opciones:
+      - {id: a, texto: '18', por_que: 'No es $27 \cdot \frac{2}{3}$.'}
+      - {id: b, texto: '9'}
+      - {id: c, texto: '3', por_que: 'Eso es $27^{\frac{1}{3}}$; falta elevar al cuadrado.'}
+      - {id: d, texto: '729', por_que: 'Eso es $27^2$; falta la raíz cúbica.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\sqrt[3]{27} = 3$ y $3^2 = 9$.'
+  - id: rad-05
+    pregunta: '$\sqrt{6} \cdot \sqrt{6}$ es igual a:'
+    opciones:
+      - {id: a, texto: '6'}
+      - {id: b, texto: '36', por_que: 'Eso sería $6 \cdot 6$.'}
+      - {id: c, texto: '$2\sqrt{6}$', por_que: 'Eso es $\sqrt{6} + \sqrt{6}$.'}
+      - {id: d, texto: '$\sqrt{12}$', por_que: 'Los radicandos se multiplican, no se suman.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\sqrt{6} \cdot \sqrt{6} = \sqrt{36} = 6$.'
+ejercicios:
+  - id: rad-extraer
+    enunciado: 'Escribí $\sqrt{[[n]]}$ en la forma $a\sqrt{b}$ con $b$ lo más chico posible. Respondé $a$ y $b$.'
+    parametros:
+      k: {valores: [2, 3, 4, 5, 6, 10]}
+      m: {valores: [2, 3, 5, 6, 7, 10]}
+    derivados:
+      n: k * k * m
+    respuestas:
+      - {nombre: a, etiqueta: 'a (afuera)', expr: k, formato: entero}
+      - {nombre: b, etiqueta: 'b (adentro)', expr: m, formato: entero}
+    pistas:
+      - 'Buscá el mayor cuadrado perfecto que divide a [[n]] (4, 9, 16, 25, 36, 100…).'
+    solucion:
+      - texto: Descompongo.
+        formula: '[[n]] = [[= k*k]] \cdot [[m]]'
+      - texto: Separo y saco la raíz exacta.
+        formula: '\sqrt{[[n]]} = \sqrt{[[= k*k]]} \cdot \sqrt{[[m]]} = [[k]]\sqrt{[[m]]}'
+    paso_clave: 'El factor que sale es la raíz del mayor cuadrado.'
+  - id: rad-sumar
+    enunciado: 'Calculá $[[a]]\sqrt{[[m]]} + \sqrt{[[n]]}$ y escribilo como $c\sqrt{[[m]]}$. ¿Cuánto vale $c$?'
+    parametros:
+      a: {min: 1, max: 6}
+      k: {valores: [2, 3, 4, 5]}
+      m: {valores: [2, 3, 5, 7]}
+    derivados:
+      n: k * k * m
+    respuestas:
+      - {nombre: c, etiqueta: 'c', expr: a + k, formato: entero}
+    pistas:
+      - 'Extraé factores de $\sqrt{[[n]]}$.'
+    solucion:
+      - texto: Extraigo.
+        formula: '\sqrt{[[n]]} = [[k]]\sqrt{[[m]]}'
+      - texto: Sumo semejantes.
+        formula: '[[a]]\sqrt{[[m]]} + [[k]]\sqrt{[[m]]} = [[= a + k]]\sqrt{[[m]]}'
+    paso_clave: 'Extraer primero; después sumar coeficientes.'
+  - id: rad-producto
+    enunciado: 'Calculá $\sqrt{[[p]]} \cdot \sqrt{[[q]]}$ sin calculadora.'
+    parametros:
+      m: {valores: [2, 3, 5, 6]}
+      u: {valores: [1, 2, 3]}
+      v: {valores: [2, 3, 4, 5]}
+    derivados:
+      p: m * u * u
+      q: m * v * v
+    condicion: u != v
+    respuestas:
+      - {nombre: r, etiqueta: Resultado, expr: m * u * v, formato: entero}
+    pistas:
+      - 'Juntá todo en una sola raíz: $\sqrt{[[p]] \cdot [[q]]}$.'
+    solucion:
+      - texto: Una sola raíz.
+        formula: '\sqrt{[[p]] \cdot [[q]]} = \sqrt{[[= p*q]]}'
+      - texto: Es un cuadrado perfecto.
+        formula: '\sqrt{[[= p*q]]} = [[= m*u*v]]'
+    paso_clave: '$\sqrt{a}\sqrt{b} = \sqrt{ab}$.'
+  - id: rad-racionalizar
+    enunciado: 'Racionalizá $\frac{[[c]]}{\sqrt{[[m]]}}$ y escribilo como $k\sqrt{[[m]]}$. ¿Cuánto vale $k$? (Podés responder con una fracción).'
+    parametros:
+      m: {valores: [2, 3, 5, 6, 7]}
+      c: {valores: [1, 2, 3, 4, 6, 10, 12, 14, 15]}
+    respuestas:
+      - {nombre: k, etiqueta: 'k', expr: c / m}
+    pistas:
+      - 'Multiplicá arriba y abajo por $\sqrt{[[m]]}$.'
+    solucion:
+      - texto: Multiplico por $\frac{\sqrt{[[m]]}}{\sqrt{[[m]]}}$.
+        formula: '\frac{[[c]]}{\sqrt{[[m]]}} = \frac{[[c]]\sqrt{[[m]]}}{[[m]]}'
+      - texto: El coeficiente.
+        formula: 'k = \frac{[[c]]}{[[m]]} [[= "" if gcd(c, m) == 1 else "= "]][[= "" if gcd(c, m) == 1 else c / m | tfrac]]'
+    paso_clave: '$\sqrt{m} \cdot \sqrt{m} = m$.'
+  - id: rad-exponente
+    enunciado: 'Calculá $[[b]]^{\frac{[[p]]}{[[q]]}}$.'
+    parametros:
+      r: {valores: [2, 3, 4, 5]}
+      q: {valores: [2, 3]}
+      p: {valores: [1, 2, 3]}
+    derivados:
+      b: r ** q
+    condicion: p != q and r ** p <= 200
+    respuestas:
+      - {nombre: v, etiqueta: Resultado, expr: r ** p, formato: entero}
+    pistas:
+      - 'El denominador es el índice de la raíz: $\sqrt[[[q]]]{[[b]]}$.'
+    solucion:
+      - texto: Primero la raíz.
+        formula: '\sqrt[[[q]]]{[[b]]} = [[r]]'
+      - texto: Después la potencia.
+        formula: '[[r]]^{[[p]]} = [[= r ** p]]'
+    paso_clave: '$a^{m/n} = (\sqrt[n]{a})^m$.'
+ejercicios_papel:
+  - id: rad-papel-cuadricula
+    enunciado: |
+      En una hoja cuadriculada:
+
+      1. Dibujá cuadrados torcidos con vértices en la cuadrícula de áreas 2, 5, 8, 10 y 13.
+      2. Para cada uno, escribí su lado como raíz y, si se puede, simplificalo.
+      3. Explicá con el dibujo por qué $\sqrt{8} = 2\sqrt{2}$.
+
+      ¿Cuánto da $\sqrt{[[n]]}$ simplificado como $a\sqrt{2}$? Respondé $a$.
+    parametros:
+      a: {valores: [2, 3, 4, 5]}
+    derivados:
+      n: 2 * a * a
+    respuestas:
+      - {nombre: a2, etiqueta: 'a', expr: a, formato: entero}
+    pistas:
+      - '$[[n]] = [[= a*a]] \cdot 2$.'
+    solucion:
+      - texto: Extraigo.
+        formula: '\sqrt{[[n]]} = \sqrt{[[= a*a]] \cdot 2} = [[a]]\sqrt{2}'
+    paso_clave: 'Buscar el cuadrado perfecto.'

@@ -1,0 +1,239 @@
+id: trigonometria
+titulo: Trigonometría en el triángulo rectángulo
+objetivos:
+  - Definir seno, coseno y tangente de un ángulo agudo como cocientes entre lados.
+  - Calcular un lado conociendo un ángulo y otro lado.
+  - Calcular un ángulo conociendo dos lados (con las funciones inversas de la calculadora).
+  - Resolver problemas de alturas y distancias con ángulos de elevación y de depresión.
+intuicion: |
+  Con Pitágoras, si conocés dos lados de un triángulo rectángulo, sacás el tercero. Pero ¿y si conocés **un ángulo** y un lado? Por ejemplo: estás a 20 m de un edificio y ves la terraza con una inclinación de 35°. ¿Qué altura tiene?
+
+  La clave está en la semejanza: todos los triángulos rectángulos con un ángulo de 35° tienen la **misma forma**, solo cambian de tamaño. Entonces el cociente «lado opuesto / lado adyacente» es siempre el mismo número para 35°. Ese número tiene nombre: la **tangente** de 35°. Y la calculadora lo sabe.
+bloques:
+  - tipo: geometria
+    titulo: 'Los cocientes solo dependen del ángulo'
+    texto: 'Triángulo rectángulo en $B$. Mirando desde el ángulo $\alpha$ (en $A$): $BC$ es el cateto **opuesto**, $AB$ el **adyacente** y $AC$ la **hipotenusa**.'
+    x: [-1, 9.5]
+    y: [-1, 8]
+    parametros:
+      - {nombre: g, etiqueta: 'ángulo α (grados)', min: 10, max: 80, paso: 1, valor: 35}
+      - {nombre: r, etiqueta: 'hipotenusa (tamaño)', min: 3, max: 9, paso: 0.5, valor: 7}
+    puntos:
+      - {id: A, x: '0', y: '0'}
+      - {id: B, x: 'r*cos(g*pi/180)', y: '0'}
+      - {id: C, x: 'r*cos(g*pi/180)', y: 'r*sin(g*pi/180)'}
+    figuras:
+      - {tipo: poligono, vertices: [A, B, C], relleno: true}
+      - {tipo: angulo, vertices: [B, A, C], color: a, radio: 34}
+      - {tipo: angulo, vertices: [A, B, C], radio: 16}
+      - {tipo: segmento, de: B, a: C, medida: true}
+      - {tipo: segmento, de: A, a: B, medida: true}
+      - {tipo: segmento, de: A, a: C, medida: true}
+    formula: '\text{sen}\,[[g]]° = \frac{BC}{AC} = [[= round(sin(g*pi/180), 3)]] \quad \cos [[g]]° = \frac{AB}{AC} = [[= round(cos(g*pi/180), 3)]] \quad \text{tg}\,[[g]]° = \frac{BC}{AB} = [[= round(tan(g*pi/180), 3)]]'
+    explicacion: 'Agrandá o achicá el triángulo con la hipotenusa: los lados cambian, pero los tres cocientes **no**. Cambiá el ángulo: ahora sí cambian.'
+    consigna: 'Buscá el ángulo en el que seno y coseno son iguales. ¿Cuánto vale ahí la tangente?'
+  - tipo: formula
+    titulo: Las tres razones
+    latex: '\text{sen}\,\alpha = \frac{\ca{\text{opuesto}}}{\cc{\text{hipotenusa}}} \qquad \cos\alpha = \frac{\cb{\text{adyacente}}}{\cc{\text{hipotenusa}}} \qquad \text{tg}\,\alpha = \frac{\ca{\text{opuesto}}}{\cb{\text{adyacente}}}'
+    lectura: «seno es opuesto sobre hipotenusa, coseno es adyacente sobre hipotenusa, tangente es opuesto sobre adyacente».
+    partes:
+      - {simbolo: '\ca{\text{opuesto}}', color: a, significado: 'El cateto que está enfrente del ángulo: no lo toca.'}
+      - {simbolo: '\cb{\text{adyacente}}', color: b, significado: 'El cateto que forma el ángulo junto con la hipotenusa.'}
+      - {simbolo: '\cc{\text{hipotenusa}}', color: c, significado: 'El lado más largo, enfrente del ángulo recto.'}
+    cuando: 'Como la hipotenusa es el lado más largo, seno y coseno de un ángulo agudo están siempre entre 0 y 1. La tangente puede ser cualquier número positivo.'
+  - tipo: tabla
+    titulo: Ángulos que conviene conocer
+    columnas: ['$\alpha$', '$\text{sen}\,\alpha$', '$\cos\alpha$', '$\text{tg}\,\alpha$', 'De dónde sale']
+    filas:
+      - ['$30°$', '$\frac{1}{2}$', '$\frac{\sqrt{3}}{2} \approx 0{,}866$', '$\frac{\sqrt{3}}{3} \approx 0{,}577$', 'la mitad de un triángulo equilátero']
+      - ['$45°$', '$\frac{\sqrt{2}}{2} \approx 0{,}707$', '$\frac{\sqrt{2}}{2}$', '$1$', 'la mitad de un cuadrado']
+      - ['$60°$', '$\frac{\sqrt{3}}{2}$', '$\frac{1}{2}$', '$\sqrt{3} \approx 1{,}732$', 'la mitad de un triángulo equilátero']
+    nota: 'En la calculadora, fijate que esté en modo **grados** (DEG). Si está en radianes (RAD), $\text{sen}\,30$ da $-0{,}988$.'
+  - tipo: ejemplo_resuelto
+    titulo: Calcular un lado
+    enunciado: 'Estás a 20 m de un edificio y ves la terraza con un ángulo de elevación de 35°. Tus ojos están a 1,6 m del piso. ¿Qué altura tiene el edificio?'
+    pasos:
+      - texto: 'Conozco el ángulo y el **adyacente** (20 m); busco el **opuesto** $h$. La razón que los junta es la tangente.'
+        formula: '\text{tg}\,35° = \frac{h}{20}'
+      - texto: Despejo.
+        formula: 'h = 20 \cdot \text{tg}\,35° \approx 20 \cdot 0{,}700 = 14{,}0'
+      - texto: Le sumo la altura de los ojos.
+        formula: '14{,}0 + 1{,}6 = 15{,}6'
+        por_que: 'El triángulo arranca a la altura de tus ojos, no del piso.'
+    resultado: 'El edificio mide unos 15,6 m.'
+  - tipo: ejemplo_resuelto
+    titulo: Calcular un ángulo
+    enunciado: 'Una rampa sube 1 m a lo largo de 12 m horizontales. ¿Qué ángulo forma con el piso?'
+    pasos:
+      - texto: 'Conozco el opuesto (1) y el adyacente (12): uso la tangente.'
+        formula: '\text{tg}\,\alpha = \frac{1}{12} \approx 0{,}0833'
+      - texto: 'Para ir del cociente al ángulo, uso la función inversa ($\text{tg}^{-1}$ o «arctg» en la calculadora; suele estar con SHIFT).'
+        formula: '\alpha = \text{tg}^{-1}(0{,}0833) \approx 4{,}76°'
+        por_que: '$\text{tg}^{-1}$ responde la pregunta «¿qué ángulo tiene esta tangente?».'
+    resultado: 'Unos 4,8°. Es la inclinación máxima que suelen pedir las normas para rampas de sillas de ruedas.'
+ejemplo_vida:
+  titulo: La escalera
+  texto: 'Para que una escalera de 4 m no se resbale, conviene que forme unos 75° con el piso. ¿A qué distancia de la pared va el pie?'
+  calculo: '\cos 75° = \frac{d}{4} \Rightarrow d = 4 \cdot \cos 75° \approx 1{,}04\ \text{m}'
+ejemplo_empresa:
+  titulo: Medir sin subir
+  texto: 'Los topógrafos miden alturas de cerros, edificios y antenas con un teodolito: un aparato que mide ángulos con mucha precisión. Con la distancia y el ángulo de elevación, la tangente hace el resto.'
+  calculo: 'h = d \cdot \text{tg}\,\alpha + \text{altura del aparato}'
+errores_comunes:
+  - error: 'Confundir el cateto opuesto con el adyacente.'
+    correccion: 'Depende del ángulo desde el que mires: el opuesto es el que no toca al ángulo. Si cambiás de ángulo, se intercambian.'
+  - error: 'Usar la calculadora en radianes.'
+    correccion: 'Comprobá con $\text{sen}\,30°$: tiene que dar $0{,}5$.'
+  - error: 'Escribir $\text{sen}\,\alpha = 0{,}5 \Rightarrow \alpha = \frac{0{,}5}{\text{sen}}$.'
+    correccion: '«sen» no es un número que se pueda pasar dividiendo: para despejar el ángulo se usa la inversa, $\alpha = \text{sen}^{-1}(0{,}5) = 30°$.'
+  - error: 'Usar seno, coseno o tangente en un triángulo que no es rectángulo.'
+    correccion: 'Estas definiciones necesitan el ángulo recto. Para otros triángulos están los teoremas del seno y del coseno.'
+resumen:
+  - '$\text{sen} = \frac{\text{op}}{\text{hip}}$, $\cos = \frac{\text{ady}}{\text{hip}}$, $\text{tg} = \frac{\text{op}}{\text{ady}}$.'
+  - 'Solo dependen del ángulo, no del tamaño del triángulo (por semejanza).'
+  - 'Para un lado: elegir la razón que junta el dato con la incógnita y despejar.'
+  - 'Para un ángulo: calcular el cociente y usar $\text{sen}^{-1}$, $\cos^{-1}$ o $\text{tg}^{-1}$.'
+items_opcion_multiple:
+  - id: tri-01
+    pregunta: 'En un triángulo rectángulo, el cateto opuesto a $\alpha$ mide 5 y la hipotenusa 13. ¿Cuánto vale $\text{sen}\,\alpha$?'
+    opciones:
+      - {id: a, texto: '$\frac{5}{13}$'}
+      - {id: b, texto: '$\frac{12}{13}$', por_que: 'Ese es el coseno: el adyacente (12) sobre la hipotenusa.'}
+      - {id: c, texto: '$\frac{5}{12}$', por_que: 'Esa es la tangente: opuesto sobre adyacente.'}
+      - {id: d, texto: '$\frac{13}{5}$', por_que: 'Está dado vuelta: el seno es menor que 1.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Seno = opuesto / hipotenusa = $\frac{5}{13}$.'
+  - id: tri-02
+    pregunta: 'Conocés la hipotenusa y un ángulo agudo, y querés el cateto **adyacente**. ¿Qué razón usás?'
+    opciones:
+      - {id: a, texto: 'Seno', por_que: 'El seno junta el **opuesto** con la hipotenusa.'}
+      - {id: b, texto: 'Coseno'}
+      - {id: c, texto: 'Tangente', por_que: 'La tangente no usa la hipotenusa.'}
+      - {id: d, texto: 'Pitágoras', por_que: 'Pitágoras necesita dos lados; acá tenés uno solo y un ángulo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\cos\alpha = \frac{\text{ady}}{\text{hip}}$, así que $\text{ady} = \text{hip} \cdot \cos\alpha$.'
+  - id: tri-03
+    pregunta: '¿Cuánto vale $\text{tg}\,45°$?'
+    opciones:
+      - {id: a, texto: '$1$'}
+      - {id: b, texto: '$\frac{\sqrt{2}}{2}$', por_que: 'Ese es el seno (y el coseno) de 45°.'}
+      - {id: c, texto: '$\frac{1}{2}$', por_que: 'Ese es el seno de 30°.'}
+      - {id: d, texto: '$45$', por_que: 'La tangente es un cociente de lados, no el ángulo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Con 45° los dos catetos son iguales: opuesto / adyacente = 1.'
+  - id: tri-04
+    pregunta: 'Si $\text{sen}\,\alpha = 0{,}8$ y $\alpha$ es agudo, ¿cuánto vale $\cos\alpha$?'
+    opciones:
+      - {id: a, texto: '$0{,}2$', por_que: 'No es que sumen 1: lo que suma 1 son sus cuadrados.'}
+      - {id: b, texto: '$0{,}6$'}
+      - {id: c, texto: '$0{,}8$', por_que: 'Solo son iguales a 45°, y ahí valen 0,707.'}
+      - {id: d, texto: '$1{,}25$', por_que: 'Eso es $\frac{1}{0{,}8}$; el coseno de un ángulo agudo es menor que 1.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Pensá un triángulo con opuesto 4 e hipotenusa 5: el adyacente es 3 (Pitágoras), y $\cos\alpha = \frac{3}{5} = 0{,}6$. En general, $\text{sen}^2\alpha + \cos^2\alpha = 1$.'
+  - id: tri-05
+    pregunta: 'Desde lo alto de un faro ves un barco hacia abajo con un ángulo de depresión de 20°. ¿Qué ángulo de elevación ve el barco hacia el faro?'
+    opciones:
+      - {id: a, texto: '20°'}
+      - {id: b, texto: '70°', por_que: 'Ese es el complemento; los ángulos de elevación y depresión son alternos internos entre dos horizontales paralelas.'}
+      - {id: c, texto: '160°', por_que: 'Los ángulos de elevación son agudos.'}
+      - {id: d, texto: 'Depende de la altura del faro', por_que: 'No depende: son ángulos alternos entre paralelas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La horizontal del faro y la del barco son paralelas, y la visual es una transversal: los ángulos son alternos internos e iguales.'
+ejercicios:
+  - id: tri-razon
+    enunciado: 'En un triángulo rectángulo, el cateto opuesto a $\alpha$ mide [[o]], el adyacente [[a]] y la hipotenusa [[h]]. ¿Cuánto vale $\text{[[= "sen" if q == 0 else ("cos" if q == 1 else "tg")]]}\,\alpha$?'
+    parametros:
+      t: {valores: [0, 1, 2, 3, 4]}
+      v: {valores: [0, 1]}
+      q: {valores: [0, 1, 2]}
+    derivados:
+      p: '3 if t == 0 else (5 if t == 1 else (8 if t == 2 else (6 if t == 3 else 7)))'
+      s: '4 if t == 0 else (12 if t == 1 else (15 if t == 2 else (8 if t == 3 else 24)))'
+      h: '5 if t == 0 else (13 if t == 1 else (17 if t == 2 else (10 if t == 3 else 25)))'
+      o: 'p if v == 0 else s'
+      a: 's if v == 0 else p'
+    respuestas:
+      - {nombre: r, etiqueta: 'Valor (fracción o decimal)', expr: 'o / h if q == 0 else (a / h if q == 1 else o / a)'}
+    pistas:
+      - 'Seno: opuesto / hipotenusa. Coseno: adyacente / hipotenusa. Tangente: opuesto / adyacente.'
+    solucion:
+      - formula: '\text{[[= "sen" if q == 0 else ("cos" if q == 1 else "tg")]]}\,\alpha = \frac{[[= o if q != 1 else a]]}{[[= h if q < 2 else a]]}'
+    paso_clave: 'Identificar opuesto, adyacente e hipotenusa respecto del ángulo.'
+  - id: tri-cateto
+    enunciado: 'La hipotenusa de un triángulo rectángulo mide [[h]] cm y uno de sus ángulos agudos mide [[g]]°. ¿Cuánto mide el cateto [[= "opuesto" if q == 0 else "adyacente"]] a ese ángulo? (Redondeá a dos decimales.)'
+    parametros:
+      h: {valores: [5, 8, 10, 12, 15, 20]}
+      g: {valores: [20, 25, 35, 40, 50, 55, 65, 70]}
+      q: {valores: [0, 1]}
+    respuestas:
+      - {nombre: c, etiqueta: 'Cateto (cm)', expr: 'h * sin(g * pi / 180) if q == 0 else h * cos(g * pi / 180)'}
+    pistas:
+      - '¿Qué razón junta la hipotenusa con el cateto [[= "opuesto" if q == 0 else "adyacente"]]?'
+    solucion:
+      - texto: 'Uso el [[= "seno" if q == 0 else "coseno"]].'
+        formula: '[[= "\\text{sen}\\," if q == 0 else "\\cos "]][[g]]° = \frac{c}{[[h]]} \Rightarrow c = [[h]] \cdot [[= round(sin(g * pi / 180), 4) if q == 0 else round(cos(g * pi / 180), 4)]] \approx [[= h * sin(g * pi / 180) if q == 0 else h * cos(g * pi / 180) | 2]]'
+    paso_clave: 'Cateto = hipotenusa por seno (opuesto) o por coseno (adyacente).'
+  - id: tri-hipotenusa
+    enunciado: 'Un cometa está atado con un hilo tenso. El cometa vuela a [[y]] m de altura (sobre la mano) y el hilo forma un ángulo de [[g]]° con la horizontal. ¿Cuánto hilo hay soltado? (Redondeá a dos decimales.)'
+    parametros:
+      y: {valores: [12, 15, 20, 25, 30]}
+      g: {valores: [30, 35, 40, 45, 50, 60]}
+    respuestas:
+      - {nombre: l, etiqueta: 'Hilo (m)', expr: y / sin(g * pi / 180)}
+    pistas:
+      - 'La altura es el cateto opuesto al ángulo y el hilo es la hipotenusa.'
+    solucion:
+      - texto: Uso el seno y despejo la hipotenusa.
+        formula: '\text{sen}\,[[g]]° = \frac{[[y]]}{L} \Rightarrow L = \frac{[[y]]}{\text{sen}\,[[g]]°} = \frac{[[y]]}{[[= round(sin(g * pi / 180), 4)]]} \approx [[= y / sin(g * pi / 180) | 2]]'
+      - texto: 'Cuidado: la incógnita está en el denominador, así que queda **dividiendo**.'
+    paso_clave: 'Si la incógnita es la hipotenusa, se divide por el seno o el coseno.'
+  - id: tri-angulo
+    enunciado: 'Una rampa sube [[o]] cm a lo largo de [[a]] cm horizontales. ¿Qué ángulo forma con el piso, en grados? (Redondeá a dos decimales.)'
+    parametros:
+      o: {valores: [10, 15, 20, 25, 30, 50]}
+      a: {valores: [100, 120, 150, 200, 240, 300]}
+    respuestas:
+      - {nombre: g, etiqueta: 'Ángulo (°)', expr: atan(o / a) * 180 / pi}
+    pistas:
+      - 'Tenés opuesto y adyacente: tangente. Después usá $\text{tg}^{-1}$.'
+    solucion:
+      - formula: '\text{tg}\,\alpha = \frac{[[o]]}{[[a]]} \approx [[= o / a | 4]] \Rightarrow \alpha = \text{tg}^{-1}([[= o / a | 4]]) \approx [[= atan(o / a) * 180 / pi | 2]]°'
+    paso_clave: 'Cociente de lados y función inversa.'
+  - id: tri-elevacion
+    enunciado: 'Desde [[d]] m de distancia de un árbol ves la punta con un ángulo de elevación de [[g]]°. Tus ojos están a [[e]] m del suelo. ¿Cuánto mide el árbol? (Redondeá a dos decimales.)'
+    parametros:
+      d: {valores: [8, 10, 12, 15, 20, 25]}
+      g: {valores: [25, 30, 35, 40, 50]}
+      e: {valores: [1.5, 1.6, 1.7]}
+    respuestas:
+      - {nombre: h, etiqueta: 'Altura (m)', expr: d * tan(g * pi / 180) + e}
+    pistas:
+      - 'La distancia es el cateto adyacente; la parte del árbol sobre tus ojos es el opuesto.'
+      - 'No te olvides de sumar la altura de tus ojos.'
+    solucion:
+      - texto: Parte del árbol sobre los ojos.
+        formula: 'x = [[d]] \cdot \text{tg}\,[[g]]° \approx [[d]] \cdot [[= round(tan(g * pi / 180), 4)]] \approx [[= d * tan(g * pi / 180) | 2]]'
+      - texto: Sumo la altura de los ojos.
+        formula: '[[= d * tan(g * pi / 180) | 2]] + [[e]] \approx [[= d * tan(g * pi / 180) + e | 2]]'
+    paso_clave: 'Tangente para la altura y sumar desde dónde se mira.'
+ejercicios_papel:
+  - id: tri-papel-medicion
+    enunciado: |
+      Medí la altura de algo alto cerca tuyo (un árbol, un poste, tu casa) sin subir.
+
+      1. Armá un **goniómetro** casero: un transportador con un hilo y un peso (una tuerca) colgando del centro. Mirando por el borde recto hacia la punta del objeto, el hilo marca el ángulo.
+      2. Medí con pasos o con un metro tu distancia al objeto y la altura de tus ojos.
+      3. Dibujá el esquema con el triángulo rectángulo y calculá la altura.
+      4. Repetí desde otra distancia y compará los resultados.
+
+      Para practicar con números: si estás a [[d]] m, el ángulo es [[g]]° y tus ojos están a 1,5 m, ¿qué altura tiene el objeto? (Redondeá a dos decimales.)
+    parametros:
+      d: {valores: [6, 8, 10, 12]}
+      g: {valores: [30, 40, 45, 50, 55]}
+    respuestas:
+      - {nombre: h, etiqueta: 'Altura (m)', expr: d * tan(g * pi / 180) + 1.5}
+    pistas:
+      - '$h = d \cdot \text{tg}\,\alpha + 1{,}5$.'
+    solucion:
+      - formula: 'h = [[d]] \cdot \text{tg}\,[[g]]° + 1{,}5 \approx [[= d * tan(g * pi / 180) | 2]] + 1{,}5 \approx [[= d * tan(g * pi / 180) + 1.5 | 2]]'
+    paso_clave: 'Distancia por tangente, más la altura de los ojos.'

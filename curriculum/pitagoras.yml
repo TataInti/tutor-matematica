@@ -1,0 +1,267 @@
+id: pitagoras
+titulo: Teorema de Pitágoras
+objetivos:
+  - Reconocer catetos e hipotenusa en un triángulo rectángulo.
+  - Usar el teorema de Pitágoras para calcular un lado conociendo los otros dos.
+  - Usar el recíproco para decidir si un triángulo es rectángulo.
+  - Aplicarlo a diagonales, alturas, escaleras y distancias en el plano.
+intuicion: |
+  En un triángulo rectángulo, el lado más largo (enfrente del ángulo recto) se llama **hipotenusa** y los otros dos, **catetos**. Si sobre cada lado dibujás un cuadrado, pasa algo sorprendente: **los dos cuadrados chicos juntos tienen exactamente la misma área que el grande**.
+
+  $$\text{cateto}^2 + \text{cateto}^2 = \text{hipotenusa}^2$$
+
+  Los albañiles lo usan desde hace miles de años para hacer esquinas rectas: marcan 3 m en una pared, 4 m en la otra, y si la diagonal mide 5 m, la esquina está a escuadra ($9 + 16 = 25$).
+bloques:
+  - tipo: geometria
+    titulo: Los tres cuadrados
+    texto: 'Cada número dentro de un cuadrado es su área. Mové los catetos y fijate que el cuadrado grande siempre es la suma de los otros dos.'
+    x: [-5.5, 10.5]
+    y: [-5.5, 10.5]
+    alto: 420
+    parametros:
+      - {nombre: a, etiqueta: 'cateto a', min: 1, max: 5, paso: 1, valor: 4}
+      - {nombre: b, etiqueta: 'cateto b', min: 1, max: 5, paso: 1, valor: 3}
+    puntos:
+      - {id: C, x: '0', y: '0'}
+      - {id: B, x: a, y: '0'}
+      - {id: A, x: '0', y: b}
+    figuras:
+      - {tipo: cuadrado, lado: [C, B], afuera: A, color: a}
+      - {tipo: cuadrado, lado: [A, C], afuera: B, color: b}
+      - {tipo: cuadrado, lado: [B, A], afuera: C, color: c}
+      - {tipo: poligono, vertices: [C, B, A], color: d}
+      - {tipo: angulo, vertices: [B, C, A], medida: false}
+    formula: '\ca{[[a]]^2} + \cb{[[b]]^2} = \ca{[[= a^2]]} + \cb{[[= b^2]]} = \cc{[[= a^2 + b^2]]} \qquad c = \sqrt{[[= a^2 + b^2]]} \approx [[= round(sqrt(a^2 + b^2), 3)]]'
+    explicacion: 'La hipotenusa mide la raíz cuadrada del área del cuadrado grande. Con catetos 3 y 4 da justo 5; casi siempre da un número con infinitos decimales.'
+    consigna: 'Buscá catetos que den una hipotenusa entera: 3 y 4 (o 4 y 3). Probá también 1 y 1: la hipotenusa es $\sqrt{2}$.'
+  - tipo: formula
+    titulo: El teorema
+    latex: '\ca{a}^2 + \cb{b}^2 = \cc{c}^2'
+    lectura: «cateto al cuadrado más cateto al cuadrado es igual a hipotenusa al cuadrado».
+    partes:
+      - {simbolo: '\ca{a}, \cb{b}', color: a, significado: 'Los **catetos**: los dos lados que forman el ángulo recto.'}
+      - {simbolo: '\cc{c}', color: c, significado: 'La **hipotenusa**: el lado opuesto al ángulo recto. Siempre es el más largo.'}
+      - {simbolo: 'c = \sqrt{a^2 + b^2}', color: c, significado: 'Para calcular la hipotenusa: sumo los cuadrados y saco raíz.'}
+      - {simbolo: 'a = \sqrt{c^2 - b^2}', color: a, significado: 'Para calcular un cateto: **resto** los cuadrados (el grande menos el chico) y saco raíz.'}
+    cuando: 'solo en triángulos **rectángulos**. Al revés también vale (recíproco): si $a^2 + b^2 = c^2$, el triángulo es rectángulo.'
+  - tipo: ejemplo_resuelto
+    titulo: La escalera
+    enunciado: 'Una escalera de 5 m está apoyada en una pared. El pie está a 1,4 m de la pared. ¿A qué altura llega?'
+    pasos:
+      - texto: 'Pared y piso forman un ángulo recto. La escalera es la hipotenusa (5 m); la distancia al pie es un cateto (1,4 m). Busco el otro cateto.'
+      - texto: Resto los cuadrados.
+        formula: 'h^2 = 5^2 - 1{,}4^2 = 25 - 1{,}96 = 23{,}04'
+      - texto: Saco raíz.
+        formula: 'h = \sqrt{23{,}04} = 4{,}8 \text{ m}'
+        por_que: 'Comprobación: $4{,}8^2 + 1{,}4^2 = 23{,}04 + 1{,}96 = 25$.'
+    resultado: 'Llega a 4,8 m de altura.'
+  - tipo: ejemplo_resuelto
+    titulo: Distancia entre dos puntos del plano
+    enunciado: '¿Qué distancia hay entre $A(1; 2)$ y $B(7; 10)$?'
+    pasos:
+      - texto: 'Dibujo el triángulo rectángulo con un cateto horizontal y uno vertical.'
+        formula: '\text{horizontal}: 7 - 1 = 6 \qquad \text{vertical}: 10 - 2 = 8'
+      - texto: La distancia es la hipotenusa.
+        formula: 'd = \sqrt{6^2 + 8^2} = \sqrt{36 + 64} = \sqrt{100} = 10'
+    resultado: '$d = 10$'
+  - tipo: geometria
+    titulo: La distancia en el plano es una hipotenusa
+    x: [-1, 11]
+    y: [-1, 9]
+    parametros:
+      - {nombre: ax, etiqueta: 'A x', min: 0, max: 10, paso: 1, valor: 1}
+      - {nombre: ay, etiqueta: 'A y', min: 0, max: 8, paso: 1, valor: 1}
+      - {nombre: bx, etiqueta: 'B x', min: 0, max: 10, paso: 1, valor: 9}
+      - {nombre: by, etiqueta: 'B y', min: 0, max: 8, paso: 1, valor: 7}
+    ejes: true
+    puntos:
+      - {id: A, x: ax, y: ay}
+      - {id: B, x: bx, y: by}
+      - {id: Q, x: bx, y: ay, oculto: true}
+    figuras:
+      - {tipo: segmento, de: A, a: Q, color: a, medida: true}
+      - {tipo: segmento, de: Q, a: B, color: b, medida: true}
+      - {tipo: segmento, de: A, a: B, color: c, medida: true}
+    formula: 'd = \sqrt{\ca{([[bx]] - [[ax]])^2} + \cb{([[by]] - [[ay]])^2}} = \sqrt{[[= (bx-ax)^2 + (by-ay)^2]]} \approx \cc{[[= round(d_AB, 2)]]}'
+    consigna: 'Arrastrá los puntos. Los catetos son las diferencias de coordenadas (sin importar el signo, porque se elevan al cuadrado).'
+ejemplo_vida:
+  titulo: La pulgada de la tele
+  texto: 'Una tele «de 50 pulgadas» mide 50 pulgadas en diagonal. Si la pantalla tiene 43,6 pulgadas de ancho y 24,5 de alto:'
+  calculo: '\sqrt{43{,}6^2 + 24{,}5^2} \approx \sqrt{1901 + 600} \approx 50'
+ejemplo_empresa:
+  titulo: Cable en diagonal
+  texto: 'Un electricista quiere pasar un cable en diagonal por un galpón de 30 m por 40 m, en vez de rodearlo por el borde. Ahorra:'
+  calculo: '30 + 40 - \sqrt{30^2 + 40^2} = 70 - 50 = 20 \text{ m}'
+errores_comunes:
+  - error: 'Sumar los catetos y después elevar: $(3 + 4)^2 = 49$, $c = 7$.'
+    correccion: 'Se elevan **por separado**: $3^2 + 4^2 = 25$, $c = 5$.'
+  - error: 'Para buscar un cateto, sumar los cuadrados.'
+    correccion: 'Si buscás un cateto, el cuadrado de la hipotenusa es el más grande: hay que **restar**.'
+  - error: '$\sqrt{9 + 16} = \sqrt{9} + \sqrt{16} = 3 + 4$.'
+    correccion: 'La raíz no se distribuye en la suma: $\sqrt{25} = 5 \neq 7$.'
+  - error: 'Usar Pitágoras en un triángulo que no es rectángulo.'
+    correccion: 'Solo vale con un ángulo de 90°. Para otros triángulos hay otras herramientas (teorema del coseno, más adelante).'
+resumen:
+  - 'En un triángulo rectángulo: $a^2 + b^2 = c^2$ ($c$ es la hipotenusa, enfrente del ángulo recto).'
+  - 'Hipotenusa: $\sqrt{a^2 + b^2}$. Cateto: $\sqrt{c^2 - b^2}$.'
+  - 'Recíproco: si se cumple la igualdad, el triángulo es rectángulo.'
+  - 'Distancia entre puntos: $\sqrt{(\Delta x)^2 + (\Delta y)^2}$.'
+items_opcion_multiple:
+  - id: pt-01
+    pregunta: 'Los catetos de un triángulo rectángulo miden 6 y 8. ¿Cuánto mide la hipotenusa?'
+    opciones:
+      - {id: a, texto: '14', por_que: 'Sumaste los catetos. Hay que sumar los cuadrados y sacar raíz.'}
+      - {id: b, texto: '10'}
+      - {id: c, texto: '100', por_que: 'Ese es el cuadrado de la hipotenusa; falta la raíz.'}
+      - {id: d, texto: '$\sqrt{28}$', por_que: 'Restaste los cuadrados; eso es para buscar un cateto.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\sqrt{36 + 64} = \sqrt{100} = 10$.'
+  - id: pt-02
+    pregunta: 'La hipotenusa mide 13 y un cateto 5. ¿Cuánto mide el otro cateto?'
+    opciones:
+      - {id: a, texto: '12'}
+      - {id: b, texto: '$\sqrt{194}$', por_que: 'Sumaste los cuadrados; para un cateto se resta.'}
+      - {id: c, texto: '8', por_que: 'Restaste los lados sin elevar al cuadrado.'}
+      - {id: d, texto: '144', por_que: 'Falta la raíz cuadrada.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\sqrt{169 - 25} = \sqrt{144} = 12$.'
+  - id: pt-03
+    pregunta: '¿Cuál de estos tríos de lados forma un triángulo rectángulo?'
+    opciones:
+      - {id: a, texto: '4, 5, 6', por_que: '$16 + 25 = 41 \neq 36$.'}
+      - {id: b, texto: '5, 12, 13'}
+      - {id: c, texto: '2, 3, 4', por_que: '$4 + 9 = 13 \neq 16$.'}
+      - {id: d, texto: '6, 7, 9', por_que: '$36 + 49 = 85 \neq 81$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$25 + 144 = 169 = 13^2$.'
+  - id: pt-04
+    pregunta: '¿Cuánto mide la diagonal de un cuadrado de lado 1?'
+    opciones:
+      - {id: a, texto: '2', por_que: 'Sumaste los lados.'}
+      - {id: b, texto: '1', por_que: 'La diagonal es más larga que el lado.'}
+      - {id: c, texto: '$\sqrt{2} \approx 1{,}41$'}
+      - {id: d, texto: '1,5', por_que: 'Cerca, pero $1{,}5^2 = 2{,}25$.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$\sqrt{1^2 + 1^2} = \sqrt{2}$, un número irracional.'
+  - id: pt-05
+    pregunta: '¿Cuál es la distancia entre $(0; 0)$ y $(3; 4)$?'
+    opciones:
+      - {id: a, texto: '7', por_que: 'Eso es caminando por la cuadrícula, no en línea recta.'}
+      - {id: b, texto: '5'}
+      - {id: c, texto: '25', por_que: 'Falta la raíz.'}
+      - {id: d, texto: '1', por_que: 'Restaste las coordenadas.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\sqrt{9 + 16} = 5$.'
+ejercicios:
+  - id: pt-hipotenusa
+    enunciado: 'Los catetos de un triángulo rectángulo miden [[a]] cm y [[b]] cm. ¿Cuánto mide la hipotenusa?'
+    parametros:
+      k: {valores: [1, 2, 3, 4, 5]}
+      t: {valores: [0, 1, 2, 3]}
+    derivados:
+      a: k * (3 if t == 0 else (5 if t == 1 else (8 if t == 2 else 7)))
+      b: k * (4 if t == 0 else (12 if t == 1 else (15 if t == 2 else 24)))
+    respuestas:
+      - {nombre: c, etiqueta: Hipotenusa (cm), expr: sqrt(a ** 2 + b ** 2)}
+    pistas:
+      - 'Elevá cada cateto al cuadrado y sumá.'
+      - '$[[a]]^2 + [[b]]^2 = [[= a**2 + b**2]]$. ¿De qué número es el cuadrado?'
+    solucion:
+      - texto: Sumo los cuadrados.
+        formula: 'c^2 = [[a]]^2 + [[b]]^2 = [[= a**2]] + [[= b**2]] = [[= a**2 + b**2]]'
+      - texto: Saco raíz.
+        formula: 'c = \sqrt{[[= a**2 + b**2]]} = [[= sqrt(a**2 + b**2)]]'
+    paso_clave: 'Hipotenusa: sumar cuadrados.'
+  - id: pt-cateto
+    enunciado: 'La hipotenusa de un triángulo rectángulo mide [[c]] cm y un cateto mide [[a]] cm. ¿Cuánto mide el otro cateto?'
+    parametros:
+      k: {valores: [1, 2, 3, 4]}
+      t: {valores: [0, 1, 2, 3]}
+    derivados:
+      a: k * (3 if t == 0 else (5 if t == 1 else (8 if t == 2 else 7)))
+      b: k * (4 if t == 0 else (12 if t == 1 else (15 if t == 2 else 24)))
+      c: k * (5 if t == 0 else (13 if t == 1 else (17 if t == 2 else 25)))
+    respuestas:
+      - {nombre: r, etiqueta: Cateto (cm), expr: b}
+    pistas:
+      - 'Buscás un cateto: al cuadrado de la hipotenusa le restás el del cateto conocido.'
+    solucion:
+      - texto: Resto los cuadrados.
+        formula: 'b^2 = [[c]]^2 - [[a]]^2 = [[= c**2]] - [[= a**2]] = [[= c**2 - a**2]]'
+      - texto: Saco raíz.
+        formula: 'b = \sqrt{[[= c**2 - a**2]]} = [[b]]'
+    paso_clave: 'Cateto: restar cuadrados.'
+  - id: pt-decimal
+    enunciado: 'Un rectángulo mide [[a]] m por [[b]] m. ¿Cuánto mide su diagonal? (Redondeá a dos decimales).'
+    parametros:
+      a: {valores: [2, 3, 4, 5, 6, 7]}
+      b: {valores: [1, 2, 3, 5, 9]}
+    condicion: a != b
+    respuestas:
+      - {nombre: d, etiqueta: Diagonal (m), expr: sqrt(a ** 2 + b ** 2)}
+    pistas:
+      - 'La diagonal parte al rectángulo en dos triángulos rectángulos.'
+    solucion:
+      - texto: Pitágoras con los lados como catetos.
+        formula: 'd = \sqrt{[[a]]^2 + [[b]]^2} = \sqrt{[[= a**2 + b**2]]} \approx [[= round(sqrt(a**2 + b**2), 2)]] \text{ m}'
+    paso_clave: 'Diagonal de un rectángulo = hipotenusa.'
+  - id: pt-reciproco
+    enunciado: 'Un triángulo tiene lados [[a]], [[b]] y [[c]]. ¿Es rectángulo?'
+    parametros:
+      k: {valores: [1, 2, 3]}
+      t: {valores: [0, 1, 2]}
+      e: {valores: [-1, 0, 0, 1]}
+    derivados:
+      a: k * (3 if t == 0 else (5 if t == 1 else 8))
+      b: k * (4 if t == 0 else (12 if t == 1 else 15))
+      c: k * (5 if t == 0 else (13 if t == 1 else 17)) + e
+    respuestas:
+      - {nombre: r, etiqueta: Respuesta, expr: "'sí' if a ** 2 + b ** 2 == c ** 2 else 'no'", formato: opcion, opciones: ['sí', 'no']}
+    pistas:
+      - 'Compará la suma de los cuadrados de los dos lados más cortos con el cuadrado del más largo.'
+    solucion:
+      - texto: Calculo.
+        formula: '[[a]]^2 + [[b]]^2 = [[= a**2 + b**2]] \qquad [[c]]^2 = [[= c**2]]'
+      - texto: '[[= "Son iguales: es rectángulo (recíproco de Pitágoras)." if a ** 2 + b ** 2 == c ** 2 else "No son iguales: no es rectángulo."]]'
+    paso_clave: 'Recíproco: si se cumple la igualdad, hay ángulo recto.'
+  - id: pt-distancia
+    enunciado: '¿Cuál es la distancia entre $A([[x1]]; [[y1]])$ y $B([[x2]]; [[y2]])$?'
+    parametros:
+      x1: {min: -4, max: 4}
+      y1: {min: -4, max: 4}
+      k: {valores: [1, 2]}
+      t: {valores: [0, 1, 2, 3]}
+    derivados:
+      x2: x1 + k * (3 if t < 2 else (4 if t == 2 else 6))
+      y2: y1 + k * (4 if t < 2 else (3 if t == 2 else 8))
+    respuestas:
+      - {nombre: d, etiqueta: Distancia, expr: sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)}
+    pistas:
+      - 'Catetos: la diferencia de las $x$ y la diferencia de las $y$.'
+    solucion:
+      - texto: Diferencias.
+        formula: '\Delta x = [[x2]] - ([[x1]]) = [[= x2 - x1]] \qquad \Delta y = [[y2]] - ([[y1]]) = [[= y2 - y1]]'
+      - texto: Pitágoras.
+        formula: 'd = \sqrt{[[= x2 - x1]]^2 + [[= y2 - y1]]^2} = \sqrt{[[= (x2-x1)**2 + (y2-y1)**2]]} = [[= sqrt((x2-x1)**2 + (y2-y1)**2)]]'
+    paso_clave: 'Distancia = hipotenusa.'
+ejercicios_papel:
+  - id: pt-papel-escuadra
+    enunciado: |
+      Con una cinta (o una regla y la cuadrícula de la hoja):
+
+      1. Dibujá un triángulo con lados de 3, 4 y 5 cuadraditos. Comprobá con la escuadra que tiene un ángulo recto.
+      2. Dibujá los cuadrados sobre los tres lados y contá los cuadraditos de cada uno.
+      3. Una escalera de [[e]] m está apoyada a [[p]] m de la pared. Hacé un dibujo y calculá a qué altura llega.
+
+      ¿A qué altura llega la escalera? (Redondeá a dos decimales).
+    parametros:
+      e: {valores: [3, 4, 5, 6]}
+      p: {valores: [1, 1.2, 1.5, 2]}
+    respuestas:
+      - {nombre: h, etiqueta: Altura (m), expr: sqrt(e ** 2 - p ** 2)}
+    pistas:
+      - 'La escalera es la hipotenusa.'
+    solucion:
+      - texto: Cateto.
+        formula: 'h = \sqrt{[[e]]^2 - [[p]]^2} = \sqrt{[[= e**2 - p**2]]} \approx [[= round(sqrt(e**2 - p**2), 2)]] \text{ m}'
+    paso_clave: 'La escalera es la hipotenusa: se resta.'

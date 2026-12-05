@@ -1,0 +1,310 @@
+id: descenso_gradiente
+titulo: Descenso por gradiente
+objetivos:
+  - Entender la regla de actualización $\mathbf{w} \leftarrow \mathbf{w} - \eta\,\nabla f(\mathbf{w})$ y hacer pasos a mano.
+  - Ver cómo la tasa de aprendizaje $\eta$ decide si el método converge, oscila o diverge.
+  - Reconocer el zigzag en valles alargados y por qué ayuda escalar las variables.
+  - Programar el descenso para ajustar una regresión lineal.
+intuicion: |
+  Estás en una montaña con niebla y querés bajar al valle. No ves el paisaje, pero sentís con los pies hacia dónde baja el terreno. La estrategia natural: dar un paso en la dirección de mayor bajada, volver a sentir el terreno, dar otro paso, y así.
+
+  Eso es el **descenso por gradiente**. Ya sabés que el gradiente $\nabla f$ apunta hacia donde la función **sube** más rápido. Entonces $-\nabla f$ apunta hacia donde **baja** más rápido. En cada paso nos movemos un poquito en esa dirección.
+
+  ¿Cuánto es «un poquito»? Lo decide la **tasa de aprendizaje** $\eta$ (eta). Si es muy chica, bajás seguro pero tardás muchísimo. Si es muy grande, te pasás del valle al otro lado de la ladera, y puede que cada vez quedes más arriba. Casi todo el entrenamiento de modelos de machine learning, desde una regresión hasta una red neuronal gigante, usa esta idea.
+bloques:
+  - tipo: formula
+    titulo: La regla del descenso
+    latex: '\ca{\mathbf{w}_{t+1}} = \cb{\mathbf{w}_t} - \cc{\eta}\,\cd{\nabla f(\mathbf{w}_t)}'
+    lectura: '«el nuevo punto es el punto actual menos eta por el gradiente en el punto actual».'
+    partes:
+      - {simbolo: '\mathbf{w}_{t+1}', color: a, significado: 'Donde vamos a estar después del paso.'}
+      - {simbolo: '\mathbf{w}_t', color: b, significado: 'Donde estamos ahora (en ML, los parámetros del modelo).'}
+      - {simbolo: '\eta', color: c, significado: 'La tasa de aprendizaje: un número positivo chico, como $0{,}1$ o $0{,}001$.'}
+      - {simbolo: '\nabla f(\mathbf{w}_t)', color: d, significado: 'La dirección de mayor subida. Al restarla, bajamos.'}
+    cuando: 'para minimizar cualquier función derivable. Se repite hasta que el gradiente es casi cero (por ejemplo $\|\nabla f\| < 10^{-6}$) o hasta un número fijo de pasos.'
+  - tipo: grafico
+    titulo: Un paso, mirado de cerca
+    texto: 'La función $f(x) = (x - 2)^2 + 1$, con mínimo en $x = 2$. Desde $x_0$ seguimos la tangente hacia abajo y damos tres pasos: $x_1$, $x_2$, $x_3$.'
+    x: [-2, 6]
+    y: [-1, 12]
+    parametros:
+      - {nombre: x0, etiqueta: 'x₀ (inicio)', min: -1.5, max: 5.5, paso: 0.1, valor: -1}
+      - {nombre: eta, etiqueta: 'η (tasa de aprendizaje)', min: 0.05, max: 1.1, paso: 0.05, valor: 0.25}
+    funciones:
+      - {expr: '(x - 2)^2 + 1', etiqueta: 'f(x)'}
+    tangente: {funcion: 0, en: 'x0'}
+    puntos:
+      - {x: 'x0', y: '(x0 - 2)^2 + 1', etiqueta: 'x₀'}
+      - {x: '2 + (1 - 2*eta)*(x0 - 2)', y: '((1 - 2*eta)*(x0 - 2))^2 + 1', etiqueta: 'x₁'}
+      - {x: '2 + (1 - 2*eta)^2*(x0 - 2)', y: '((1 - 2*eta)^2*(x0 - 2))^2 + 1', etiqueta: 'x₂'}
+      - {x: '2 + (1 - 2*eta)^3*(x0 - 2)', y: '((1 - 2*eta)^3*(x0 - 2))^2 + 1', etiqueta: 'x₃'}
+    formula: '\begin{gathered} x_1 = x_0 - \eta\,f''(x_0) = [[= round(x0, 1)]] - [[= round(eta, 2)]] \cdot ([[= round(pendiente, 2)]]) = [[= round(x0 - eta*pendiente, 3)]] \\[2pt] \text{cada paso multiplica la distancia al mínimo por } 1 - 2\eta = [[= round(1 - 2*eta, 2)]] \end{gathered}'
+    consigna: 'Con $\eta = 0{,}25$ la distancia al mínimo se reduce a la mitad en cada paso. Con $\eta = 0{,}5$ llegás en un solo paso (solo pasa en parábolas). Con $\eta = 0{,}75$ saltás al otro lado y volvés: oscila pero converge. Con $\eta = 1{,}1$ cada salto es más largo que el anterior: **diverge**.'
+  - tipo: ejemplo_resuelto
+    titulo: Tres pasos a mano
+    enunciado: 'Minimizá $f(x) = x^2 - 4x$ con descenso por gradiente, $\eta = 0{,}25$ y $x_0 = 0$.'
+    pasos:
+      - texto: Derivada.
+        formula: 'f''(x) = 2x - 4'
+      - texto: 'Primer paso: en $x_0 = 0$ la derivada es $-4$ (la función baja hacia la derecha), así que nos movemos a la derecha.'
+        formula: 'x_1 = 0 - 0{,}25 \cdot (-4) = 1'
+      - texto: Segundo paso.
+        formula: 'x_2 = 1 - 0{,}25 \cdot (2 \cdot 1 - 4) = 1 - 0{,}25 \cdot (-2) = 1{,}5'
+      - texto: Tercer paso.
+        formula: 'x_3 = 1{,}5 - 0{,}25 \cdot (-1) = 1{,}75'
+        por_que: 'El mínimo está en $x = 2$ (donde $f''(x) = 0$). Las distancias son $2$, $1$, $0{,}5$, $0{,}25$: cada paso la reduce a la mitad. Cuanto más cerca, más chica la derivada y más cortos los pasos: el método frena solo.'
+  - tipo: formula
+    titulo: Cuándo converge (en una parábola)
+    latex: 'x_{t+1} = x_t - \eta\,a\,x_t = \ca{(1 - \eta a)}\,x_t \;\Rightarrow\; x_t = \ca{(1 - \eta a)}^t\,x_0'
+    lectura: '«para $f(x) = \frac{a}{2}x^2$, cuya derivada es $a\,x$: en cada paso, la distancia al mínimo se multiplica por uno menos eta por a».'
+    partes:
+      - {simbolo: '1 - \eta a', color: a, significado: 'El factor de contracción. Converge si y solo si $|1 - \eta a| < 1$, es decir $0 < \eta < \frac{2}{a}$.'}
+      - {simbolo: 'a', significado: 'La curvatura (la derivada segunda). Más curvatura obliga a usar un $\eta$ más chico.'}
+    cuando: 'para entender el comportamiento cerca de cualquier mínimo: toda función suave se parece a una parábola cerca de su mínimo, con $a$ igual a la derivada segunda (o, en varias variables, a los autovalores del hessiano).'
+  - tipo: tabla
+    titulo: Qué pasa según η
+    texto: 'Para $f(x) = \frac{a}{2}x^2$. El mejor $\eta$ es $\frac{1}{a}$, pero en la práctica $a$ no se conoce y se prueba.'
+    columnas: ['η', 'Factor $1 - \eta a$', 'Comportamiento']
+    filas:
+      - ['$0 < \eta < \frac{1}{a}$', 'entre 0 y 1', 'converge sin pasarse (lento si $\eta$ es muy chico)']
+      - ['$\eta = \frac{1}{a}$', '0', 'llega en un paso']
+      - ['$\frac{1}{a} < \eta < \frac{2}{a}$', 'entre $-1$ y 0', 'converge oscilando de un lado al otro']
+      - ['$\eta = \frac{2}{a}$', '$-1$', 'rebota para siempre entre $x_0$ y $-x_0$']
+      - ['$\eta > \frac{2}{a}$', 'menor que $-1$', 'diverge: cada vez más lejos']
+  - tipo: campo
+    titulo: El zigzag en un valle alargado
+    texto: 'La función $f(x, y) = x^2 + c\,y^2$. Con $c$ grande el valle es angosto en $y$ y largo en $x$: la curvatura es $2$ en una dirección y $2c$ en la otra.'
+    expr: 'x^2 + c*y^2'
+    x: [-3, 3]
+    y: [-2, 2]
+    niveles: 14
+    parametros:
+      - {nombre: c, etiqueta: 'c (cuán alargado)', min: 1, max: 10, paso: 1, valor: 8}
+      - {nombre: eta, etiqueta: 'η', min: 0.01, max: 0.2, paso: 0.005, valor: 0.11}
+    descenso: {inicio: ['-2.8', '1.5'], eta: 'eta', pasos: 20}
+    formula: '\begin{gathered} \text{después de } [[pasos]] \text{ pasos: } ([[xf|3]];\ [[yf|3]]),\quad f = [[ff|4]] \\[2pt] \text{factor en } x\text{: } 1 - 2\eta = [[= round(1 - 2*eta, 3)]] \qquad \text{factor en } y\text{: } 1 - 2c\,\eta = [[= round(1 - 2*c*eta, 3)]] \end{gathered}'
+    consigna: 'Con $c = 8$ y $\eta = 0{,}11$: zigzag en $y$ (factor negativo) y avance lento en $x$. Subí $\eta$ a $0{,}13$: el factor en $y$ pasa de $-1$ y diverge. El $\eta$ máximo lo pone la dirección más curva; la velocidad, la más plana. Ahora poné $c = 1$: con $\eta = 0{,}2$ llega derecho, sin zigzag.'
+  - tipo: formula
+    titulo: El número de condición
+    latex: '\kappa = \frac{\lambda_{\max}(H)}{\lambda_{\min}(H)} \qquad \text{pasos necesarios} \;\approx\; \kappa'
+    lectura: '«kappa es el cociente entre la mayor y la menor curvatura; el descenso necesita del orden de kappa pasos».'
+    partes:
+      - {simbolo: '\lambda_{\max}(H)', significado: 'La curvatura en la dirección más empinada: limita $\eta < \frac{2}{\lambda_{\max}}$.'}
+      - {simbolo: '\lambda_{\min}(H)', significado: 'La curvatura en la dirección más plana: ahí el avance por paso es apenas $\eta\,\lambda_{\min}$.'}
+    cuando: 'para diagnosticar un entrenamiento lento. Por eso se **estandarizan** las variables (restar la media y dividir por el desvío): el valle se vuelve redondo, $\kappa$ baja y el descenso va directo.'
+  - tipo: codigo
+    titulo: Regresión lineal con descenso por gradiente
+    texto: 'Ajustamos $\hat{y} = w_0 + w_1 x$ minimizando el error cuadrático medio. El gradiente es $\frac{2}{n}X^T(X\mathbf{w} - \mathbf{y})$.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(1)
+      x = rng.uniform(0, 10, 50)
+      y = 3 * x + 5 + rng.normal(0, 2, 50)
+      X = np.column_stack([np.ones_like(x), x])   # columna de unos para w0
+
+      w = np.zeros(2)
+      eta = 0.02
+      for paso in range(40):
+          gradiente = 2 / len(y) * X.T @ (X @ w - y)
+          w = w - eta * gradiente
+          if paso % 10 == 0:
+              print(paso, w.round(3), "ECM:", round(np.mean((X @ w - y) ** 2), 2))
+
+      print("descenso:", w.round(3))
+      print("exacta:  ", np.linalg.lstsq(X, y, rcond=None)[0].round(3))
+    consigna: 'En pocos pasos la pendiente $w_1$ queda cerca de $3{,}5$, pero la ordenada $w_0$ avanza muy despacio hacia $4{,}7$, y mientras tanto $w_1$ tampoco puede llegar a su valor final. El valle es alargado porque $x$ va de 0 a 10. Probá estandarizar antes de armar `X`, con `x = (x - x.mean()) / x.std()`, y usar `eta = 0.5`: el valle queda perfectamente redondo y llega a la solución exacta (en la nueva escala) en **un solo paso**.'
+ejemplo_vida:
+  titulo: Ajustar la ducha
+  texto: 'El agua sale fría y girás la canilla hacia el lado caliente. Si girás poquito cada vez, tardás mucho. Si girás mucho, te pasás y sale hirviendo; corregís de más y vuelve fría. Esa es exactamente la tasa de aprendizaje: muy chica, lento; muy grande, oscila o se descontrola.'
+  calculo: '\text{giro} = -\eta \times (\text{temperatura} - \text{deseada})'
+ejemplo_empresa:
+  titulo: Entrenar un modelo de demanda
+  texto: 'Una cadena de supermercados predice ventas con un modelo de 200 parámetros. En vez de resolver un sistema enorme, arranca con todos los parámetros en cero y aplica miles de pasos de descenso por gradiente. Si el error de entrenamiento empieza a crecer, lo primero que se revisa es la tasa de aprendizaje.'
+  calculo: '\mathbf{w}_{t+1} = \mathbf{w}_t - 0{,}001 \cdot \nabla \text{ECM}(\mathbf{w}_t)'
+errores_comunes:
+  - error: 'Sumar el gradiente en lugar de restarlo.'
+    correccion: 'El gradiente apunta hacia arriba. Para minimizar se **resta**: $\mathbf{w} - \eta\nabla f$.'
+  - error: 'Pensar que un $\eta$ más grande siempre entrena más rápido.'
+    correccion: 'Pasado $\frac{2}{\lambda_{\max}}$ el método diverge. Si la pérdida crece o da `nan`, bajá $\eta$.'
+  - error: 'Creer que hay que achicar $\eta$ a mano al acercarse al mínimo.'
+    correccion: 'El paso es $\eta\,\nabla f$, y el gradiente ya se achica solo cerca del mínimo.'
+  - error: 'No escalar las variables.'
+    correccion: 'Variables en escalas muy distintas generan valles alargados y zigzag. Estandarizar suele acelerar muchísimo.'
+resumen:
+  - 'Regla: $\mathbf{w}_{t+1} = \mathbf{w}_t - \eta\,\nabla f(\mathbf{w}_t)$.'
+  - 'En una parábola de curvatura $a$, la distancia al mínimo se multiplica por $1 - \eta a$.'
+  - 'Converge si $0 < \eta < \frac{2}{\lambda_{\max}}$; con $\eta$ grande oscila o diverge.'
+  - 'Valles alargados (número de condición grande) producen zigzag y lentitud.'
+  - 'Estandarizar las variables redondea el valle.'
+items_opcion_multiple:
+  - id: ds-01
+    pregunta: '¿Por qué el descenso se mueve en la dirección $-\nabla f$?'
+    opciones:
+      - {id: a, texto: 'Porque es la dirección en la que la función baja más rápido.'}
+      - {id: b, texto: 'Porque apunta siempre directo al mínimo.', por_que: 'Solo en valles redondos. En valles alargados apunta en diagonal y produce zigzag.'}
+      - {id: c, texto: 'Porque es perpendicular al gráfico.', por_que: 'Es perpendicular a las curvas de nivel, no al gráfico.'}
+      - {id: d, texto: 'Porque tiene norma 1.', por_que: 'El gradiente puede tener cualquier norma.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El gradiente da la dirección de mayor subida; su opuesto, la de mayor bajada.'
+  - id: ds-02
+    pregunta: 'Durante el entrenamiento la pérdida pasa de 3,2 a 5,1, después a 12 y después a `nan`. ¿Qué es lo más probable?'
+    opciones:
+      - {id: a, texto: 'La tasa de aprendizaje es demasiado grande.'}
+      - {id: b, texto: 'La tasa de aprendizaje es demasiado chica.', por_que: 'Con $\eta$ chico la pérdida baja despacio, no explota.'}
+      - {id: c, texto: 'El modelo ya llegó al mínimo.', por_que: 'En el mínimo la pérdida se estabiliza.'}
+      - {id: d, texto: 'Faltan pasos.', por_que: 'Más pasos lo empeorarían.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Divergencia: con $|1 - \eta\lambda_{\max}| > 1$ cada paso aleja más.'
+  - id: ds-03
+    pregunta: 'Para $f(x) = 5x^2$ (curvatura $a = 10$), ¿cuál es el $\eta$ más grande con el que todavía converge?'
+    opciones:
+      - {id: a, texto: 'Cualquier $\eta < 0{,}2$.'}
+      - {id: b, texto: 'Cualquier $\eta < 0{,}1$.', por_que: '$0{,}1 = \frac{1}{a}$ es el $\eta$ ideal, no el límite.'}
+      - {id: c, texto: 'Cualquier $\eta < 2$.', por_que: 'El límite es $\frac{2}{a}$, no 2.'}
+      - {id: d, texto: 'Converge con cualquier $\eta$ porque es convexa.', por_que: 'La convexidad no evita la divergencia por pasos grandes.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Se necesita $|1 - 10\eta| < 1$, o sea $0 < \eta < 0{,}2$.'
+  - id: ds-04
+    pregunta: 'El descenso hace zigzag y avanza muy lento. ¿Qué ayuda más?'
+    opciones:
+      - {id: a, texto: 'Estandarizar las variables para que el valle sea más redondo.'}
+      - {id: b, texto: 'Subir mucho $\eta$.', por_que: 'El zigzag indica que $\eta$ ya está cerca del límite en la dirección empinada: subirlo puede hacer que diverja.'}
+      - {id: c, texto: 'Empezar en otro punto.', por_que: 'El zigzag lo produce la forma del valle, no el inicio.'}
+      - {id: d, texto: 'Cambiar el signo del gradiente.', por_que: 'Eso haría subir.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El problema es el número de condición: hay que achicarlo.'
+  - id: ds-05
+    pregunta: 'En $x_t = 3$ la derivada es $f''(3) = -2$ y $\eta = 0{,}5$. ¿Cuánto vale $x_{t+1}$?'
+    opciones:
+      - {id: a, texto: '4'}
+      - {id: b, texto: '2', por_que: 'Restaste $\eta \cdot 2$: el signo del gradiente es negativo.'}
+      - {id: c, texto: '3,5', por_que: 'Revisá la cuenta: $0{,}5 \cdot (-2) = -1$.'}
+      - {id: d, texto: '1', por_que: 'Se resta $\eta f''(x)$, no $f''(x)$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$x_{t+1} = 3 - 0{,}5 \cdot (-2) = 4$. La derivada negativa indica que la función baja hacia la derecha.'
+ejercicios:
+  - id: ds-paso
+    enunciado: 'Sea $f(x) = [[a|coef]]x^2 [[b|scoef]]x$. Con $x_0 = [[x0]]$ y $\eta = [[eta]]$, calculá $f''(x_0)$ y el siguiente punto $x_1$.'
+    parametros:
+      a: {valores: [1, 2, 3]}
+      b: {valores: [-8, -6, -4, 4, 6]}
+      x0: {min: -2, max: 3}
+      eta: {valores: [0.05, 0.1, 0.25]}
+    derivados:
+      d: 2*a*x0 + b
+    respuestas:
+      - {nombre: d, etiqueta: "$f'(x_0)$", expr: d, formato: entero}
+      - {nombre: x1, etiqueta: '$x_1$', expr: x0 - eta*d}
+    pistas:
+      - "$f'(x) = [[= 2*a]]x [[b|signo]]$."
+      - '$x_1 = x_0 - \eta\,f''(x_0)$: ojo con el signo si la derivada es negativa.'
+    solucion:
+      - texto: 'Derivada en $x_0$.'
+        formula: 'f''([[x0]]) = [[= 2*a]] \cdot ([[x0]]) [[b|signo]] = [[d]]'
+      - texto: 'Paso.'
+        formula: 'x_1 = [[x0]] - [[eta]] \cdot ([[d]]) = [[= x0 - eta*d]]'
+    paso_clave: 'Restar $\eta$ por la derivada, respetando su signo.'
+  - id: ds-dos-variables
+    enunciado: 'Sea $f(x, y) = x^2 + [[c]]y^2$. Desde $(x_0;\ y_0) = ([[x0]];\ [[y0]])$ con $\eta = [[eta]]$, calculá el punto $(x_1;\ y_1)$ después de un paso.'
+    parametros:
+      c: {valores: [2, 3, 4, 5]}
+      x0: {valores: [-4, -2, 2, 4]}
+      y0: {valores: [-2, -1, 1, 2]}
+      eta: {valores: [0.1, 0.2]}
+    respuestas:
+      - {nombre: x1, etiqueta: '$x_1$', expr: x0 - eta*2*x0}
+      - {nombre: y1, etiqueta: '$y_1$', expr: y0 - eta*2*c*y0}
+    pistas:
+      - '$\nabla f = (2x;\ [[= 2*c]]y)$.'
+    solucion:
+      - texto: 'Gradiente en el punto.'
+        formula: '\nabla f([[x0]];\ [[y0]]) = \begin{pmatrix} [[= 2*x0]] \\ [[= 2*c*y0]] \end{pmatrix}'
+      - texto: 'Paso.'
+        formula: '\begin{pmatrix} x_1 \\ y_1 \end{pmatrix} = \begin{pmatrix} [[x0]] \\ [[y0]] \end{pmatrix} - [[eta]] \begin{pmatrix} [[= 2*x0]] \\ [[= 2*c*y0]] \end{pmatrix} = \begin{pmatrix} [[= x0 - eta*2*x0]] \\ [[= y0 - eta*2*c*y0]] \end{pmatrix}'
+      - texto: 'En $x$ la distancia se multiplicó por $[[= 1 - 2*eta]]$; en $y$, por $[[= 1 - 2*c*eta]]$. [[= "Un factor negativo indica que el paso se pasó al otro lado." if 1 - 2*c*eta < 0 else "Los dos factores son positivos: no se pasa del mínimo."]]'
+    paso_clave: 'Cada coordenada se actualiza con su propia derivada parcial.'
+  - id: ds-factor
+    enunciado: 'Aplicás descenso por gradiente a $f(x) = [[a|coef]]x^2$ con $\eta = [[eta]]$. Calculá el factor $r$ tal que $x_{t+1} = r\,x_t$ y decidí qué hace el método.'
+    parametros:
+      a: {valores: [1, 2, 4, 5]}
+      eta: {valores: [0.05, 0.1, 0.2, 0.3, 0.4]}
+    derivados:
+      r: 1 - 2*a*eta
+      tipo: "'converge sin oscilar' if r > 0 else ('converge oscilando' if r > -1 else 'diverge')"
+    condicion: r != 0 and r != -1
+    respuestas:
+      - {nombre: r, etiqueta: '$r$', expr: r}
+      - {nombre: tipo, etiqueta: 'Comportamiento', expr: tipo, formato: opcion, opciones: ['converge sin oscilar', 'converge oscilando', 'diverge']}
+    pistas:
+      - "$f'(x) = [[= 2*a]]x$, así que $x_{t+1} = x_t - \\eta \\cdot [[= 2*a]]x_t$."
+    solucion:
+      - texto: 'Sacamos factor común $x_t$.'
+        formula: 'x_{t+1} = (1 - [[eta]] \cdot [[= 2*a]])\,x_t = [[r]]\,x_t'
+      - texto: 'Con $r = [[r]]$: **[[tipo]]**. Converge si $|r| < 1$; si además $r < 0$, cambia de lado en cada paso.'
+    paso_clave: '$r = 1 - \eta\,f''''$ (acá $f'''' = [[= 2*a]]$): converge si y solo si $|r| < 1$.'
+  - id: ds-regresion
+    enunciado: 'Un modelo $\hat{y} = w\,x$ se ajusta a los datos $(1;\ [[y1]])$ y $(2;\ [[y2]])$ minimizando $L(w) = \sum_i (w\,x_i - y_i)^2$. Desde $w_0 = 0$ con $\eta = 0{,}05$, calculá $L''(0)$ y $w_1$.'
+    parametros:
+      y1: {min: 1, max: 4}
+      y2: {min: 2, max: 6}
+    respuestas:
+      - {nombre: g, etiqueta: "$L'(0)$", expr: -2*(y1 + 2*y2), formato: entero}
+      - {nombre: w1, etiqueta: '$w_1$', expr: (y1 + 2*y2) / 10}
+    pistas:
+      - "$L'(w) = \\sum_i 2x_i(w\\,x_i - y_i)$."
+    solucion:
+      - texto: 'Derivada en $w = 0$.'
+        formula: 'L''(0) = 2 \cdot 1 \cdot (0 - [[y1]]) + 2 \cdot 2 \cdot (0 - [[y2]]) = [[= -2*(y1 + 2*y2)]]'
+      - texto: 'Paso.'
+        formula: 'w_1 = 0 - 0{,}05 \cdot ([[= -2*(y1 + 2*y2)]]) = [[= (y1 + 2*y2) / 10]]'
+      - texto: 'La solución exacta es $w^* = \frac{\sum x_i y_i}{\sum x_i^2} = \frac{[[= y1 + 2*y2]]}{5} = [[= (y1 + 2*y2) / 5]]$: en un paso hicimos la mitad del camino.'
+    paso_clave: 'La derivada de la pérdida suma la contribución de cada dato.'
+  - id: ds-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      x = [[x0]]
+      for paso in range(3):
+          gradiente = 2 * (x - [[c]])
+          x = x - gradiente / [[m]]
+      print(x)
+      ```
+    parametros:
+      x0: {valores: [0, 8, 16]}
+      c: {min: 1, max: 5}
+      m: {valores: [4, 8]}
+    respuestas:
+      - {nombre: x, etiqueta: 'Lo que imprime', expr: c + (1 - 2/m)**3 * (x0 - c)}
+    pistas:
+      - 'Cada paso hace $x \leftarrow x - \frac{2(x - [[c]])}{[[m]]}$, o sea la distancia a $[[c]]$ se multiplica por $1 - \frac{2}{[[m]]}$.'
+    solucion:
+      - texto: 'El mínimo está en $x = [[c]]$ y la diferencia inicial $x_0 - [[c]]$ es $[[= x0 - c]]$. Cada paso la multiplica por $1 - \frac{2}{[[m]]} = [[= 1 - 2/m]]$.'
+      - texto: 'Después de tres pasos: $[[c]] + ([[= 1 - 2/m]])^3 \cdot ([[= x0 - c]]) = [[= c + (1 - 2/m)**3 * (x0 - c)]]$.'
+    paso_clave: 'Con la parábola, cada paso multiplica la distancia por el mismo factor.'
+ejercicios_papel:
+  - id: ds-papel-pasos
+    enunciado: |
+      Para $f(x) = \frac{a}{2}x^2$ con $a = [[a]]$, el descenso cumple $x_t = (1 - \eta a)^t\,x_0$.
+
+      1. Demostrá esa fórmula: escribí un paso y aplicalo $t$ veces.
+      2. Con $a = [[a]]$ y $\eta = [[eta]]$, calculá el factor $r = 1 - \eta a$.
+      3. ¿Cuántos pasos hacen falta, como mínimo, para que $|x_t| \leq \frac{|x_0|}{1000}$? Usá logaritmos: $|r|^t \leq 10^{-3}$.
+      4. ¿Qué $\eta$ lo resolvería en un solo paso?
+
+      Escribí la cantidad mínima de pasos.
+    parametros:
+      a: {valores: [2, 4]}
+      eta: {valores: [0.1, 0.2]}
+    respuestas:
+      - {nombre: t, etiqueta: 'Pasos', expr: ceil(ln(1000) / (0 - ln(abs(1 - eta*a)))), formato: entero}
+    pistas:
+      - '$|r|^t \leq 10^{-3} \iff t \geq \frac{\ln 1000}{-\ln |r|}$.'
+    solucion:
+      - texto: '$x_{t+1} = x_t - \eta a x_t = (1 - \eta a)\,x_t$; aplicándolo $t$ veces queda $(1 - \eta a)^t x_0$.'
+      - texto: '$r = 1 - [[eta]] \cdot [[a]] = [[= 1 - eta*a]]$.'
+      - texto: '$t \geq \frac{\ln 1000}{-\ln [[= 1 - eta*a]]} \approx [[= round(ln(1000) / (0 - ln(abs(1 - eta*a))), 2)]]$, así que hacen falta **[[= ceil(ln(1000) / (0 - ln(abs(1 - eta*a))))]]** pasos.'
+      - texto: 'Con $\eta = \frac{1}{a} = \frac{1}{[[a]]}$ el factor es 0 y se llega en un paso.'
+    paso_clave: 'La convergencia es geométrica: el número de pasos depende de $\ln |r|$.'

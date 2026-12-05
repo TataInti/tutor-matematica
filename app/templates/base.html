@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Tutor de matemática{% endblock %} · Tutor de matemática</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ estatico('tutor.css') }}">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="{{ estatico('tutor.js') }}"></script>
+  <script>try{var t=localStorage.getItem("tamano");if(t)document.documentElement.style.fontSize=t+"px"}catch(e){}</script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <nav class="barra-interior" aria-label="Principal">
+      <a class="marca" href="/">Tutor de matemática</a>
+      {% if not request.state.cuentas or request.state.usuario %}
+      <a href="/">Mapa</a>
+      <a href="/repaso">Repaso{% if repasos_pendientes %} <span class="insignia" aria-label="{{ repasos_pendientes }} pendientes">{{ repasos_pendientes }}</span>{% endif %}</a>
+      <a href="/ubicacion">Ubicación</a>
+      <a href="/ajustes">Ajustes</a>
+      {% endif %}
+      {% if request.state.usuario %}
+      <form method="post" action="/salir" class="cuenta">
+        <span class="cuenta-nombre" title="{{ request.state.usuario.correo }}">{{ request.state.usuario.primer_nombre }}</span>
+        <button type="submit">Salir</button>
+      </form>
+      {% endif %}
+      <span class="tamano" role="group" aria-label="Tamaño de letra">
+        <button type="button" data-tamano="-1" aria-label="Letra más chica">A−</button>
+        <button type="button" data-tamano="1" aria-label="Letra más grande">A+</button>
+      </span>
+    </nav>
+  </header>
+  <main id="contenido" class="{% block clase_main %}{% endblock %}">
+    {% block contenido %}{% endblock %}
+  </main>
+  <footer class="pie">
+    {% if not ia and not request.state.cuentas %}<p>El tutor IA está apagado: completá <code>OPENROUTER_API_KEY</code> y <code>OPENROUTER_TUTOR_MODEL</code> en <code>.env</code> para preguntas y pistas con IA.</p>{% endif %}
+  </footer>
+</body>
+</html>

@@ -1,0 +1,382 @@
+id: graficos
+titulo: 'Gráficos con Matplotlib'
+objetivos:
+  - Dibujar funciones con `plt.plot` a partir de arrays `x` e `y`.
+  - Ponerle a un gráfico título, nombres de ejes, leyenda y grilla.
+  - Mostrar datos con puntos (`scatter`), barras (`bar`) e histogramas (`hist`).
+  - Leer un gráfico como un científico de datos, y ajustar a ojo una recta a una nube de puntos.
+intuicion: |
+  Un gráfico es la forma más rápida de **entender** un conjunto de números. Una tabla de mil valores no dice nada a simple vista; la curva que forman, sí.
+
+  En Python los gráficos se hacen con **Matplotlib**, que se importa como `plt`. La idea central es muy simple, y ya la viste en la unidad de NumPy: `plt.plot(x, y)` **marca los puntos** $(x_i, y_i)$ y **los une con segmentos rectos**. Si los puntos están muy juntos (por ejemplo con `np.linspace(-3, 3, 200)`), los segmentos son tan cortos que se ve una curva suave.
+
+  En Machine Learning se grafica todo el tiempo: los datos antes de modelarlos (¿hay una tendencia?), la recta o curva que propone el modelo, y la **curva de error** durante el entrenamiento, para ver si el modelo está aprendiendo. En esta unidad, los programas con gráficos se ejecutan en tu navegador: tocá «▶ Ejecutar» para ver la imagen.
+bloques:
+  - tipo: codigo
+    titulo: Tu primer gráfico
+    texto: 'Cuatro pasos: los valores de $x$, los de $y$, el dibujo y los rótulos. `plt.show()` muestra la figura (en el editor de esta página la imagen aparece sola).'
+    codigo: |
+      import numpy as np
+      import matplotlib.pyplot as plt
+
+      x = np.linspace(-3, 3, 200)
+      y = x ** 2 - 2
+
+      plt.plot(x, y)
+      plt.title("f(x) = x² − 2")
+      plt.xlabel("x")
+      plt.ylabel("f(x)")
+      plt.grid(True)
+      plt.show()
+    paso_a_paso: false
+    consigna: 'Tocá «▶ Ejecutar» (la primera vez tarda unos segundos en descargar Matplotlib). Después cambiá el 200 por 5 en el editor y volvé a ejecutar: vas a ver los segmentos rectos.'
+  - tipo: grafico
+    titulo: Lo mismo, con controles
+    texto: 'Este gráfico interactivo hace lo mismo que `plt.plot(x, y)` con `x = np.linspace(-3, 3, n)`: los puntos naranjas son los que calcula NumPy y la línea naranja los une. La curva azul es la función «verdadera».'
+    x: [-3.5, 3.5]
+    y: [-3, 8]
+    parametros:
+      - {nombre: n, etiqueta: 'n (puntos de linspace)', min: 2, max: 60, paso: 1, valor: 7}
+      - {nombre: a, etiqueta: 'a', min: -2, max: 2, paso: 0.25, valor: 1}
+    animar: n
+    funciones:
+      - {expr: 'a*x^2 - 2', etiqueta: 'f(x) = ax^2 - 2'}
+    muestras: {funcion: 0, desde: '-3', hasta: '3', n: 'n'}
+    formula: '\texttt{y = [[a]] * x**2 - 2} \qquad \text{separación entre puntos} = [[separacion|3]]'
+    consigna: 'Con $n = 3$ el «gráfico» es una V; con $n = 60$ ya no se distingue de la curva. Matplotlib no sabe que es una parábola: solo une los puntos que le das.'
+  - tipo: tabla
+    titulo: Las funciones que más vas a usar
+    columnas: ['Función', 'Qué hace', 'Ejemplo']
+    filas:
+      - ['`plt.plot(x, y)`', 'une puntos con líneas: funciones y evoluciones en el tiempo', '`plt.plot(x, y, label="modelo")`']
+      - ['`plt.scatter(x, y)`', 'marca puntos sueltos: datos', '`plt.scatter(edad, altura)`']
+      - ['`plt.bar(cats, alturas)`', 'barras: comparar categorías o una distribución discreta', '`plt.bar([1, 2, 3], [5, 2, 7])`']
+      - ['`plt.hist(datos, bins=10)`', 'histograma: cuenta cuántos datos caen en cada intervalo', '`plt.hist(notas, bins=5)`']
+      - ['`plt.title`, `plt.xlabel`, `plt.ylabel`', 'título y nombres de los ejes', '`plt.xlabel("tiempo (s)")`']
+      - ['`plt.legend()`', 'muestra los `label` de cada línea', '']
+      - ['`plt.grid(True)`', 'cuadrícula de fondo', '']
+      - ['`plt.axhline(0)`, `plt.axvline(0)`', 'una línea horizontal o vertical', 'marcar el eje o un umbral']
+    nota: 'Un buen gráfico siempre tiene **nombres en los ejes** (con unidades) y, si hay más de una línea, **leyenda**.'
+  - tipo: codigo
+    titulo: Varias funciones con leyenda
+    texto: 'Se pueden dibujar varias curvas en la misma figura: cada `plt.plot` agrega una. Con `label` y `plt.legend()` se sabe cuál es cuál.'
+    codigo: |
+      import numpy as np
+      import matplotlib.pyplot as plt
+
+      x = np.linspace(0, 3, 100)
+      plt.plot(x, x, label="lineal: x")
+      plt.plot(x, x ** 2, label="cuadrática: x²")
+      plt.plot(x, np.exp(x) - 1, label="exponencial: eˣ − 1")
+      plt.legend()
+      plt.xlabel("x")
+      plt.title("¿Quién crece más rápido?")
+      plt.grid(True)
+      plt.show()
+    paso_a_paso: false
+    consigna: 'Al principio las tres están cerca; después la exponencial deja atrás a las demás. Probá cambiar el 3 por 6.'
+  - tipo: codigo
+    titulo: Preparar los datos antes de graficar
+    texto: 'Antes de dibujar conviene **mirar los números**. Este programa sí se puede seguir paso a paso: calcula los puntos que se graficarían, sin dibujarlos.'
+    codigo: |
+      import numpy as np
+
+      x = np.arange(0, 6)
+      y = 2 ** x
+      for xi, yi in zip(x, y):
+          print(xi, yi)
+      print("más alto:", y.max(), "en x =", x[y.argmax()])
+    consigna: '`zip(x, y)` recorre las dos listas a la vez, de a pares: son exactamente los puntos $(x_i, y_i)$ que uniría `plt.plot(x, y)`.'
+  - tipo: grafico
+    titulo: Ajustar una recta a ojo
+    texto: 'Los 5 puntos son datos. La recta $y = mx + b$ es un **modelo**. Debajo está su **error cuadrático medio** (ECM): el promedio de los cuadrados de las distancias verticales entre cada dato y la recta (los segmentos naranjas punteados).'
+    x: [0, 6]
+    y: [0, 8.5]
+    parametros:
+      - {nombre: m, etiqueta: 'm (pendiente)', min: 0, max: 2.5, paso: 0.1, valor: 0.5}
+      - {nombre: b, etiqueta: 'b (ordenada)', min: -2, max: 4, paso: 0.1, valor: 3}
+    funciones:
+      - {expr: 'm*x + b', etiqueta: 'y = mx + b'}
+    puntos:
+      - {x: 1, y: 2}
+      - {x: 2, y: 3}
+      - {x: 3, y: 5}
+      - {x: 4, y: 5}
+      - {x: 5, y: 7}
+    residuos: true
+    formula: '\text{ECM} = \frac{1}{5}\sum_{i=1}^{5} \big(y_i - ([[m]] x_i + [[b]])\big)^2 = [[= ((2-(m+b))^2 + (3-(2*m+b))^2 + (5-(3*m+b))^2 + (5-(4*m+b))^2 + (7-(5*m+b))^2)/5 | 3]]'
+    consigna: 'Mové $m$ y $b$ para que el ECM sea lo más chico posible. El mejor valor es $0{,}16$, con $m = 1{,}2$ y $b = 0{,}8$. Encontrar eso **automáticamente** se llama **regresión lineal**: es el primer modelo de Machine Learning del nivel 2.'
+  - tipo: codigo
+    titulo: Datos y modelo en el mismo gráfico
+    texto: 'Lo mismo que el gráfico interactivo, con Matplotlib: `scatter` para los datos y `plot` para la recta del modelo.'
+    codigo: |
+      import numpy as np
+      import matplotlib.pyplot as plt
+
+      x = np.array([1, 2, 3, 4, 5])
+      y = np.array([2, 3, 5, 5, 7])
+      m, b = 1.2, 0.8
+
+      ecm = np.mean((y - (m * x + b)) ** 2)
+      print("ECM:", round(ecm, 3))
+
+      xs = np.linspace(0, 6, 2)
+      plt.scatter(x, y, label="datos")
+      plt.plot(xs, m * xs + b, color="orange", label="modelo")
+      plt.legend()
+      plt.title(f"y = {m}x + {b}   (ECM = {ecm:.2f})")
+      plt.show()
+    paso_a_paso: false
+    consigna: 'Para una recta alcanzan 2 puntos: por eso `np.linspace(0, 6, 2)`. Cambiá `m` y `b` y mirá cómo cambia el ECM del título.'
+  - tipo: codigo
+    titulo: Un histograma, la forma de una distribución
+    texto: 'Simulamos 10 000 tiradas de dos dados y graficamos con qué frecuencia sale cada suma. Es la distribución de la unidad de variables aleatorias, construida con datos.'
+    codigo: |
+      import numpy as np
+      import matplotlib.pyplot as plt
+
+      rng = np.random.default_rng(seed=1)
+      dado1 = rng.integers(1, 7, size=10_000)
+      dado2 = rng.integers(1, 7, size=10_000)
+      suma = dado1 + dado2
+
+      valores, conteos = np.unique(suma, return_counts=True)
+      plt.bar(valores, conteos / len(suma))
+      plt.xlabel("suma de los dos dados")
+      plt.ylabel("frecuencia relativa")
+      plt.xticks(valores)
+      plt.title("10 000 tiradas")
+      plt.show()
+      print("P(suma = 7) ≈", (suma == 7).mean())
+    paso_a_paso: false
+    consigna: 'La barra más alta es la del 7, cerca de $\frac{6}{36} \approx 0{,}167$. `rng.integers(1, 7)` sortea enteros del 1 al 6 (el 7 no entra, como en `range`). Cambiá la semilla o el tamaño y mirá cómo cambian las barras.'
+  - tipo: ejemplo_resuelto
+    titulo: Leer el código de un gráfico
+    enunciado: |
+      Sin ejecutarlo, describí el gráfico que produce este programa.
+
+      ```python
+      x = np.linspace(0, 10, 50)
+      perdida = 5 * np.exp(-0.5 * x) + 0.2
+      plt.plot(x, perdida)
+      plt.axhline(0.2, linestyle="--")
+      plt.xlabel("época")
+      plt.ylabel("error")
+      ```
+    pasos:
+      - texto: 'Eje horizontal: 50 valores de 0 a 10, llamados «época».'
+      - texto: 'La curva empieza en $5e^0 + 0{,}2 = 5{,}2$ cuando $x = 0$.'
+      - texto: 'Como $e^{-0{,}5x}$ tiende a 0, la curva baja rápido al principio y después se aplana, acercándose a $0{,}2$.'
+        por_que: 'Es el decrecimiento exponencial de la unidad de funciones exponenciales.'
+      - texto: '`axhline(0.2, linestyle="--")` dibuja una línea horizontal punteada en $0{,}2$: el valor al que se acerca la curva sin tocarlo.'
+    resultado: 'Es una **curva de aprendizaje**: el error de un modelo baja época tras época y se estanca cerca de $0{,}2$. Es el gráfico que más vas a mirar cuando entrenes modelos.'
+ejemplo_vida:
+  titulo: Tus gastos del año
+  texto: 'Con los gastos de cada mes en un array, `plt.bar(meses, gastos)` muestra en un vistazo qué mes se te fue de las manos, y `plt.axhline(gastos.mean())` marca el promedio para comparar.'
+  calculo: '\texttt{plt.bar(meses, gastos)} \quad + \quad \texttt{plt.axhline(gastos.mean())}'
+ejemplo_empresa:
+  titulo: Vigilar un entrenamiento
+  texto: 'Mientras un modelo se entrena, los equipos de datos grafican el error en los datos de entrenamiento y en datos nuevos. Si la primera curva baja y la segunda empieza a subir, el modelo está **memorizando** en lugar de aprender (sobreajuste), y hay que frenar.'
+  calculo: '\texttt{plt.plot(err\_entrenamiento, label="entrenamiento")} \qquad \texttt{plt.plot(err\_validacion, label="validación")}'
+errores_comunes:
+  - error: 'Pasarle a `plt.plot` arrays `x` e `y` de distinto largo.'
+    correccion: 'Da `ValueError: x and y must have same first dimension`. Calculá `y` a partir de `x` (`y = f(x)`) y van a coincidir siempre.'
+  - error: 'Usar pocos puntos y creer que la función tiene «picos».'
+    correccion: '`plot` une los puntos con rectas. Para curvas, usá `np.linspace` con 100 o más puntos.'
+  - error: 'Hacer gráficos sin nombres en los ejes.'
+    correccion: 'Siempre `xlabel` e `ylabel`, con unidades. Un gráfico sin ejes rotulados no se puede interpretar.'
+  - error: 'Usar `plot` para datos sueltos.'
+    correccion: 'Si los puntos no tienen un orden natural (por ejemplo, edad y altura de personas), usá `scatter`: unirlos con líneas inventa una curva que no existe.'
+resumen:
+  - '`plt.plot(x, y)` marca los puntos $(x_i, y_i)$ y los une con segmentos: con muchos puntos, parece una curva.'
+  - '`scatter` para datos, `bar` para categorías, `hist` para distribuciones.'
+  - 'Todo gráfico necesita `xlabel`, `ylabel` y, si hay varias líneas, `label` + `legend()`.'
+  - 'El ECM mide qué tan lejos está un modelo de los datos; minimizarlo es entrenar.'
+items_opcion_multiple:
+  - id: gr-01
+    pregunta: '¿Qué hace `plt.plot(x, y)` con los puntos $(x_i, y_i)$?'
+    opciones:
+      - {id: a, texto: 'Los une con segmentos rectos, en orden'}
+      - {id: b, texto: 'Calcula la función exacta que pasa por ellos', por_que: 'Matplotlib no sabe qué función es: solo une los puntos.'}
+      - {id: c, texto: 'Los marca sin unirlos', por_que: 'Eso es `plt.scatter`.'}
+      - {id: d, texto: 'Dibuja barras', por_que: 'Eso es `plt.bar`.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Por eso hacen falta muchos puntos para que una curva se vea suave.'
+  - id: gr-02
+    pregunta: 'Tenés la edad y la altura de 200 personas. ¿Qué gráfico conviene?'
+    opciones:
+      - {id: a, texto: '`plt.plot(edad, altura)`', por_que: 'Uniría los puntos en el orden de la lista con líneas sin sentido.'}
+      - {id: b, texto: '`plt.scatter(edad, altura)`'}
+      - {id: c, texto: '`plt.hist(edad)`', por_que: 'Mostraría solo cómo se distribuyen las edades, sin la altura.'}
+      - {id: d, texto: '`plt.bar(edad, altura)`', por_que: 'Las barras son para categorías; con 200 personas se superponen.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Dos variables numéricas sin orden natural: nube de puntos.'
+  - id: gr-03
+    pregunta: 'Con `x = np.linspace(0, 1, 4)`, ¿cuántos segmentos dibuja `plt.plot(x, y)`?'
+    opciones:
+      - {id: a, texto: '4', por_que: '4 puntos se unen con 3 segmentos.'}
+      - {id: b, texto: '3'}
+      - {id: c, texto: '1', por_que: 'Cada par de puntos consecutivos se une con un segmento.'}
+      - {id: d, texto: 'Infinitos, es una curva', por_que: 'Matplotlib solo une los puntos que recibe.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Entre $n$ puntos hay $n - 1$ segmentos.'
+  - id: gr-04
+    pregunta: 'En una curva de error durante el entrenamiento, ¿qué es una buena señal?'
+    opciones:
+      - {id: a, texto: 'Que el error baje y después se estabilice'}
+      - {id: b, texto: 'Que el error suba con las épocas', por_que: 'El modelo estaría empeorando.'}
+      - {id: c, texto: 'Que el error oscile cada vez más', por_que: 'Suele indicar un paso de aprendizaje demasiado grande, como en descenso por gradiente.'}
+      - {id: d, texto: 'Que el error sea siempre el mismo', por_que: 'Indicaría que el modelo no aprende nada.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Que baje es que aprende; que se estabilice es que llegó a lo que puede aprender.'
+ejercicios:
+  - id: gr-vertice
+    ejecutar: true
+    enunciado: |
+      Estos son los puntos que dibujaría `plt.plot(x, y)`. ¿Qué imprime cada línea?
+
+      ```python
+      import numpy as np
+
+      x = np.arange(-5, 6)
+      y = [[k]] - (x [[= -h | signo]]) ** 2
+      print(y.max())
+      print(x[y.argmax()])
+      ```
+    parametros:
+      h: {min: -4, max: 4, excluir: [0]}
+      k: {min: -3, max: 9}
+    respuestas:
+      - {nombre: r1, etiqueta: 'El valor más alto', expr: k, formato: entero}
+      - {nombre: r2, etiqueta: 'En qué x', expr: h, formato: entero}
+    pistas:
+      - 'Un cuadrado nunca es negativo: $y$ es como mucho [[k]].'
+      - '¿Para qué $x$ el paréntesis vale 0? ¿Está ese $x$ entre los valores de `np.arange(-5, 6)`?'
+    solucion:
+      - texto: 'Es una parábola «hacia abajo» con vértice en $([[h]],\ [[k]])$.'
+      - texto: 'Como $x = [[h]]$ está entre los enteros de $-5$ a $5$, el punto más alto dibujado es $y = [[k]]$, en $x = [[h]]$.'
+    paso_clave: 'El máximo de $k - (x - h)^2$ es $k$, en $x = h$.'
+  - id: gr-rango
+    ejecutar: true
+    enunciado: |
+      ¿Entre qué valores va a quedar el eje $y$ de este gráfico? Calculá el menor y el mayor valor de `y`.
+
+      ```python
+      import numpy as np
+
+      x = np.linspace([[lo]], [[hi]], 50)
+      y = [[m]] * x [[b0|signo]]
+      print(y.min())
+      print(y.max())
+      ```
+    parametros:
+      lo: {min: -5, max: 0}
+      hi: {min: 1, max: 5}
+      m: {min: -4, max: 4, excluir: [0]}
+      b0: {min: -6, max: 6, excluir: [0]}
+    respuestas:
+      - {nombre: r1, etiqueta: 'y mínimo', expr: 'min(m * lo + b0, m * hi + b0)', formato: numero}
+      - {nombre: r2, etiqueta: 'y máximo', expr: 'max(m * lo + b0, m * hi + b0)', formato: numero}
+    pistas:
+      - 'Es una recta: sus valores extremos están en los bordes, $x = [[lo]]$ y $x = [[hi]]$.'
+      - 'Con pendiente [[m]], ¿la recta sube o baja?'
+    solucion:
+      - texto: 'En $x = [[lo]]$: $y = [[m]] \cdot ([[lo]]) [[b0|signo]] = [[= m * lo + b0]]$.'
+      - texto: 'En $x = [[hi]]$: $y = [[m]] \cdot [[hi]] [[b0|signo]] = [[= m * hi + b0]]$.'
+      - texto: 'Mínimo [[= min(m * lo + b0, m * hi + b0)]] y máximo [[= max(m * lo + b0, m * hi + b0)]].'
+    paso_clave: 'Una recta alcanza sus extremos en los bordes del intervalo.'
+  - id: gr-histograma
+    ejecutar: true
+    enunciado: |
+      Un histograma cuenta cuántos datos caen en cada intervalo. ¿Cuántos datos van a la barra del intervalo $[\,[[lo]],\ [[= lo + 5]])$?
+
+      ```python
+      import numpy as np
+
+      notas = np.array([[[a]], [[b]], [[c]], [[d]], [[e]], [[f]]])
+      en_barra = (notas >= [[lo]]) & (notas < [[= lo + 5]])
+      print(en_barra.sum())
+      ```
+
+      (`&` es el «y» entre máscaras; cada comparación va entre paréntesis.)
+    parametros:
+      a: {min: 0, max: 19}
+      b: {min: 0, max: 19}
+      c: {min: 0, max: 19}
+      d: {min: 0, max: 19}
+      e: {min: 0, max: 19}
+      f: {min: 0, max: 19}
+      lo: {valores: [0, 5, 10, 15]}
+    derivados:
+      cuenta: '(1 if lo <= a < lo + 5 else 0) + (1 if lo <= b < lo + 5 else 0) + (1 if lo <= c < lo + 5 else 0) + (1 if lo <= d < lo + 5 else 0) + (1 if lo <= e < lo + 5 else 0) + (1 if lo <= f < lo + 5 else 0)'
+    respuestas:
+      - {nombre: r, etiqueta: 'Datos en la barra', expr: cuenta, formato: entero}
+    pistas:
+      - 'El intervalo incluye el [[lo]] pero **no** el [[= lo + 5]].'
+    solucion:
+      - texto: 'Reviso cada dato: ¿está entre [[lo]] (incluido) y [[= lo + 5]] (sin incluir)?'
+      - texto: 'Cumplen [[cuenta]] de los 6.'
+    paso_clave: 'Cada barra de un histograma es un conteo con una máscara.'
+  - id: gr-ecm
+    ejecutar: true
+    enunciado: |
+      ¿Cuál es el error cuadrático medio de la recta $y = [[m]]x [[b0|signo]]$ con estos datos?
+
+      ```python
+      import numpy as np
+
+      x = np.array([1, 2, 3, 4])
+      y = np.array([[[y1]], [[y2]], [[y3]], [[y4]]])
+      prediccion = [[m]] * x [[b0|signo]]
+      print(np.mean((y - prediccion) ** 2))
+      ```
+    parametros:
+      m: {min: 1, max: 3}
+      b0: {min: -2, max: 2, excluir: [0]}
+      e1: {min: -2, max: 2}
+      e2: {min: -2, max: 2}
+      e3: {min: -2, max: 2}
+      e4: {min: -2, max: 2}
+    derivados:
+      y1: m * 1 + b0 + e1
+      y2: m * 2 + b0 + e2
+      y3: m * 3 + b0 + e3
+      y4: m * 4 + b0 + e4
+    respuestas:
+      - {nombre: r, etiqueta: 'ECM', expr: (e1**2 + e2**2 + e3**2 + e4**2) / 4, formato: numero}
+    pistas:
+      - 'Calculá las predicciones: $[[m]] \cdot 1 [[b0|signo]],\ [[m]] \cdot 2 [[b0|signo]], \dots$'
+      - 'Restá cada dato menos su predicción, elevá al cuadrado y promediá.'
+    solucion:
+      - texto: 'Predicciones: $([[= m + b0]],\ [[= 2*m + b0]],\ [[= 3*m + b0]],\ [[= 4*m + b0]])$.'
+      - texto: 'Diferencias: $([[e1]],\ [[e2]],\ [[e3]],\ [[e4]])$.'
+      - texto: 'ECM: $\frac{[[= e1**2]] + [[= e2**2]] + [[= e3**2]] + [[= e4**2]]}{4} = [[= (e1**2 + e2**2 + e3**2 + e4**2) / 4]]$.'
+    paso_clave: 'ECM = promedio de (dato − predicción)².'
+ejercicios_papel:
+  - id: gr-papel-puntos
+    ejecutar: true
+    enunciado: |
+      En papel cuadriculado, dibujá a mano lo que haría `plt.plot(x, y)`: armá la tabla de valores, marcá los puntos y unilos con segmentos.
+
+      ```python
+      import numpy as np
+
+      x = np.arange(-3, 4)
+      y = x ** 2 - [[a]]
+      print((y < 0).sum())
+      ```
+
+      ¿Cuántos de los puntos quedan **debajo** del eje $x$?
+    parametros:
+      a: {min: 1, max: 8}
+    derivados:
+      cuenta: '(1 if 9 < a else 0) * 2 + (1 if 4 < a else 0) * 2 + (1 if 1 < a else 0) * 2 + 1'
+    respuestas:
+      - {nombre: r, etiqueta: 'Puntos debajo del eje', expr: cuenta, formato: entero}
+    pistas:
+      - 'Los $x$ son $-3, -2, \dots, 3$. Calculá $x^2 - [[a]]$ para cada uno.'
+      - 'Un punto está debajo del eje cuando $y < 0$, es decir, cuando $x^2 < [[a]]$.'
+    solucion:
+      - texto: 'Tabla: $x^2$ vale $9, 4, 1, 0, 1, 4, 9$; restando [[a]] queda $([[= 9 - a]],\ [[= 4 - a]],\ [[= 1 - a]],\ [[= -a]],\ [[= 1 - a]],\ [[= 4 - a]],\ [[= 9 - a]])$.'
+      - texto: 'Los negativos son [[cuenta]].'
+    paso_clave: 'Graficar a mano es hacer la tabla de valores y unir los puntos, igual que `plot`.'

@@ -1,0 +1,288 @@
+id: proporcionalidad
+titulo: Proporcionalidad directa e inversa
+objetivos:
+  - Reconocer cuándo dos magnitudes son directamente proporcionales, inversamente proporcionales o ninguna de las dos.
+  - Encontrar la constante de proporcionalidad en una tabla.
+  - Resolver problemas con la regla de tres (directa e inversa).
+  - Usar escalas de mapas y planos.
+  - Reconocer el gráfico de cada tipo de proporcionalidad.
+intuicion: |
+  Si un alfajor cuesta 800 pesos, dos cuestan 1600 y tres cuestan 2400. **Al doble, el doble; al triple, el triple.** Eso es proporcionalidad **directa**: el cociente $\frac{\text{precio}}{\text{cantidad}}$ es siempre el mismo (800).
+
+  Si 2 personas pintan una pared en 6 horas, 4 personas (trabajando igual) tardan 3 horas. **Al doble, la mitad.** Eso es proporcionalidad **inversa**: el producto $\text{personas} \cdot \text{horas}$ es siempre el mismo (12).
+
+  Y muchas cosas no son proporcionales: si tenés 12 años y medís 1,50 m, a los 24 no vas a medir 3 m.
+bloques:
+  - tipo: tabla
+    titulo: Tres tablas, tres comportamientos
+    columnas: ['Situación', '$x = 1$', '$x = 2$', '$x = 3$', '$x = 4$', '¿Qué se mantiene?']
+    filas:
+      - ['Precio de $x$ alfajores', '800', '1600', '2400', '3200', '$\frac{y}{x} = 800$']
+      - ['Horas que tardan $x$ personas', '12', '6', '4', '3', '$x \cdot y = 12$']
+      - ['Taxi de $x$ km (1500 de bajada + 1000 por km)', '2500', '3500', '4500', '5500', 'nada']
+    nota: 'Alfajores: el cociente es siempre 800 (directa). Personas: el producto es siempre 12 (inversa). Taxi: aumenta, pero ni el cociente ni el producto se mantienen (no es proporcional).'
+  - tipo: formula
+    titulo: Proporcionalidad directa
+    latex: '\frac{\cb{y}}{\ca{x}} = \cc{k} \qquad\Longleftrightarrow\qquad \cb{y} = \cc{k} \cdot \ca{x}'
+    lectura: «y dividido x es siempre k; o sea, y es k veces x».
+    partes:
+      - {simbolo: '\ca{x}', color: a, significado: 'Una magnitud (cantidad de alfajores, litros, horas trabajadas).'}
+      - {simbolo: '\cb{y}', color: b, significado: 'La otra magnitud (precio, kilómetros, sueldo).'}
+      - {simbolo: '\cc{k}', color: c, significado: 'La constante de proporcionalidad: cuánto de $y$ corresponde a **una** unidad de $x$ (el precio de un alfajor).'}
+    cuando: 'precios por unidad, recetas, velocidad constante, cambio de moneda, escalas.'
+  - tipo: grafico
+    titulo: El gráfico de la directa es una recta que pasa por el origen
+    x: [0, 6]
+    y: [0, 30]
+    funciones:
+      - {expr: 'k*x', etiqueta: 'y = k \cdot x'}
+    parametros:
+      - {nombre: k, etiqueta: 'k (constante)', min: 0.5, max: 5, paso: 0.5, valor: 3}
+    puntos:
+      - {x: '1', y: k, etiqueta: '(1; [[k]])'}
+      - {x: '2', y: '2*k', etiqueta: '(2; [[= 2*k]])'}
+      - {x: '4', y: '4*k', etiqueta: '(4; [[= 4*k]])'}
+    formula: 'y = [[k]] \cdot x \qquad \frac{[[= 2*k]]}{2} = \frac{[[= 4*k]]}{4} = [[k]]'
+    consigna: 'Cambiá $k$. La recta siempre pasa por $(0; 0)$: cero alfajores cuestan cero pesos. La constante es la altura de la recta cuando $x = 1$.'
+  - tipo: formula
+    titulo: Proporcionalidad inversa
+    latex: '\ca{x} \cdot \cb{y} = \cc{k} \qquad\Longleftrightarrow\qquad \cb{y} = \frac{\cc{k}}{\ca{x}}'
+    lectura: «x por y es siempre k; o sea, y es k dividido x».
+    partes:
+      - {simbolo: '\ca{x}', color: a, significado: 'Cantidad de personas, velocidad, cantidad de partes.'}
+      - {simbolo: '\cb{y}', color: b, significado: 'Tiempo que tardan, lo que le toca a cada uno.'}
+      - {simbolo: '\cc{k}', color: c, significado: 'El total que no cambia (el trabajo completo, la distancia del viaje, lo que se reparte).'}
+    cuando: 'repartos, trabajos entre varios, velocidad y tiempo para una distancia fija.'
+  - tipo: grafico
+    titulo: El gráfico de la inversa es una curva (hipérbola)
+    x: [0, 12]
+    y: [0, 12]
+    funciones:
+      - {expr: 'k/x', etiqueta: 'y = k / x'}
+    parametros:
+      - {nombre: k, etiqueta: 'k (producto constante)', min: 4, max: 36, paso: 2, valor: 12}
+      - {nombre: p, etiqueta: 'x (un punto)', min: 1, max: 12, paso: 0.5, valor: 2}
+    puntos:
+      - {x: p, y: 'k/p', etiqueta: '([[p]]; [[= round(k/p, 2)]])'}
+    formula: '[[p]] \cdot [[= round(k/p, 2)]] = [[k]]'
+    consigna: 'Mové el punto. Si $x$ se duplica, $y$ queda en la mitad, y el producto siempre da $k$. La curva nunca toca los ejes.'
+  - tipo: ejemplo_resuelto
+    titulo: Regla de tres directa
+    enunciado: 'Con 3 kg de harina se hacen 60 pizzas. ¿Cuántas pizzas se hacen con 5 kg?'
+    pasos:
+      - texto: 'Verifico que sea directa: más harina, más pizzas, y al doble de harina, el doble de pizzas.'
+      - texto: Busco cuántas pizzas salen con 1 kg (la constante).
+        formula: 'k = \frac{60}{3} = 20 \text{ pizzas por kg}'
+      - texto: Multiplico por 5.
+        formula: '5 \cdot 20 = 100 \text{ pizzas}'
+        por_que: 'Es lo mismo que la regla de tres: $\frac{5 \cdot 60}{3} = 100$.'
+    resultado: 100 pizzas
+  - tipo: ejemplo_resuelto
+    titulo: Regla de tres inversa
+    enunciado: '4 canillas llenan un tanque en 9 horas. ¿Cuánto tardan 6 canillas iguales?'
+    pasos:
+      - texto: 'Verifico que sea inversa: más canillas, menos tiempo; al doble de canillas, la mitad de tiempo.'
+      - texto: Calculo el producto constante (el «trabajo total» en canilla-horas).
+        formula: 'k = 4 \cdot 9 = 36'
+      - texto: Divido por la nueva cantidad.
+        formula: '\frac{36}{6} = 6 \text{ horas}'
+    resultado: 6 horas
+  - tipo: formula
+    titulo: Escalas
+    latex: '\text{escala } 1 : \cc{E} \qquad \cb{\text{real}} = \ca{\text{plano}} \cdot \cc{E}'
+    lectura: «uno a E; cada centímetro en el plano son E centímetros en la realidad».
+    partes:
+      - {simbolo: '1 : \cc{E}', color: c, significado: 'La escala. En 1 : 50 000, 1 cm del mapa son 50 000 cm reales = 500 m.'}
+      - {simbolo: '\ca{\text{plano}}', color: a, significado: 'La medida en el mapa o el plano.'}
+      - {simbolo: '\cb{\text{real}}', color: b, significado: 'La medida real, en la misma unidad. Después se pasa a metros o kilómetros.'}
+    cuando: 'mapas, planos de casas, maquetas. Es proporcionalidad directa con constante $E$.'
+ejemplo_vida:
+  titulo: La receta para más gente
+  texto: 'Una torta para 6 personas lleva 250 g de azúcar. Para 15 personas se multiplica por $\frac{15}{6} = 2{,}5$.'
+  calculo: '250 \cdot 2{,}5 = 625 \text{ g de azúcar}'
+ejemplo_empresa:
+  titulo: Repartir pedidos
+  texto: 'Un delivery tiene 120 pedidos. Con 4 repartidores, cada uno lleva 30. Con 6 repartidores (inversa):'
+  calculo: '\frac{120}{6} = 20 \text{ pedidos por repartidor}'
+errores_comunes:
+  - error: 'Usar regla de tres directa en un problema inverso: «si 4 canillas tardan 9 h, 6 tardan $\frac{6 \cdot 9}{4} = 13{,}5$ h».'
+    correccion: 'Más canillas no pueden tardar más. Primero preguntá: ¿al doble, el doble o al doble, la mitad?'
+  - error: 'Creer que todo lo que «aumenta junto» es proporcional.'
+    correccion: 'Un taxi que cobra una bajada de bandera más un precio por km aumenta con los km, pero no es proporcional: 0 km no cuesta 0. Comprobá que el cociente sea constante.'
+  - error: 'Mezclar unidades en una escala: 1 : 100 000 y 3 cm → 300 000 km.'
+    correccion: 'La escala está en la misma unidad: 3 cm · 100 000 = 300 000 cm = 3 km.'
+resumen:
+  - 'Directa: $\frac{y}{x} = k$, gráfico recta por el origen; al doble, el doble.'
+  - 'Inversa: $x \cdot y = k$, gráfico hipérbola; al doble, la mitad.'
+  - 'Primero decidir qué tipo es; después usar la constante (o la regla de tres).'
+  - 'Escala $1 : E$: real = plano · $E$, en la misma unidad.'
+items_opcion_multiple:
+  - id: pp-01
+    pregunta: 'Si 5 cuadernos cuestan 7500 pesos, ¿cuánto cuestan 8?'
+    opciones:
+      - {id: a, texto: '12 000'}
+      - {id: b, texto: '4687,5', por_que: 'Usaste una regla de tres inversa. Más cuadernos cuestan más.'}
+      - {id: c, texto: '10 500', por_que: 'Sumaste 3 veces 1000; cada cuaderno cuesta 1500.'}
+      - {id: d, texto: '60 000', por_que: 'Multiplicaste 7500 por 8 sin dividir por 5.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Un cuaderno: $\frac{7500}{5} = 1500$. Ocho: $8 \cdot 1500 = 12\,000$.'
+  - id: pp-02
+    pregunta: 'Un viaje a 60 km/h dura 4 horas. ¿Cuánto dura a 80 km/h?'
+    opciones:
+      - {id: a, texto: '5 h 20 min', por_que: 'Es inversa: más rápido, menos tiempo.'}
+      - {id: b, texto: '3 horas'}
+      - {id: c, texto: '2 horas', por_que: 'No se duplicó la velocidad: pasó de 60 a 80.'}
+      - {id: d, texto: '4 horas', por_que: 'Con más velocidad la misma distancia lleva menos tiempo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Distancia $= 60 \cdot 4 = 240$ km (constante). A 80 km/h: $\frac{240}{80} = 3$ h.'
+  - id: pp-03
+    pregunta: ¿Qué tabla es de proporcionalidad directa?
+    opciones:
+      - {id: a, texto: 'x: 1, 2, 3 · y: 5, 10, 15'}
+      - {id: b, texto: 'x: 1, 2, 3 · y: 6, 3, 2', por_que: '$x \cdot y = 6$ siempre: es inversa.'}
+      - {id: c, texto: 'x: 1, 2, 3 · y: 4, 6, 8', por_que: '$\frac{4}{1} \ne \frac{6}{2}$: aumenta, pero no es proporcional (empieza con un fijo).'}
+      - {id: d, texto: 'x: 1, 2, 3 · y: 1, 4, 9', por_que: 'Al doble de $x$ le corresponde el cuádruple de $y$: no es proporcional.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\frac{5}{1} = \frac{10}{2} = \frac{15}{3} = 5$: el cociente es constante.'
+  - id: pp-04
+    pregunta: 'En un mapa a escala 1 : 200 000, dos ciudades están a 4 cm. ¿A qué distancia real están?'
+    opciones:
+      - {id: a, texto: '800 km', por_que: '$4 \cdot 200\,000 = 800\,000$ cm, que son 8 km, no 800.'}
+      - {id: b, texto: '8 km'}
+      - {id: c, texto: '50 km', por_que: 'Dividiste en vez de multiplicar.'}
+      - {id: d, texto: '80 km', por_que: 'Revisá el pasaje de cm a km: hay que dividir por 100 000.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$4 \cdot 200\,000 = 800\,000$ cm $= 8000$ m $= 8$ km.'
+  - id: pp-05
+    pregunta: '¿Cómo es el gráfico de una proporcionalidad directa?'
+    opciones:
+      - {id: a, texto: 'Una recta que pasa por el origen'}
+      - {id: b, texto: 'Una recta que corta el eje $y$ en cualquier lugar', por_que: 'Si no pasa por el origen, cero de $x$ no da cero de $y$: no es proporcional.'}
+      - {id: c, texto: 'Una curva que baja', por_que: 'Esa es la inversa (hipérbola).'}
+      - {id: d, texto: 'Una parábola', por_que: 'La parábola aparece cuando $y$ depende de $x^2$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$y = kx$: con $x = 0$ da $y = 0$ y aumenta siempre lo mismo.'
+ejercicios:
+  - id: pp-directa
+    enunciado: 'Si [[a]] kg de pan cuestan [[p]] pesos, ¿cuánto cuestan [[b]] kg?'
+    parametros:
+      k: {valores: [1200, 1500, 1800, 2000, 2400, 2500, 3000]}
+      a: {min: 2, max: 6}
+      b: {min: 1, max: 12}
+    derivados:
+      p: k * a
+    condicion: a != b
+    respuestas:
+      - {nombre: r, etiqueta: Precio (pesos), expr: k * b}
+    pistas:
+      - '¿Cuánto cuesta 1 kg?'
+      - 'Un kilo cuesta $\frac{[[p]]}{[[a]]} = [[k]]$.'
+    solucion:
+      - texto: Busco la constante (el precio de un kilo).
+        formula: 'k = \frac{[[p]]}{[[a]]} = [[k]]'
+      - texto: Multiplico por la nueva cantidad.
+        formula: '[[b]] \cdot [[k]] = [[= k * b]]'
+    paso_clave: En la directa, el cociente es constante.
+  - id: pp-inversa
+    enunciado: '[[a]] personas tardan [[h]] horas en armar los bancos de una plaza. ¿Cuántas horas tardarían [[b]] personas, trabajando al mismo ritmo?'
+    parametros:
+      t: {valores: [24, 36, 48, 60, 72, 120]}
+      a: {valores: [2, 3, 4, 6]}
+      b: {valores: [2, 3, 4, 5, 6, 8, 10, 12]}
+    derivados:
+      h: t / a
+    condicion: a != b and t / b == floor(t / b)
+    respuestas:
+      - {nombre: r, etiqueta: Horas, expr: t / b}
+    pistas:
+      - 'Más personas, ¿más o menos tiempo? ¿Al doble, el doble o la mitad?'
+      - 'El trabajo total es $[[a]] \cdot [[h]] = [[t]]$ horas-persona.'
+    solucion:
+      - texto: Es inversa. Calculo el producto constante.
+        formula: '[[a]] \cdot [[h]] = [[t]]'
+      - texto: Divido por la nueva cantidad de personas.
+        formula: '\frac{[[t]]}{[[b]]} = [[= t / b]]'
+    paso_clave: En la inversa, el producto es constante.
+  - id: pp-tipo
+    enunciado: 'Mirá la tabla: $x$ = [[x1]]; [[x2]]; [[x3]] y $y$ = [[y1]]; [[y2]]; [[y3]] (en ese orden). ¿Qué tipo de relación es?'
+    parametros:
+      c: {valores: [0, 1, 2]}
+      k: {valores: [2, 3, 4, 5, 6, 12]}
+      x1: {valores: [1, 2]}
+      m: {valores: [2, 3]}
+    derivados:
+      x2: x1 * m
+      x3: x1 * m * 2
+      y1: 'k * x1 if c == 0 else (k * 12 / x1 if c == 1 else k * x1 + 3)'
+      y2: 'k * x2 if c == 0 else (k * 12 / x2 if c == 1 else k * x2 + 3)'
+      y3: 'k * x3 if c == 0 else (k * 12 / x3 if c == 1 else k * x3 + 3)'
+    respuestas:
+      - {nombre: r, etiqueta: Relación, expr: "'directa' if c == 0 else ('inversa' if c == 1 else 'ninguna')", formato: opcion, opciones: ['directa', 'inversa', 'ninguna']}
+    pistas:
+      - 'Calculá $\frac{y}{x}$ en cada columna. ¿Da siempre lo mismo?'
+      - 'Calculá $x \cdot y$ en cada columna. ¿Da siempre lo mismo?'
+    solucion:
+      - texto: Calculo cocientes y productos.
+        formula: '\frac{y}{x}: \ [[= y1 / x1]]; \ [[= y2 / x2]]; \ [[= y3 / x3]] \qquad x \cdot y: \ [[= x1 * y1]]; \ [[= x2 * y2]]; \ [[= x3 * y3]]'
+      - texto: '[[= "El cociente es constante: directa." if c == 0 else ("El producto es constante: inversa." if c == 1 else "Ni el cociente ni el producto son constantes: no es proporcional.")]]'
+    paso_clave: 'Directa: cociente constante. Inversa: producto constante.'
+  - id: pp-escala
+    enunciado: 'En un mapa a escala 1 : [[E]], dos pueblos están a [[d]] cm. ¿A cuántos kilómetros están en la realidad?'
+    parametros:
+      E: {valores: [50000, 100000, 200000, 250000, 500000, 1000000]}
+      d: {valores: [1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8]}
+    respuestas:
+      - {nombre: r, etiqueta: Kilómetros, expr: d * E / 100000}
+    pistas:
+      - 'Multiplicá la distancia del mapa por [[E]]: el resultado está en centímetros.'
+      - 'Un kilómetro tiene 100 000 cm.'
+    solucion:
+      - texto: Paso a medida real (en cm).
+        formula: '[[d]] \cdot [[E]] = [[= d * E]] \text{ cm}'
+      - texto: Paso a kilómetros.
+        formula: '[[= d * E]] : 100\,000 = [[= d * E / 100000]] \text{ km}'
+    paso_clave: 'La escala multiplica; después hay que cambiar de unidad.'
+  - id: pp-velocidad
+    enunciado: 'Un tren va a velocidad constante y recorre [[d]] km en [[t]] horas. ¿Cuántos km recorre en [[s]] horas?'
+    parametros:
+      v: {valores: [40, 60, 75, 80, 90, 120]}
+      t: {valores: [2, 3, 4, 5]}
+      s: {valores: [1.5, 2.5, 6, 7, 8]}
+    derivados:
+      d: v * t
+    respuestas:
+      - {nombre: r, etiqueta: Kilómetros, expr: v * s}
+    pistas:
+      - '¿Cuántos km hace en una hora?'
+    solucion:
+      - texto: La velocidad es la constante.
+        formula: 'v = \frac{[[d]]}{[[t]]} = [[v]] \text{ km/h}'
+      - texto: Multiplico por el nuevo tiempo.
+        formula: '[[v]] \cdot [[s]] = [[= v * s]] \text{ km}'
+    paso_clave: 'Con velocidad constante, distancia y tiempo son directamente proporcionales.'
+ejercicios_papel:
+  - id: pp-papel-receta
+    enunciado: |
+      Una receta de panqueques para [[p]] personas lleva [[h]] g de harina, [[l]] ml de leche y [[e]] huevos.
+
+      1. Armá una tabla con los ingredientes para [[q]] personas.
+      2. ¿Es una proporcionalidad directa? Explicá por qué.
+
+      Escribí cuántos gramos de harina hacen falta para [[q]] personas.
+    parametros:
+      p: {valores: [4, 6]}
+      q: {valores: [2, 3, 8, 10, 12, 15]}
+      h: {valores: [240, 300, 360]}
+      l: {valores: [480, 600]}
+      e: {valores: [2]}
+    condicion: q != p
+    respuestas:
+      - {nombre: r, etiqueta: Harina (g), expr: h * q / p}
+    pistas:
+      - '¿Cuánta harina corresponde a 1 persona?'
+    solucion:
+      - texto: Harina por persona.
+        formula: '\frac{[[h]]}{[[p]]} = [[= h / p]] \text{ g}'
+      - texto: Para [[q]] personas.
+        formula: '[[q]] \cdot [[= h / p]] = [[= h * q / p]] \text{ g}'
+    paso_clave: Pasar por la unidad (una persona) y multiplicar.

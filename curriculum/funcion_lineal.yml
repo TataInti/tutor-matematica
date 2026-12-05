@@ -1,0 +1,223 @@
+id: funcion_lineal
+titulo: Función lineal y pendiente
+objetivos:
+  - Interpretar la pendiente $m$ como «cuánto cambia $y$ cuando $x$ aumenta 1».
+  - Interpretar la ordenada al origen $b$ como el valor cuando $x = 0$.
+  - Calcular la pendiente entre dos puntos y armar la ecuación de una recta.
+  - Encontrar dónde la recta corta el eje x (la raíz).
+intuicion: |
+  Una función lineal $f(x) = mx + b$ describe algo que **cambia a ritmo constante**: cada vez que $x$ aumenta 1, $y$ cambia siempre lo mismo, $m$.
+
+  - Un plan que cobra 500 fijos más 20 por GB: $C(x) = 20x + 500$. Cada GB extra suma 20 (la pendiente) y con 0 GB pagás 500 (la ordenada).
+  - Si $b = 0$ es la **proporcionalidad directa** que ya conocés: $y = kx$, una recta que pasa por el origen. La pendiente es la constante de proporcionalidad.
+
+  Su gráfico es una **recta**. La pendiente dice qué tan inclinada está; la ordenada, a qué altura corta el eje y.
+
+  Es una de las funciones más importantes de todo el temario. En estadística vas a usarla para resumir una nube de datos con una recta (la **recta de regresión**), y en la parte de inteligencia artificial vas a ver que el primer modelo de aprendizaje automático consiste justamente en encontrar la mejor $m$ y la mejor $b$ para unos datos.
+bloques:
+  - tipo: grafico
+    titulo: Mové la pendiente y la ordenada
+    x: [-6, 6]
+    y: [-8, 8]
+    parametros:
+      - {nombre: m, etiqueta: 'm', min: -3, max: 3, paso: 0.25, valor: 1.5}
+      - {nombre: b, etiqueta: 'b', min: -5, max: 5, paso: 0.5, valor: 1}
+    animar: m
+    recorrer: true
+    funciones:
+      - {expr: 'm*x + b', etiqueta: 'y = mx + b'}
+    puntos:
+      - {x: '0', y: 'b', etiqueta: 'ordenada: [[b]]'}
+      - {x: '1', y: 'm + b', etiqueta: 'x = 1: [[= m + b]]'}
+    formula: 'y = [[m|coef]]x [[b|signo]] \qquad \text{al pasar de } x = 0 \text{ a } x = 1,\ y \text{ cambia } [[m]]'
+    consigna: 'Animá $m$. Con $m > 0$ la recta sube, con $m < 0$ baja, con $m = 0$ es horizontal. Después mové $b$: la recta se traslada sin girar.'
+  - tipo: formula
+    titulo: La ecuación de la recta
+    latex: 'f(x) = \ca{m}\,x + \cb{b}'
+    lectura: «f de x es igual a m por x más b».
+    partes:
+      - {simbolo: 'm', color: a, significado: '**Pendiente**: cuánto sube (o baja, si es negativa) $y$ por cada unidad que avanza $x$.'}
+      - {simbolo: 'b', color: b, significado: '**Ordenada al origen**: el valor de $y$ cuando $x = 0$. Es donde la recta corta el eje y.'}
+    cuando: 'para cualquier cosa que crezca o decrezca a ritmo constante: costos con un fijo, velocidad constante, conversiones de unidades.'
+  - tipo: formula
+    titulo: Pendiente a partir de dos puntos
+    latex: 'm = \frac{\cc{\Delta y}}{\cd{\Delta x}} = \frac{\cc{y_2 - y_1}}{\cd{x_2 - x_1}}'
+    lectura: «la pendiente es lo que cambia y dividido lo que cambia x».
+    partes:
+      - {simbolo: '\Delta y', color: c, significado: 'Cuánto cambió la salida entre los dos puntos (Δ se lee «delta» y significa «diferencia»).'}
+      - {simbolo: '\Delta x', color: d, significado: 'Cuánto cambió la entrada. No puede ser 0 (eso sería una recta vertical).'}
+    cuando: 'cuando conocés dos puntos de la recta y no la fórmula.'
+  - tipo: ejemplo_resuelto
+    titulo: La recta que pasa por dos puntos
+    enunciado: 'Encontrá la recta que pasa por $(1;\ 3)$ y $(4;\ 9)$.'
+    pasos:
+      - texto: Calculo la pendiente.
+        formula: 'm = \frac{9 - 3}{4 - 1} = \frac{6}{3} = 2'
+        por_que: 'De un punto al otro, $x$ avanzó 3 y $y$ subió 6. Entonces por cada 1 que avanza $x$, $y$ sube 2.'
+      - texto: 'Ya sé que $y = 2x + b$. Para encontrar $b$ uso uno de los puntos, por ejemplo $(1;\ 3)$.'
+        formula: '3 = 2 \cdot 1 + b \quad\Longrightarrow\quad b = 1'
+      - texto: 'Verifico con el otro punto: $2 \cdot 4 + 1 = 9$ ✓.'
+    resultado: '$y = 2x + 1$'
+  - tipo: ejemplo_resuelto
+    titulo: ¿Dónde corta el eje x?
+    enunciado: 'Encontrá la raíz de $f(x) = -2x + 6$.'
+    pasos:
+      - texto: 'La recta corta el eje x donde la altura es 0. Planteo $f(x) = 0$.'
+        formula: '-2x + 6 = 0'
+      - texto: Resuelvo.
+        formula: '-2x = -6 \quad\Longrightarrow\quad x = 3'
+    resultado: 'Corta el eje x en $x = 3$.'
+ejemplo_vida:
+  titulo: Viaje a velocidad constante
+  texto: 'Salís con el tanque a 40 litros y gastás 6 litros cada 100 km. Los litros que quedan según los cientos de km recorridos son $L(d) = -6d + 40$.'
+  calculo: 'L(5) = -30 + 40 = 10 \text{ litros después de 500 km}'
+ejemplo_empresa:
+  titulo: Costos fijos y variables
+  texto: 'Producir cuesta 80 000 pesos fijos por mes más 1500 por unidad: $C(u) = 1500u + 80\,000$. La pendiente es el **costo marginal**: lo que cuesta una unidad más.'
+  calculo: 'C(100) = 150\,000 + 80\,000 = 230\,000'
+errores_comunes:
+  - error: 'Invertir la fórmula de la pendiente: $\frac{x_2 - x_1}{y_2 - y_1}$.'
+    correccion: 'Arriba va lo que cambia $y$ (la altura). Pensalo como «subida sobre avance».'
+  - error: 'Restar los puntos en distinto orden arriba y abajo: $\frac{y_2 - y_1}{x_1 - x_2}$.'
+    correccion: 'Si arriba empezás por el punto 2, abajo también. Si no, el signo de la pendiente sale al revés.'
+  - error: 'Confundir la ordenada al origen con la raíz.'
+    correccion: 'La ordenada es donde corta el eje **y** ($x = 0$). La raíz es donde corta el eje **x** ($y = 0$).'
+resumen:
+  - '$f(x) = mx + b$: $m$ es la pendiente, $b$ la ordenada al origen.'
+  - '$m$ es cuánto cambia $y$ por cada unidad de $x$; $m = \frac{y_2 - y_1}{x_2 - x_1}$.'
+  - '$m > 0$ sube, $m < 0$ baja, $m = 0$ horizontal.'
+  - 'La raíz se encuentra resolviendo $mx + b = 0$.'
+items_opcion_multiple:
+  - id: fl-01
+    pregunta: 'En $f(x) = -3x + 5$, ¿qué pasa con $f$ cuando $x$ aumenta 1?'
+    opciones:
+      - {id: a, texto: Aumenta 3, por_que: 'La pendiente es $-3$: el signo menos indica que baja.'}
+      - {id: b, texto: Disminuye 3}
+      - {id: c, texto: Aumenta 5, por_que: '5 es la ordenada: el valor cuando $x = 0$.'}
+      - {id: d, texto: Disminuye 5, por_que: 'Lo que cambia por cada unidad de $x$ es la pendiente, no la ordenada.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La pendiente es $-3$: cada vez que $x$ sube 1, $f$ baja 3.'
+  - id: fl-02
+    pregunta: '¿Cuál es la pendiente de la recta que pasa por $(2;\ 1)$ y $(6;\ 9)$?'
+    opciones:
+      - {id: a, texto: '$\frac{1}{2}$', por_que: 'Pusiste $\Delta x$ arriba. Es $\frac{\Delta y}{\Delta x}$.'}
+      - {id: b, texto: '2'}
+      - {id: c, texto: '8', por_que: 'Eso es solo $\Delta y$. Falta dividir por $\Delta x = 4$.'}
+      - {id: d, texto: '-2', por_que: 'Revisá el orden de las restas: arriba y abajo en el mismo orden.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$m = \frac{9 - 1}{6 - 2} = \frac{8}{4} = 2$.'
+  - id: fl-03
+    pregunta: '¿Dónde corta el eje y la recta $y = 4x - 7$?'
+    opciones:
+      - {id: a, texto: 'En $y = 4$', por_que: '4 es la pendiente.'}
+      - {id: b, texto: 'En $y = -7$'}
+      - {id: c, texto: 'En $y = 7/4$', por_que: 'Esa es la raíz (donde corta el eje x), no la ordenada.'}
+      - {id: d, texto: 'En $y = 0$', por_que: 'Solo pasaría si $b = 0$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Con $x = 0$: $y = 4 \cdot 0 - 7 = -7$.'
+  - id: fl-04
+    pregunta: 'Una recta horizontal tiene pendiente'
+    opciones:
+      - {id: a, texto: '0'}
+      - {id: b, texto: '1', por_que: 'Pendiente 1 es una recta que sube a 45 grados.'}
+      - {id: c, texto: 'infinita', por_que: 'Eso describe una recta vertical.'}
+      - {id: d, texto: 'negativa', por_que: 'Con pendiente negativa la recta baja.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Si $y$ no cambia cuando $x$ avanza, $\Delta y = 0$ y la pendiente es 0.'
+  - id: fl-05
+    pregunta: 'Un plan cobra 1200 fijos más 15 por GB. En $C(x) = mx + b$, ¿cuánto valen $m$ y $b$?'
+    opciones:
+      - {id: a, texto: '$m = 1200$, $b = 15$', por_que: 'Lo que se multiplica por los GB es el precio por GB.'}
+      - {id: b, texto: '$m = 15$, $b = 1200$'}
+      - {id: c, texto: '$m = 1215$, $b = 0$', por_que: 'El fijo no se multiplica por los GB.'}
+      - {id: d, texto: '$m = 15$, $b = 0$', por_que: 'Con 0 GB igual pagás el fijo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'La pendiente es lo que cuesta cada GB y la ordenada lo que pagás con 0 GB.'
+ejercicios:
+  - id: fl-pendiente
+    enunciado: '¿Cuál es la pendiente de la recta que pasa por $([[x1]];\ [[y1]])$ y $([[x2]];\ [[y2]])$?'
+    parametros:
+      x1: {min: -6, max: 6}
+      dx: {valores: [1, 2, 3, 4, 5]}
+      m: {valores: [-3, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 3, 4]}
+      y1: {min: -8, max: 8}
+    derivados:
+      x2: x1 + dx
+      y2: y1 + m * dx
+    condicion: den(y2) == 1
+    respuestas:
+      - {nombre: m, etiqueta: 'Pendiente $m$', expr: m}
+    pistas:
+      - 'Calculá cuánto cambió $y$ y cuánto cambió $x$ entre los dos puntos.'
+      - '$\Delta y = [[y2]] - ([[y1]]) = [[= y2 - y1]]$ y $\Delta x = [[x2]] - ([[x1]]) = [[dx]]$.'
+    solucion:
+      - texto: Aplico la fórmula, restando en el mismo orden arriba y abajo.
+        formula: 'm = \frac{[[y2]] - ([[y1]])}{[[x2]] - ([[x1]])} = \frac{[[= y2 - y1]]}{[[dx]]} = [[m]]'
+    paso_clave: 'Pendiente = cambio en $y$ sobre cambio en $x$.'
+  - id: fl-recta
+    enunciado: 'Una recta tiene pendiente [[m]] y pasa por el punto $([[x1]];\ [[y1]])$. ¿Cuál es su ordenada al origen $b$?'
+    parametros:
+      m: {valores: [-4, -3, -2, -1, 1, 2, 3, 4, 5]}
+      x1: {min: -5, max: 5, excluir: [0]}
+      b: {min: -9, max: 9}
+    derivados:
+      y1: m * x1 + b
+    respuestas:
+      - {nombre: b, etiqueta: 'Ordenada $b$', expr: b}
+    pistas:
+      - 'La recta es $y = [[m|coef]]x + b$. Reemplazá el punto: $x = [[x1]]$, $y = [[y1]]$.'
+      - '$[[y1]] = [[m]] \cdot ([[x1]]) + b$. Despejá $b$.'
+    solucion:
+      - texto: Reemplazo el punto en $y = mx + b$.
+        formula: '[[y1]] = [[m]] \cdot ([[x1]]) + b = [[= m * x1]] + b'
+      - texto: Despejo.
+        formula: 'b = [[y1]] - ([[= m * x1]]) = [[b]]'
+    paso_clave: 'Reemplazar un punto conocido en $y = mx + b$ y despejar $b$.'
+  - id: fl-raiz
+    enunciado: '¿En qué valor de $x$ corta el eje x la recta $y = [[m|coef]]x [[b|signo]]$?'
+    parametros:
+      m: {valores: [-5, -4, -2, -1, 1, 2, 4, 5]}
+      r: {valores: [-6, -5, -4, -3, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 3, 4, 5, 6]}
+    derivados:
+      b: -m * r
+    condicion: den(b) == 1
+    respuestas:
+      - {nombre: x, etiqueta: '$x$', expr: r}
+    pistas:
+      - 'Cortar el eje x significa $y = 0$.'
+      - 'Resolvé $[[m|coef]]x [[b|signo]] = 0$.'
+    solucion:
+      - texto: Igualo a cero.
+        formula: '[[m|coef]]x [[b|signo]] = 0'
+      - texto: Despejo.
+        formula: '[[m|coef]]x = [[= -b]] \quad\Longrightarrow\quad x = \frac{[[= -b]]}{[[m]]} = [[r]]'
+    paso_clave: 'La raíz es la solución de $mx + b = 0$.'
+ejercicios_papel:
+  - id: fl-papel-costos
+    enunciado: |
+      Una imprenta cobra un monto fijo por preparar la máquina más un precio por cada copia. Un pedido de [[q1]] copias costó [[c1]] pesos y uno de [[q2]] copias costó [[c2]] pesos.
+
+      1. Calculá el precio por copia (la pendiente).
+      2. Calculá el monto fijo (la ordenada al origen).
+      3. Escribí la función $C(q)$ y graficala.
+
+      Escribí el monto fijo.
+    parametros:
+      p: {valores: [20, 25, 30, 40, 50]}
+      f: {min: 1000, max: 6000, paso: 500}
+      q1: {valores: [50, 100, 150]}
+      q2: {valores: [200, 300, 400, 500]}
+    derivados:
+      c1: f + p * q1
+      c2: f + p * q2
+    respuestas:
+      - {nombre: f, etiqueta: Monto fijo en pesos, expr: f}
+    pistas:
+      - 'La pendiente es $\frac{[[c2]] - [[c1]]}{[[q2]] - [[q1]]}$.'
+    solucion:
+      - texto: Pendiente.
+        formula: 'm = \frac{[[c2]] - [[c1]]}{[[q2]] - [[q1]]} = \frac{[[= c2 - c1]]}{[[= q2 - q1]]} = [[p]]'
+      - texto: Ordenada, usando el primer pedido.
+        formula: '[[c1]] = [[p]] \cdot [[q1]] + b \quad\Longrightarrow\quad b = [[= c1 - p * q1]]'
+      - texto: 'La función es $C(q) = [[p]]q + [[f]]$.'
+    paso_clave: 'Dos datos alcanzan para encontrar la recta: primero la pendiente, después la ordenada.'

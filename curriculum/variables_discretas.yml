@@ -1,0 +1,257 @@
+id: variables_discretas
+titulo: Variables aleatorias discretas
+objetivos:
+  - Entender qué es una variable aleatoria (un número que depende del azar).
+  - Armar y leer la tabla de una distribución de probabilidad.
+  - Verificar que una distribución es válida (no negativa y suma 1).
+  - Calcular probabilidades de rangos y la función acumulada $F(x) = P(X \le x)$.
+intuicion: |
+  Hasta ahora hablábamos de **eventos**: «sale cara», «llueve». Muchas veces lo que nos interesa es un **número**: cuántas caras salen, cuántos clientes llegan, cuánto suman dos dados.
+
+  Una **variable aleatoria** es eso: un número cuyo valor depende del azar. Se escribe con mayúscula ($X$) y sus valores posibles con minúscula ($x$).
+
+  Es **discreta** cuando sus valores se pueden contar uno por uno (0, 1, 2, 3…), sin valores intermedios. Para describirla alcanza con una tabla: cada valor posible y su probabilidad.
+
+  En Machine Learning esto aparece todo el tiempo: la clase que predice un clasificador, la cantidad de clics, la palabra siguiente de un texto son variables aleatorias discretas.
+bloques:
+  - tipo: formula
+    titulo: Función de probabilidad
+    latex: '\ca{p(x)} = P(\cb{X} = \cc{x})'
+    lectura: «p de x es la probabilidad de que la variable X tome el valor x».
+    partes:
+      - {simbolo: 'X', color: b, significado: 'La variable aleatoria: el número que todavía no sabemos (por ejemplo, la suma de dos dados).'}
+      - {simbolo: 'x', color: c, significado: 'Un valor concreto que puede tomar (por ejemplo, 7).'}
+      - {simbolo: 'p(x)', color: a, significado: 'Su probabilidad. La tabla de todos los $p(x)$ es la **distribución** de $X$.'}
+    cuando: 'siempre que quieras describir por completo cómo se comporta un número al azar.'
+  - tipo: formula
+    titulo: Las dos condiciones de una distribución
+    latex: '\ca{p(x) \ge 0} \qquad \cb{\sum_{x} p(x) = 1}'
+    lectura: «ninguna probabilidad es negativa y todas juntas suman uno».
+    partes:
+      - {simbolo: 'p(x) \ge 0', color: a, significado: 'Una probabilidad nunca es negativa (ni mayor que 1).'}
+      - {simbolo: '\sum_x p(x) = 1', color: b, significado: 'Algún valor tiene que salir: sumando todos los valores posibles se cubre el 100 %.'}
+    cuando: 'para controlar una tabla o para encontrar un valor que falta.'
+  - tipo: distribucion
+    titulo: La suma de dos dados
+    texto: 'Tirás dos dados y sumás. Hay 36 resultados igual de probables, pero la suma 7 se puede armar de 6 formas y la suma 2 de una sola. Por eso las barras forman un triángulo.'
+    termino: '(6 - abs(k - 7)) / 36'
+    desde: 2
+    hasta: 12
+    media: false
+    formula: 'P(X = k) = \frac{6 - |k - 7|}{36} \qquad \text{suma de todas} = [[total|3]]'
+    consigna: 'Leé la barra de 7: $\frac{6}{36} \approx 0{,}167$. ¿Cuál es la barra de 4? Contá las formas: (1,3), (2,2), (3,1).'
+  - tipo: ejemplo_resuelto
+    titulo: Armar la tabla de una variable
+    enunciado: 'Se tiran 3 monedas. Sea $X$ = cantidad de caras. Armá su distribución.'
+    pasos:
+      - texto: 'Hay $2^3 = 8$ resultados igual de probables: ccc, ccx, cxc, xcc, cxx, xcx, xxc, xxx (c = cara, x = cruz).'
+        por_que: 'Principio de multiplicación: 2 opciones por moneda.'
+      - texto: 'Cuento cuántos resultados dan cada valor de $X$.'
+        formula: 'X = 0: 1 \quad X = 1: 3 \quad X = 2: 3 \quad X = 3: 1'
+        por_que: 'Por ejemplo, $X = 1$ son los resultados con exactamente una cara: cxx, xcx, xxc.'
+      - texto: Divido por 8.
+        formula: '\begin{array}{c|cccc} x & 0 & 1 & 2 & 3 \\ \hline p(x) & \frac{1}{8} & \frac{3}{8} & \frac{3}{8} & \frac{1}{8} \end{array}'
+      - texto: Controlo que sume 1.
+        formula: '\frac{1 + 3 + 3 + 1}{8} = 1 \checkmark'
+    resultado: 'La tabla de arriba es la distribución de $X$.'
+  - tipo: formula
+    titulo: Probabilidad acumulada
+    latex: '\ca{F(x)} = P(X \le x) = \sum_{\cb{t \le x}} p(t)'
+    lectura: «F de x es la probabilidad de que X valga x o menos».
+    partes:
+      - {simbolo: 'F(x)', color: a, significado: 'La **función de distribución acumulada**. Va subiendo de 0 a 1.'}
+      - {simbolo: 't \le x', color: b, significado: 'Se suman las probabilidades de todos los valores hasta $x$ inclusive.'}
+    cuando: 'preguntas del tipo «a lo sumo», «como mucho», «no más de».'
+  - tipo: distribucion
+    titulo: Caras en n monedas, acumulada
+    texto: 'Ahora tirás $n$ monedas. Las barras marcadas son las que entran en $P(X \le c)$.'
+    termino: 'comb(n, k) / 2^n'
+    desde: 0
+    hasta: 'n'
+    media: false
+    parametros:
+      - {nombre: n, etiqueta: 'n (monedas)', min: 1, max: 12, paso: 1, valor: 4}
+      - {nombre: c, etiqueta: 'c', min: 0, max: 12, paso: 1, valor: 1}
+    acumulada: 'c'
+    formula: 'F([[c]]) = P(X \le [[c]]) = [[acum|4]]'
+    consigna: 'Con $n = 4$ y $c = 1$ tenés $\frac{1 + 4}{16} = 0{,}3125$. Subí $c$ hasta $n$: la acumulada llega a 1.'
+  - tipo: tabla
+    titulo: Cómo traducir las palabras
+    columnas: ['Frase', 'Se escribe', 'Con la acumulada']
+    filas:
+      - ['a lo sumo 2 / como mucho 2', '$P(X \le 2)$', '$F(2)$']
+      - ['menos de 2', '$P(X < 2) = P(X \le 1)$', '$F(1)$']
+      - ['al menos 2 / 2 o más', '$P(X \ge 2)$', '$1 - F(1)$']
+      - ['más de 2', '$P(X > 2)$', '$1 - F(2)$']
+      - ['entre 2 y 4 (incluidos)', '$P(2 \le X \le 4)$', '$F(4) - F(1)$']
+    nota: 'Con variables discretas importa si el borde está incluido: $P(X < 2)$ y $P(X \le 2)$ son distintas.'
+  - tipo: ejemplo_resuelto
+    titulo: Encontrar el valor que falta
+    enunciado: 'Una tienda registra cuántos reclamos recibe por día. $p(0) = 0{,}4$, $p(1) = 0{,}3$, $p(2) = 0{,}2$, $p(3) = k$. ¿Cuánto vale $k$? ¿Cuál es la probabilidad de recibir al menos un reclamo?'
+    pasos:
+      - texto: 'Todo tiene que sumar 1.'
+        formula: '0{,}4 + 0{,}3 + 0{,}2 + k = 1 \Rightarrow k = 0{,}1'
+      - texto: '«Al menos uno» es el complemento de «ninguno».'
+        formula: 'P(X \ge 1) = 1 - p(0) = 1 - 0{,}4 = 0{,}6'
+        por_que: 'También se puede sumar $0{,}3 + 0{,}2 + 0{,}1$; el complemento es más corto.'
+    resultado: '$k = 0{,}1$ y $P(X \ge 1) = 0{,}6$.'
+ejemplo_vida:
+  titulo: Goles en un partido
+  texto: 'Si $X$ es la cantidad de goles de tu equipo y $p(0) = 0{,}3$, $p(1) = 0{,}35$, $p(2) = 0{,}2$, $p(3 \text{ o más}) = 0{,}15$, la probabilidad de que haga al menos un gol es'
+  calculo: 'P(X \ge 1) = 1 - 0{,}3 = 0{,}7'
+ejemplo_empresa:
+  titulo: Unidades vendidas por día
+  texto: 'Un negocio vende 0, 1, 2 o 3 unidades de un producto caro por día con probabilidades 0,5; 0,3; 0,15 y 0,05. Si tiene 2 en stock, la probabilidad de quedarse corto es'
+  calculo: 'P(X > 2) = p(3) = 0{,}05'
+errores_comunes:
+  - error: 'Confundir $P(X < 2)$ con $P(X \le 2)$.'
+    correccion: 'En una variable discreta el borde cuenta: $P(X < 2) = p(0) + p(1)$, sin $p(2)$.'
+  - error: 'Armar una tabla cuyas probabilidades no suman 1.'
+    correccion: 'Sumá siempre al final. Si da menos de 1, falta algún valor posible; si da más, contaste algo dos veces.'
+  - error: 'Pensar que todos los valores posibles son igual de probables.'
+    correccion: 'Con dos dados la suma 7 es seis veces más probable que la suma 2. Contá los casos de cada valor.'
+resumen:
+  - 'Una variable aleatoria es un número que depende del azar.'
+  - 'Su distribución es la tabla de valores $x$ y probabilidades $p(x)$.'
+  - 'Las probabilidades no son negativas y suman 1.'
+  - '$F(x) = P(X \le x)$ acumula; «al menos» se calcula con el complemento.'
+items_opcion_multiple:
+  - id: vd-01
+    pregunta: '¿Cuál de estas tablas es una distribución de probabilidad válida?'
+    opciones:
+      - {id: a, texto: '$p(0) = 0{,}5$, $p(1) = 0{,}6$', por_que: 'Suma 1,1: más que 1.'}
+      - {id: b, texto: '$p(0) = 0{,}7$, $p(1) = 0{,}4$, $p(2) = -0{,}1$', por_que: 'Suma 1, pero hay una probabilidad negativa.'}
+      - {id: c, texto: '$p(0) = 0{,}2$, $p(1) = 0{,}5$, $p(2) = 0{,}3$'}
+      - {id: d, texto: '$p(0) = 0{,}3$, $p(1) = 0{,}3$', por_que: 'Suma 0,6: falta probabilidad.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Todas son no negativas y suman 1.'
+  - id: vd-02
+    pregunta: 'Si $p(0) = 0{,}1$, $p(1) = 0{,}4$, $p(2) = 0{,}3$ y $p(3) = 0{,}2$, ¿cuánto vale $P(X < 2)$?'
+    opciones:
+      - {id: a, texto: '0,5'}
+      - {id: b, texto: '0,8', por_que: 'Eso es $P(X \le 2)$: incluiste el 2.'}
+      - {id: c, texto: '0,3', por_que: 'Eso es solo $p(2)$.'}
+      - {id: d, texto: '0,4', por_que: 'Eso es solo $p(1)$; falta $p(0)$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$p(0) + p(1) = 0{,}1 + 0{,}4 = 0{,}5$.'
+  - id: vd-03
+    pregunta: '¿Cuál de estas es una variable aleatoria **discreta**?'
+    opciones:
+      - {id: a, texto: 'La altura exacta de una persona', por_que: 'La altura puede tomar cualquier valor intermedio: es continua.'}
+      - {id: b, texto: 'La cantidad de mails que llegan en una hora'}
+      - {id: c, texto: 'El tiempo que tarda un colectivo', por_que: 'El tiempo es continuo.'}
+      - {id: d, texto: 'La temperatura de mañana', por_que: 'La temperatura es continua.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Se cuenta: 0, 1, 2, 3… sin valores intermedios.'
+  - id: vd-04
+    pregunta: 'Si $F(3) = 0{,}85$, ¿cuánto vale $P(X > 3)$?'
+    opciones:
+      - {id: a, texto: '0,85', por_que: 'Eso es $P(X \le 3)$.'}
+      - {id: b, texto: '0,15'}
+      - {id: c, texto: 'No se puede saber', por_que: 'Sí se puede: «más de 3» es el complemento de «3 o menos».'}
+      - {id: d, texto: '1,85', por_que: 'Una probabilidad nunca supera 1: se resta, no se suma.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$P(X > 3) = 1 - F(3) = 0{,}15$.'
+ejercicios:
+  - id: vd-falta
+    enunciado: |
+      La variable $X$ tiene esta distribución:
+
+      $$\begin{array}{c|cccc} x & 0 & 1 & 2 & 3 \\ \hline p(x) & [[= a/10]] & [[= b/10]] & [[= c/10]] & k \end{array}$$
+
+      ¿Cuánto vale $k$?
+    parametros:
+      a: {min: 1, max: 5}
+      b: {min: 1, max: 4}
+      c: {min: 1, max: 3}
+    condicion: a + b + c <= 9
+    respuestas:
+      - {nombre: k, etiqueta: '$k$', expr: 1 - (a + b + c) / 10}
+    pistas:
+      - 'Todas las probabilidades tienen que sumar 1.'
+    solucion:
+      - texto: Planteo la suma.
+        formula: '[[= a/10]] + [[= b/10]] + [[= c/10]] + k = 1'
+      - texto: Despejo.
+        formula: 'k = 1 - [[= (a + b + c)/10]] = [[= 1 - (a + b + c)/10]]'
+    paso_clave: 'La suma de todas las probabilidades es 1.'
+  - id: vd-rango
+    enunciado: |
+      La cantidad $X$ de pedidos que recibe un local por hora tiene esta distribución:
+
+      $$\begin{array}{c|ccccc} x & 0 & 1 & 2 & 3 & 4 \\ \hline p(x) & [[= a/20]] & [[= b/20]] & [[= c/20]] & [[= d/20]] & [[= f/20]] \end{array}$$
+
+      Calculá $P(X \ge [[m]])$.
+    parametros:
+      a: {min: 1, max: 4}
+      b: {min: 2, max: 6}
+      c: {min: 2, max: 6}
+      d: {min: 1, max: 5}
+      m: {min: 1, max: 3}
+    derivados:
+      f: 20 - a - b - c - d
+      abajo: a + (b if m >= 2 else 0) + (c if m >= 3 else 0)
+    condicion: f >= 1
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: 1 - abajo / 20}
+    pistas:
+      - '«$X \ge [[m]]$» incluye el [[m]].'
+      - 'Podés sumar las probabilidades desde [[m]] hasta 4, o hacer 1 menos las de abajo.'
+    solucion:
+      - texto: 'Sumo los valores desde [[m]] en adelante (o resto los de abajo).'
+        formula: 'P(X \ge [[m]]) = 1 - P(X \le [[= m - 1]]) = 1 - [[= abajo / 20]] = [[= 1 - abajo / 20]]'
+    paso_clave: '«Al menos» incluye el borde; el complemento ahorra cuentas.'
+  - id: vd-monedas
+    enunciado: 'Se tiran [[n]] monedas. Sea $X$ la cantidad de caras. ¿Cuánto vale $P(X = [[k]])$? (Podés responder con una fracción.)'
+    parametros:
+      n: {min: 3, max: 6}
+      k: {min: 0, max: 6}
+    condicion: k <= n
+    respuestas:
+      - {nombre: p, etiqueta: '$P(X = [[k]])$', expr: 'comb(n, k) / 2**n'}
+    pistas:
+      - '¿Cuántos resultados posibles hay con [[n]] monedas?'
+      - '¿De cuántas formas se pueden elegir las [[k]] monedas que salen cara?'
+    solucion:
+      - texto: 'Resultados posibles: $2^{[[n]]} = [[= 2**n]]$.'
+      - texto: 'Formas de elegir cuáles [[k]] son cara.'
+        formula: '\binom{[[n]]}{[[k]]} = [[= comb(n, k)]]'
+      - texto: Laplace.
+        formula: 'P(X = [[k]]) = \frac{[[= comb(n, k)]]}{[[= 2**n]]} = [[= comb(n, k) / 2**n | tfrac]]'
+    paso_clave: 'Contar con combinaciones cuáles monedas salen cara.'
+  - id: vd-dados
+    enunciado: 'Se tiran dos dados y $S$ es la suma. ¿Cuánto vale $P(S = [[s]])$?'
+    parametros:
+      s: {min: 2, max: 12}
+    respuestas:
+      - {nombre: p, etiqueta: '$P(S = [[s]])$', expr: (6 - abs(s - 7)) / 36}
+    pistas:
+      - 'Hay 36 resultados igual de probables (dado 1, dado 2).'
+      - 'Listá los pares que suman [[s]].'
+    solucion:
+      - texto: 'Pares $(d_1;\ d_2)$ que suman [[s]]: hay [[= 6 - abs(s - 7)]].'
+      - texto: Laplace.
+        formula: 'P(S = [[s]]) = \frac{[[= 6 - abs(s - 7)]]}{36} = [[= (6 - abs(s - 7)) / 36 | tfrac]]'
+    paso_clave: 'Contar los pares; cuanto más cerca de 7, más formas.'
+ejercicios_papel:
+  - id: vd-papel-dado-cargado
+    enunciado: |
+      Un dado está cargado: la probabilidad de cada cara es proporcional a su número, es decir $p(x) = c \cdot x$ para $x = 1, \ldots, 6$.
+
+      1. Encontrá $c$.
+      2. Escribí la tabla completa.
+      3. Calculá $P(X \ge [[m]])$.
+
+      Escribí el resultado del punto 3.
+    parametros:
+      m: {min: 2, max: 6}
+    respuestas:
+      - {nombre: p, etiqueta: 'P(X ≥ [[m]])', expr: (21 - (m - 1) * m / 2) / 21}
+    pistas:
+      - '$c \cdot (1 + 2 + \cdots + 6) = 1$.'
+    solucion:
+      - texto: '$1 + 2 + \cdots + 6 = 21$, así que $c = \frac{1}{21}$.'
+      - texto: 'La tabla es $p(x) = \frac{x}{21}$.'
+      - texto: 'Sumo desde [[m]] hasta 6.'
+        formula: 'P(X \ge [[m]]) = \frac{[[= 21 - (m - 1) * m / 2]]}{21} = [[= (21 - (m - 1) * m / 2) / 21 | tfrac]]'
+    paso_clave: 'La suma de todas las probabilidades es 1 y eso fija $c$.'

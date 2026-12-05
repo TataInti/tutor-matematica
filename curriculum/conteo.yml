@@ -1,0 +1,218 @@
+id: conteo
+titulo: Técnicas de conteo
+objetivos:
+  - Usar el principio de multiplicación para contar elecciones en etapas.
+  - Distinguir cuándo importa el orden (permutaciones) y cuándo no (combinaciones).
+  - Calcular factoriales, variaciones y números combinatorios.
+  - Usar el conteo para calcular probabilidades.
+intuicion: |
+  Para calcular probabilidades con Laplace hay que **contar** casos, y a veces son demasiados para listarlos. Estas técnicas cuentan sin escribir la lista.
+
+  La idea madre es una sola: **si una elección se hace en etapas, se multiplican las opciones de cada etapa**. Con 3 remeras y 2 pantalones hay $3 \cdot 2 = 6$ formas de vestirte.
+
+  Todo lo demás (factoriales, permutaciones, combinaciones) es aplicar esa idea y, a veces, **dividir** para no contar dos veces lo mismo.
+bloques:
+  - tipo: formula
+    titulo: Principio de multiplicación
+    latex: '\text{total} = \ca{n_1} \cdot \cb{n_2} \cdot \cc{n_3} \cdots'
+    lectura: «el total es el producto de las opciones de cada etapa».
+    partes:
+      - {simbolo: 'n_1', color: a, significado: 'Cuántas opciones hay en la primera etapa.'}
+      - {simbolo: 'n_2', color: b, significado: 'Cuántas hay en la segunda, **para cada** elección de la primera.'}
+      - {simbolo: 'n_3', color: c, significado: 'Y así con cada etapa.'}
+    cuando: 'patentes, contraseñas, menús, cualquier cosa que se arme eligiendo una cosa después de otra.'
+  - tipo: arbol
+    titulo: El árbol de las elecciones
+    texto: 'Elegís remera (blanca o negra) y después pantalón (jean o joggin). Cada camino es un conjunto distinto. Las probabilidades que ves suponen que elegís al azar.'
+    ramas:
+      - etiqueta: Blanca
+        p: 0.5
+        hijos:
+          - {etiqueta: Jean, p: 0.5}
+          - {etiqueta: Joggin, p: 0.5}
+      - etiqueta: Negra
+        p: 0.5
+        hijos:
+          - {etiqueta: Jean, p: 0.5}
+          - {etiqueta: Joggin, p: 0.5}
+    consigna: 'Contá las hojas: $2 \cdot 2 = 4$. Cada una tiene probabilidad $\frac{1}{4}$ si elegís al azar.'
+  - tipo: formula
+    titulo: Factorial
+    latex: '\ca{n}! = \ca{n} \cdot (\ca{n} - 1) \cdot (\ca{n} - 2) \cdots 2 \cdot 1'
+    lectura: «n factorial».
+    partes:
+      - {simbolo: 'n!', color: a, significado: 'Cantidad de formas de **ordenar** $n$ cosas distintas: para el primer lugar hay $n$ opciones, para el segundo $n - 1$, etc.'}
+      - {simbolo: '0! = 1', significado: 'Hay una sola forma de ordenar «nada». Se define así para que las fórmulas funcionen.'}
+    cuando: 'para contar ordenamientos (filas, rankings, turnos).'
+  - tipo: tabla
+    titulo: ¿Importa el orden? ¿Se puede repetir?
+    texto: 'Elegir $k$ cosas de entre $n$. Las dos preguntas deciden la fórmula.'
+    columnas: ['', '¿Importa el orden?', 'Fórmula', 'Ejemplo']
+    filas:
+      - ['Con repetición', 'sí', '$n^k$', 'Código de 4 dígitos: $10^4$']
+      - ['Variaciones (permutaciones de k)', 'sí', '$\frac{n!}{(n - k)!}$', 'Podio de 3 entre 8 corredores: $8 \cdot 7 \cdot 6 = 336$']
+      - ['Combinaciones', 'no', '$\binom{n}{k} = \frac{n!}{k!\,(n - k)!}$', 'Elegir 3 de 8 para un equipo: $\frac{336}{6} = 56$']
+    nota: 'La combinación divide por $k!$ porque cada grupo de $k$ personas aparece $k!$ veces en las variaciones (una por cada orden).'
+  - tipo: ejemplo_resuelto
+    titulo: Podio contra equipo
+    enunciado: 'Hay 5 personas. ¿De cuántas formas se puede elegir presidente y tesorero? ¿Y una comisión de 2 personas?'
+    pasos:
+      - texto: 'Presidente y tesorero: **el orden importa** (no es lo mismo Ana presidenta y Beto tesorero que al revés).'
+        formula: '5 \cdot 4 = 20'
+        por_que: '5 opciones para presidente; una vez elegido, quedan 4 para tesorero.'
+      - texto: 'Comisión de 2: **el orden no importa** (Ana y Beto es la misma comisión que Beto y Ana).'
+      - texto: 'Cada comisión quedó contada $2! = 2$ veces en las 20. Divido.'
+        formula: '\binom{5}{2} = \frac{20}{2} = 10'
+    resultado: '20 formas con cargos; 10 comisiones.'
+  - tipo: ejemplo_resuelto
+    titulo: Conteo y probabilidad
+    enunciado: 'En una lotería se eligen 6 números distintos entre 1 y 45. ¿Cuál es la probabilidad de acertar los 6?'
+    pasos:
+      - texto: 'El orden en que salen no importa: son combinaciones.'
+        formula: '\binom{45}{6} = \frac{45 \cdot 44 \cdot 43 \cdot 42 \cdot 41 \cdot 40}{6!} = 8\,145\,060'
+      - texto: 'Solo una de esas combinaciones gana.'
+        formula: 'P = \frac{1}{8\,145\,060} \approx 0{,}00000012'
+    resultado: 'Una en más de ocho millones.'
+ejemplo_vida:
+  titulo: Combinaciones de un menú
+  texto: 'Un menú tiene 4 entradas, 5 platos principales y 3 postres. Si elegís uno de cada uno:'
+  calculo: '4 \cdot 5 \cdot 3 = 60 \text{ menús distintos}'
+ejemplo_empresa:
+  titulo: Pruebas A/B
+  texto: 'Un equipo quiere probar todas las combinaciones de 3 colores de botón, 2 textos y 4 imágenes en su web:'
+  calculo: '3 \cdot 2 \cdot 4 = 24 \text{ versiones}'
+errores_comunes:
+  - error: 'Sumar las opciones en lugar de multiplicarlas.'
+    correccion: 'Si elegís una cosa **y** otra, se multiplica. Se suma cuando elegís una cosa **o** la otra (de grupos separados).'
+  - error: 'Usar combinaciones cuando el orden importa (o al revés).'
+    correccion: 'Preguntate: si intercambio dos elegidos, ¿obtengo algo distinto? Si sí, importa el orden.'
+  - error: 'Calcular $\binom{n}{k}$ como $\frac{n!}{k!}$.'
+    correccion: 'Falta dividir también por $(n - k)!$. Mejor: multiplicá $k$ factores desde $n$ hacia abajo y dividí por $k!$.'
+resumen:
+  - 'Elecciones en etapas: se multiplican las opciones.'
+  - '$n!$ ordenamientos de $n$ cosas distintas.'
+  - 'Importa el orden: $\frac{n!}{(n - k)!}$. No importa: $\binom{n}{k} = \frac{n!}{k!(n - k)!}$.'
+  - 'Con repetición y con orden: $n^k$.'
+items_opcion_multiple:
+  - id: ct-01
+    pregunta: '¿Cuántas patentes hay con 2 letras (de 26) seguidas de 3 dígitos?'
+    opciones:
+      - {id: a, texto: '$26 + 26 + 10 + 10 + 10$', por_que: 'Son etapas que se combinan: se multiplica.'}
+      - {id: b, texto: '$26^2 \cdot 10^3 = 676\,000$'}
+      - {id: c, texto: '$26 \cdot 10$', por_que: 'Hay dos letras y tres dígitos, cada uno es una etapa.'}
+      - {id: d, texto: '$\binom{26}{2} \cdot \binom{10}{3}$', por_que: 'En una patente el orden importa y se puede repetir.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Cinco etapas: $26 \cdot 26 \cdot 10 \cdot 10 \cdot 10$.'
+  - id: ct-02
+    pregunta: '¿De cuántas formas se pueden ordenar 4 libros distintos en un estante?'
+    opciones:
+      - {id: a, texto: '4', por_que: 'Eso es la cantidad de libros, no de ordenamientos.'}
+      - {id: b, texto: '16', por_que: 'Eso es $4^2$. Se trata de $4!$.'}
+      - {id: c, texto: '24'}
+      - {id: d, texto: '10', por_que: 'Eso es $4 + 3 + 2 + 1$: se multiplica, no se suma.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$4! = 4 \cdot 3 \cdot 2 \cdot 1 = 24$.'
+  - id: ct-03
+    pregunta: '¿Cuánto es $\binom{6}{2}$?'
+    opciones:
+      - {id: a, texto: '30', por_que: 'Eso es $6 \cdot 5$: faltó dividir por $2!$.'}
+      - {id: b, texto: '15'}
+      - {id: c, texto: '12', por_que: 'Multiplicaste 6 por 2.'}
+      - {id: d, texto: '360', por_que: 'Eso es $\frac{6!}{2!}$: faltó dividir por $4!$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{6 \cdot 5}{2} = 15$.'
+  - id: ct-04
+    pregunta: 'Elegir 3 ganadores de un sorteo (sin primer, segundo ni tercer premio) entre 20 personas es un problema de'
+    opciones:
+      - {id: a, texto: 'combinaciones'}
+      - {id: b, texto: 'variaciones', por_que: 'Si los premios fueran distintos importaría el orden; acá no.'}
+      - {id: c, texto: 'potencias $20^3$', por_que: 'Eso permitiría elegir a la misma persona varias veces y con orden.'}
+      - {id: d, texto: 'factorial $20!$', por_que: 'Eso ordena a las 20 personas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El orden no importa y no se repite: $\binom{20}{3} = 1140$.'
+ejercicios:
+  - id: ct-multiplicacion
+    enunciado: 'Un formulario pide elegir un color (de [[a]]), un tamaño (de [[b]]) y un material (de [[c]]). ¿Cuántos productos distintos se pueden armar?'
+    parametros:
+      a: {min: 2, max: 8}
+      b: {min: 2, max: 6}
+      c: {min: 2, max: 5}
+    respuestas:
+      - {nombre: n, etiqueta: Productos, expr: a * b * c, formato: entero}
+    pistas:
+      - 'Son tres etapas. ¿Se suman o se multiplican las opciones?'
+    solucion:
+      - texto: Principio de multiplicación.
+        formula: '[[a]] \cdot [[b]] \cdot [[c]] = [[= a * b * c]]'
+    paso_clave: 'Multiplicar las opciones de cada etapa.'
+  - id: ct-variaciones
+    enunciado: 'En una carrera corren [[n]] personas. ¿De cuántas formas distintas puede quedar armado el podio (1.º, 2.º y 3.º)?'
+    parametros:
+      n: {min: 4, max: 15}
+    respuestas:
+      - {nombre: v, etiqueta: Podios, expr: n * (n - 1) * (n - 2), formato: entero}
+    pistas:
+      - '¿Importa el orden? ¿Cuántas opciones hay para el primer puesto? ¿Y para el segundo?'
+      - '$[[n]] \cdot [[= n - 1]] \cdot \ldots$'
+    solucion:
+      - texto: 'El orden importa: [[n]] opciones para el primero, [[= n - 1]] para el segundo y [[= n - 2]] para el tercero.'
+        formula: '[[n]] \cdot [[= n - 1]] \cdot [[= n - 2]] = [[= n * (n - 1) * (n - 2)]]'
+    paso_clave: 'Con orden y sin repetir: las opciones bajan de a una.'
+  - id: ct-combinaciones
+    enunciado: '¿De cuántas formas se puede elegir un grupo de [[k]] personas entre [[n]]? (No hay cargos: solo importa quiénes están.)'
+    parametros:
+      n: {min: 5, max: 15}
+      k: {min: 2, max: 4}
+    condicion: k < n
+    respuestas:
+      - {nombre: c, etiqueta: Grupos, expr: 'comb(n, k)', formato: entero}
+    pistas:
+      - 'El orden no importa: es $\binom{[[n]]}{[[k]]}$.'
+      - 'Calculá $\frac{[[= perm(n, k)]]}{[[k]]!}$.'
+    solucion:
+      - texto: Si importara el orden habría
+        formula: '[[= perm(n, k)]]'
+      - texto: 'Cada grupo aparece $[[k]]! = [[= factorial(k)]]$ veces ahí (una por cada orden). Divido.'
+        formula: '\binom{[[n]]}{[[k]]} = \frac{[[= perm(n, k)]]}{[[= factorial(k)]]} = [[= comb(n, k)]]'
+    paso_clave: 'Contar con orden y dividir por $k!$.'
+  - id: ct-probabilidad
+    enunciado: 'Una urna tiene [[r]] bolillas rojas y [[a]] azules. Se sacan [[k]] juntas al azar. ¿Cuál es la probabilidad de que **todas** sean rojas? (Redondeá a 4 decimales.)'
+    parametros:
+      r: {min: 3, max: 8}
+      a: {min: 2, max: 7}
+      k: {min: 2, max: 3}
+    condicion: k <= r
+    respuestas:
+      - {nombre: p, etiqueta: Probabilidad, expr: 'comb(r, k) / comb(r + a, k)'}
+    pistas:
+      - 'Casos posibles: grupos de [[k]] entre [[= r + a]] bolillas.'
+      - 'Casos favorables: grupos de [[k]] entre las [[r]] rojas.'
+    solucion:
+      - texto: Casos posibles.
+        formula: '\binom{[[= r + a]]}{[[k]]} = [[= comb(r + a, k)]]'
+      - texto: Casos favorables.
+        formula: '\binom{[[r]]}{[[k]]} = [[= comb(r, k)]]'
+      - texto: Laplace.
+        formula: 'P = \frac{[[= comb(r, k)]]}{[[= comb(r + a, k)]]} \approx [[= comb(r, k) / comb(r + a, k) | 4]]'
+    paso_clave: 'Contar favorables y posibles con combinaciones.'
+ejercicios_papel:
+  - id: ct-papel-contrasenas
+    enunciado: |
+      Una contraseña tiene [[n]] caracteres; cada uno puede ser una letra minúscula (26) o un dígito (10).
+
+      1. ¿Cuántas contraseñas posibles hay?
+      2. ¿Cuántas no tienen ningún dígito?
+      3. ¿Cuántas tienen **al menos un** dígito? (Usá el complemento.)
+
+      Escribí el resultado del punto 3.
+    parametros:
+      n: {min: 3, max: 5}
+    respuestas:
+      - {nombre: r, etiqueta: Con al menos un dígito, expr: 36**n - 26**n, formato: entero}
+    pistas:
+      - 'Hay 36 opciones por carácter.'
+    solucion:
+      - texto: 'Total: $36^{[[n]]} = [[= 36**n]]$.'
+      - texto: 'Sin dígitos: $26^{[[n]]} = [[= 26**n]]$.'
+      - texto: 'Al menos un dígito: $[[= 36**n]] - [[= 26**n]] = [[= 36**n - 26**n]]$.'
+    paso_clave: '«Al menos uno» = total − «ninguno».'

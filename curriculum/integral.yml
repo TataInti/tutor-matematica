@@ -1,0 +1,260 @@
+id: integral
+titulo: La integral
+objetivos:
+  - Entender la integral definida como el área (con signo) bajo una curva.
+  - Aproximar áreas con sumas de rectángulos (sumas de Riemann).
+  - Calcular primitivas (integrales indefinidas) «derivando al revés».
+  - Usar el teorema fundamental, $\int_a^b f(x)\,dx = F(b) - F(a)$.
+intuicion: |
+  La derivada responde «¿qué tan rápido cambia?». La integral responde la pregunta inversa: **«si sé qué tan rápido cambia, ¿cuánto se acumuló?»**.
+
+  Si un auto va a 60 km/h durante 2 horas, recorre $60 \cdot 2 = 120$ km: el **área** del rectángulo bajo la recta de velocidad. Si la velocidad cambia, el área bajo la curva de velocidad sigue siendo la distancia recorrida. Para calcularla, se llena el área con rectángulos finitos y se hace que sean cada vez más angostos: una sumatoria que, en el límite, se vuelve una integral.
+
+  La sorpresa (el **teorema fundamental del cálculo**) es que para calcular esa área no hace falta sumar nada: alcanza con encontrar una función cuya derivada sea la curva, y restar dos valores.
+
+  En Machine Learning las integrales aparecen en probabilidad continua: la probabilidad de un intervalo, la esperanza y la varianza de variables continuas son integrales.
+bloques:
+  - tipo: formula
+    titulo: Notación de la integral definida
+    latex: '\int_{\ca{a}}^{\cb{b}} \cc{f(x)} \, \cd{dx}'
+    lectura: «la integral de a a b de f de x, de x».
+    partes:
+      - {simbolo: '\int', significado: 'Es una «S» estirada: viene de **suma**.'}
+      - {simbolo: 'a,\ b', color: a, significado: 'Desde dónde hasta dónde se acumula (los límites de integración).'}
+      - {simbolo: 'f(x)', color: c, significado: 'La altura de cada rectangulito.'}
+      - {simbolo: 'dx', color: d, significado: 'Su base, infinitamente angosta. $f(x)\,dx$ es «altura por base».'}
+    cuando: 'para acumular: distancia a partir de velocidad, total a partir de una tasa, probabilidad a partir de una densidad.'
+  - tipo: grafico
+    titulo: Rectángulos cada vez más finos
+    texto: 'Área bajo $f(x) = \frac{x^2}{2} + 1$ entre 0 y 3, aproximada con $n$ rectángulos (la altura de cada uno se toma en su borde izquierdo).'
+    x: [-0.5, 3.5]
+    y: [-0.5, 6.5]
+    parametros:
+      - {nombre: n, etiqueta: 'n (rectángulos)', min: 1, max: 40, paso: 1, valor: 4}
+    animar: n
+    funciones:
+      - {expr: 'x^2 / 2 + 1', etiqueta: 'f(x)'}
+    rectangulos: {funcion: 0, desde: '0', hasta: '3', n: 'n', punto: izquierda}
+    area: {funcion: 0, desde: '0', hasta: '3'}
+    formula: 'S_{[[n]]} = \sum_{i=0}^{[[= n - 1]]} f(x_i)\,\Delta x = [[suma|3]] \qquad \int_0^3 f(x)\,dx = [[area|3]]'
+    consigna: 'Animá $n$: con pocos rectángulos queda área sin cubrir (la suma se queda corta); con muchos, la suma se pega a 7,5. **La integral es el límite de estas sumas.**'
+  - tipo: formula
+    titulo: Suma de Riemann
+    latex: '\int_a^b f(x)\,dx = \lim_{\cc{n \to \infty}} \sum_{i=0}^{n-1} \ca{f(x_i)} \, \cb{\Delta x} \qquad \cb{\Delta x} = \frac{b - a}{n}'
+    lectura: «la integral es el límite de la suma de alturas por bases cuando los rectángulos son infinitos».
+    partes:
+      - {simbolo: 'f(x_i)', color: a, significado: 'Altura del rectángulo $i$.'}
+      - {simbolo: '\Delta x', color: b, significado: 'Base de cada rectángulo: el intervalo partido en $n$ pedazos iguales.'}
+      - {simbolo: 'n \to \infty', color: c, significado: 'Rectángulos cada vez más angostos: el error desaparece.'}
+    cuando: 'para entender qué **es** una integral y para aproximarla con una computadora.'
+  - tipo: formula
+    titulo: Primitiva (integral indefinida)
+    latex: '\int \ca{f(x)}\,dx = \cb{F(x)} + C \quad \text{si} \quad \cb{F}''(x) = \ca{f(x)}'
+    lectura: «la integral indefinida de f es F más una constante, si la derivada de F es f».
+    partes:
+      - {simbolo: 'F', color: b, significado: 'Una **primitiva**: una función cuya derivada es $f$. Es derivar al revés.'}
+      - {simbolo: 'C', significado: 'Una constante cualquiera: como la derivada de una constante es 0, hay infinitas primitivas.'}
+    cuando: 'como paso previo para calcular integrales definidas.'
+  - tipo: tabla
+    titulo: Primitivas básicas
+    columnas: ['$f(x)$', '$\int f(x)\,dx$', 'Comprobación (derivar)']
+    filas:
+      - ['$k$', '$kx + C$', '$(kx)'' = k$']
+      - ['$x^n$ ($n \ne -1$)', '$\frac{x^{n+1}}{n + 1} + C$', 'el exponente sube 1 y se divide por el nuevo']
+      - ['$\frac{1}{x}$', '$\ln |x| + C$', '$(\ln x)'' = \frac{1}{x}$']
+      - ['$e^x$', '$e^x + C$', 'es su propia derivada']
+      - ['$e^{kx}$', '$\frac{e^{kx}}{k} + C$', 'regla de la cadena al revés']
+    nota: 'Igual que con las derivadas, la integral de una suma es la suma de las integrales, y las constantes salen afuera.'
+  - tipo: formula
+    titulo: Teorema fundamental del cálculo
+    latex: '\int_{\ca{a}}^{\cb{b}} f(x)\,dx = \Big[ F(x) \Big]_{\ca{a}}^{\cb{b}} = F(\cb{b}) - F(\ca{a})'
+    lectura: «la integral de a a b es la primitiva evaluada en b menos la primitiva evaluada en a».
+    partes:
+      - {simbolo: 'F(b)', color: b, significado: 'Lo acumulado desde «el principio» hasta $b$.'}
+      - {simbolo: 'F(a)', color: a, significado: 'Lo acumulado hasta $a$, que se resta. La constante $C$ se cancela, por eso no hace falta.'}
+    cuando: 'para calcular integrales definidas exactamente, sin sumar rectángulos.'
+  - tipo: ejemplo_resuelto
+    titulo: Calcular el área de la animación
+    enunciado: 'Calculá $\int_0^3 \left(\frac{x^2}{2} + 1\right) dx$.'
+    pasos:
+      - texto: Primitiva, término a término.
+        formula: 'F(x) = \frac{1}{2} \cdot \frac{x^3}{3} + x = \frac{x^3}{6} + x'
+        por_que: 'Comprobación: $F''(x) = \frac{3x^2}{6} + 1 = \frac{x^2}{2} + 1$. ✓'
+      - texto: Evalúo en los extremos.
+        formula: 'F(3) = \frac{27}{6} + 3 = 7{,}5 \qquad F(0) = 0'
+      - texto: Resto.
+        formula: '\int_0^3 \left(\frac{x^2}{2} + 1\right) dx = 7{,}5 - 0 = 7{,}5'
+    resultado: '7,5: el número al que se acercaban los rectángulos.'
+  - tipo: grafico
+    titulo: El área tiene signo
+    texto: 'Para $f(x) = x^2 - 1$, la parte que queda **debajo** del eje cuenta negativa.'
+    x: [-2.5, 2.5]
+    y: [-2, 5]
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -2, max: 2, paso: 0.25, valor: 0}
+      - {nombre: b, etiqueta: 'b', min: -2, max: 2, paso: 0.25, valor: 2}
+    animar: b
+    funciones:
+      - {expr: 'x^2 - 1', etiqueta: 'x² − 1'}
+    area: {funcion: 0, desde: 'a', hasta: 'b'}
+    formula: '\int_{[[a]]}^{[[b]]} (x^2 - 1)\,dx = \left[\frac{x^3}{3} - x\right]_{[[a]]}^{[[b]]} = [[= (b^3 - a^3)/3 - (b - a) | 3]] \quad (\text{medido: } [[area|3]])'
+    consigna: 'Con $a = 0$ y $b = 1$ el área queda toda debajo del eje: da negativa. Buscá un $b$ en el que la integral desde 0 dé exactamente 0 (las partes de arriba y de abajo se compensan): está cerca de $b = 1{,}73$.'
+ejemplo_vida:
+  titulo: Distancia recorrida
+  texto: 'Un auto acelera y su velocidad es $v(t) = 4t$ m/s. En los primeros 5 segundos recorre'
+  calculo: '\int_0^5 4t \, dt = \left[2t^2\right]_0^5 = 50 \text{ metros}'
+ejemplo_empresa:
+  titulo: Probabilidad continua
+  texto: 'Si el tiempo de atención (en minutos) tiene densidad $f(t) = \frac{1}{4}e^{-t/4}$, la probabilidad de esperar menos de 2 minutos es el área bajo la densidad entre 0 y 2:'
+  calculo: '\int_0^2 \tfrac{1}{4}e^{-t/4}\,dt = \left[-e^{-t/4}\right]_0^2 = 1 - e^{-0{,}5} \approx 0{,}39'
+errores_comunes:
+  - error: 'Integrar $x^n$ como $n x^{n-1}$ (derivar en lugar de integrar).'
+    correccion: 'Al integrar el exponente **sube** y se **divide**: $\frac{x^{n+1}}{n + 1}$. Comprobá derivando.'
+  - error: 'Restar al revés: $F(a) - F(b)$.'
+    correccion: 'Es «arriba menos abajo»: $F(b) - F(a)$.'
+  - error: 'Pensar que una integral siempre da un área positiva.'
+    correccion: 'Las partes debajo del eje restan. Si querés el área geométrica, separá en tramos y tomá valores absolutos.'
+  - error: 'Olvidar la constante $C$ en una integral indefinida.'
+    correccion: 'Hay infinitas primitivas. En las definidas no importa porque se cancela.'
+resumen:
+  - '$\int_a^b f(x)\,dx$: área con signo, límite de sumas de rectángulos.'
+  - 'Primitiva: $F'' = f$. $\int x^n dx = \frac{x^{n+1}}{n + 1} + C$.'
+  - 'Teorema fundamental: $\int_a^b f = F(b) - F(a)$.'
+  - 'Integrar es acumular: velocidad → distancia, densidad → probabilidad.'
+items_opcion_multiple:
+  - id: ig-01
+    pregunta: '¿Cuál es una primitiva de $3x^2$?'
+    opciones:
+      - {id: a, texto: '$6x$', por_que: 'Esa es la derivada; se pide al revés.'}
+      - {id: b, texto: '$x^3$'}
+      - {id: c, texto: '$3x^3$', por_que: 'Faltó dividir por el nuevo exponente, 3.'}
+      - {id: d, texto: '$\frac{x^3}{3}$', por_que: 'El 3 que multiplica se mantiene: $3 \cdot \frac{x^3}{3} = x^3$.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$(x^3)'' = 3x^2$.'
+  - id: ig-02
+    pregunta: '¿Cuánto vale $\int_1^3 2x\,dx$?'
+    opciones:
+      - {id: a, texto: '8'}
+      - {id: b, texto: '4', por_que: 'Eso es $2 \cdot 3 - 2 \cdot 1$: evaluaste la función, no la primitiva.'}
+      - {id: c, texto: '9', por_que: 'Falta restar $F(1) = 1$.'}
+      - {id: d, texto: '-8', por_que: 'Es $F(3) - F(1)$, no al revés.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\left[x^2\right]_1^3 = 9 - 1 = 8$.'
+  - id: ig-03
+    pregunta: 'Si $f(x) < 0$ en todo $[a;\ b]$, entonces $\int_a^b f(x)\,dx$ es'
+    opciones:
+      - {id: a, texto: 'positiva', por_que: 'Las partes bajo el eje cuentan con signo negativo.'}
+      - {id: b, texto: 'negativa'}
+      - {id: c, texto: 'cero', por_que: 'Solo si las partes positivas y negativas se compensan.'}
+      - {id: d, texto: 'no está definida', por_que: 'Está definida; simplemente da negativa.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Todos los rectángulos tienen altura negativa.'
+  - id: ig-04
+    pregunta: 'En una suma de Riemann con $n$ rectángulos en $[0;\ 2]$, la base de cada uno es'
+    opciones:
+      - {id: a, texto: '$\frac{2}{n}$'}
+      - {id: b, texto: '$2n$', por_que: 'Se divide el intervalo en $n$ partes, no se multiplica.'}
+      - {id: c, texto: '$\frac{n}{2}$', por_que: 'Está al revés.'}
+      - {id: d, texto: '$\frac{1}{n}$', por_que: 'El intervalo mide 2, no 1.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\Delta x = \frac{b - a}{n} = \frac{2}{n}$.'
+ejercicios:
+  - id: ig-polinomio
+    enunciado: 'Calculá $\int_{[[a]]}^{[[b]]} \left([[p|coef]]x^2 [[q|scoef]]x [[r|signo]]\right) dx$. (Podés escribir una fracción.)'
+    parametros:
+      p: {valores: [-3, -2, -1, 1, 2, 3]}
+      q: {min: -4, max: 4, excluir: [0]}
+      r: {min: -5, max: 5}
+      a: {min: -2, max: 1}
+      d: {min: 1, max: 3}
+    derivados:
+      b: a + d
+      Fb: p * b**3 / 3 + q * b**2 / 2 + r * b
+      Fa: p * a**3 / 3 + q * a**2 / 2 + r * a
+    respuestas:
+      - {nombre: i, etiqueta: Integral, expr: Fb - Fa}
+    pistas:
+      - 'Primitiva término a término: $x^2 \to \frac{x^3}{3}$, $x \to \frac{x^2}{2}$, número $\to$ número por $x$.'
+      - '$F(x) = [[= p/3 | tfrac]]x^3 + \left([[= q/2 | tfrac]]\right)x^2 + ([[r]])x$'
+    solucion:
+      - texto: Primitiva.
+        formula: 'F(x) = [[= p/3 | tfrac]]x^3 + \left([[= q/2 | tfrac]]\right)x^2 + ([[r]])x'
+      - texto: Evalúo.
+        formula: 'F([[b]]) = [[Fb|tfrac]] \qquad F([[a]]) = [[Fa|tfrac]]'
+      - texto: Resto.
+        formula: '\int_{[[a]]}^{[[b]]} = [[Fb|tfrac]] - \left([[Fa|tfrac]]\right) = [[= Fb - Fa | tfrac]]'
+    paso_clave: 'Primitiva, evaluar arriba y abajo, restar.'
+  - id: ig-primitiva
+    enunciado: 'La primitiva de $[[a]]x^{[[n]]}$ es de la forma $c \cdot x^m + C$. ¿Cuánto valen $c$ y $m$? (Podés escribir fracciones.)'
+    parametros:
+      a: {valores: [2, 3, 4, 5, 6, 8, 10, -2, -3]}
+      n: {valores: [1, 2, 3, 4, 5, -2, -3]}
+    respuestas:
+      - {nombre: c, etiqueta: '$c$', expr: a / (n + 1)}
+      - {nombre: m, etiqueta: '$m$', expr: n + 1}
+    pistas:
+      - 'El exponente sube 1 y se divide por el exponente nuevo.'
+    solucion:
+      - texto: Regla de la potencia al revés.
+        formula: '\int [[a]]x^{[[n]]}\,dx = [[a]] \cdot \frac{x^{[[= n + 1]]}}{[[= n + 1]]} + C = [[= a / (n + 1) | tfrac]]\,x^{[[= n + 1]]} + C'
+      - texto: 'Comprobación: derivando $[[= a / (n + 1) | tfrac]]\,x^{[[= n + 1]]}$ vuelve a dar $[[a]]x^{[[n]]}$.'
+    paso_clave: 'Subir el exponente y dividir por el nuevo.'
+  - id: ig-riemann
+    enunciado: 'Aproximá $\int_0^{[[L]]} x^2\,dx$ con 4 rectángulos de igual base, tomando la altura en el borde **izquierdo** de cada uno. Después calculá el valor exacto.'
+    parametros:
+      L: {valores: [2, 4, 6, 8]}
+    derivados:
+      dx: L / 4
+    respuestas:
+      - {nombre: s, etiqueta: 'Suma de Riemann', expr: dx * (0 + dx**2 + (2*dx)**2 + (3*dx)**2)}
+      - {nombre: i, etiqueta: 'Valor exacto', expr: L**3 / 3}
+    pistas:
+      - 'La base es $\Delta x = \frac{[[L]]}{4} = [[dx]]$. Los bordes izquierdos son $0$, $[[dx]]$, $[[= 2*dx]]$ y $[[= 3*dx]]$.'
+      - 'Exacto: $\left[\frac{x^3}{3}\right]_0^{[[L]]}$.'
+    solucion:
+      - texto: Alturas en los bordes izquierdos.
+        formula: '0^2 = 0 \quad [[dx]]^2 = [[= dx**2]] \quad [[= 2*dx]]^2 = [[= 4*dx**2]] \quad [[= 3*dx]]^2 = [[= 9*dx**2]]'
+      - texto: Suma por la base.
+        formula: '[[dx]] \cdot ([[= 14*dx**2]]) = [[= 14*dx**3]]'
+      - texto: Valor exacto.
+        formula: '\frac{[[L]]^3}{3} = [[= L**3/3 | tfrac]] \approx [[= L**3/3 | 2]]'
+        por_que: 'La suma con bordes izquierdos se queda corta porque $x^2$ crece: cada rectángulo usa la altura más baja de su tramo.'
+    paso_clave: 'Base × suma de alturas; el exacto con la primitiva.'
+  - id: ig-logaritmo
+    enunciado: 'Calculá $\int_{1}^{[[b]]} \frac{[[a]]}{x}\,dx$. (Redondeá a 2 decimales.)'
+    parametros:
+      a: {valores: [1, 2, 3, 5, 10]}
+      b: {valores: [2, 3, 4, 5, 10]}
+    respuestas:
+      - {nombre: i, etiqueta: Integral, expr: a * ln(b)}
+    pistas:
+      - 'Una primitiva de $\frac{1}{x}$ es $\ln x$.'
+      - '$\ln 1 = 0$.'
+    solucion:
+      - texto: Primitiva.
+        formula: '\int \frac{[[a]]}{x}\,dx = [[a]]\ln x + C'
+      - texto: Evalúo y resto.
+        formula: '[[a]]\ln [[b]] - [[a]]\ln 1 = [[a]]\ln [[b]] \approx [[= a * ln(b) | 2]]'
+    paso_clave: '$\int \frac{1}{x}dx = \ln x$.'
+ejercicios_papel:
+  - id: ig-papel-distancia
+    enunciado: |
+      Un ciclista arranca con velocidad $v(t) = [[a]]t + [[b]]$ metros por segundo.
+
+      1. Dibujá $v(t)$ entre $t = 0$ y $t = [[T]]$.
+      2. Calculá la distancia recorrida como el área de la figura (es un trapecio).
+      3. Calculala con la integral $\int_0^{[[T]]} v(t)\,dt$ y comprobá que da lo mismo.
+
+      Escribí la distancia en metros.
+    parametros:
+      a: {valores: [1, 2, 3]}
+      b: {valores: [2, 4, 5]}
+      T: {valores: [4, 6, 10]}
+    respuestas:
+      - {nombre: d, etiqueta: Distancia, expr: a * T**2 / 2 + b * T}
+    pistas:
+      - 'Trapecio: $\frac{(v(0) + v([[T]])) \cdot [[T]]}{2}$.'
+    solucion:
+      - texto: 'Trapecio: $\frac{([[b]] + [[= a*T + b]]) \cdot [[T]]}{2} = [[= a*T**2/2 + b*T]]$.'
+      - texto: 'Integral: $\left[\frac{[[a]]t^2}{2} + [[b]]t\right]_0^{[[T]]} = [[= a*T**2/2]] + [[= b*T]] = [[= a*T**2/2 + b*T]]$.'
+    paso_clave: 'La integral de la velocidad es la distancia.'

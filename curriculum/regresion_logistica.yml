@@ -1,0 +1,381 @@
+id: regresion_logistica
+titulo: Regresión logística
+objetivos:
+  - Escribir el modelo $\hat{p} = \sigma(\mathbf{w}^{\top}\mathbf{x} + b)$ y calcular probabilidades con la función sigmoide.
+  - Interpretar los coeficientes como cambios en el logaritmo de las chances (log-odds).
+  - Deducir la entropía cruzada como el negativo de la log-verosimilitud de Bernoulli.
+  - Calcular el gradiente $\frac{1}{n}X^{\top}(\hat{\mathbf{p}} - \mathbf{y})$ y dar pasos de descenso.
+  - Dibujar e interpretar la frontera de decisión, que es una recta (o un plano).
+intuicion: |
+  Querés predecir algo que es **sí o no**: si un correo es spam, si un cliente va a pagar, si un estudiante aprueba. Podrías usar una regresión lineal y decir «si da más de 0,5, es sí», pero una recta da valores menores que 0 y mayores que 1, que no se pueden leer como probabilidades.
+
+  La regresión logística arregla eso con un truco: calcula primero un **puntaje** lineal, $z = \mathbf{w}^{\top}\mathbf{x} + b$, que puede ser cualquier número, y después lo **aplasta** entre 0 y 1 con la función sigmoide $\sigma(z) = \frac{1}{1 + e^{-z}}$. Un puntaje muy positivo da una probabilidad cerca de 1; muy negativo, cerca de 0; y $z = 0$ da exactamente $0{,}5$.
+
+  Para entrenar se usa máxima verosimilitud: elegir los pesos que hacen **más probables** las etiquetas que observamos. Eso da una pérdida (la entropía cruzada) que es convexa, y cuyo gradiente tiene la misma forma que el de la regresión lineal. Es la pieza básica de toda la clasificación, y cada neurona de una red neuronal es, en el fondo, una regresión logística.
+bloques:
+  - tipo: formula
+    titulo: El modelo
+    latex: '\ca{\hat{p}} = P(y = 1 \mid \mathbf{x}) = \cb{\sigma}(\cc{z}) = \frac{1}{1 + e^{-\cc{z}}} \qquad \cc{z} = \mathbf{w}^{\top}\mathbf{x} + b'
+    lectura: '«la probabilidad de que y sea 1 dado x es la sigmoide del puntaje lineal z».'
+    partes:
+      - {simbolo: '\hat{p}', color: a, significado: 'La probabilidad que el modelo le asigna a la clase 1 (por ejemplo, «es spam»).'}
+      - {simbolo: '\sigma', color: b, significado: 'La sigmoide: lleva cualquier número real al intervalo $(0;\ 1)$, con $\sigma(0) = 0{,}5$ y $\sigma(-z) = 1 - \sigma(z)$.'}
+      - {simbolo: 'z', color: c, significado: 'El **puntaje** (o *logit*): una combinación lineal de las características, como en la regresión lineal.'}
+    cuando: 'para clasificar en dos clases. Para decidir se usa un umbral: se predice 1 si $\hat{p} \ge 0{,}5$, que equivale a $z \ge 0$.'
+  - tipo: grafico
+    titulo: Horas de estudio y aprobar
+    texto: 'Ocho estudiantes: cuántas horas estudiaron ($x$) y si aprobaron (arriba, $y = 1$) o no (abajo, $y = 0$). La curva es $\hat{p} = \sigma(w\,x + b)$.'
+    x: [0, 5]
+    y: [-0.1, 1.1]
+    parametros:
+      - {nombre: w, min: 0, max: 5, paso: 0.05, valor: 1}
+      - {nombre: b, min: -12, max: 2, paso: 0.1, valor: -2}
+    funciones:
+      - {expr: '1/(1 + exp(-(w*x + b)))', etiqueta: 'probabilidad de aprobar'}
+    puntos:
+      - {x: '0.5', y: '0'}
+      - {x: '1', y: '0'}
+      - {x: '1.5', y: '0'}
+      - {x: '2', y: '1'}
+      - {x: '2.5', y: '0'}
+      - {x: '3', y: '1'}
+      - {x: '3.5', y: '1'}
+      - {x: '4.5', y: '1'}
+    formula: '\text{frontera: } x = -\frac{b}{w} = [[= -b/w | 2]] \qquad \text{pérdida media} = [[= (ln(1 + exp(0.5*w + b)) + ln(1 + exp(1*w + b)) + ln(1 + exp(1.5*w + b)) + ln(1 + exp(-(2*w + b))) + ln(1 + exp(2.5*w + b)) + ln(1 + exp(-(3*w + b))) + ln(1 + exp(-(3.5*w + b))) + ln(1 + exp(-(4.5*w + b))))/8 | 3]]'
+    consigna: '$w$ controla qué tan empinada es la curva y $b$ la corre de costado. Buscá la pérdida más chica: el mínimo es $0{,}312$, con $w \approx 2{,}53$ y $b \approx -5{,}69$, y la frontera queda en 2,25 horas. Fijate que hay un estudiante que aprobó con 2 horas y otro que no con 2,5: ninguna curva los acierta a los dos, y la logística lo acepta dándoles probabilidades intermedias.'
+  - tipo: formula
+    titulo: Los coeficientes y las chances
+    latex: '\ln \underbrace{\frac{\hat{p}}{1 - \hat{p}}}_{\ca{\text{chances}}} = \mathbf{w}^{\top}\mathbf{x} + b \qquad x_j \to x_j + 1 \ \Rightarrow \ \ca{\text{chances}} \times \cb{e^{w_j}}'
+    lectura: '«el logaritmo de las chances es lineal en x; si x sub j aumenta 1, las chances se multiplican por e a la w sub j».'
+    partes:
+      - {simbolo: '\frac{\hat{p}}{1 - \hat{p}}', color: a, significado: 'Las **chances** (*odds*): con $\hat{p} = 0{,}8$ son $\frac{0{,}8}{0{,}2} = 4$, «4 a 1». Su logaritmo es el puntaje $z$.'}
+      - {simbolo: 'e^{w_j}', color: b, significado: 'El **cociente de chances**: cuánto se multiplican las chances por cada unidad más de $x_j$. Con $w_j = 0{,}7$, $e^{0{,}7} \approx 2$: las chances se duplican.'}
+    cuando: 'para interpretar un modelo logístico. Ojo: lo que se multiplica son las chances, no la probabilidad.'
+  - tipo: datos
+    titulo: Dos características, una frontera recta
+    texto: 'Ahora cada ejemplo tiene dos características. El color de fondo es $\hat{p}$: azul cerca de 0, naranja cerca de 1. La recta negra es la frontera $w_1 x_1 + w_2 x_2 + b = 0$ y la flecha violeta es $\mathbf{w}$, perpendicular a ella.'
+    datos:
+      grupos:
+        - {n: 30, mx: -1.2, my: -0.8, sx: 1, sy: 1, clase: 0}
+        - {n: 30, mx: 1.2, my: 1, sx: 1, sy: 1, clase: 1}
+      semilla: 4
+    parametros:
+      - {nombre: w1, etiqueta: 'w_1', min: -4, max: 4, paso: 0.05, valor: 0.5}
+      - {nombre: w2, etiqueta: 'w_2', min: -4, max: 4, paso: 0.05, valor: -0.5}
+      - {nombre: b, min: -4, max: 4, paso: 0.05, valor: 0}
+    modelo: {tipo: lineal, w: ['w1', 'w2'], b: 'b', vector: true, ajustar: logistica}
+    formula: '\text{exactitud} = [[exactitud|3]] \qquad \text{entropía cruzada media} = [[perdida|3]] \qquad \lVert \mathbf{w} \rVert = [[norma_w|2]]'
+    consigna: 'Primero probá a mano: girá $\mathbf{w}$ (con $w_1$ y $w_2$) hasta que apunte hacia los cuadrados naranjas, y corré la frontera con $b$. Después tocá «Ajustar con descenso por gradiente» y mirá cómo los deslizadores se mueven solos hasta el mínimo de la pérdida. Más largo $\mathbf{w}$ = transición más brusca entre azul y naranja (el modelo está más seguro).'
+  - tipo: formula
+    titulo: La pérdida sale de la verosimilitud
+    latex: '\ell(\mathbf{w}) = -\frac{1}{n}\sum_{i=1}^{n} \Big[\ca{y_i \ln \hat{p}_i} + \cb{(1 - y_i)\ln(1 - \hat{p}_i)}\Big]'
+    lectura: '«la entropía cruzada es menos el promedio de los logaritmos de la probabilidad que el modelo le dio a la clase correcta».'
+    partes:
+      - {simbolo: 'y_i \ln \hat{p}_i', color: a, significado: 'Si el ejemplo es de clase 1, cuenta $\ln \hat{p}_i$.'}
+      - {simbolo: '(1 - y_i)\ln(1 - \hat{p}_i)', color: b, significado: 'Si es de clase 0, cuenta $\ln(1 - \hat{p}_i)$. Siempre se activa uno solo de los dos términos.'}
+    cuando: 'es exactamente menos la log-verosimilitud de Bernoulli, $P(y \mid \mathbf{x}) = \hat{p}^{y}(1 - \hat{p})^{1 - y}$, dividida por $n$. Minimizarla es hacer **máxima verosimilitud**. Además es convexa en $\mathbf{w}$: no hay mínimos locales malos.'
+  - tipo: grafico
+    titulo: Cuánto cuesta cada ejemplo según su puntaje
+    texto: 'Para un ejemplo de clase 1, la pérdida en función de su puntaje $z$ es $-\ln \sigma(z) = \ln(1 + e^{-z})$. La comparamos con la pérdida 0-1 (1 si se equivoca, 0 si acierta).'
+    x: [-4, 4]
+    y: [0, 4.5]
+    parametros:
+      - {nombre: z0, etiqueta: 'z (puntaje)', min: -4, max: 4, paso: 0.1, valor: -1}
+    funciones:
+      - {expr: 'ln(1 + exp(-x))', etiqueta: 'entropía cruzada (clase 1)'}
+      - {expr: '(1 - x/abs(x))/2', etiqueta: 'pérdida 0-1'}
+    puntos:
+      - {x: 'z0', y: 'ln(1 + exp(-z0))'}
+    formula: 'z = [[z0|1]] \qquad \hat{p} = \sigma(z) = [[= 1/(1 + exp(-z0)) | 3]] \qquad \text{pérdida} = [[= ln(1 + exp(-z0)) | 3]] \qquad \text{derivada} = \hat{p} - 1 = [[= 1/(1 + exp(-z0)) - 1 | 3]]'
+    consigna: 'La pérdida 0-1 es un escalón: plana en todos lados (gradiente cero) y no sirve para aprender. La entropía cruzada es suave: castiga mucho los errores seguros ($z$ muy negativo) y sigue empujando un poco aunque ya acierte ($z$ positivo chico), para ganar margen.'
+  - tipo: formula
+    titulo: El gradiente
+    latex: '\nabla_{\mathbf{w}}\,\ell = \frac{1}{n}\sum_{i=1}^{n} (\ca{\hat{p}_i - y_i})\,\cb{\mathbf{x}_i} = \frac{1}{n}\,X^{\top}(\ca{\hat{\mathbf{p}} - \mathbf{y}}) \qquad \frac{\partial \ell}{\partial b} = \frac{1}{n}\sum_{i=1}^{n} (\ca{\hat{p}_i - y_i})'
+    lectura: '«el gradiente es el promedio de cada error de probabilidad por su vector de características».'
+    partes:
+      - {simbolo: '\hat{p}_i - y_i', color: a, significado: 'El error del ejemplo $i$, entre $-1$ y $1$: cuánto le erró la probabilidad.'}
+      - {simbolo: '\mathbf{x}_i', color: b, significado: 'Las características del ejemplo: hacia dónde mover los pesos para corregirlo.'}
+    cuando: 'en cada paso de descenso: $\mathbf{w} \leftarrow \mathbf{w} - \eta\,\nabla_{\mathbf{w}}\ell$. Tiene la misma forma que el gradiente de la regresión lineal con $\hat{\mathbf{y}}$ reemplazado por $\hat{\mathbf{p}}$. Sale de la regla de la cadena y de $\sigma''(z) = \sigma(z)\,(1 - \sigma(z))$.'
+  - tipo: ejemplo_resuelto
+    titulo: Un paso de descenso con un ejemplo
+    enunciado: 'Pesos actuales $\mathbf{w} = (1;\ -1)$, $b = 0$. Un ejemplo con $\mathbf{x} = (2;\ 1)$ y clase $y = 0$. Calculá $\hat{p}$, su pérdida y los pesos después de un paso con $\eta = 0{,}5$.'
+    pasos:
+      - texto: 'Puntaje y probabilidad.'
+        formula: 'z = 1 \cdot 2 + (-1) \cdot 1 + 0 = 1 \qquad \hat{p} = \sigma(1) = \frac{1}{1 + e^{-1}} \approx 0{,}731'
+      - texto: 'Pérdida: la clase correcta es 0, con probabilidad $1 - \hat{p}$.'
+        formula: '-\ln(1 - 0{,}731) = -\ln 0{,}269 \approx 1{,}313'
+      - texto: 'Gradiente: error por características.'
+        formula: '\hat{p} - y = 0{,}731 \qquad \nabla_{\mathbf{w}} = 0{,}731 \cdot (2;\ 1) = (1{,}462;\ 0{,}731) \qquad \frac{\partial \ell}{\partial b} = 0{,}731'
+      - texto: 'Paso.'
+        formula: '\mathbf{w} = (1;\ -1) - 0{,}5\,(1{,}462;\ 0{,}731) = (0{,}269;\ -1{,}366) \qquad b = -0{,}366'
+        por_que: 'El modelo le daba mucha probabilidad a la clase 1 a un ejemplo de clase 0. El paso baja los pesos en la dirección de $\mathbf{x}$, así que el puntaje de este ejemplo baja.'
+    resultado: 'El nuevo puntaje es $0{,}269 \cdot 2 - 1{,}366 \cdot 1 - 0{,}366 = -1{,}19$, así que $\hat{p} = \sigma(-1{,}19) \approx 0{,}23$: ahora el modelo lo clasifica bien.'
+  - tipo: tabla
+    titulo: Regresión lineal y logística
+    columnas: ['', 'Lineal', 'Logística']
+    filas:
+      - ['Predice', 'un número $\hat{y}$', 'una probabilidad $\hat{p} \in (0;\ 1)$']
+      - ['Modelo', '$\mathbf{w}^{\top}\mathbf{x} + b$', '$\sigma(\mathbf{w}^{\top}\mathbf{x} + b)$']
+      - ['Pérdida', 'error cuadrático', 'entropía cruzada']
+      - ['Viene de', 'verosimilitud normal', 'verosimilitud de Bernoulli']
+      - ['Gradiente', '$\frac{2}{n}X^{\top}(\hat{\mathbf{y}} - \mathbf{y})$', '$\frac{1}{n}X^{\top}(\hat{\mathbf{p}} - \mathbf{y})$']
+      - ['Solución', 'fórmula cerrada', 'iterativa (descenso por gradiente, Newton)']
+  - tipo: texto
+    titulo: Cuando las clases se separan perfectamente
+    texto: |
+      Si existe una recta que separa **todos** los ejemplos sin error, la pérdida se puede achicar indefinidamente: alcanza con multiplicar $\mathbf{w}$ y $b$ por un número cada vez más grande. La frontera no cambia, pero las probabilidades se vuelven 0 y 1 exactos y los pesos crecen sin límite. El descenso nunca termina.
+
+      La solución es **regularizar**: sumar $\lambda \lVert \mathbf{w} \rVert^2$ a la pérdida. Así los pesos quedan finitos y el modelo no pretende una seguridad que los datos no justifican. En la práctica, las bibliotecas (como `LogisticRegression` de scikit-learn) regularizan por defecto.
+  - tipo: codigo
+    titulo: Regresión logística desde cero
+    texto: 'Datos sintéticos con dos características. Entrenamos con descenso por gradiente y medimos exactitud y pérdida.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      n = 200
+      X = rng.normal(0, 1, (n, 2))
+      z_real = 2 * X[:, 0] - 1 * X[:, 1] + 0.5
+      y = (rng.uniform(0, 1, n) < 1 / (1 + np.exp(-z_real))).astype(float)
+
+      def sigmoide(z):
+          return 1 / (1 + np.exp(-z))
+
+      w = np.zeros(2)
+      b = 0.0
+      for paso in range(300):
+          p = sigmoide(X @ w + b)
+          w = w - 0.5 * X.T @ (p - y) / n
+          b = b - 0.5 * np.mean(p - y)
+
+      p = sigmoide(X @ w + b)
+      perdida = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+      exactitud = np.mean((p >= 0.5) == y)
+      print("w =", w.round(2), " b =", round(b, 2))
+      print("pérdida =", round(perdida, 3), " exactitud =", exactitud)
+      print("las chances se multiplican por", np.exp(w).round(2), "por unidad de cada x")
+    consigna: 'Los pesos aprendidos se acercan a los verdaderos ($2$, $-1$ y $0{,}5$). La exactitud no llega a 1 porque los datos tienen ruido: algunos ejemplos están del lado «equivocado» de la frontera verdadera.'
+ejemplo_vida:
+  titulo: Llevar paraguas
+  texto: 'Con la humedad y la presión de la mañana, un modelo logístico estima la probabilidad de lluvia. Si da 0,3, las chances son $\frac{0{,}3}{0{,}7} \approx 0{,}43$. Si el coeficiente de la humedad es $0{,}05$ por punto porcentual, 20 puntos más de humedad multiplican las chances por $e^{0{,}05 \cdot 20} = e \approx 2{,}7$: pasan a $1{,}16$, o sea una probabilidad de 0,54.'
+  calculo: '0{,}43 \cdot e^{1} \approx 1{,}16 \qquad \hat{p} = \frac{1{,}16}{1 + 1{,}16} \approx 0{,}54'
+ejemplo_empresa:
+  titulo: Probabilidad de que un cliente se vaya
+  texto: 'Una empresa de telefonía modela la probabilidad de que un cliente se dé de baja con la antigüedad, los reclamos del último mes y el gasto mensual. El coeficiente de «reclamos» es $0{,}9$: cada reclamo multiplica las chances de baja por $e^{0{,}9} \approx 2{,}5$. A los clientes con $\hat{p} > 0{,}6$ les ofrecen un descuento. Como el modelo da probabilidades, también sirve para calcular cuántas bajas esperar: la suma de las $\hat{p}$.'
+  calculo: 'e^{0{,}9} \approx 2{,}46 \qquad \text{bajas esperadas} = \sum_i \hat{p}_i'
+errores_comunes:
+  - error: 'Leer $e^{w_j}$ como un cambio en la probabilidad.'
+    correccion: 'Multiplica las **chances** $\frac{p}{1 - p}$, no $p$. El cambio en la probabilidad depende de dónde estás: cerca de 0,5 es grande, cerca de 0 o 1 es chico.'
+  - error: 'Entrenar con error cuadrático sobre $\hat{p}$.'
+    correccion: 'Con la sigmoide adentro deja de ser convexa y aprende lento cuando el modelo está muy equivocado. La pérdida correcta es la entropía cruzada.'
+  - error: 'Usar la pérdida de la clase equivocada: $-\ln \hat{p}$ para un ejemplo de clase 0.'
+    correccion: 'Para clase 0 la probabilidad correcta es $1 - \hat{p}$: la pérdida es $-\ln(1 - \hat{p})$.'
+  - error: 'Pensar que la logística da fronteras curvas porque la sigmoide es curva.'
+    correccion: 'La frontera es $\mathbf{w}^{\top}\mathbf{x} + b = 0$: una recta (o un plano). Para fronteras curvas hay que agregar características (por ejemplo $x_1^2$, $x_1 x_2$).'
+resumen:
+  - '$\hat{p} = \sigma(\mathbf{w}^{\top}\mathbf{x} + b)$, con $\sigma(z) = \frac{1}{1 + e^{-z}}$.'
+  - 'El puntaje es el logaritmo de las chances; $e^{w_j}$ es cuánto se multiplican las chances por unidad de $x_j$.'
+  - 'Pérdida: entropía cruzada $= -$ log-verosimilitud de Bernoulli, convexa.'
+  - 'Gradiente: $\frac{1}{n}X^{\top}(\hat{\mathbf{p}} - \mathbf{y})$, igual forma que en la regresión lineal.'
+  - 'La frontera de decisión es lineal: $\mathbf{w}^{\top}\mathbf{x} + b = 0$, perpendicular a $\mathbf{w}$.'
+  - 'Con datos separables los pesos crecen sin límite: se regulariza.'
+items_opcion_multiple:
+  - id: lg-01
+    pregunta: 'Si el puntaje de un ejemplo es $z = 0$, ¿qué probabilidad le da el modelo a la clase 1?'
+    opciones:
+      - {id: a, texto: '0,5'}
+      - {id: b, texto: '0', por_que: '$\sigma(0) = \frac{1}{1 + e^{0}} = \frac{1}{2}$.'}
+      - {id: c, texto: '1', por_que: 'La sigmoide solo se acerca a 1 con $z$ muy grande.'}
+      - {id: d, texto: 'No está definida.', por_que: '$\sigma$ está definida para todo $z$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Por eso la frontera de decisión con umbral 0,5 es $z = 0$.'
+  - id: lg-02
+    pregunta: 'En un modelo logístico, $w_j = \ln 3 \approx 1{,}1$. Si $x_j$ aumenta en 1, las chances de la clase 1'
+    opciones:
+      - {id: a, texto: 'se multiplican por 3'}
+      - {id: b, texto: 'aumentan en 1,1', por_que: 'Lo que aumenta en 1,1 es el logaritmo de las chances.'}
+      - {id: c, texto: 'la probabilidad se multiplica por 3', por_que: 'Se multiplican las chances, no la probabilidad.'}
+      - {id: d, texto: 'se suman 3', por_que: 'El efecto es multiplicativo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$e^{\ln 3} = 3$.'
+  - id: lg-03
+    pregunta: 'Un ejemplo de clase 0 recibe $\hat{p} = 0{,}9$. Su contribución al gradiente de $b$ es'
+    opciones:
+      - {id: a, texto: '$0{,}9$ (dividido por $n$)'}
+      - {id: b, texto: '$-0{,}1$', por_que: 'El error es $\hat{p} - y = 0{,}9 - 0$.'}
+      - {id: c, texto: '$-\ln 0{,}1$', por_que: 'Esa es su pérdida, no su gradiente.'}
+      - {id: d, texto: '0', por_que: 'Solo sería cero si $\hat{p} = y$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El gradiente respecto de $b$ promedia los errores $\hat{p}_i - y_i$. Positivo: el paso baja $b$.'
+  - id: lg-04
+    pregunta: '¿Qué forma tiene la frontera de decisión de una regresión logística con dos características?'
+    opciones:
+      - {id: a, texto: 'Una recta.'}
+      - {id: b, texto: 'Una curva en forma de S.', por_que: 'La S es la forma de $\hat{p}$ a lo largo de una dirección, no de la frontera.'}
+      - {id: c, texto: 'Un círculo.', por_que: 'Haría falta agregar $x_1^2$ y $x_2^2$ como características.'}
+      - {id: d, texto: 'Depende de los datos.', por_que: 'La posición sí; la forma siempre es una recta.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\hat{p} = 0{,}5 \iff w_1 x_1 + w_2 x_2 + b = 0$, que es una recta.'
+  - id: lg-05
+    pregunta: 'Los datos de entrenamiento se pueden separar perfectamente con una recta. Sin regularización, el descenso por gradiente'
+    opciones:
+      - {id: a, texto: 'hace crecer los pesos sin límite'}
+      - {id: b, texto: 'converge a pesos finitos', por_que: 'Siempre se puede achicar la pérdida agrandando los pesos: no hay mínimo.'}
+      - {id: c, texto: 'diverge a pesos negativos', por_que: 'Crece la norma de $\mathbf{w}$, manteniendo la dirección.'}
+      - {id: d, texto: 'se queda en cero', por_que: 'El gradiente en cero no es cero.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La pérdida tiende a 0 pero nunca la alcanza; por eso se regulariza.'
+ejercicios:
+  - id: lg-prob
+    enunciado: 'Un modelo logístico tiene $\mathbf{w} = ([[w1]];\ [[w2]])$ y $b = [[b]]$. Para el ejemplo $\mathbf{x} = ([[x1]];\ [[x2]])$, calculá el puntaje $z$, la probabilidad $\hat{p}$ de la clase 1 y la clase predicha con umbral 0,5.'
+    parametros:
+      w1: {min: -2, max: 2, excluir: [0]}
+      w2: {min: -2, max: 2, excluir: [0]}
+      b: {min: -2, max: 2}
+      x1: {min: -2, max: 3}
+      x2: {min: -2, max: 3}
+    derivados:
+      z: w1*x1 + w2*x2 + b
+    condicion: z != 0 and abs(z) <= 4
+    respuestas:
+      - {nombre: z, etiqueta: '$z$', expr: z, formato: entero}
+      - {nombre: p, etiqueta: '$\hat{p}$', expr: 1 / (1 + exp(-z))}
+      - {nombre: c, etiqueta: 'clase', expr: '1 if z > 0 else 0', formato: entero}
+    pistas:
+      - '$z = w_1 x_1 + w_2 x_2 + b$ y $\hat{p} = \frac{1}{1 + e^{-z}}$.'
+    solucion:
+      - formula: 'z = [[w1]] \cdot ([[x1]]) + ([[w2]]) \cdot ([[x2]]) + ([[b]]) = [[z]]'
+      - formula: '\hat{p} = \frac{1}{1 + e^{[[= -z]]}} = [[= round(1/(1 + exp(-z)), 4)]]'
+      - texto: 'Como $z [[= ">" if z > 0 else "<"]] 0$, la clase predicha es $[[= 1 if z > 0 else 0]]$.'
+    paso_clave: 'Puntaje lineal, después sigmoide; la clase depende solo del signo de $z$.'
+  - id: lg-odds
+    enunciado: 'En un modelo logístico de aprobación, el coeficiente de las horas de estudio es $w = \ln [[k]]$. Un estudiante tiene probabilidad $[[= p0/100 | 2]]$ de aprobar. Calculá sus chances, sus chances si estudia una hora más, y la nueva probabilidad.'
+    parametros:
+      k: {valores: [2, 3, 4]}
+      p0: {valores: [20, 25, 40, 50]}
+    derivados:
+      o: p0 / (100 - p0)
+    respuestas:
+      - {nombre: o, etiqueta: 'chances actuales', expr: o}
+      - {nombre: o2, etiqueta: 'chances con una hora más', expr: k*o}
+      - {nombre: p2, etiqueta: 'nueva probabilidad', expr: k*o / (1 + k*o)}
+    pistas:
+      - 'Chances $= \frac{p}{1 - p}$. Una hora más las multiplica por $e^{w} = [[k]]$. Para volver a probabilidad: $p = \frac{\text{chances}}{1 + \text{chances}}$.'
+    solucion:
+      - formula: '\text{chances} = \frac{[[= p0/100 | 2]]}{[[= 1 - p0/100 | 2]]} = [[o]]'
+      - formula: '[[o]] \cdot e^{\ln [[k]]} = [[o]] \cdot [[k]] = [[= k*o]]'
+      - formula: 'p = \frac{[[= k*o]]}{1 + [[= k*o]]} = [[= k*o/(1 + k*o)]]'
+    paso_clave: 'Los coeficientes multiplican las chances; la probabilidad se recupera con $\frac{o}{1 + o}$.'
+  - id: lg-frontera
+    enunciado: 'Un modelo de una variable tiene $\hat{p} = \sigma([[w|coef]]x [[b|signo]])$. ¿Para qué $x$ la probabilidad es $0{,}5$? ¿Y para qué $x$ es $0{,}8$? (Usá que $\sigma(z) = 0{,}8 \iff z = \ln 4$).'
+    parametros:
+      w: {valores: [0.5, 1, 2, 4]}
+      b: {min: -6, max: 6, excluir: [0]}
+    respuestas:
+      - {nombre: x5, etiqueta: '$x$ con $\hat{p} = 0{,}5$', expr: -b / w}
+      - {nombre: x8, etiqueta: '$x$ con $\hat{p} = 0{,}8$', expr: (ln(4) - b) / w}
+    pistas:
+      - '$\hat{p} = 0{,}5$ cuando el puntaje es 0. Para 0,8: las chances son $\frac{0{,}8}{0{,}2} = 4$, así que el puntaje es $\ln 4$.'
+    solucion:
+      - formula: '[[w|coef]]x [[b|signo]] = 0 \Rightarrow x = [[= -b/w]]'
+      - formula: '[[w|coef]]x [[b|signo]] = \ln 4 \approx 1{,}386 \Rightarrow x = \frac{1{,}386 [[= -b|signo]]}{[[w]]} \approx [[= round((ln(4) - b)/w, 3)]]'
+    paso_clave: 'Cada probabilidad corresponde a un puntaje: $z = \ln\frac{p}{1 - p}$.'
+  - id: lg-perdida
+    enunciado: 'Tres ejemplos con etiquetas $y = (1;\ 0;\ 1)$ recibieron probabilidades $\hat{p} = ([[= a/10 | 1]];\ [[= c/10 | 1]];\ [[= d/10 | 1]])$ de la clase 1. Calculá la entropía cruzada media.'
+    parametros:
+      a: {min: 5, max: 9}
+      c: {min: 1, max: 8}
+      d: {min: 2, max: 9}
+    respuestas:
+      - {nombre: l, etiqueta: 'entropía cruzada media', expr: (-ln(a/10) - ln(1 - c/10) - ln(d/10)) / 3}
+    pistas:
+      - 'Para cada ejemplo, $-\ln$ de la probabilidad de su clase correcta: $\hat{p}$ si es 1, $1 - \hat{p}$ si es 0.'
+    solucion:
+      - formula: '-\ln [[= a/10 | 1]] = [[= round(-ln(a/10), 4)]] \qquad -\ln [[= 1 - c/10 | 1]] = [[= round(-ln(1 - c/10), 4)]] \qquad -\ln [[= d/10 | 1]] = [[= round(-ln(d/10), 4)]]'
+      - formula: '\frac{[[= round(-ln(a/10), 4)]] + [[= round(-ln(1 - c/10), 4)]] + [[= round(-ln(d/10), 4)]]}{3} \approx [[= round((-ln(a/10) - ln(1 - c/10) - ln(d/10))/3, 4)]]'
+    paso_clave: 'El ejemplo de clase 0 usa $1 - \hat{p}$.'
+  - id: lg-paso
+    enunciado: 'Un ejemplo $\mathbf{x} = ([[x1]];\ [[x2]])$ de clase $y = [[y]]$ recibe $\hat{p} = [[= p/10 | 1]]$. Con $\eta = [[eta]]$ y pesos actuales $\mathbf{w} = ([[w1]];\ [[w2]])$, $b = [[b]]$, calculá los pesos y $b$ después de un paso de descenso usando solo este ejemplo.'
+    parametros:
+      x1: {min: -2, max: 3, excluir: [0]}
+      x2: {min: -2, max: 3, excluir: [0]}
+      y: {valores: [0, 1]}
+      p: {min: 1, max: 9}
+      eta: {valores: [0.5, 1]}
+      w1: {min: -2, max: 2}
+      w2: {min: -2, max: 2}
+      b: {min: -1, max: 1}
+    derivados:
+      e: p/10 - y
+    respuestas:
+      - {nombre: w1n, etiqueta: 'nuevo $w_1$', expr: w1 - eta*e*x1}
+      - {nombre: w2n, etiqueta: 'nuevo $w_2$', expr: w2 - eta*e*x2}
+      - {nombre: bn, etiqueta: 'nuevo $b$', expr: b - eta*e}
+    pistas:
+      - 'El gradiente con un ejemplo es $(\hat{p} - y)\,\mathbf{x}$ para $\mathbf{w}$ y $\hat{p} - y$ para $b$.'
+    solucion:
+      - texto: 'Error: $\hat{p} - y = [[= p/10 | 1]] - [[y]] = [[e]]$.'
+      - formula: 'w_1 = [[w1]] - [[eta]] \cdot ([[e]]) \cdot ([[x1]]) = [[= w1 - eta*e*x1]] \qquad w_2 = [[w2]] - [[eta]] \cdot ([[e]]) \cdot ([[x2]]) = [[= w2 - eta*e*x2]]'
+      - formula: 'b = [[b]] - [[eta]] \cdot ([[e]]) = [[= b - eta*e]]'
+    paso_clave: 'El gradiente de la logística es error de probabilidad por características.'
+  - id: lg-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      def sigmoide(z):
+          return 1 / (1 + np.exp(-z))
+
+      w = np.array([[[w1]], [[w2]]])
+      b = [[b]]
+      x = np.array([[[x1]], [[x2]]])
+      z = w @ x + b
+      print(z)
+      print(round(sigmoide(z), 4))
+      print(int(sigmoide(z) >= 0.5))
+      ```
+    parametros:
+      w1: {min: -2, max: 2, excluir: [0]}
+      w2: {min: -2, max: 2, excluir: [0]}
+      b: {min: -2, max: 2}
+      x1: {min: -2, max: 3}
+      x2: {min: -2, max: 3}
+    derivados:
+      z: w1*x1 + w2*x2 + b
+    condicion: z != 0 and abs(z) <= 4
+    respuestas:
+      - {nombre: z, etiqueta: 'Primera línea', expr: z, formato: entero}
+      - {nombre: p, etiqueta: 'Segunda línea', expr: 'round(1 / (1 + exp(-z)), 4)'}
+      - {nombre: c, etiqueta: 'Tercera línea', expr: '1 if z > 0 else 0', formato: entero}
+    pistas:
+      - '`w @ x` es el producto punto. La tercera línea convierte `True`/`False` en 1/0.'
+    solucion:
+      - texto: '$z = [[w1]] \cdot ([[x1]]) + ([[w2]]) \cdot ([[x2]]) + ([[b]]) = [[z]]$.'
+      - texto: '$\sigma([[z]]) \approx [[= round(1/(1 + exp(-z)), 4)]]$.'
+      - texto: '$\hat{p} [[= "\\ge" if z > 0 else "<"]] 0{,}5$: imprime $[[= 1 if z > 0 else 0]]$.'
+    paso_clave: 'La clase predicha depende del signo del puntaje.'
+ejercicios_papel:
+  - id: lg-papel-gradiente
+    enunciado: |
+      1. Mostrá que la sigmoide cumple $\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$.
+      2. Para un ejemplo, la pérdida es $\ell = -[y \ln \sigma(z) + (1 - y)\ln(1 - \sigma(z))]$ con $z = \mathbf{w}^{\top}\mathbf{x} + b$. Usá la regla de la cadena para mostrar que $\frac{\partial \ell}{\partial z} = \sigma(z) - y$ y, por lo tanto, $\nabla_{\mathbf{w}}\ell = (\sigma(z) - y)\,\mathbf{x}$.
+      3. Con $\mathbf{w} = (0;\ 0)$, $b = 0$ y los ejemplos $(\mathbf{x}, y)$: $(([[a]];\ 1),\ 1)$ y $(([[c]];\ -1),\ 0)$, calculá el gradiente promedio respecto de $w_1$.
+
+      Escribí ese gradiente.
+    parametros:
+      a: {min: 1, max: 4}
+      c: {min: -3, max: 3}
+    respuestas:
+      - {nombre: g, etiqueta: '$\frac{\partial \ell}{\partial w_1}$ promedio', expr: ((1/2 - 1)*a + (1/2)*c) / 2}
+    pistas:
+      - '$\sigma(z) = (1 + e^{-z})^{-1}$; derivá con la regla de la cadena y escribí $e^{-z}$ en función de $\sigma$.'
+      - 'Con pesos en cero, $\hat{p} = 0{,}5$ para todos.'
+    solucion:
+      - texto: '$\sigma''(z) = \frac{e^{-z}}{(1 + e^{-z})^2} = \sigma(z)\cdot\frac{e^{-z}}{1 + e^{-z}} = \sigma(z)\,(1 - \sigma(z))$.'
+      - texto: '$\frac{\partial \ell}{\partial z} = -\left[y\frac{\sigma(1 - \sigma)}{\sigma} - (1 - y)\frac{\sigma(1 - \sigma)}{1 - \sigma}\right] = -[y(1 - \sigma) - (1 - y)\sigma] = \sigma - y$. Como $\frac{\partial z}{\partial \mathbf{w}} = \mathbf{x}$, queda $(\sigma - y)\,\mathbf{x}$.'
+      - texto: 'Con $\hat{p} = 0{,}5$: el primer ejemplo aporta $(0{,}5 - 1) \cdot [[a]] = [[= -a/2]]$ y el segundo $(0{,}5 - 0) \cdot ([[c]]) = [[= c/2]]$. Promedio: $[[= (-a/2 + c/2)/2]]$.'
+    paso_clave: 'La derivada de la entropía cruzada respecto del puntaje es simplemente $\hat{p} - y$.'

@@ -1,0 +1,397 @@
+id: python_colecciones
+titulo: 'Python: listas y diccionarios'
+objetivos:
+  - Guardar muchos datos en una lista y leerlos por posición (índice).
+  - Recorrer una lista con `for` para sumar, promediar o filtrar.
+  - 'Escribir comprensiones de listas, la versión Python de $\{x^2 : x \in A\}$.'
+  - Usar diccionarios para buscar valores por nombre y para contar.
+  - 'Evitar la trampa más común con listas: dos nombres para la misma lista.'
+intuicion: |
+  Hasta ahora cada variable guardaba **un** número. Pero los datos de verdad son muchos: las notas de un curso, los precios de un mes, los píxeles de una imagen. Para eso están las **colecciones**.
+
+  - Una **lista** es una fila de casilleros numerados: `notas = [7, 9, 4, 8]`. Es lo mismo que un vector $(7, 9, 4, 8)$ o una muestra de datos $x_1, \dots, x_n$. Con la diferencia de que **Python empieza a contar desde 0**: el primer elemento es `notas[0]`.
+  - Un **diccionario** es una tabla de dos columnas: a cada **clave** le corresponde un **valor**, como `precios["pan"]` vale 1200. Sirve para buscar por nombre, y para contar cuántas veces aparece cada cosa (frecuencias, como en probabilidad).
+
+  Casi toda la notación de la matemática tiene su traducción: $\sum x_i$ es `sum(xs)`, $n$ es `len(xs)`, $\{x^2 : x \in A\}$ es `[x ** 2 for x in A]`. En esta unidad vas a aprender a leer y escribir esas traducciones.
+bloques:
+  - tipo: codigo
+    titulo: Una lista, casillero por casillero
+    texto: 'Los corchetes `[ ]` crean una lista. `xs[i]` lee el casillero `i` (contando desde 0), `len` dice cuántos hay y `append` agrega uno al final.'
+    codigo: |
+      notas = [7, 9, 4, 8]
+      primera = notas[0]
+      ultima = notas[-1]
+      notas.append(10)
+      notas[2] = 6
+      print(primera, ultima, len(notas))
+      print(notas)
+    consigna: 'Mirá el panel de variables: `append` y `notas[2] = 6` **modifican la misma lista** en lugar de crear otra. Los índices negativos cuentan desde el final: `notas[-1]` es el último.'
+  - tipo: tabla
+    titulo: Índices y rebanadas, con xs = [10, 20, 30, 40, 50]
+    columnas: ['Escribís', 'Da', 'Cómo pensarlo']
+    filas:
+      - ['`xs[0]`', '`10`', 'el primero (posición 0)']
+      - ['`xs[4]`', '`50`', 'el último: si hay $n$ elementos, el último es el $n - 1$']
+      - ['`xs[-1]`', '`50`', 'contando desde atrás']
+      - ['`xs[1:3]`', '`[20, 30]`', 'desde la posición 1 hasta **antes** de la 3, como `range`']
+      - ['`xs[:2]`', '`[10, 20]`', 'los primeros 2']
+      - ['`xs[2:]`', '`[30, 40, 50]`', 'desde la posición 2 hasta el final']
+      - ['`xs[5]`', 'error', '`IndexError`: no existe la posición 5']
+    nota: 'La rebanada `xs[a:b]` tiene $b - a$ elementos, igual que `range(a, b)`.'
+  - tipo: tabla
+    titulo: De la notación matemática a Python
+    columnas: ['Matemática', 'Python', 'Ojo']
+    filas:
+      - ['$x_1, x_2, \dots, x_n$', '`xs[0], xs[1], ..., xs[n - 1]`', 'Python cuenta desde 0']
+      - ['$n$ (cantidad de datos)', '`len(xs)`', '']
+      - ['$\sum_{i} x_i$', '`sum(xs)`', '']
+      - ['$\bar{x} = \frac{1}{n}\sum_i x_i$', '`sum(xs) / len(xs)`', 'el promedio']
+      - ['$\max_i x_i$', '`max(xs)`', 'también existe `min`']
+      - ['$\{x^2 : x \in A\}$', '`[x ** 2 for x in A]`', 'comprensión de listas']
+      - ['$\{x \in A : x > 0\}$', '`[x for x in A if x > 0]`', 'con filtro']
+  - tipo: codigo
+    titulo: Recorrer una lista para promediar
+    texto: 'Este programa calcula el promedio $\bar{x} = \frac{1}{n}\sum x_i$ a mano, como lo harías vos con lápiz: sumando de a uno.'
+    codigo: |
+      datos = [4, 7, 5, 8]
+      suma = 0
+      for x in datos:
+          suma = suma + x
+      promedio = suma / len(datos)
+      print(suma, promedio)
+      print(sum(datos) / len(datos))
+    consigna: '`for x in datos` le da a `x` cada valor de la lista, en orden. La última línea hace lo mismo con funciones ya hechas: `sum` y `len`.'
+  - tipo: codigo
+    titulo: Comprensiones, conjuntos por comprensión
+    texto: 'Una **comprensión de listas** arma una lista nueva aplicando una cuenta a cada elemento, y opcionalmente filtrando. Se lee casi igual que la notación de conjuntos.'
+    codigo: |
+      A = [1, 2, 3, 4, 5, 6]
+      cuadrados = [x ** 2 for x in A]
+      pares = [x for x in A if x % 2 == 0]
+      print(cuadrados)
+      print(pares, sum(pares))
+    consigna: '`[x ** 2 for x in A]` se lee «la lista de $x^2$ para cada $x$ en $A$». `x % 2 == 0` pregunta si $x$ es par (el resto de dividir por 2 es 0).'
+  - tipo: codigo
+    titulo: Diccionarios, buscar por nombre
+    texto: 'Las llaves `{ }` crean un diccionario: pares `clave: valor`. Se lee con `d[clave]`, se agrega o cambia con `d[clave] = valor`, y `for clave in d` recorre las claves.'
+    codigo: |
+      precios = {"pan": 1200, "leche": 900, "queso": 3500}
+      compra = {"pan": 2, "queso": 1}
+      total = 0
+      for producto in compra:
+          total = total + precios[producto] * compra[producto]
+      print(total)
+    consigna: 'Es un producto punto disfrazado: precio por cantidad, sumado. Probá en el editor agregar `"leche": 3` a la compra.'
+  - tipo: codigo
+    titulo: Contar frecuencias
+    texto: 'El uso estrella de los diccionarios: contar cuántas veces aparece cada cosa. Así se arma una **tabla de frecuencias**, el primer paso para estimar probabilidades.'
+    codigo: |
+      tiradas = [3, 6, 3, 1, 6, 3]
+      conteo = {}
+      for t in tiradas:
+          if t in conteo:
+              conteo[t] = conteo[t] + 1
+          else:
+              conteo[t] = 1
+      print(conteo)
+      print(conteo[3] / len(tiradas))
+    consigna: '`t in conteo` pregunta si la clave ya está. La última línea es la frecuencia relativa del 3: $\frac{3}{6} = 0{,}5$.'
+  - tipo: ejemplo_resuelto
+    titulo: Una lista, dos nombres
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      a = [1, 2, 3]
+      b = a
+      b.append(4)
+      print(len(a))
+      ```
+    pasos:
+      - texto: '`a = [1, 2, 3]` crea **una** lista y le pone el nombre `a`.'
+      - texto: '`b = a` **no copia** la lista: le pone un segundo nombre a la misma lista.'
+        por_que: 'Pensalo como una etiqueta pegada en una caja: ahora la caja tiene dos etiquetas, `a` y `b`, pero sigue habiendo una sola caja.'
+      - texto: '`b.append(4)` agrega el 4 a esa única lista.'
+      - texto: 'Entonces `a` también ve 4 elementos.'
+    resultado: 'Imprime `4`. Para una copia independiente: `b = list(a)` o `b = a.copy()`.'
+  - tipo: codigo
+    titulo: La trampa, paso a paso
+    texto: 'El mismo caso del ejemplo, con una copia de verdad para comparar.'
+    codigo: |
+      a = [1, 2, 3]
+      b = a
+      c = list(a)
+      b.append(4)
+      c.append(99)
+      print(a)
+      print(b)
+      print(c)
+    consigna: 'Cuando se ejecuta `b.append(4)`, en el panel cambian `a` **y** `b`. En cambio `c` es otra lista: el 99 solo aparece ahí.'
+  - tipo: codigo
+    titulo: El error más común con listas
+    texto: 'Con 3 elementos, las posiciones válidas son 0, 1 y 2. Pedir la posición 3 es salirse de la lista.'
+    codigo: |
+      xs = [5, 8, 2]
+      n = len(xs)
+      print(xs[n])
+    muestra_error: true
+    consigna: '`IndexError: list index out of range`. El último elemento es `xs[n - 1]` o, más fácil, `xs[-1]`.'
+ejemplo_vida:
+  titulo: El promedio de tus gastos
+  texto: 'Anotás lo que gastaste cada día de la semana en una lista. Con dos funciones sabés el total y el promedio diario:'
+  calculo: '\texttt{gastos = [2500, 1800, 4200, 900, 3100]} \qquad \texttt{sum(gastos) / len(gastos)} = 2500'
+ejemplo_empresa:
+  titulo: Contar palabras en reseñas
+  texto: 'Para saber qué palabras aparecen más en las reseñas de un producto, una empresa recorre todos los textos y cuenta cada palabra en un diccionario. Ese conteo es la base de los primeros modelos de lenguaje («bolsa de palabras»).'
+  calculo: '\texttt{conteo["excelente"]} = 418 \qquad \texttt{conteo["malo"]} = 37'
+errores_comunes:
+  - error: 'Pensar que el primer elemento es `xs[1]`.'
+    correccion: 'Python cuenta desde 0: el primero es `xs[0]` y el último `xs[len(xs) - 1]`, o `xs[-1]`.'
+  - error: 'Creer que `b = a` copia la lista.'
+    correccion: 'Solo le pone otro nombre. Para copiar: `b = list(a)` o `a.copy()`.'
+  - error: 'Pensar que `xs[1:3]` incluye la posición 3.'
+    correccion: 'Igual que `range`, el final no se incluye: da las posiciones 1 y 2.'
+  - error: 'Pedir `d[clave]` con una clave que no está.'
+    correccion: 'Da `KeyError`. Preguntá antes con `clave in d`, o usá `d.get(clave, 0)`, que devuelve 0 si no está.'
+resumen:
+  - 'Lista: `[a, b, c]`. Índices desde 0, `xs[-1]` es el último, `xs[a:b]` es una rebanada sin el `b`.'
+  - '`len`, `sum`, `max`, `min` y `append` resuelven casi todo; `sum(xs) / len(xs)` es el promedio.'
+  - 'Comprensión: `[f(x) for x in xs if condición]`, como un conjunto por comprensión.'
+  - 'Diccionario: `{clave: valor}`. Se lee con `d[clave]` y sirve para buscar por nombre y para contar.'
+  - '`b = a` no copia: dos nombres, una sola lista.'
+items_opcion_multiple:
+  - id: pc-01
+    pregunta: 'Con `xs = [4, 8, 15, 16, 23]`, ¿cuánto vale `xs[2]`?'
+    opciones:
+      - {id: a, texto: '8', por_que: 'Ese es `xs[1]`: el conteo empieza en 0.'}
+      - {id: b, texto: '15'}
+      - {id: c, texto: '16', por_que: 'Ese es `xs[3]`.'}
+      - {id: d, texto: '[4, 8]', por_que: 'Eso sería la rebanada `xs[:2]`.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Posiciones 0, 1, 2: el tercer elemento, 15.'
+  - id: pc-02
+    pregunta: '¿Qué da `[x * 10 for x in [1, 2, 3]]`?'
+    opciones:
+      - {id: a, texto: '`60`', por_que: 'La comprensión arma una lista, no suma.'}
+      - {id: b, texto: '`[10, 20, 30]`'}
+      - {id: c, texto: '`[1, 2, 3, 10]`', por_que: 'No agrega el 10: multiplica cada elemento por 10.'}
+      - {id: d, texto: '`[1, 2, 3, 1, 2, 3, ...]`', por_que: 'Eso pasaría con `[1, 2, 3] * 10`, que repite la lista.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Aplica $x \mapsto 10x$ a cada elemento.'
+  - id: pc-03
+    pregunta: 'Después de `a = [1, 2]`, `b = a` y `b.append(3)`, ¿cuánto vale `a`?'
+    opciones:
+      - {id: a, texto: '`[1, 2]`', por_que: '`b = a` no hizo una copia: `a` y `b` son la misma lista.'}
+      - {id: b, texto: '`[1, 2, 3]`'}
+      - {id: c, texto: '`[3]`', por_que: '`append` agrega al final, no reemplaza.'}
+      - {id: d, texto: 'Da error', por_que: 'Es un programa válido.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Una sola lista con dos nombres: lo que se le agrega por `b` se ve por `a`.'
+  - id: pc-04
+    pregunta: 'Con `d = {"a": 3, "b": 5}`, ¿qué hace `d["c"] = 1`?'
+    opciones:
+      - {id: a, texto: 'Da error porque "c" no existe', por_que: 'Leer una clave que no existe da error; asignarla la crea.'}
+      - {id: b, texto: 'Agrega la clave "c" con valor 1'}
+      - {id: c, texto: 'Cambia el valor de "a" a 1', por_que: 'Cada clave es independiente.'}
+      - {id: d, texto: 'Suma 1 a todos los valores', por_que: 'Solo toca la clave indicada.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Asignar a una clave nueva la agrega al diccionario.'
+  - id: pc-05
+    pregunta: '¿Cuál calcula el promedio de la lista `xs`?'
+    opciones:
+      - {id: a, texto: '`sum(xs) / len(xs)`'}
+      - {id: b, texto: '`sum(xs) / xs[-1]`', por_que: '`xs[-1]` es el último valor, no la cantidad.'}
+      - {id: c, texto: '`len(xs) / sum(xs)`', por_que: 'Está dado vuelta.'}
+      - {id: d, texto: '`max(xs) - min(xs)`', por_que: 'Eso es el rango de los datos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\bar{x} = \frac{\sum x_i}{n}$.'
+ejercicios:
+  - id: pc-indices
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime cada línea?
+
+      ```python
+      xs = [[[a]], [[b]], [[c]], [[d]], [[e]]]
+      print(xs[[[i]]])
+      print(xs[-[[j]]])
+      ```
+    parametros:
+      a: {min: 10, max: 19}
+      b: {min: 20, max: 29}
+      c: {min: 30, max: 39}
+      d: {min: 40, max: 49}
+      e: {min: 50, max: 59}
+      i: {min: 0, max: 4}
+      j: {min: 1, max: 5}
+    respuestas:
+      - {nombre: r1, etiqueta: 'Primera línea', expr: 'a if i == 0 else (b if i == 1 else (c if i == 2 else (d if i == 3 else e)))', formato: entero}
+      - {nombre: r2, etiqueta: 'Segunda línea', expr: 'e if j == 1 else (d if j == 2 else (c if j == 3 else (b if j == 4 else a)))', formato: entero}
+    pistas:
+      - 'Numerá las posiciones desde 0: [[a]] está en la 0, [[b]] en la 1…'
+      - 'Con índice negativo se cuenta desde atrás: `xs[-1]` es [[e]].'
+    solucion:
+      - texto: 'Posiciones: 0 → [[a]], 1 → [[b]], 2 → [[c]], 3 → [[d]], 4 → [[e]].'
+      - texto: '`xs[[[i]]]` es [[= a if i == 0 else (b if i == 1 else (c if i == 2 else (d if i == 3 else e)))]].'
+      - texto: '`xs[-[[j]]]` es el [[j]]° contando desde el final: [[= e if j == 1 else (d if j == 2 else (c if j == 3 else (b if j == 4 else a)))]].'
+    paso_clave: 'Índices desde 0; negativos desde el final.'
+  - id: pc-rebanada
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      xs = [[[a]], [[b]], [[c]], [[d]], [[e]]]
+      print(sum(xs[1:4]))
+      ```
+    parametros:
+      a: {min: 1, max: 9}
+      b: {min: 1, max: 9}
+      c: {min: 1, max: 9}
+      d: {min: 1, max: 9}
+      e: {min: 1, max: 9}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: b + c + d, formato: entero}
+    pistas:
+      - '`xs[1:4]` toma las posiciones 1, 2 y 3 (el 4 no entra).'
+    solucion:
+      - texto: '`xs[1:4]` es la lista [ [[b]], [[c]], [[d]] ].'
+      - texto: 'Su suma es [[= b + c + d]].'
+    paso_clave: 'La rebanada `xs[a:b]` va de `a` hasta antes de `b`.'
+  - id: pc-comprension
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      pares = [k * k for k in range(1, [[= n + 1]]) if k % 2 == 0]
+      print(sum(pares))
+      ```
+    parametros:
+      m: {min: 2, max: 5}
+      extra: {valores: [0, 1]}
+    derivados:
+      n: 2 * m + extra
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: 4 * m * (m + 1) * (2 * m + 1) / 6, formato: entero}
+    pistas:
+      - '`range(1, [[= n + 1]])` va de 1 a [[n]]. Quedate solo con los pares.'
+      - 'Los pares hasta [[n]] son 2, 4, …, [[= 2 * m]]. Elevá cada uno al cuadrado.'
+    solucion:
+      - texto: 'Los $k$ pares entre 1 y [[n]] son 2, 4, …, [[= 2 * m]].'
+      - texto: 'Sus cuadrados suman $[[= 4 * m * (m + 1) * (2 * m + 1) / 6]]$.'
+    paso_clave: 'Leé la comprensión como un conjunto: $\{k^2 : 1 \le k \le [[n]],\ k \text{ par}\}$.'
+  - id: pc-diccionario
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      precios = {"pan": [[p1]], "leche": [[p2]], "queso": [[p3]]}
+      compra = {"pan": [[q1]], "queso": [[q3]]}
+      total = 0
+      for producto in compra:
+          total = total + precios[producto] * compra[producto]
+      print(total)
+      ```
+    parametros:
+      p1: {valores: [800, 1000, 1200, 1500]}
+      p2: {valores: [700, 900, 1100]}
+      p3: {valores: [2500, 3000, 3500, 4000]}
+      q1: {min: 1, max: 4}
+      q3: {min: 1, max: 3}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: p1 * q1 + p3 * q3, formato: entero}
+    pistas:
+      - 'El `for` recorre las claves de `compra`: solo "pan" y "queso". La leche no se compra.'
+    solucion:
+      - texto: 'Pan: $[[p1]] \cdot [[q1]] = [[= p1 * q1]]$.'
+      - texto: 'Queso: $[[p3]] \cdot [[q3]] = [[= p3 * q3]]$.'
+      - texto: 'Total: [[= p1 * q1 + p3 * q3]].'
+    paso_clave: 'Se recorren las claves del diccionario de la compra, no las de precios.'
+  - id: pc-promedio
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      datos = [[[a]], [[b]], [[c]], [[d]]]
+      print(sum(datos) / len(datos))
+      ```
+    parametros:
+      a: {min: 1, max: 20}
+      b: {min: 1, max: 20}
+      c: {min: 1, max: 20}
+      d: {min: 1, max: 20}
+    condicion: (a + b + c + d) % 4 == 0
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: (a + b + c + d) / 4, formato: numero}
+    pistas:
+      - '`sum(datos)` suma los 4 valores; `len(datos)` es 4.'
+    solucion:
+      - texto: 'Suma: $[[a]] + [[b]] + [[c]] + [[d]] = [[= a + b + c + d]]$.'
+      - texto: 'Promedio: $\frac{[[= a + b + c + d]]}{4} = [[= (a + b + c + d) / 4]]$. Python lo muestra como `[[= (a + b + c + d) / 4]].0` porque `/` siempre da un número con decimales.'
+    paso_clave: '`sum(xs) / len(xs)` es $\bar{x}$.'
+  - id: pc-alias
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      a = [[[p]], [[q]]]
+      b = a
+      c = list(a)
+      b.append([[r]])
+      c.append([[s]])
+      print(sum(a))
+      ```
+    parametros:
+      p: {min: 1, max: 9}
+      q: {min: 1, max: 9}
+      r: {min: 10, max: 20}
+      s: {min: 30, max: 40}
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: p + q + r, formato: entero}
+    pistas:
+      - '¿Cuáles de `a`, `b` y `c` son la misma lista?'
+    solucion:
+      - texto: '`b = a`: misma lista con dos nombres. `c = list(a)`: una copia aparte.'
+      - texto: 'El [[r]] se agrega a la lista de `a` y `b`; el [[s]] solo a `c`.'
+      - texto: '`a` termina siendo [ [[p]], [[q]], [[r]] ], que suma [[= p + q + r]].'
+    paso_clave: '`b = a` comparte; `list(a)` copia.'
+ejercicios_papel:
+  - id: pc-papel-collatz
+    ejecutar: true
+    enunciado: |
+      En papel, armá una tabla con una fila por vuelta del `for`: el valor de `x`, si es par o impar, y lo que se agrega a `ys`.
+
+      ```python
+      xs = [[[a]], [[b]], [[c]], [[d]]]
+      ys = []
+      for x in xs:
+          if x % 2 == 0:
+              ys.append(x // 2)
+          else:
+              ys.append(3 * x + 1)
+      print(sum(ys))
+      ```
+
+      ¿Qué imprime?
+    parametros:
+      a: {min: 2, max: 30}
+      b: {min: 2, max: 30}
+      c: {min: 2, max: 30}
+      d: {min: 2, max: 30}
+    derivados:
+      fa: 'a // 2 if a % 2 == 0 else 3 * a + 1'
+      fb: 'b // 2 if b % 2 == 0 else 3 * b + 1'
+      fc: 'c // 2 if c % 2 == 0 else 3 * c + 1'
+      fd: 'd // 2 if d % 2 == 0 else 3 * d + 1'
+    respuestas:
+      - {nombre: r, etiqueta: 'Lo que imprime', expr: fa + fb + fc + fd, formato: entero}
+    pistas:
+      - 'Par: se divide por 2. Impar: se multiplica por 3 y se suma 1.'
+    solucion:
+      - texto: 'Vuelta a vuelta, `ys` recibe [[fa]], [[fb]], [[fc]] y [[fd]].'
+      - texto: 'La suma es [[= fa + fb + fc + fd]].'
+    paso_clave: 'Una fila por vuelta, y en cada una decidir qué rama del `if` se ejecuta.'

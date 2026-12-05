@@ -1,0 +1,386 @@
+id: regresion_lineal
+titulo: Regresión lineal y mínimos cuadrados
+objetivos:
+  - Escribir la regresión lineal en forma matricial, $\hat{\mathbf{y}} = X\mathbf{w}$, con la columna de unos para el término independiente.
+  - Calcular la recta de mínimos cuadrados de una variable con la covarianza y la varianza.
+  - Plantear y resolver las ecuaciones normales $X^{\top}X\,\mathbf{w} = X^{\top}\mathbf{y}$.
+  - Entender la solución como una proyección y el residuo como un vector perpendicular.
+  - Medir el ajuste con $R^2$ e interpretar cada coeficiente.
+intuicion: |
+  Tenés una nube de puntos y querés **la recta que mejor pasa entre ellos**. «Mejor» tiene que ser algo medible: elegimos la recta que hace más chico el **error cuadrático medio**, el promedio de los cuadrados de las distancias verticales entre cada punto y la recta. Por eso se llama **mínimos cuadrados**.
+
+  Lo lindo de este problema es que no hace falta buscar a tientas: el ECM es una función convexa de los parámetros (un tazón), así que el mínimo está donde el gradiente es cero, y esa condición es un sistema de ecuaciones **lineales**. Se resuelve con lo que ya sabés de matrices.
+
+  Hay además una lectura geométrica muy poderosa: las predicciones $\hat{\mathbf{y}}$ son la **proyección** del vector de respuestas $\mathbf{y}$ sobre el espacio que generan las columnas de los datos. El error que queda es perpendicular a ese espacio: el modelo aprovechó todo lo que las columnas podían explicar.
+bloques:
+  - tipo: formula
+    titulo: El modelo, para todos los ejemplos a la vez
+    latex: '\ca{\hat{\mathbf{y}}} = \cb{X}\,\cc{\mathbf{w}} \qquad \begin{pmatrix} \hat{y}_1 \\ \hat{y}_2 \\ \vdots \\ \hat{y}_n \end{pmatrix} = \begin{pmatrix} 1 & x_{11} & x_{12} \\ 1 & x_{21} & x_{22} \\ \vdots & \vdots & \vdots \\ 1 & x_{n1} & x_{n2} \end{pmatrix} \begin{pmatrix} b \\ w_1 \\ w_2 \end{pmatrix}'
+    lectura: '«el vector de predicciones es la matriz de datos por el vector de pesos».'
+    partes:
+      - {simbolo: '\hat{\mathbf{y}}', color: a, significado: 'Las $n$ predicciones juntas, una por ejemplo.'}
+      - {simbolo: 'X', color: b, significado: 'La **matriz de diseño**: una fila por ejemplo, una columna por característica. La primera columna son todos unos: multiplica al término independiente $b$.'}
+      - {simbolo: '\mathbf{w}', color: c, significado: 'Los parámetros: $b$ (la ordenada al origen, o *sesgo*) y un peso por característica.'}
+    cuando: 'siempre que el modelo sea lineal en los parámetros. Cada fila hace la cuenta $\hat{y}_i = b + w_1 x_{i1} + w_2 x_{i2}$, pero escrito así se calcula de una sola vez (y NumPy lo hace muy rápido).'
+  - tipo: formula
+    titulo: La pérdida en forma matricial
+    latex: '\operatorname{ECM}(\mathbf{w}) = \frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i - y_i)^2 = \frac{1}{n}\,\big\lVert \ca{X\mathbf{w} - \mathbf{y}} \big\rVert^2 \qquad \nabla \operatorname{ECM} = \frac{2}{n}\,\cb{X^{\top}}(\ca{X\mathbf{w} - \mathbf{y}})'
+    lectura: '«el ECM es el cuadrado de la norma del vector de errores, dividido por n; su gradiente es dos sobre n por X transpuesta por los errores».'
+    partes:
+      - {simbolo: 'X\mathbf{w} - \mathbf{y}', color: a, significado: 'El vector de **residuos** (errores): uno por ejemplo.'}
+      - {simbolo: 'X^{\top}', color: b, significado: 'Cada fila de $X^{\top}$ es una columna de datos: el producto mide cuánto se correlaciona cada característica con los errores.'}
+    cuando: 'para entrenar con descenso por gradiente, o para deducir la solución exacta igualando el gradiente a cero.'
+  - tipo: campo
+    titulo: El paisaje del error
+    texto: 'Con los datos $(1;\ 2)$, $(2;\ 3)$, $(3;\ 5)$ y $(4;\ 4)$, cada recta $\hat{y} = m\,x + b$ es un punto de este mapa, y el color es su ECM. Arrastrá el punto (o el inicio del descenso).'
+    expr: '((x + y - 2)^2 + (2*x + y - 3)^2 + (3*x + y - 5)^2 + (4*x + y - 4)^2)/4'
+    x: [-1, 2.5]
+    y: [-1.5, 4.5]
+    ejes: ['m', 'b']
+    nombre: 'ECM'
+    niveles: [0.5, 0.7, 1, 1.5, 2.5, 4, 6, 9, 13, 18, 25]
+    parametros:
+      - {nombre: m, etiqueta: 'm (pendiente)', min: -1, max: 2.5, paso: 0.05, valor: 0.3}
+      - {nombre: b, etiqueta: 'b (ordenada)', min: -1.5, max: 4.5, paso: 0.05, valor: 2.5}
+      - {nombre: eta, etiqueta: 'η (tasa)', min: 0.01, max: 0.13, paso: 0.01, valor: 0.1}
+    punto: {x: 'm', y: 'b'}
+    gradiente: {escala: 0.08, negativo: true}
+    descenso: {inicio: ['-0.5', '4'], eta: 'eta', pasos: 80, etiqueta: 'descenso por gradiente'}
+    formula: '\operatorname{ECM}([[px|2]];\ [[py|2]]) = [[f|3]] \qquad \nabla\operatorname{ECM} = ([[fx|2]];\ [[fy|2]]) \qquad \text{descenso: } ([[xf|3]];\ [[yf|3]])'
+    consigna: 'El mínimo está en $m = 0{,}8$, $b = 1{,}5$ (ECM $= 0{,}45$). El valle es largo y finito: el descenso zigzaguea y tarda. Subí $\eta$ a $0{,}13$ y diverge. Es porque $x$ no está centrada (su promedio es $2{,}5$): si se usara $x - 2{,}5$, el valle sería redondo.'
+  - tipo: formula
+    titulo: Las ecuaciones normales
+    latex: '\nabla \operatorname{ECM} = \mathbf{0} \quad \Longleftrightarrow \quad \ca{X^{\top}X}\,\mathbf{w} = \cb{X^{\top}\mathbf{y}} \qquad \hat{\mathbf{w}} = (\ca{X^{\top}X})^{-1}\,\cb{X^{\top}\mathbf{y}}'
+    lectura: '«en el mínimo el gradiente es cero, y eso equivale a un sistema lineal: X transpuesta X por w igual a X transpuesta y».'
+    partes:
+      - {simbolo: 'X^{\top}X', color: a, significado: 'Una matriz cuadrada chica ($p \times p$, con $p$ la cantidad de parámetros), aunque haya millones de ejemplos. Es invertible si las columnas de $X$ son linealmente independientes.'}
+      - {simbolo: 'X^{\top}\mathbf{y}', color: b, significado: 'Un vector de $p$ números: el producto de cada columna con las respuestas.'}
+    cuando: 'cuando hay pocas características (hasta unos miles). En la práctica no se invierte la matriz: se resuelve el sistema (`np.linalg.solve`) o se usa `np.linalg.lstsq`, que es más estable. Con muchísimas características se prefiere el descenso por gradiente.'
+  - tipo: formula
+    titulo: Con una sola variable
+    latex: '\ca{m} = \frac{\operatorname{cov}(x, y)}{\operatorname{var}(x)} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} \qquad \cb{b} = \bar{y} - \ca{m}\,\bar{x}'
+    lectura: '«la pendiente es la covarianza dividida por la varianza de x; la recta pasa por el punto de los promedios».'
+    partes:
+      - {simbolo: 'm', color: a, significado: 'Cuánto cambia $y$ en promedio cuando $x$ sube 1. Tiene el signo de la covarianza.'}
+      - {simbolo: 'b', color: b, significado: 'Se elige para que la recta pase por $(\bar{x}, \bar{y})$: el centro de la nube siempre está sobre la recta.'}
+    cuando: 'es lo que dan las ecuaciones normales con dos parámetros. Sirve para hacer la cuenta a mano.'
+  - tipo: ejemplo_resuelto
+    titulo: La mejor recta para cuatro puntos
+    enunciado: 'Encontrá la recta de mínimos cuadrados para $(1;\ 2)$, $(2;\ 3)$, $(3;\ 5)$ y $(4;\ 4)$, y su $R^2$.'
+    pasos:
+      - texto: 'Promedios.'
+        formula: '\bar{x} = \frac{1 + 2 + 3 + 4}{4} = 2{,}5 \qquad \bar{y} = \frac{2 + 3 + 5 + 4}{4} = 3{,}5'
+      - texto: 'Desvíos respecto del promedio y sus productos.'
+        formula: 'x_i - \bar{x} = -1{,}5;\ -0{,}5;\ 0{,}5;\ 1{,}5 \qquad y_i - \bar{y} = -1{,}5;\ -0{,}5;\ 1{,}5;\ 0{,}5'
+      - texto: 'Pendiente.'
+        formula: 'm = \frac{2{,}25 + 0{,}25 + 0{,}75 + 0{,}75}{2{,}25 + 0{,}25 + 0{,}25 + 2{,}25} = \frac{4}{5} = 0{,}8'
+      - texto: 'Ordenada al origen.'
+        formula: 'b = 3{,}5 - 0{,}8 \cdot 2{,}5 = 1{,}5'
+        por_que: 'La recta tiene que pasar por $(\bar{x}, \bar{y}) = (2{,}5;\ 3{,}5)$.'
+      - texto: 'Residuos y $R^2$: el error que queda comparado con el de predecir siempre $\bar{y}$.'
+        formula: 'y - \hat{y} = -0{,}3;\ -0{,}1;\ 1{,}1;\ -0{,}7 \qquad R^2 = 1 - \frac{0{,}09 + 0{,}01 + 1{,}21 + 0{,}49}{2{,}25 + 0{,}25 + 2{,}25 + 0{,}25} = 1 - \frac{1{,}8}{5} = 0{,}64'
+    resultado: '$\hat{y} = 0{,}8\,x + 1{,}5$, que explica el 64 % de la variación de $y$. Fijate que los residuos suman cero: con término independiente siempre pasa.'
+  - tipo: formula
+    titulo: Cuánto explica el modelo
+    latex: 'R^2 = 1 - \frac{\ca{\sum (y_i - \hat{y}_i)^2}}{\cb{\sum (y_i - \bar{y})^2}}'
+    lectura: '«R cuadrado es uno menos el error del modelo dividido por el error de predecir siempre el promedio».'
+    partes:
+      - {simbolo: '\sum (y_i - \hat{y}_i)^2', color: a, significado: 'Lo que el modelo **no** explica: la suma de los residuos al cuadrado.'}
+      - {simbolo: '\sum (y_i - \bar{y})^2', color: b, significado: 'La variación total de $y$: el error del modelo más tonto, el que predice siempre el promedio.'}
+    cuando: '$R^2 = 1$ es un ajuste perfecto y $R^2 = 0$ es no mejorar nada al promedio. En datos de prueba puede dar **negativo**: el modelo es peor que el promedio.'
+  - tipo: texto
+    titulo: La solución es una proyección
+    texto: |
+      Pensá en $\mathbf{y}$ como un vector de $\mathbb{R}^n$ (una coordenada por ejemplo). Las predicciones posibles, $X\mathbf{w}$, son todas las combinaciones lineales de las columnas de $X$: el **espacio columna** de $X$. Mínimos cuadrados busca el punto de ese espacio más cercano a $\mathbf{y}$, y eso es justamente la **proyección ortogonal**.
+
+      Las ecuaciones normales dicen exactamente eso: $X^{\top}(\mathbf{y} - X\hat{\mathbf{w}}) = \mathbf{0}$, o sea que el vector de residuos es **perpendicular a cada columna** de $X$. Dos consecuencias que vas a usar mucho:
+
+      - Como la primera columna es de unos, $\mathbf{1}^{\top}(\mathbf{y} - \hat{\mathbf{y}}) = 0$: **los residuos suman cero**.
+      - $\lVert \mathbf{y} - \bar{y}\mathbf{1} \rVert^2 = \lVert \hat{\mathbf{y}} - \bar{y}\mathbf{1} \rVert^2 + \lVert \mathbf{y} - \hat{\mathbf{y}} \rVert^2$ (Pitágoras): la variación total se parte en explicada más residual. De ahí sale $R^2$.
+  - tipo: tabla
+    titulo: Cómo leer los coeficientes
+    columnas: ['Modelo', 'Qué significa el coeficiente']
+    filas:
+      - ['$\hat{y} = 50\,000 + 1\,800\,x_{\text{m²}}$', 'cada metro cuadrado extra suma 1800 pesos al precio, en promedio']
+      - ['$\hat{y} = b + w_1 x_1 + w_2 x_2$', '$w_1$: cuánto cambia $\hat{y}$ si $x_1$ sube 1 **y $x_2$ queda fijo**']
+      - ['$x$ en otra escala (m² → cm²)', 'el coeficiente se divide por 10 000: su tamaño depende de las unidades']
+      - ['características muy correlacionadas', 'los coeficientes se vuelven inestables (cambian mucho con pocos datos)']
+    nota: 'Un coeficiente grande no quiere decir que la variable sea importante: depende de sus unidades. Para comparar, se estandarizan las variables (restar el promedio y dividir por el desvío). Y un coeficiente mide asociación, no causa.'
+  - tipo: codigo
+    titulo: Tres formas de llegar a la misma recta
+    texto: 'Datos sintéticos con dos características. Resolvemos con las ecuaciones normales, con `lstsq` y con descenso por gradiente.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(1)
+      n = 100
+      x1 = rng.uniform(0, 10, n)
+      x2 = rng.uniform(0, 5, n)
+      y = 3 + 2 * x1 - 1.5 * x2 + rng.normal(0, 1, n)
+      X = np.column_stack([np.ones(n), x1, x2])
+
+      w_normales = np.linalg.solve(X.T @ X, X.T @ y)
+      w_lstsq = np.linalg.lstsq(X, y, rcond=None)[0]
+      print("ecuaciones normales:", w_normales.round(3))
+      print("lstsq:              ", w_lstsq.round(3))
+
+      # Descenso por gradiente con las columnas estandarizadas
+      Z = (X[:, 1:] - X[:, 1:].mean(axis=0)) / X[:, 1:].std(axis=0)
+      Xz = np.column_stack([np.ones(n), Z])
+      w = np.zeros(3)
+      for paso in range(100):
+          w = w - 0.1 * 2 / n * Xz.T @ (Xz @ w - y)
+      print("descenso (escala estandarizada):", w.round(3))
+
+      residuos = y - X @ w_normales
+      print("suma de residuos:", round(residuos.sum(), 10))
+      print("R² =", round(1 - np.sum(residuos ** 2) / np.sum((y - y.mean()) ** 2), 4))
+    consigna: 'Las dos primeras dan lo mismo y se acercan a los valores con que se generaron los datos ($3$, $2$, $-1{,}5$). El descenso da otros números porque trabaja con las variables estandarizadas: es la misma recta en otras unidades. Y los residuos suman cero, como predice la geometría.'
+ejemplo_vida:
+  titulo: Consumo de nafta
+  texto: 'Anotaste los kilómetros recorridos y los litros cargados en 4 viajes: (100 km; 8 l), (200; 15), (300; 23), (400; 30). La recta de mínimos cuadrados da $\text{litros} \approx 0{,}074 \cdot \text{km} + 0{,}5$: unos 7,4 litros cada 100 km, más medio litro fijo (arrancar, estacionar).'
+  calculo: 'm = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} = \frac{3700}{50\,000} = 0{,}074 \qquad b = 19 - 0{,}074 \cdot 250 = 0{,}5'
+ejemplo_empresa:
+  titulo: Precio según el tamaño
+  texto: 'Una inmobiliaria ajusta $\text{precio} = b + w_1 \cdot \text{m²} + w_2 \cdot \text{antigüedad}$ con 2000 ventas. Obtiene $w_1 = 1800$ y $w_2 = -950$: cada metro cuadrado suma 1800 pesos, y cada año de antigüedad resta 950, **a igual tamaño**. Con $R^2 = 0{,}71$ en datos de prueba, el modelo explica buena parte del precio, pero no todo (falta, por ejemplo, el barrio).'
+  calculo: '\hat{y} = b + 1800 \cdot \text{m²} - 950 \cdot \text{años}'
+errores_comunes:
+  - error: 'Olvidarse la columna de unos en $X$.'
+    correccion: 'Sin ella la recta está obligada a pasar por el origen. La columna de unos es la que multiplica al término independiente $b$.'
+  - error: 'Calcular $(X^{\top}X)^{-1}$ explícitamente para resolver.'
+    correccion: 'Es más lento y menos preciso. Se resuelve el sistema con `np.linalg.solve(X.T @ X, X.T @ y)` o directamente `np.linalg.lstsq(X, y)`.'
+  - error: 'Medir las distancias de los puntos a la recta en forma perpendicular.'
+    correccion: 'Mínimos cuadrados mide la distancia **vertical**: el error en $y$, que es lo que se quiere predecir.'
+  - error: 'Interpretar el tamaño de un coeficiente como importancia.'
+    correccion: 'Depende de las unidades. Para comparar coeficientes hay que estandarizar las variables.'
+  - error: 'Creer que un $R^2$ alto en entrenamiento garantiza buenas predicciones.'
+    correccion: 'Con muchas variables, $R^2$ en entrenamiento siempre sube. Lo que importa es el $R^2$ (o el error) en datos de prueba.'
+resumen:
+  - 'Modelo $\hat{\mathbf{y}} = X\mathbf{w}$, con una columna de unos para el término independiente.'
+  - 'Se minimiza $\frac{1}{n}\lVert X\mathbf{w} - \mathbf{y} \rVert^2$, que es convexa.'
+  - 'Solución: ecuaciones normales $X^{\top}X\,\mathbf{w} = X^{\top}\mathbf{y}$.'
+  - 'Con una variable: $m = \frac{\operatorname{cov}(x, y)}{\operatorname{var}(x)}$ y $b = \bar{y} - m\bar{x}$.'
+  - 'Geometría: $\hat{\mathbf{y}}$ es la proyección de $\mathbf{y}$; los residuos son perpendiculares a las columnas y suman cero.'
+  - '$R^2 = 1 - \frac{\text{error del modelo}}{\text{variación total}}$.'
+items_opcion_multiple:
+  - id: rl-01
+    pregunta: '¿Para qué sirve la columna de unos en la matriz $X$?'
+    opciones:
+      - {id: a, texto: 'Para que el modelo tenga término independiente $b$.'}
+      - {id: b, texto: 'Para normalizar los datos.', por_que: 'Normalizar es restar el promedio y dividir por el desvío; la columna de unos no hace eso.'}
+      - {id: c, texto: 'Para que $X^{\top}X$ sea simétrica.', por_que: '$X^{\top}X$ es simétrica siempre.'}
+      - {id: d, texto: 'Para contar los ejemplos.', por_que: 'Aunque $\mathbf{1}^{\top}\mathbf{1} = n$, ese no es su propósito.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Cada fila calcula $1 \cdot b + w_1 x_1 + \dots$: el uno multiplica al término independiente.'
+  - id: rl-02
+    pregunta: 'En una regresión con $\operatorname{cov}(x, y) = -6$ y $\operatorname{var}(x) = 3$, la pendiente es'
+    opciones:
+      - {id: a, texto: '$-2$'}
+      - {id: b, texto: '$-0{,}5$', por_que: 'Dividiste al revés: es la covarianza sobre la varianza.'}
+      - {id: c, texto: '$2$', por_que: 'La pendiente tiene el signo de la covarianza.'}
+      - {id: d, texto: '$-18$', por_que: 'Se divide, no se multiplica.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$m = \frac{-6}{3} = -2$.'
+  - id: rl-03
+    pregunta: 'En la solución de mínimos cuadrados (con término independiente), ¿qué vale la suma de los residuos?'
+    opciones:
+      - {id: a, texto: 'Cero.'}
+      - {id: b, texto: 'El ECM.', por_que: 'El ECM es el promedio de los **cuadrados**; los residuos con signo se cancelan.'}
+      - {id: c, texto: 'Depende de los datos.', por_que: 'Las ecuaciones normales lo fuerzan: el residuo es perpendicular a la columna de unos.'}
+      - {id: d, texto: '$n$.', por_que: 'No tiene relación con la cantidad de ejemplos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$X^{\top}(\mathbf{y} - \hat{\mathbf{y}}) = \mathbf{0}$; la fila de unos de $X^{\top}$ da $\sum (y_i - \hat{y}_i) = 0$.'
+  - id: rl-04
+    pregunta: 'Un modelo tiene $R^2 = -0{,}3$ en datos de prueba. ¿Qué significa?'
+    opciones:
+      - {id: a, texto: 'Que predice peor que el promedio de las $y$.'}
+      - {id: b, texto: 'Que hay un error de cuentas: $R^2$ no puede ser negativo.', por_que: 'En datos de entrenamiento con término independiente no puede, pero en datos nuevos sí.'}
+      - {id: c, texto: 'Que la relación es negativa.', por_que: 'El signo de la relación lo da la pendiente, no $R^2$.'}
+      - {id: d, texto: 'Que explica el 30 % de la variación.', por_que: 'Eso sería $R^2 = 0{,}3$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Su error es mayor que la variación total: el modelo está sobreajustado o mal especificado.'
+  - id: rl-05
+    pregunta: 'En $\hat{y} = 20 + 3\,x_1 - 2\,x_2$, ¿qué significa el $3$?'
+    opciones:
+      - {id: a, texto: 'Si $x_1$ sube 1 y $x_2$ no cambia, $\hat{y}$ sube 3.'}
+      - {id: b, texto: 'Que $x_1$ es la variable más importante.', por_que: 'El tamaño depende de las unidades de $x_1$.'}
+      - {id: c, texto: 'Que $x_1$ causa $y$.', por_que: 'La regresión mide asociación, no causalidad.'}
+      - {id: d, texto: 'Que $\hat{y}$ vale 3 cuando $x_1 = 1$.', por_que: 'También influyen el 20 y $x_2$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Cada coeficiente es el efecto de su variable manteniendo las otras fijas.'
+ejercicios:
+  - id: rl-pendiente
+    enunciado: 'Encontrá la recta de mínimos cuadrados $\hat{y} = m\,x + b$ para los puntos $(1;\ [[y1]])$, $(2;\ [[y2]])$, $(3;\ [[y3]])$ y $(4;\ [[y4]])$.'
+    parametros:
+      y1: {min: 0, max: 9}
+      y2: {min: 0, max: 9}
+      y3: {min: 0, max: 9}
+      y4: {min: 0, max: 9}
+    derivados:
+      yb: (y1 + y2 + y3 + y4) / 4
+      sxy: -3/2*y1 - 1/2*y2 + 1/2*y3 + 3/2*y4
+      m: sxy / 5
+      b: yb - m*5/2
+    condicion: m != 0
+    respuestas:
+      - {nombre: m, etiqueta: '$m$', expr: m}
+      - {nombre: b, etiqueta: '$b$', expr: b}
+    pistas:
+      - '$\bar{x} = 2{,}5$ y $\sum (x_i - \bar{x})^2 = 5$. Para el numerador alcanza con $\sum (x_i - \bar{x})\,y_i$.'
+      - 'Después, $b = \bar{y} - m\,\bar{x}$.'
+    solucion:
+      - texto: 'Promedios.'
+        formula: '\bar{x} = 2{,}5 \qquad \bar{y} = \frac{[[y1]] + [[y2]] + [[y3]] + [[y4]]}{4} = [[yb]]'
+      - texto: 'Numerador: los desvíos de $x$ son $-1{,}5;\ -0{,}5;\ 0{,}5;\ 1{,}5$.'
+        formula: '\sum (x_i - \bar{x})\,y_i = -1{,}5 \cdot [[y1]] - 0{,}5 \cdot [[y2]] + 0{,}5 \cdot [[y3]] + 1{,}5 \cdot [[y4]] = [[sxy]]'
+      - texto: 'Pendiente y ordenada.'
+        formula: 'm = \frac{[[sxy]]}{5} = [[m]] \qquad b = [[yb]] - ([[m]]) \cdot 2{,}5 = [[b]]'
+    paso_clave: 'La pendiente es covarianza sobre varianza, y la recta pasa por $(\bar{x}, \bar{y})$.'
+  - id: rl-prediccion
+    enunciado: 'Un modelo de precios (en miles de pesos) es $\hat{y} = [[b]] + [[w1]]\,x_{\text{m²}} - [[w2]]\,x_{\text{años}}$. ¿Qué precio predice para un departamento de $[[a]]$ m² y $[[t]]$ años? ¿Cuánto cambia la predicción si tuviera $[[d]]$ m² más, con la misma antigüedad?'
+    parametros:
+      b: {valores: [50, 80, 120]}
+      w1: {valores: [15, 18, 20, 22]}
+      w2: {valores: [2, 3, 4, 5]}
+      a: {valores: [40, 55, 70, 85, 100]}
+      t: {min: 0, max: 40, paso: 5}
+      d: {valores: [5, 10, 15]}
+    respuestas:
+      - {nombre: p, etiqueta: 'precio predicho', expr: b + w1*a - w2*t}
+      - {nombre: dp, etiqueta: 'cambio', expr: w1*d}
+    pistas:
+      - 'Reemplazá en la fórmula. Para el cambio, solo se mueve el término de los m².'
+    solucion:
+      - texto: 'Predicción.'
+        formula: '\hat{y} = [[b]] + [[w1]] \cdot [[a]] - [[w2]] \cdot [[t]] = [[= b + w1*a - w2*t]]'
+      - texto: 'Con $[[d]]$ m² más y la antigüedad fija, cambia solo $[[w1]] \cdot [[d]] = [[= w1*d]]$.'
+    paso_clave: 'Cada coeficiente es el efecto de su variable con las demás fijas.'
+  - id: rl-normales
+    enunciado: 'Para una regresión $\hat{y} = b + m\,x$ con $n = [[n]]$ datos, se obtuvo $\sum x_i = [[sx]]$, $\sum x_i^2 = [[sxx]]$, $\sum y_i = [[sy]]$ y $\sum x_i y_i = [[sxy]]$. Resolvé las ecuaciones normales.'
+    parametros:
+      n: {valores: [4, 5, 6, 8, 10]}
+      sx: {valores: [10, 12, 15, 20]}
+      q: {min: 4, max: 30}
+      b: {min: -4, max: 6}
+      m: {min: -3, max: 4, excluir: [0]}
+    derivados:
+      sxx: q + sx
+      sy: n*b + sx*m
+      sxy: sx*b + sxx*m
+    condicion: n*sxx - sx**2 > 0
+    respuestas:
+      - {nombre: b, etiqueta: '$b$', expr: b}
+      - {nombre: m, etiqueta: '$m$', expr: m}
+    pistas:
+      - '$X^{\top}X = \begin{pmatrix} n & \sum x_i \\ \sum x_i & \sum x_i^2 \end{pmatrix}$ y $X^{\top}\mathbf{y} = \begin{pmatrix} \sum y_i \\ \sum x_i y_i \end{pmatrix}$.'
+      - 'Es un sistema 2×2: podés usar la inversa de una 2×2 o despejar.'
+    solucion:
+      - texto: 'El sistema.'
+        formula: '\begin{pmatrix} [[n]] & [[sx]] \\ [[sx]] & [[sxx]] \end{pmatrix} \begin{pmatrix} b \\ m \end{pmatrix} = \begin{pmatrix} [[sy]] \\ [[sxy]] \end{pmatrix}'
+      - texto: 'Determinante: $[[n]] \cdot [[sxx]] - [[sx]]^2 = [[= n*sxx - sx**2]]$.'
+      - texto: 'Con la inversa de la 2×2.'
+        formula: 'b = \frac{[[sxx]] \cdot [[sy]] - [[sx]] \cdot [[sxy]]}{[[= n*sxx - sx**2]]} = [[b]] \qquad m = \frac{[[n]] \cdot [[sxy]] - [[sx]] \cdot [[sy]]}{[[= n*sxx - sx**2]]} = [[m]]'
+    paso_clave: 'Las ecuaciones normales son un sistema lineal chico, de tantas incógnitas como parámetros.'
+  - id: rl-r2
+    enunciado: 'Un modelo de regresión tiene, en datos de prueba, un error cuadrático medio de $[[e]]$. Las $y$ de esos datos tienen varianza $[[v]]$ (calculada con $n$ en el denominador). ¿Cuánto vale $R^2$? ¿Qué porcentaje de la variación explica?'
+    parametros:
+      v: {valores: [4, 5, 8, 10, 20, 25]}
+      k: {valores: [10, 20, 25, 40, 50, 60, 75, 90]}
+    derivados:
+      e: v*k/100
+    respuestas:
+      - {nombre: r2, etiqueta: '$R^2$', expr: 1 - e/v}
+    pistas:
+      - 'Dividiendo numerador y denominador de $R^2$ por $n$: $R^2 = 1 - \frac{\text{ECM}}{\text{varianza}}$.'
+    solucion:
+      - formula: 'R^2 = 1 - \frac{[[e]]}{[[v]]} = [[= 1 - e/v]]'
+      - texto: 'El modelo explica el $[[= 100*(1 - e/v)]]$ % de la variación de $y$. Si el ECM fuera mayor que la varianza, $R^2$ daría negativo: el modelo sería peor que predecir siempre el promedio.'
+    paso_clave: '$R^2$ compara el error del modelo con el de predecir siempre el promedio.'
+  - id: rl-gradiente
+    enunciado: 'Modelo $\hat{y} = b + w\,x$, datos $(0;\ [[y1]])$, $(1;\ [[y2]])$ y $(2;\ [[y3]])$, punto actual $b = [[b]]$, $w = [[w]]$. Calculá el gradiente del ECM, $\nabla = \frac{2}{n}X^{\top}(X\mathbf{w} - \mathbf{y})$, y el punto después de un paso con $\eta = [[eta]]$.'
+    parametros:
+      y1: {min: -2, max: 4}
+      y2: {min: 0, max: 6}
+      y3: {min: 1, max: 8}
+      b: {min: -1, max: 2}
+      w: {min: 0, max: 2}
+      eta: {valores: [0.1, 0.25]}
+    derivados:
+      r1: b - y1
+      r2: b + w - y2
+      r3: b + 2*w - y3
+      gb: 2/3*(r1 + r2 + r3)
+      gw: 2/3*(r2 + 2*r3)
+    respuestas:
+      - {nombre: gb, etiqueta: 'derivada respecto de $b$', expr: gb}
+      - {nombre: gw, etiqueta: 'derivada respecto de $w$', expr: gw}
+      - {nombre: b1, etiqueta: 'nuevo $b$', expr: b - eta*gb}
+      - {nombre: w1, etiqueta: 'nuevo $w$', expr: w - eta*gw}
+    pistas:
+      - 'Primero los residuos $\hat{y}_i - y_i$. La derivada respecto de $b$ suma los residuos; la de $w$ suma cada residuo por su $x_i$. Las dos se multiplican por $\frac{2}{3}$.'
+    solucion:
+      - texto: 'Residuos $\hat{y}_i - y_i$.'
+        formula: '[[r1]],\ [[r2]],\ [[r3]]'
+      - texto: 'Gradiente.'
+        formula: '\frac{\partial}{\partial b} = \frac{2}{3}([[r1]] [[r2|signo]] [[r3|signo]]) = [[gb]] \qquad \frac{\partial}{\partial w} = \frac{2}{3}\big(0 \cdot ([[r1]]) + 1 \cdot ([[r2]]) + 2 \cdot ([[r3]])\big) = [[gw]]'
+      - texto: 'Un paso.'
+        formula: 'b = [[b]] - [[eta]] \cdot [[gb]] = [[= b - eta*gb]] \qquad w = [[w]] - [[eta]] \cdot [[gw]] = [[= w - eta*gw]]'
+    paso_clave: 'El gradiente es $\frac{2}{n}X^{\top}$ por los residuos: cada columna de datos «pesa» los errores.'
+  - id: rl-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      x = np.array([1, 2, 3, 4])
+      y = np.array([[[y1]], [[y2]], [[y3]], [[y4]]])
+      X = np.column_stack([np.ones(4), x])
+      w = np.linalg.solve(X.T @ X, X.T @ y)
+      print(round(w[0], 3))
+      print(round(w[1], 3))
+      ```
+    parametros:
+      y1: {min: 0, max: 9}
+      y2: {min: 0, max: 9}
+      y3: {min: 0, max: 9}
+      y4: {min: 0, max: 9}
+    derivados:
+      yb: (y1 + y2 + y3 + y4) / 4
+      m: (-3/2*y1 - 1/2*y2 + 1/2*y3 + 3/2*y4) / 5
+      b: yb - m*5/2
+    respuestas:
+      - {nombre: b, etiqueta: 'Primera línea', expr: b}
+      - {nombre: m, etiqueta: 'Segunda línea', expr: m}
+    pistas:
+      - 'Resuelve las ecuaciones normales: `w[0]` es el término independiente (multiplica a la columna de unos) y `w[1]` la pendiente.'
+    solucion:
+      - texto: 'La pendiente: $m = \frac{\sum (x_i - \bar{x})\,y_i}{5} = [[m]]$.'
+      - texto: 'El término independiente: $b = \bar{y} - 2{,}5\,m = [[yb]] - ([[= 5*m/2]]) = [[b]]$.'
+      - texto: 'Primero se imprime `w[0]` ($b$) y después `w[1]` ($m$).'
+    paso_clave: 'El orden de `w` sigue el orden de las columnas de `X`.'
+ejercicios_papel:
+  - id: rl-papel-origen
+    enunciado: |
+      Un modelo sin término independiente, $\hat{y} = w\,x$, tiene riesgo $\operatorname{ECM}(w) = \frac{1}{n}\sum_{i=1}^{n} (w\,x_i - y_i)^2$.
+
+      1. Derivá respecto de $w$, igualá a cero y mostrá que $\hat{w} = \frac{\sum x_i y_i}{\sum x_i^2}$.
+      2. Explicá por qué es la fórmula de la proyección de $\mathbf{y}$ sobre la recta generada por $\mathbf{x}$.
+      3. Calculá $\hat{w}$ para los datos $(1;\ [[y1]])$, $(2;\ [[y2]])$, $(3;\ [[y3]])$.
+
+      Escribí $\hat{w}$.
+    parametros:
+      y1: {min: 1, max: 5}
+      y2: {min: 2, max: 8}
+      y3: {min: 3, max: 10}
+    respuestas:
+      - {nombre: w, etiqueta: '$\hat{w}$', expr: (y1 + 2*y2 + 3*y3) / 14}
+    pistas:
+      - '$\frac{d}{dw}(w\,x_i - y_i)^2 = 2x_i(w\,x_i - y_i)$.'
+      - 'La proyección de $\mathbf{y}$ sobre $\mathbf{x}$ es $\frac{\mathbf{x} \cdot \mathbf{y}}{\mathbf{x} \cdot \mathbf{x}}\,\mathbf{x}$.'
+    solucion:
+      - texto: '$\frac{2}{n}\sum x_i(w\,x_i - y_i) = 0 \Rightarrow w\sum x_i^2 = \sum x_i y_i \Rightarrow \hat{w} = \frac{\sum x_i y_i}{\sum x_i^2}$.'
+      - texto: 'Es $\frac{\mathbf{x} \cdot \mathbf{y}}{\mathbf{x} \cdot \mathbf{x}}$: el coeficiente de la proyección ortogonal de $\mathbf{y}$ sobre $\mathbf{x}$.'
+      - texto: '$\sum x_i y_i = [[y1]] + 2 \cdot [[y2]] + 3 \cdot [[y3]] = [[= y1 + 2*y2 + 3*y3]]$ y $\sum x_i^2 = 14$, así que $\hat{w} = \frac{[[= y1 + 2*y2 + 3*y3]]}{14} = [[= (y1 + 2*y2 + 3*y3)/14]]$.'
+    paso_clave: 'Mínimos cuadrados es proyectar.'

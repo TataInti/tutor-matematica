@@ -1,0 +1,253 @@
+id: ecuaciones_lineales
+titulo: Ecuaciones lineales
+objetivos:
+  - Entender una ecuación como una balanza en equilibrio.
+  - Despejar la incógnita haciendo la misma operación en los dos lados.
+  - Resolver ecuaciones con paréntesis y con la incógnita en los dos lados.
+  - Plantear una ecuación a partir de un problema con palabras.
+intuicion: |
+  Una ecuación es una **balanza en equilibrio**: lo que hay a la izquierda pesa lo mismo que lo que hay a la derecha. La incógnita $x$ es un peso que no conocemos.
+
+  Para descubrir cuánto vale $x$, vamos sacando cosas de la balanza **sin desequilibrarla**: todo lo que hagamos de un lado lo hacemos también del otro. Cuando queda $x$ sola de un lado, del otro lado está su valor.
+
+  «Pasar restando» no es magia: es restar lo mismo en los dos platos.
+bloques:
+  - tipo: ejemplo_resuelto
+    titulo: 'Resolver $3x + 5 = 20$'
+    enunciado: Encontrá el valor de $x$ que cumple $3x + 5 = 20$.
+    pasos:
+      - texto: 'Quiero dejar $x$ sola. Primero saco el $+5$: resto 5 **en los dos lados**.'
+        formula: '3x + 5 \cb{- 5} = 20 \cb{- 5} \quad\Longrightarrow\quad 3x = 15'
+        por_que: 'Si a los dos platos de una balanza equilibrada les saco lo mismo, sigue equilibrada.'
+      - texto: 'Ahora $x$ está multiplicada por 3. Divido **los dos lados** por 3.'
+        formula: '\frac{3x}{\cb{3}} = \frac{15}{\cb{3}} \quad\Longrightarrow\quad x = 5'
+      - texto: 'Verifico reemplazando en la ecuación original.'
+        formula: '3 \cdot 5 + 5 = 15 + 5 = 20 \;\checkmark'
+        por_que: 'Verificar te asegura que no te equivocaste en ningún paso. Siempre se puede hacer.'
+    resultado: '$x = 5$'
+  - tipo: grafico
+    titulo: 'La solución, en un gráfico'
+    texto: 'Resolver $ax + b = c$ es buscar en qué $x$ la recta $y = ax + b$ alcanza la altura $c$. El punto marcado es la solución.'
+    x: [-10, 10]
+    y: [-10, 20]
+    parametros:
+      - {nombre: a, etiqueta: 'a', min: -4, max: 4, paso: 0.5, valor: 3}
+      - {nombre: b, etiqueta: 'b', min: -8, max: 8, paso: 1, valor: 5}
+      - {nombre: c, etiqueta: 'c', min: -8, max: 18, paso: 1, valor: 15}
+    animar: c
+    funciones:
+      - {expr: 'a*x + b', etiqueta: 'y = ax + b'}
+      - {expr: 'c + 0*x', etiqueta: 'y = c'}
+    puntos:
+      - {x: '(c - b)/a', y: 'c', etiqueta: 'x = [[= (c - b)/a]]'}
+    formula: '[[a|coef]]x [[b|signo]] = [[c]] \quad\Rightarrow\quad x = \frac{[[c]] - ([[b]])}{[[a]]} = [[= (c - b)/a]]'
+    consigna: 'Animá la altura $c$ y mirá cómo se mueve la solución. ¿Qué pasa si ponés $a = 0$?'
+  - tipo: formula
+    titulo: La receta general
+    latex: '\ca{a}x + \cb{b} = \cc{c} \quad\Longrightarrow\quad x = \frac{\cc{c} - \cb{b}}{\ca{a}}'
+    lectura: «x es c menos b, dividido a».
+    partes:
+      - {simbolo: 'a', color: a, significado: 'El número que multiplica a $x$. Lo saco **dividiendo** (y por eso no puede ser 0).'}
+      - {simbolo: 'b', color: b, significado: 'El número que se suma. Lo saco **restando** en los dos lados.'}
+      - {simbolo: 'c', color: c, significado: 'Lo que vale el otro lado de la balanza.'}
+    cuando: 'en cualquier ecuación de primer grado, una vez que la ordenaste en la forma $ax + b = c$.'
+  - tipo: ejemplo_resuelto
+    titulo: Incógnita en los dos lados
+    enunciado: 'Resolvé $5x - 4 = 2x + 11$.'
+    pasos:
+      - texto: Junto las $x$ de un lado. Resto $2x$ en los dos lados.
+        formula: '5x - 4 - 2x = 2x + 11 - 2x \quad\Longrightarrow\quad 3x - 4 = 11'
+      - texto: Sumo 4 en los dos lados.
+        formula: '3x = 15'
+      - texto: Divido por 3.
+        formula: 'x = 5'
+      - texto: 'Verifico: $5 \cdot 5 - 4 = 21$ y $2 \cdot 5 + 11 = 21$. Los dos lados dan lo mismo.'
+    resultado: '$x = 5$'
+  - tipo: ejemplo_resuelto
+    titulo: De las palabras a la ecuación
+    enunciado: 'Un plan de celular cobra 1500 pesos fijos por mes más 20 pesos por cada GB. Si pagaste 2300, ¿cuántos GB usaste?'
+    pasos:
+      - texto: 'Nombro lo que no conozco: $x$ = cantidad de GB.'
+        por_que: 'Elegir bien la incógnita es la mitad del trabajo. Casi siempre es lo que te preguntan.'
+      - texto: Traduzco el texto a una ecuación.
+        formula: '1500 + 20x = 2300'
+      - texto: Resto 1500 y divido por 20.
+        formula: '20x = 800 \quad\Longrightarrow\quad x = 40'
+      - texto: 'Verifico: $1500 + 20 \cdot 40 = 2300$. Respondo con palabras: usaste 40 GB.'
+    resultado: 40 GB
+ejemplo_vida:
+  titulo: Dividir una cuenta
+  texto: 'Cuatro amigos pagan una cena. Uno puso 600 pesos de más por la bebida y en total pagaron 5000. Si $x$ es lo que puso cada uno por la comida: $4x + 600 = 5000$.'
+  calculo: '4x = 4400 \quad\Rightarrow\quad x = 1100'
+ejemplo_empresa:
+  titulo: Punto de equilibrio
+  texto: 'Un emprendimiento tiene costos fijos de 30 000 pesos por mes y gana 250 pesos por unidad vendida. ¿Cuántas unidades tiene que vender para no perder? $250x = 30\,000$.'
+  calculo: 'x = \frac{30\,000}{250} = 120 \text{ unidades}'
+errores_comunes:
+  - error: 'Pasar un número «restando» cuando estaba multiplicando: de $3x = 15$ sacar $x = 15 - 3$.'
+    correccion: 'Lo que multiplica pasa **dividiendo**: $x = \frac{15}{3} = 5$. Hacé la operación contraria a la que hay.'
+  - error: 'Hacer una operación de un solo lado.'
+    correccion: 'La balanza se desequilibra. Todo lo que hagas, hacelo en los dos lados.'
+  - error: 'Olvidar distribuir el número delante del paréntesis: $2(x + 3) = 2x + 3$.'
+    correccion: 'El 2 multiplica a todo lo de adentro: $2(x+3) = 2x + 6$.'
+resumen:
+  - 'Una ecuación es una balanza: lo que hacés de un lado, lo hacés del otro.'
+  - 'Lo que suma pasa restando; lo que multiplica pasa dividiendo.'
+  - 'Primero juntá las $x$ de un lado y los números del otro.'
+  - 'Siempre verificá reemplazando la solución en la ecuación original.'
+items_opcion_multiple:
+  - id: el-01
+    pregunta: 'La solución de $2x + 6 = 14$ es'
+    opciones:
+      - {id: a, texto: '$x = 10$', por_que: 'Parece que sumaste 6 en lugar de restarlo: $2x = 20$.'}
+      - {id: b, texto: '$x = 4$'}
+      - {id: c, texto: '$x = 8$', por_que: 'Restaste 6 pero faltó dividir por 2.'}
+      - {id: d, texto: '$x = 6$', por_que: 'Verificá: $2 \cdot 6 + 6 = 18$, no 14.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$2x = 14 - 6 = 8$ y $x = 8 \div 2 = 4$.'
+  - id: el-02
+    pregunta: 'En $5x = 35$, ¿qué hay que hacer para despejar $x$?'
+    opciones:
+      - {id: a, texto: Restar 5 en los dos lados, por_que: 'El 5 está multiplicando, no sumando. Restarlo no lo hace desaparecer.'}
+      - {id: b, texto: Dividir por 5 en los dos lados}
+      - {id: c, texto: Multiplicar por 5 en los dos lados, por_que: 'Eso daría $25x = 175$: la $x$ queda más lejos.'}
+      - {id: d, texto: Dividir solo el 35 por 5, por_que: 'Hay que hacerlo en los dos lados. Por suerte el resultado coincide, pero la idea es la balanza.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Dividiendo los dos lados por 5: $x = 7$.'
+  - id: el-03
+    pregunta: '$3(x - 2) = 12$. ¿Cuánto vale $x$?'
+    opciones:
+      - {id: a, texto: '$x = 6$'}
+      - {id: b, texto: '$x = 14/3$', por_que: 'Probablemente distribuiste mal: $3(x - 2) = 3x - 6$, no $3x - 2$.'}
+      - {id: c, texto: '$x = 2$', por_que: 'Verificá: $3(2 - 2) = 0$.'}
+      - {id: d, texto: '$x = 4$', por_que: 'Dividiste por 3 pero faltó sumar 2: $x - 2 = 4$ da $x = 6$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Divido por 3: $x - 2 = 4$. Sumo 2: $x = 6$.'
+  - id: el-04
+    pregunta: 'Un número más su doble da 27. ¿Cuál es la ecuación?'
+    opciones:
+      - {id: a, texto: '$x + 2 = 27$', por_que: 'El doble de $x$ es $2x$, no 2.'}
+      - {id: b, texto: '$x + 2x = 27$'}
+      - {id: c, texto: '$2(x + 27)$', por_que: 'Eso ni siquiera es una ecuación: falta el igual.'}
+      - {id: d, texto: '$x \cdot 2x = 27$', por_que: '«Más» es una suma.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$x + 2x = 3x = 27$, así que el número es 9.'
+  - id: el-05
+    pregunta: '¿Cuál es la solución de $4x - 3 = 2x + 7$?'
+    opciones:
+      - {id: a, texto: '$x = 2$', por_que: 'Verificá: $4 \cdot 2 - 3 = 5$ y $2 \cdot 2 + 7 = 11$. No coinciden.'}
+      - {id: b, texto: '$x = 5/3$', por_que: 'Sumaste las $x$ en lugar de restarlas.'}
+      - {id: c, texto: '$x = 5$'}
+      - {id: d, texto: '$x = 10$', por_que: 'Llegaste a $2x = 10$ pero faltó dividir por 2.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$4x - 2x = 7 + 3$, o sea $2x = 10$ y $x = 5$.'
+ejercicios:
+  - id: el-basica
+    enunciado: 'Resolvé $[[a]]x [[b|signo]] = [[c]]$.'
+    parametros:
+      a: {valores: [-5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8, 9]}
+      b: {min: -20, max: 20, excluir: [0]}
+      x0: {min: -10, max: 10}
+    derivados:
+      c: a * x0 + b
+    respuestas:
+      - {nombre: x, etiqueta: '$x$', expr: x0}
+    pistas:
+      - 'Primero sacá el [[b|signo]]: hacé la operación contraria en los dos lados.'
+      - 'Te queda $[[a]]x = [[= c - b]]$. Ahora dividí los dos lados por [[a]].'
+    solucion:
+      - texto: Saco el término independiente de la izquierda.
+        formula: '[[a]]x = [[c]] [[= -b | signo]] = [[= c - b]]'
+      - texto: Divido los dos lados por [[a]].
+        formula: 'x = \frac{[[= c - b]]}{[[a]]} = [[x0]]'
+      - texto: 'Verifico: $[[a]] \cdot ([[x0]]) [[b|signo]] = [[c]]$.'
+    paso_clave: 'Primero sacar lo que suma (restando) y después lo que multiplica (dividiendo).'
+  - id: el-parentesis
+    enunciado: 'Resolvé $[[a]](x [[b|signo]]) = [[c]]$.'
+    parametros:
+      a: {valores: [2, 3, 4, 5, 6, -2, -3]}
+      b: {min: -9, max: 9, excluir: [0]}
+      x0: {min: -8, max: 12}
+    derivados:
+      c: a * (x0 + b)
+    respuestas:
+      - {nombre: x, etiqueta: '$x$', expr: x0}
+    pistas:
+      - 'Podés dividir los dos lados por [[a]] primero, o distribuir el [[a]].'
+      - 'Dividiendo por [[a]]: $x [[b|signo]] = [[= c / a]]$.'
+    solucion:
+      - texto: Divido los dos lados por [[a]] (el paréntesis queda solo).
+        formula: 'x [[b|signo]] = \frac{[[c]]}{[[a]]} = [[= c / a]]'
+      - texto: Saco el [[b|signo]].
+        formula: 'x = [[= c / a]] [[= -b | signo]] = [[x0]]'
+    paso_clave: 'Sacar primero el número que multiplica a todo el paréntesis.'
+  - id: el-dos-lados
+    enunciado: 'Resolvé $[[a]]x [[b|signo]] = [[c|coef]]x [[d|signo]]$.'
+    parametros:
+      a: {min: 2, max: 9}
+      c: {min: -5, max: 8, excluir: [0]}
+      b: {min: -15, max: 15, excluir: [0]}
+      x0: {min: -8, max: 8}
+    condicion: a != c
+    derivados:
+      d: (a - c) * x0 + b
+    respuestas:
+      - {nombre: x, etiqueta: '$x$', expr: x0}
+    pistas:
+      - 'Juntá las $x$ de un lado: restá $[[c|coef]]x$ en los dos lados.'
+      - 'Queda $[[= a - c]]x [[b|signo]] = [[d]]$.'
+      - 'Después: $[[= a - c]]x = [[= d - b]]$.'
+    solucion:
+      - texto: Paso las $x$ a la izquierda.
+        formula: '[[a]]x - ([[c|coef]]x) [[b|signo]] = [[d]] \quad\Longrightarrow\quad [[= a - c]]x [[b|signo]] = [[d]]'
+      - texto: Paso los números a la derecha.
+        formula: '[[= a - c]]x = [[d]] [[= -b | signo]] = [[= d - b]]'
+      - texto: Divido.
+        formula: 'x = \frac{[[= d - b]]}{[[= a - c]]} = [[x0]]'
+    paso_clave: 'Juntar todas las $x$ de un lado y todos los números del otro.'
+  - id: el-problema
+    enunciado: 'Un plan de celular cuesta [[f]] pesos fijos por mes más [[p]] pesos por cada GB. Un mes pagaste [[t]] pesos. ¿Cuántos GB usaste?'
+    parametros:
+      f: {min: 800, max: 3000, paso: 100}
+      p: {valores: [10, 15, 20, 25, 40, 50]}
+      g: {min: 3, max: 60}
+    derivados:
+      t: f + p * g
+    respuestas:
+      - {nombre: g, etiqueta: GB usados, expr: g}
+    pistas:
+      - 'Llamá $x$ a los GB. El total es lo fijo más [[p]] por cada GB.'
+      - 'La ecuación es $[[f]] + [[p]]x = [[t]]$.'
+    solucion:
+      - texto: Planteo la ecuación con $x$ = GB usados.
+        formula: '[[f]] + [[p]]x = [[t]]'
+      - texto: Resto lo fijo.
+        formula: '[[p]]x = [[= t - f]]'
+      - texto: Divido por el precio por GB.
+        formula: 'x = \frac{[[= t - f]]}{[[p]]} = [[g]]'
+    paso_clave: 'Traducir: total = fijo + precio por unidad · cantidad.'
+ejercicios_papel:
+  - id: el-papel-consecutivos
+    enunciado: |
+      La suma de tres números enteros consecutivos es [[s]].
+
+      1. Llamá $n$ al primero y escribí los otros dos en función de $n$.
+      2. Planteá la ecuación y resolvela.
+      3. ¿Cuál es el número más grande de los tres?
+    parametros:
+      n: {min: 5, max: 80}
+    derivados:
+      s: 3 * n + 3
+    respuestas:
+      - {nombre: r, etiqueta: El mayor de los tres, expr: n + 2, formato: entero}
+    pistas:
+      - 'Los tres números son $n$, $n + 1$ y $n + 2$.'
+    solucion:
+      - texto: Escribo los tres números.
+        formula: 'n, \quad n + 1, \quad n + 2'
+      - texto: Planteo la suma.
+        formula: 'n + (n + 1) + (n + 2) = [[s]] \quad\Longrightarrow\quad 3n + 3 = [[s]]'
+      - texto: Resuelvo.
+        formula: '3n = [[= s - 3]] \quad\Longrightarrow\quad n = [[n]]'
+      - texto: 'Los números son [[n]], [[= n + 1]] y [[= n + 2]]. El mayor es [[= n + 2]].'
+    paso_clave: 'Escribir todo con una sola incógnita: $n$, $n+1$, $n+2$.'

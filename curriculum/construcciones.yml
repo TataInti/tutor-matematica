@@ -1,0 +1,253 @@
+id: construcciones
+titulo: Construcciones con regla y compás
+objetivos:
+  - Usar el compás para trasladar medidas y trazar circunferencias.
+  - Conocer los elementos de la circunferencia (centro, radio, diámetro, cuerda).
+  - Construir la mediatriz de un segmento y la bisectriz de un ángulo, y saber qué propiedad tienen.
+  - Construir un triángulo a partir de sus tres lados.
+  - Reconocer los criterios de congruencia de triángulos (LLL, LAL, ALA).
+intuicion: |
+  El compás es una herramienta para una sola cosa: marcar **todos los puntos que están a la misma distancia** de un centro. Eso es una circunferencia.
+
+  Con esa idea tan simple se pueden construir un montón de cosas sin medir con la regla: el punto medio exacto de un segmento, la mitad exacta de un ángulo, un triángulo con los lados que quieras. Los griegos hacían toda su geometría así, y hoy los programas de diseño (y los GPS) usan las mismas ideas: si sabés a qué distancia estás de dos lugares, sabés dónde estás.
+bloques:
+  - tipo: formula
+    titulo: Elementos de la circunferencia
+    latex: '\ca{d} = 2 \cdot \cb{r}'
+    lectura: «el diámetro es el doble del radio».
+    partes:
+      - {simbolo: 'O', color: c, significado: '**Centro**: el punto donde se pincha el compás.'}
+      - {simbolo: '\cb{r}', color: b, significado: '**Radio**: la abertura del compás; la distancia del centro a cualquier punto de la circunferencia.'}
+      - {simbolo: '\ca{d}', color: a, significado: '**Diámetro**: un segmento que pasa por el centro y une dos puntos de la circunferencia. Es la cuerda más larga.'}
+      - {simbolo: '\text{cuerda}', color: d, significado: '**Cuerda**: cualquier segmento que une dos puntos de la circunferencia.'}
+    cuando: 'Circunferencia es la línea (el borde); **círculo** es la línea más todo lo de adentro.'
+  - tipo: geometria
+    titulo: La mediatriz, con compás
+    texto: 'Pinchá en $A$ con abertura $AB$ y trazá una circunferencia; después lo mismo desde $B$. La recta que une los dos cruces es la **mediatriz**.'
+    x: [-1, 11]
+    y: [-4, 8]
+    cuadricula: false
+    parametros:
+      - {nombre: ax, etiqueta: 'A x', min: 0, max: 10, paso: 0.5, valor: 3}
+      - {nombre: ay, etiqueta: 'A y', min: -3, max: 7, paso: 0.5, valor: 2}
+      - {nombre: bx, etiqueta: 'B x', min: 0, max: 10, paso: 0.5, valor: 7}
+      - {nombre: by, etiqueta: 'B y', min: -3, max: 7, paso: 0.5, valor: 2}
+      - {nombre: t, etiqueta: 'P sobre la mediatriz', min: -1, max: 1, paso: 0.05, valor: 0.6}
+    puntos:
+      - {id: A, x: ax, y: ay}
+      - {id: B, x: bx, y: by}
+      - {id: P, x: '(A_x + B_x)/2 - t*(B_y - A_y)', y: '(A_y + B_y)/2 + t*(B_x - A_x)'}
+    figuras:
+      - {tipo: circulo, centro: A, pasa: B, color: d, relleno: false}
+      - {tipo: circulo, centro: B, pasa: A, color: d, relleno: false}
+      - {tipo: segmento, de: A, a: B}
+      - {tipo: mediatriz, de: [A, B], color: c}
+      - {tipo: segmento, de: P, a: A, medida: true, color: a}
+      - {tipo: segmento, de: P, a: B, medida: true, color: b}
+    formula: '\ca{PA \approx [[= round(d_PA, 2)]]} \qquad \cb{PB \approx [[= round(d_PB, 2)]]}'
+    explicacion: 'Todos los puntos de la mediatriz están **a la misma distancia** de $A$ y de $B$. Por eso corta al segmento justo en el punto medio y de forma perpendicular.'
+    consigna: 'Mové $P$ con el deslizador y arrastrá $A$ y $B$. $PA$ y $PB$ siempre son iguales.'
+  - tipo: geometria
+    titulo: La bisectriz parte el ángulo en dos iguales
+    texto: 'Desde el vértice, una circunferencia corta los dos lados; desde esos dos cortes, dos arcos iguales se cruzan en un punto. La semirrecta desde el vértice hasta ese cruce es la **bisectriz**.'
+    x: [-1.5, 7]
+    y: [-1, 6.5]
+    cuadricula: false
+    parametros:
+      - {nombre: g, etiqueta: 'ángulo (grados)', min: 20, max: 170, paso: 2, valor: 70}
+    puntos:
+      - {id: O, x: '0', y: '0'}
+      - {id: A, x: '6', y: '0'}
+      - {id: B, x: '6*cos(g*pi/180)', y: '6*sin(g*pi/180)'}
+      - {id: P, x: '5*cos(g*pi/360)', y: '5*sin(g*pi/360)', etiqueta: ''}
+    figuras:
+      - {tipo: semirrecta, desde: O, hacia: A}
+      - {tipo: semirrecta, desde: O, hacia: B}
+      - {tipo: bisectriz, vertices: [A, O, B], color: c}
+      - {tipo: angulo, vertices: [A, O, P], color: a, radio: 50}
+      - {tipo: angulo, vertices: [P, O, B], color: b, radio: 38}
+    formula: '\widehat{AOB} = [[g]]° \qquad \ca{[[= g/2]]°} + \cb{[[= g/2]]°}'
+    explicacion: 'Cada punto de la bisectriz está a la misma distancia de los dos lados del ángulo.'
+    consigna: 'Cambiá el ángulo: la bisectriz siempre lo parte en dos mitades iguales.'
+  - tipo: ejemplo_resuelto
+    titulo: Construir un triángulo con sus tres lados
+    enunciado: 'Construí un triángulo con lados de 6 cm, 5 cm y 4 cm.'
+    pasos:
+      - texto: 'Con la regla, dibujo el lado más largo: $AB = 6$ cm.'
+      - texto: 'Abro el compás 5 cm, pincho en $A$ y trazo un arco.'
+        por_que: 'Todos los puntos del arco están a 5 cm de $A$: el tercer vértice tiene que estar ahí.'
+      - texto: 'Abro el compás 4 cm, pincho en $B$ y trazo otro arco que corte al anterior.'
+      - texto: 'El cruce es el vértice $C$. Uno $C$ con $A$ y con $B$.'
+        formula: 'AC = 5 \text{ cm} \qquad BC = 4 \text{ cm}'
+      - texto: 'Si los arcos no se cortaran, el triángulo no existiría (desigualdad triangular): $4 + 5 = 9 > 6$, así que sí se cortan.'
+    resultado: 'Un único triángulo (más su reflejo del otro lado de $AB$, que es igual).'
+  - tipo: tabla
+    titulo: Criterios de congruencia
+    texto: 'Dos triángulos son **congruentes** si son iguales (se pueden superponer). No hace falta comparar los seis datos: alcanza con tres bien elegidos.'
+    columnas: ['Criterio', 'Qué datos', 'Por qué alcanza']
+    filas:
+      - ['LLL', 'los tres lados', 'Es la construcción con compás: los arcos se cortan en un solo lugar.']
+      - ['LAL', 'dos lados y el ángulo **entre** ellos', 'El ángulo fija la abertura; los lados, hasta dónde llegan.']
+      - ['ALA', 'un lado y los dos ángulos de sus extremos', 'Las dos semirrectas se cruzan en un solo punto.']
+      - ['AAA', 'los tres ángulos', '**No alcanza**: hay triángulos de igual forma y distinto tamaño (semejantes).']
+ejemplo_vida:
+  titulo: El GPS y las circunferencias
+  texto: 'Si sabés que estás a 3 km de la escuela y a 5 km de la plaza, estás en un cruce de dos circunferencias. Con una tercera distancia queda un solo punto. Así ubica el GPS tu celular con los satélites.'
+  calculo: '\text{distancia a A} = 3 \text{ y distancia a B} = 5 \Rightarrow \text{a lo sumo 2 puntos}'
+ejemplo_empresa:
+  titulo: La antena entre dos pueblos
+  texto: 'Una empresa quiere poner una antena a la misma distancia de dos pueblos, para que la señal llegue igual. Cualquier punto de la mediatriz del segmento que los une sirve.'
+  calculo: 'PA = PB'
+errores_comunes:
+  - error: 'Cerrar el compás entre un arco y otro cuando la construcción pide la misma abertura.'
+    correccion: 'En la mediatriz y la bisectriz, los dos arcos que se cruzan tienen que tener la misma abertura.'
+  - error: 'Creer que con los tres ángulos alcanza para que dos triángulos sean iguales.'
+    correccion: 'Con los mismos ángulos pueden tener distinto tamaño: son semejantes, no congruentes.'
+  - error: 'Confundir el radio con el diámetro.'
+    correccion: 'El radio va del centro al borde; el diámetro cruza de lado a lado: es el doble.'
+resumen:
+  - 'Circunferencia: puntos a distancia $r$ del centro. Diámetro $= 2r$.'
+  - 'Mediatriz: puntos a igual distancia de los extremos; corta al segmento en el punto medio, a 90°.'
+  - 'Bisectriz: parte un ángulo en dos iguales; sus puntos están a igual distancia de los lados.'
+  - 'Con tres lados (si cumplen la desigualdad) se construye un único triángulo.'
+  - 'Congruencia: LLL, LAL, ALA. Con AAA no alcanza.'
+items_opcion_multiple:
+  - id: co-01
+    pregunta: 'Si el diámetro de una circunferencia mide 14 cm, ¿cuánto mide el radio?'
+    opciones:
+      - {id: a, texto: '28 cm', por_que: 'Eso sería el doble del diámetro.'}
+      - {id: b, texto: '7 cm'}
+      - {id: c, texto: '14 cm', por_que: 'El radio es la mitad del diámetro.'}
+      - {id: d, texto: '3,5 cm', por_que: 'Dividiste por 4.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$r = d : 2 = 7$ cm.'
+  - id: co-02
+    pregunta: 'El punto $P$ está sobre la mediatriz del segmento $AB$ y $PA = 9$ cm. ¿Cuánto mide $PB$?'
+    opciones:
+      - {id: a, texto: '9 cm'}
+      - {id: b, texto: '4,5 cm', por_que: 'La mediatriz pasa por el punto medio de $AB$, pero $P$ no tiene por qué ser ese punto.'}
+      - {id: c, texto: '18 cm', por_que: 'Los puntos de la mediatriz están a la misma distancia de $A$ y de $B$.'}
+      - {id: d, texto: 'No se puede saber', por_que: 'Sí se puede: es la propiedad de la mediatriz.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Todo punto de la mediatriz equidista de los extremos.'
+  - id: co-03
+    pregunta: 'Para construir un triángulo conociendo dos lados, ¿qué ángulo tenés que conocer para que el triángulo quede determinado (criterio LAL)?'
+    opciones:
+      - {id: a, texto: 'El comprendido entre esos dos lados'}
+      - {id: b, texto: 'Cualquiera de los tres', por_que: 'Si el ángulo no está entre los lados, puede haber dos triángulos distintos.'}
+      - {id: c, texto: 'El opuesto al lado más largo', por_que: 'LAL pide el ángulo entre los dos lados conocidos.'}
+      - {id: d, texto: 'Ninguno: alcanza con dos lados', por_que: 'Con dos lados, el tercero puede tener muchas medidas.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'El ángulo entre los dos lados fija la abertura.'
+  - id: co-04
+    pregunta: '¿Qué se obtiene con el compás pinchando en un punto $O$ con abertura 3 cm?'
+    opciones:
+      - {id: a, texto: 'Todos los puntos a 3 cm de $O$'}
+      - {id: b, texto: 'Un segmento de 3 cm', por_que: 'El compás traza una curva cerrada, no un segmento.'}
+      - {id: c, texto: 'Todos los puntos a 6 cm de $O$', por_que: 'La abertura es el radio, no el diámetro.'}
+      - {id: d, texto: 'La mediatriz de $O$', por_que: 'La mediatriz es de un segmento, no de un punto.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Una circunferencia de centro $O$ y radio 3 cm.'
+  - id: co-05
+    pregunta: '¿Alcanza con saber que dos triángulos tienen los mismos tres ángulos para decir que son iguales?'
+    opciones:
+      - {id: a, texto: 'Sí, siempre', por_que: 'Un triángulo equilátero chico y uno grande tienen los mismos ángulos.'}
+      - {id: b, texto: 'No: pueden tener distinto tamaño'}
+      - {id: c, texto: 'Solo si son rectángulos', por_que: 'Tampoco: hay triángulos rectángulos de 30°-60°-90° de todos los tamaños.'}
+      - {id: d, texto: 'Solo si son isósceles', por_que: 'El tamaño sigue pudiendo cambiar.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'AAA da la misma forma (semejanza), no el mismo tamaño.'
+ejercicios:
+  - id: co-posicion
+    enunciado: 'Una circunferencia tiene [[= "un radio" if c == 0 else "un diámetro"]] de [[= r if c == 0 else 2*r]] cm. Un punto $P$ está a [[p]] cm del centro. ¿Dónde está $P$?'
+    parametros:
+      r: {valores: [3, 4, 5, 6, 7.5, 8]}
+      p: {valores: [2, 3, 4, 5, 6, 7, 7.5, 8, 9, 10]}
+      c: {valores: [0, 1]}
+    respuestas:
+      - {nombre: s, etiqueta: Posición, expr: "'adentro' if p < r else ('sobre la circunferencia' if p == r else 'afuera')", formato: opcion, opciones: ['adentro', 'sobre la circunferencia', 'afuera']}
+    pistas:
+      - 'Compará la distancia al centro con el radio.'
+    solucion:
+      - texto: '[[= "El radio es " if c == 0 else "El radio es la mitad del diámetro: "]][[r]] cm.'
+      - texto: 'Comparo: $[[p]] [[= "<" if p < r else ("=" if p == r else ">")]] [[r]]$, así que $P$ está [[= "adentro" if p < r else ("sobre la circunferencia" if p == r else "afuera")]].'
+    paso_clave: 'Distancia al centro contra radio.'
+  - id: co-mediatriz
+    enunciado: 'El punto $P$ está sobre la mediatriz del segmento $AB$. Si $AB = [[c]]$ cm y $PA = [[a]]$ cm, ¿cuál es el perímetro del triángulo $PAB$?'
+    parametros:
+      a: {min: 4, max: 15}
+      c: {min: 3, max: 12}
+    condicion: 2 * a > c
+    respuestas:
+      - {nombre: r, etiqueta: Perímetro (cm), expr: 2 * a + c, formato: entero}
+    pistas:
+      - '¿Cuánto mide $PB$? Pensá en la propiedad de la mediatriz.'
+    solucion:
+      - texto: '$P$ está en la mediatriz, así que $PB = PA = [[a]]$ cm.'
+      - texto: Sumo los tres lados.
+        formula: '[[a]] + [[a]] + [[c]] = [[= 2*a + c]] \text{ cm}'
+    paso_clave: 'Mediatriz: misma distancia a los dos extremos.'
+  - id: co-bisectriz
+    enunciado: 'La bisectriz de un ángulo forma con uno de sus lados un ángulo de $[[m]]°$. ¿Cuánto mide el ángulo completo? ¿Y su suplemento?'
+    parametros:
+      m: {min: 12, max: 85}
+    respuestas:
+      - {nombre: r, etiqueta: Ángulo (grados), expr: 2 * m, formato: entero}
+      - {nombre: s, etiqueta: Suplemento (grados), expr: 180 - 2 * m, formato: entero}
+    pistas:
+      - 'La bisectriz lo parte en dos mitades iguales.'
+    solucion:
+      - texto: El ángulo es el doble.
+        formula: '2 \cdot [[m]]° = [[= 2*m]]°'
+      - texto: Suplemento.
+        formula: '180° - [[= 2*m]]° = [[= 180 - 2*m]]°'
+    paso_clave: 'Bisectriz = mitad exacta.'
+  - id: co-circulos
+    enunciado: 'Dos circunferencias tienen centros $A$ y $B$ con $AB = [[d]]$ cm. La de centro $A$ tiene radio [[r1]] cm y la de centro $B$, radio [[r2]] cm. ¿En cuántos puntos se cortan?'
+    parametros:
+      d: {valores: [4, 5, 6, 7, 8, 9, 10, 12]}
+      r1: {valores: [2, 3, 4, 5, 6]}
+      r2: {valores: [1, 2, 3, 4, 5, 6]}
+    respuestas:
+      - {nombre: n, etiqueta: Puntos de corte, expr: '2 if abs(r1 - r2) < d and d < r1 + r2 else (1 if d == r1 + r2 or d == abs(r1 - r2) else 0)', formato: entero}
+    pistas:
+      - 'Sumá los radios y comparalos con $AB$: si la suma es menor, no se alcanzan.'
+      - 'Si una es mucho más grande, la chica puede quedar adentro: compará también la diferencia de radios.'
+    solucion:
+      - texto: 'Suma de radios: $[[r1]] + [[r2]] = [[= r1 + r2]]$. Diferencia: $[[= abs(r1 - r2)]]$. Distancia: $[[d]]$.'
+      - texto: '[[= "La distancia está entre la diferencia y la suma: se cortan en 2 puntos (como al construir un triángulo)." if abs(r1 - r2) < d and d < r1 + r2 else ("La distancia es igual a la suma (o a la diferencia): se tocan en 1 punto." if d == r1 + r2 or d == abs(r1 - r2) else "La distancia es mayor que la suma (o menor que la diferencia): no se cortan.")]]'
+    paso_clave: 'Es la desigualdad triangular con $r_1$, $r_2$ y $AB$.'
+  - id: co-criterio
+    enunciado: 'Sabemos que dos triángulos tienen iguales [[= "los tres lados" if c == 0 else ("dos lados y el ángulo comprendido entre ellos" if c == 1 else ("un lado y los dos ángulos que están en sus extremos" if c == 2 else "los tres ángulos"))]]. ¿Qué criterio permite decir que son congruentes?'
+    parametros:
+      c: {valores: [0, 1, 2, 3]}
+    respuestas:
+      - {nombre: r, etiqueta: Criterio, expr: "'LLL' if c == 0 else ('LAL' if c == 1 else ('ALA' if c == 2 else 'ninguno'))", formato: opcion, opciones: ['LLL', 'LAL', 'ALA', 'ninguno']}
+    pistas:
+      - 'L es lado, A es ángulo, en el orden en que aparecen al recorrer el triángulo.'
+    solucion:
+      - texto: '[[= "Tres lados: LLL." if c == 0 else ("Lado, ángulo entre ellos, lado: LAL." if c == 1 else ("Ángulo, lado, ángulo: ALA." if c == 2 else "Con tres ángulos solo sabemos que tienen la misma forma; pueden tener distinto tamaño. No hay criterio."))]]'
+    paso_clave: 'Con tres ángulos no alcanza.'
+ejercicios_papel:
+  - id: co-papel-triangulo
+    enunciado: |
+      Con regla y compás (sin transportador):
+
+      1. Construí un triángulo de lados [[a]] cm, [[b]] cm y [[c]] cm. Dejá marcados los arcos.
+      2. Trazá la mediatriz de cada lado. ¿Se cortan las tres en un mismo punto? Pinchá ahí el compás y trazá la circunferencia que pasa por los tres vértices.
+      3. Trazá la bisectriz de uno de los ángulos.
+
+      ¿Cuál es el perímetro del triángulo?
+    parametros:
+      a: {valores: [7, 8]}
+      b: {valores: [5, 6]}
+      c: {valores: [4, 5]}
+    respuestas:
+      - {nombre: r, etiqueta: Perímetro (cm), expr: a + b + c, formato: entero}
+    pistas:
+      - 'Empezá por el lado más largo y usá el compás para los otros dos.'
+    solucion:
+      - texto: 'Las tres mediatrices se cortan en un punto (el circuncentro), que está a la misma distancia de los tres vértices.'
+      - texto: Perímetro.
+        formula: '[[a]] + [[b]] + [[c]] = [[= a + b + c]] \text{ cm}'
+    paso_clave: 'El compás traslada medidas.'

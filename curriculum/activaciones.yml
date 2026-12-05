@@ -1,0 +1,313 @@
+id: activaciones
+titulo: Funciones de activación
+objetivos:
+  - Calcular y graficar las activaciones más usadas (sigmoide, tangente hiperbólica, ReLU y sus variantes) y sus derivadas.
+  - Entender por qué una red sin activaciones no lineales es equivalente a una sola capa lineal.
+  - Reconocer la saturación y el gradiente que se desvanece, y por qué ReLU los alivia.
+  - Elegir la activación de la capa de salida según la tarea (regresión, clasificación binaria o multiclase).
+intuicion: |
+  En una neurona, la activación es lo que viene después de la suma ponderada: una función de un número que decide qué tanto «se enciende» la neurona. Parece un detalle, pero es lo que le da poder a una red.
+
+  Pensalo así: si todas las capas fueran solo sumas ponderadas, apilar diez capas sería como multiplicar diez matrices, y el producto de matrices es **otra matriz**. Diez capas lineales equivalen a una sola: no se gana nada. La activación **dobla** el espacio en cada capa, y la composición de muchos dobleces puede dibujar fronteras tan complicadas como haga falta.
+
+  Hay muchas activaciones posibles, y la elección importa para **aprender**. El entrenamiento usa derivadas, y las derivadas se multiplican capa por capa (regla de la cadena). La sigmoide tiene derivada de a lo sumo 0,25: después de diez capas, el gradiente se achica a casi nada y las primeras capas no aprenden. La **ReLU**, $\max(0, z)$, tiene derivada 1 en toda la parte positiva, y fue una de las claves para entrenar redes profundas. En esta unidad vas a ver cada activación, su derivada y cuándo conviene.
+bloques:
+  - tipo: tabla
+    titulo: Las activaciones más usadas
+    columnas: ['Nombre', 'Fórmula', 'Derivada', 'Rango', 'Dónde se usa']
+    filas:
+      - ['Sigmoide', '$\sigma(z) = \frac{1}{1 + e^{-z}}$', '$\sigma(z)\,(1 - \sigma(z))$', '$(0;\ 1)$', 'Salida para clasificación binaria; compuertas de las LSTM.']
+      - ['Tangente hiperbólica', '$\tanh z = \frac{e^{z} - e^{-z}}{e^{z} + e^{-z}}$', '$1 - \tanh^2 z$', '$(-1;\ 1)$', 'Capas ocultas de redes chicas y recurrentes. Centrada en 0.']
+      - ['ReLU', '$\max(0, z)$', '0 si $z < 0$, 1 si $z > 0$', '$[0;\ \infty)$', 'La opción por defecto en capas ocultas.']
+      - ['ReLU con fuga (*leaky*)', '$\max(a z, z)$, con $a$ chico (0,01)', '$a$ si $z < 0$, 1 si $z > 0$', '$\mathbb{R}$', 'Cuando muchas neuronas ReLU «mueren».']
+      - ['GELU', '$z \cdot \Phi(z)$', 'suave, casi como ReLU', 'desde $\approx -0{,}17$', 'Transformers (BERT, GPT).']
+      - ['Identidad', '$z$', '1', '$\mathbb{R}$', 'Salida para regresión.']
+    nota: '$\Phi$ es la acumulada de la normal estándar. La softmax no está en la tabla porque no actúa sobre un número sino sobre un vector: es la activación de salida para varias clases.'
+  - tipo: grafico
+    titulo: Cuatro activaciones
+    texto: 'La sigmoide, la tangente hiperbólica, ReLU y la ReLU con fuga de pendiente $a$ del lado negativo. El punto marca $z_0$ en cada curva.'
+    x: [-4, 4]
+    y: [-1.5, 3]
+    parametros:
+      - {nombre: z0, etiqueta: 'z_0', min: -4, max: 4, paso: 0.1, valor: 1}
+      - {nombre: a, etiqueta: 'a (fuga)', min: 0, max: 0.5, paso: 0.01, valor: 0.1}
+    funciones:
+      - {expr: '1/(1 + exp(-x))', etiqueta: 'sigmoide'}
+      - {expr: '(exp(2*x) - 1)/(exp(2*x) + 1)', etiqueta: 'tanh'}
+      - {expr: 'max(0, x)', etiqueta: 'ReLU'}
+      - {expr: 'max(a*x, x)', etiqueta: 'ReLU con fuga'}
+    puntos:
+      - {x: 'z0', y: '1/(1 + exp(-z0))'}
+      - {x: 'z0', y: '(exp(2*z0) - 1)/(exp(2*z0) + 1)'}
+      - {x: 'z0', y: 'max(0, z0)'}
+    formula: '\sigma(z_0) = [[= 1/(1 + exp(-z0)) | 3]] \qquad \tanh(z_0) = [[= (exp(2*z0) - 1)/(exp(2*z0) + 1) | 3]] \qquad \operatorname{ReLU}(z_0) = [[= max(0, z0) | 2]] \qquad \text{con fuga} = [[= max(a*z0, z0) | 2]]'
+    consigna: 'Llevá $z_0$ a 4 y a $-4$: la sigmoide y la tangente se aplanan contra sus techos (se **saturan**), mientras que ReLU sigue subiendo en línea recta. Fijate también que $\tanh(z) = 2\sigma(2z) - 1$: es una sigmoide estirada y centrada en 0. Con $a = 0$ la ReLU con fuga es la ReLU común.'
+  - tipo: grafico
+    titulo: Sus derivadas
+    texto: 'Las derivadas son las que importan para aprender: cada una dice cuánto pasa el gradiente a través de la neurona.'
+    x: [-4, 4]
+    y: [-0.1, 1.2]
+    parametros:
+      - {nombre: z0, etiqueta: 'z_0', min: -4, max: 4, paso: 0.1, valor: 2}
+    funciones:
+      - {expr: 'exp(-x)/(1 + exp(-x))^2', etiqueta: 'derivada de la sigmoide'}
+      - {expr: '4*exp(2*x)/(exp(2*x) + 1)^2', etiqueta: 'derivada de tanh'}
+      - {expr: '(1 + x/abs(x))/2', etiqueta: 'derivada de ReLU'}
+    puntos:
+      - {x: 'z0', y: 'exp(-z0)/(1 + exp(-z0))^2'}
+      - {x: 'z0', y: '4*exp(2*z0)/(exp(2*z0) + 1)^2'}
+    formula: '\sigma''(z_0) = [[= exp(-z0)/(1 + exp(-z0))^2 | 3]] \qquad \tanh''(z_0) = [[= 4*exp(2*z0)/(exp(2*z0) + 1)^2 | 3]] \qquad \operatorname{ReLU}''(z_0) = [[= min(1, ceil(max(0, z0))) | 0]]'
+    consigna: 'La derivada de la sigmoide nunca pasa de 0,25 (en $z = 0$) y la de tanh, de 1. Con $z_0 = 3$ las dos ya son casi 0: una neurona saturada casi no deja pasar gradiente. La de ReLU vale exactamente 1 para todo $z$ positivo... y exactamente 0 para todo $z$ negativo: si una neurona ReLU queda siempre del lado negativo, deja de aprender (se dice que **muere**).'
+  - tipo: formula
+    titulo: Sin activación, todo es una sola capa
+    latex: '\ca{W_2}\big(\cb{W_1}\,\mathbf{x} + \mathbf{b}_1\big) + \mathbf{b}_2 = \underbrace{(\ca{W_2}\cb{W_1})}_{W}\,\mathbf{x} + \underbrace{(\ca{W_2}\,\mathbf{b}_1 + \mathbf{b}_2)}_{\mathbf{b}}'
+    lectura: '«dos capas lineales seguidas son una sola capa lineal, con matriz W2 por W1 y sesgo W2 por b1 más b2».'
+    partes:
+      - {simbolo: 'W_1', color: b, significado: 'La primera capa: lleva las entradas a la capa oculta.'}
+      - {simbolo: 'W_2', color: a, significado: 'La segunda capa. Sin una activación en el medio, se puede «pasar adentro» del paréntesis.'}
+    cuando: 'para entender por qué toda red necesita activaciones no lineales en las capas ocultas. Lo mismo pasa con 100 capas: el producto de 100 matrices es una matriz, y la frontera sigue siendo una recta (o un hiperplano).'
+  - tipo: datos
+    titulo: Activaciones distintas, fronteras distintas
+    texto: 'Una red con una capa oculta de 4 neuronas, entrenada sobre dos círculos. Elegí la activación de la capa oculta y apretá «Entrenar». Las líneas punteadas muestran dónde cambia cada neurona oculta ($z = 0$).'
+    datos: {forma: circulos, n: 200, ruido: 0.15, semilla: 8}
+    parametros:
+      - {nombre: a, etiqueta: 'a (0 identidad, 1 ReLU, 2 tanh, 3 sigmoide)', min: 0, max: 3, paso: 1, valor: 0}
+    modelo: {tipo: red, ocultas: '4', activacion: 'a', tasa: '0.05', pasos: '1500', pasos_por_cuadro: '10', neuronas: true}
+    panel: true
+    formula: '\text{paso } [[paso]] \qquad \text{pérdida} = [[perdida|3]] \qquad \text{exactitud} = [[exactitud|3]]'
+    consigna: 'Con la identidad (0), por más que entrenes, la frontera es una recta y la exactitud queda cerca de 50 %: las 4 neuronas ocultas no sirven de nada. Con ReLU (1) la frontera es un polígono armado con los pedazos de recta de cada neurona. Con tanh (2) las esquinas se suavizan. Con la sigmoide (3) también funciona: en una red de una sola capa oculta las tres no lineales andan bien. La ventaja de ReLU aparece en redes profundas, donde las derivadas chicas de la sigmoide se multiplican capa tras capa (lo ves dos bloques más abajo). Si alguna corrida se queda trabada, probá «Pesos iniciales nuevos».'
+  - tipo: ejemplo_resuelto
+    titulo: El gradiente que se desvanece
+    enunciado: 'Una red tiene 10 capas, cada una con una sola neurona sigmoide y peso 1. Por la regla de la cadena, la derivada de la salida respecto de la entrada es el producto de las 10 derivadas de la sigmoide. ¿Cuánto vale, como mucho?'
+    pasos:
+      - texto: 'Cada capa aporta un factor $\sigma''(z_k) \cdot w_k$, y $w_k = 1$.'
+        formula: '\frac{\partial \hat{y}}{\partial x} = \sigma''(z_{10}) \cdot \sigma''(z_9) \cdots \sigma''(z_1)'
+      - texto: 'La derivada de la sigmoide es como mucho $0{,}25$ (en $z = 0$).'
+        formula: '\sigma''(z) = \sigma(z)(1 - \sigma(z)) \le \tfrac{1}{2} \cdot \tfrac{1}{2} = 0{,}25'
+        por_que: 'El producto $p(1 - p)$ es máximo cuando $p = \frac{1}{2}$.'
+      - texto: 'Multiplicando las 10 cotas:'
+        formula: '\left|\frac{\partial \hat{y}}{\partial x}\right| \le 0{,}25^{10} \approx 0{,}00000095'
+    resultado: 'Menos de una millonésima: un cambio en la entrada (o en los pesos de las primeras capas) casi no se nota en la salida, y el descenso por gradiente apenas las mueve. Con ReLU, en la parte activa el factor es 1 y el producto no se achica por la activación. (Con pesos grandes puede pasar lo contrario: el gradiente **explota**. Lo vas a ver en la unidad de inicialización.)'
+  - tipo: grafico
+    titulo: El factor por capa, multiplicado muchas veces
+    texto: 'Si cada capa multiplica el gradiente por $s$, después de $n$ capas queda $s^n$. Mirá qué pasa con distintos $s$.'
+    x: [0, 20]
+    y: [0, 2]
+    parametros:
+      - {nombre: s, etiqueta: 's (factor por capa)', min: 0.1, max: 1.3, paso: 0.01, valor: 0.25}
+    funciones:
+      - {expr: 's^x', etiqueta: 'gradiente que llega'}
+    formula: 's^{5} = [[= s^5 | 4]] \qquad s^{10} = [[= s^10 | 6]] \qquad s^{20} = [[= s^20 | 6]]'
+    consigna: 'Con $s = 0{,}25$ (la sigmoide en su mejor caso) el gradiente se apaga en pocas capas. Con $s = 1$ llega intacto. Con $s = 1{,}2$ crece sin control: $1{,}2^{20} \approx 38$. Entrenar redes profundas es, en buena parte, mantener ese factor cerca de 1.'
+  - tipo: codigo
+    titulo: Activaciones y derivadas con NumPy
+    texto: 'Todas se aplican elemento por elemento, así que con NumPy se calculan sobre un arreglo de una vez.'
+    codigo: |
+      import numpy as np
+
+      z = np.array([-3.0, -1.0, 0.0, 1.0, 3.0])
+      sig = 1 / (1 + np.exp(-z))
+      print("ReLU:     ", np.maximum(0, z))
+      print("sigmoide: ", sig.round(3))
+      print("tanh:     ", np.tanh(z).round(3))
+      print("derivada de la sigmoide:", (sig * (1 - sig)).round(3))
+      print("derivada de tanh:       ", (1 - np.tanh(z) ** 2).round(3))
+      print("derivada de ReLU:       ", (z > 0).astype(float))
+    consigna: '`np.maximum(0, z)` (con «m» minúscula y dos argumentos) compara elemento por elemento; no confundir con `np.max`, que da un solo número. La derivada de la sigmoide se calcula reusando `sig`: no hace falta otra exponencial. Para la de ReLU, `(z > 0)` da verdaderos y falsos, y `astype(float)` los convierte en 1 y 0 (en $z = 0$ se toma 0 por convención).'
+ejemplo_vida:
+  titulo: Un interruptor, una perilla y un volumen al máximo
+  texto: 'Una lámpara con interruptor está prendida o apagada: es el escalón del perceptrón. Una con perilla deja elegir la intensidad: es una activación suave. Ahora imaginá un parlante con el volumen al máximo: por más que gires la perilla un poco más, no suena más fuerte. Eso es la saturación: cuando la sigmoide está cerca de 1, empujarla más casi no cambia nada, y la derivada (cuánto responde a un cambio) es casi 0.'
+  calculo: '\sigma(5) \approx 0{,}9933 \qquad \sigma(6) \approx 0{,}9975 \qquad \sigma''(5) \approx 0{,}0066'
+ejemplo_empresa:
+  titulo: Una red que no aprendía
+  texto: 'Un equipo armó una red de 8 capas con sigmoide para predecir demoras en entregas, y la pérdida casi no bajaba. Midiendo el tamaño del gradiente en cada capa encontraron que en la primera era unas 10 000 veces más chico que en la última: las primeras capas estaban prácticamente congeladas. Cambiaron la sigmoide de las capas ocultas por ReLU (dejándola solo en la salida, para tener una probabilidad) y la red empezó a entrenar en minutos. Después notaron que un 30 % de las neuronas ReLU nunca se activaba; bajando la tasa de aprendizaje y usando ReLU con fuga, se recuperaron.'
+  calculo: '\frac{\|\nabla \text{ capa } 1\|}{\|\nabla \text{ capa } 8\|} \approx 10^{-4} \ (\text{sigmoide}) \qquad \approx 0{,}5 \ (\text{ReLU})'
+errores_comunes:
+  - error: 'Usar activaciones lineales (o ninguna) en las capas ocultas.'
+    correccion: 'La red entera colapsa a un modelo lineal. Las capas ocultas necesitan una activación no lineal.'
+  - error: 'Poner ReLU en la neurona de salida de un clasificador.'
+    correccion: 'La salida tiene que ser una probabilidad: sigmoide para dos clases y softmax para varias. Para regresión, identidad.'
+  - error: 'Confundir `np.max` con `np.maximum`.'
+    correccion: '`np.max(z)` devuelve el mayor elemento; `np.maximum(0, z)` compara elemento por elemento y es la ReLU.'
+  - error: 'Pensar que la derivada de la sigmoide puede ser 1.'
+    correccion: 'Su máximo es $0{,}25$, en $z = 0$. Por eso, en redes profundas con sigmoide, el gradiente se achica capa por capa.'
+  - error: 'Creer que una ReLU «muerta» se va a recuperar sola.'
+    correccion: 'Si su preactivación es negativa para todos los ejemplos, su gradiente es 0 y sus pesos no cambian más. Se evita con tasas más chicas, buena inicialización o ReLU con fuga.'
+resumen:
+  - 'La activación va después de la suma ponderada y le da a la red su capacidad no lineal.'
+  - 'Sin activaciones no lineales, cualquier cantidad de capas equivale a una sola capa lineal.'
+  - '$\sigma'' = \sigma(1 - \sigma) \le 0{,}25$; $\tanh'' = 1 - \tanh^2 \le 1$; $\operatorname{ReLU}''$ es 0 o 1.'
+  - 'La saturación hace chicas las derivadas, y en redes profundas el gradiente se desvanece.'
+  - 'ReLU es la opción por defecto en capas ocultas; con fuga o GELU, variantes que evitan neuronas muertas.'
+  - 'Salida: identidad (regresión), sigmoide (dos clases), softmax (varias clases).'
+items_opcion_multiple:
+  - id: ac-01
+    pregunta: 'Una red tiene tres capas ocultas, todas sin activación (identidad), y una salida lineal. ¿Qué fronteras o funciones puede representar?'
+    opciones:
+      - {id: a, texto: 'Solo funciones lineales (afines): es equivalente a una sola capa.'}
+      - {id: b, texto: 'Cualquier función, porque tiene muchas neuronas.', por_que: 'Sin no linealidad, el producto de matrices es otra matriz.'}
+      - {id: c, texto: 'Polinomios de grado 3, uno por capa.', por_que: 'Componer funciones lineales no sube el grado: sigue siendo grado 1.'}
+      - {id: d, texto: 'Depende de la cantidad de neuronas por capa.', por_que: 'Ni siquiera eso: siempre es lineal.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$W_3(W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2) + \mathbf{b}_3 = W\mathbf{x} + \mathbf{b}$.'
+  - id: ac-02
+    pregunta: '¿Cuál es el valor máximo de la derivada de la sigmoide?'
+    opciones:
+      - {id: a, texto: '0,25, en $z = 0$'}
+      - {id: b, texto: '1, en $z = 0$', por_que: 'Ese es el máximo de la derivada de tanh.'}
+      - {id: c, texto: '0,5, en $z = 0$', por_que: '0,5 es el valor de la sigmoide en 0, no el de su derivada: $0{,}5 \cdot 0{,}5 = 0{,}25$.'}
+      - {id: d, texto: 'No tiene máximo.', por_que: '$\sigma(1 - \sigma)$ es como mucho $\frac{1}{4}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\sigma''(0) = \sigma(0)(1 - \sigma(0)) = 0{,}5 \cdot 0{,}5 = 0{,}25$.'
+  - id: ac-03
+    pregunta: 'Una neurona ReLU tiene preactivación negativa para todos los ejemplos del entrenamiento. ¿Qué pasa con sus pesos?'
+    opciones:
+      - {id: a, texto: 'Dejan de cambiar: su gradiente es 0 para todos los ejemplos.'}
+      - {id: b, texto: 'Crecen hasta que vuelve a activarse.', por_que: 'No reciben ninguna señal de gradiente que los mueva.'}
+      - {id: c, texto: 'Cambian más rápido que los demás.', por_que: 'Al revés: la derivada de ReLU para $z < 0$ es 0.'}
+      - {id: d, texto: 'Se vuelven negativos.', por_que: 'No cambian en absoluto.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Es una neurona «muerta». La ReLU con fuga tiene pendiente $a > 0$ del lado negativo y evita el problema.'
+  - id: ac-04
+    pregunta: 'Para un problema de regresión (predecir el precio de una casa), ¿qué activación conviene en la neurona de salida?'
+    opciones:
+      - {id: a, texto: 'La identidad: la salida puede ser cualquier número.'}
+      - {id: b, texto: 'La sigmoide.', por_que: 'Limitaría la salida a $(0;\ 1)$.'}
+      - {id: c, texto: 'ReLU.', por_que: 'Podría servir si el precio es positivo, pero cuando la red se equivoca hacia abajo, el gradiente se corta. Lo estándar es la identidad.'}
+      - {id: d, texto: 'Softmax.', por_que: 'Es para repartir probabilidades entre varias clases.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Para regresión se usa salida lineal y error cuadrático; las activaciones no lineales van en las capas ocultas.'
+  - id: ac-05
+    pregunta: '¿Qué relación hay entre la tangente hiperbólica y la sigmoide?'
+    opciones:
+      - {id: a, texto: '$\tanh(z) = 2\,\sigma(2z) - 1$: es una sigmoide estirada al intervalo $(-1;\ 1)$.'}
+      - {id: b, texto: 'Son la misma función.', por_que: 'Tienen la misma forma, pero tanh va de $-1$ a 1 y está centrada en 0.'}
+      - {id: c, texto: '$\tanh(z) = \sigma(z)^2$', por_que: 'El cuadrado sería siempre positivo.'}
+      - {id: d, texto: 'No tienen relación.', por_que: 'Son transformaciones lineales una de la otra.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Que tanh esté centrada en 0 hace que las salidas de una capa tengan promedio cercano a 0, lo que suele ayudar a la capa siguiente.'
+ejercicios:
+  - id: ac-valores
+    enunciado: 'Calculá la ReLU, la sigmoide y la tangente hiperbólica de $z = [[= z/2]]$. (Redondeá a 4 decimales.)'
+    parametros:
+      z: {valores: [-6, -3, -2, -1, 1, 2, 3, 6]}
+    derivados:
+      u: z/2
+    respuestas:
+      - {nombre: r, etiqueta: '$\operatorname{ReLU}(z)$', expr: 'max(0, u)'}
+      - {nombre: s, etiqueta: '$\sigma(z)$', expr: 'round(1/(1 + exp(-u)), 4)'}
+      - {nombre: t, etiqueta: '$\tanh(z)$', expr: 'round((exp(2*u) - 1)/(exp(2*u) + 1), 4)'}
+    pistas:
+      - '$\tanh z = \frac{e^{2z} - 1}{e^{2z} + 1}$.'
+    solucion:
+      - formula: '\operatorname{ReLU}([[u]]) = \max(0, [[u]]) = [[= max(0, u)]] \qquad \sigma([[u]]) = \frac{1}{1 + e^{[[= -u]]}} \approx [[= round(1/(1 + exp(-u)), 4)]]'
+      - formula: '\tanh([[u]]) = \frac{e^{[[= 2*u]]} - 1}{e^{[[= 2*u]]} + 1} \approx [[= round((exp(2*u) - 1)/(exp(2*u) + 1), 4)]]'
+    paso_clave: 'Cada activación es una función de un número: se evalúa directo.'
+  - id: ac-derivadas
+    enunciado: 'Calculá la derivada de la sigmoide, la de tanh y la de ReLU en $z = [[= z/2]]$. (Redondeá a 4 decimales.)'
+    parametros:
+      z: {valores: [-4, -2, -1, 1, 2, 4]}
+    derivados:
+      u: z/2
+      s: 1/(1 + exp(-u))
+      t: (exp(2*u) - 1)/(exp(2*u) + 1)
+    respuestas:
+      - {nombre: ds, etiqueta: '$\sigma''(z)$', expr: 'round(s*(1 - s), 4)'}
+      - {nombre: dt, etiqueta: '$\tanh''(z)$', expr: 'round(1 - t*t, 4)'}
+      - {nombre: dr, etiqueta: '$\operatorname{ReLU}''(z)$', expr: '1 if u > 0 else 0', formato: entero}
+    pistas:
+      - 'Usá $\sigma'' = \sigma(1 - \sigma)$ y $\tanh'' = 1 - \tanh^2$: primero calculá las funciones.'
+    solucion:
+      - formula: '\sigma([[u]]) \approx [[= round(s, 4)]] \Rightarrow \sigma'' \approx [[= round(s, 4)]] \cdot [[= round(1 - s, 4)]] \approx [[= round(s*(1 - s), 4)]]'
+      - formula: '\tanh([[u]]) \approx [[= round(t, 4)]] \Rightarrow \tanh'' \approx 1 - ([[= round(t, 4)]])^2 \approx [[= round(1 - t*t, 4)]]'
+      - texto: 'ReLU: como $z$ es [[= "positivo, la derivada es 1." if u > 0 else "negativo, la derivada es 0."]]'
+    paso_clave: 'Las derivadas de sigmoide y tanh se escriben con la propia función.'
+  - id: ac-capas
+    enunciado: '¿Cuántas capas hacen falta para que el factor $s^n$ (el gradiente que llega a la primera capa, si cada capa lo multiplica por $s = [[= f/100]]$) quede por debajo de $10^{-[[k]]}$?'
+    parametros:
+      f: {valores: [25, 50]}
+      k: {valores: [2, 3, 4, 6]}
+    respuestas:
+      - {nombre: n, etiqueta: 'capas', expr: 'ceil(k*ln(10)/ln(100/f))', formato: entero}
+    pistas:
+      - 'Buscás el menor $n$ con $s^n < 10^{-[[k]]}$. Tomando logaritmos: $n > \frac{[[k]] \ln 10}{\ln(1/s)}$.'
+    solucion:
+      - formula: 'n > \frac{[[k]] \cdot \ln 10}{\ln [[= 100/f]]} \approx [[= round(k*ln(10)/ln(100/f), 3)]] \Rightarrow n = [[= ceil(k*ln(10)/ln(100/f))]]'
+      - texto: 'Comprobación: $[[= f/100]]^{[[= ceil(k*ln(10)/ln(100/f))]]} \approx [[= round(exp(ceil(k*ln(10)/ln(100/f))*ln(f/100)), 8)]]$.'
+    paso_clave: 'Un factor menor que 1 elevado a la cantidad de capas se achica exponencialmente.'
+  - id: ac-colapso
+    enunciado: 'Dos «capas» de una sola neurona, sin activación: $h = [[w1]]\,x [[b1|signo]]$ y después $\hat{y} = [[w2]]\,h [[b2|signo]]$. Escribí $\hat{y}$ como una sola capa $\hat{y} = w\,x + b$.'
+    parametros:
+      w1: {min: -3, max: 3}
+      b1: {min: -4, max: 4}
+      w2: {min: -3, max: 3}
+      b2: {min: -4, max: 4}
+    condicion: w1 != 0 and w2 != 0
+    respuestas:
+      - {nombre: w, etiqueta: '$w$', expr: w1*w2}
+      - {nombre: b, etiqueta: '$b$', expr: w2*b1 + b2}
+    pistas:
+      - 'Reemplazá $h$ en la segunda fórmula y distribuí.'
+    solucion:
+      - formula: '\hat{y} = [[w2]]\,([[w1]]\,x [[b1|signo]]) [[b2|signo]] = [[= w1*w2]]\,x [[= w2*b1|signo]] [[b2|signo]] = [[= w1*w2]]\,x [[= w2*b1 + b2|signo]]'
+    paso_clave: 'Sin activación, componer capas lineales da otra capa lineal.'
+  - id: ac-quiebre
+    enunciado: 'Una red diminuta con ReLU: $h_1 = \operatorname{ReLU}(x - [[c]])$, $h_2 = \operatorname{ReLU}(-x - [[c]])$ y la salida es $\hat{y} = h_1 + h_2$. Calculá $\hat{y}$ para $x = [[x]]$. ¿Qué forma tiene la función $\hat{y}(x)$?'
+    parametros:
+      c: {valores: [1, 2, 3]}
+      x: {min: -6, max: 6}
+    respuestas:
+      - {nombre: y, etiqueta: '$\hat{y}$', expr: 'max(0, x - c) + max(0, -x - c)'}
+    pistas:
+      - 'Evaluá cada ReLU por separado: si lo de adentro es negativo, da 0.'
+    solucion:
+      - formula: 'h_1 = \max(0, [[x]] - [[c]]) = [[= max(0, x - c)]] \qquad h_2 = \max(0, [[= -x]] - [[c]]) = [[= max(0, -x - c)]] \qquad \hat{y} = [[= max(0, x - c) + max(0, -x - c)]]'
+      - texto: 'La función vale 0 entre $-[[c]]$ y $[[c]]$ y crece con pendiente 1 hacia los dos lados: una «V» con el fondo plano. Sumando ReLU desplazadas se arma cualquier función quebrada.'
+    paso_clave: 'Cada neurona ReLU aporta un quiebre; sumándolas se construyen formas complejas.'
+  - id: ac-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      z = np.array([[[a]], [[b]], [[c]], [[d]]])
+      relu = np.maximum(0, z)
+      fuga = np.maximum(0.1 * z, z)
+      print(relu.sum())
+      print(round(fuga.sum(), 4))
+      ```
+    parametros:
+      a: {min: -5, max: -1}
+      b: {min: -3, max: 2}
+      c: {min: 0, max: 4}
+      d: {min: 1, max: 6}
+    respuestas:
+      - {nombre: r, etiqueta: 'Primera línea', expr: 'max(0, a) + max(0, b) + max(0, c) + max(0, d)'}
+      - {nombre: f, etiqueta: 'Segunda línea', expr: 'max(a/10, a) + max(b/10, b) + max(c/10, c) + max(d/10, d)'}
+    pistas:
+      - 'La ReLU con fuga deja pasar los positivos igual y multiplica los negativos por 0,1.'
+    solucion:
+      - formula: '\operatorname{ReLU}: ([[= max(0, a)]];\ [[= max(0, b)]];\ [[= max(0, c)]];\ [[= max(0, d)]]) \to [[= max(0, a) + max(0, b) + max(0, c) + max(0, d)]]'
+      - formula: '\text{con fuga}: ([[= max(a/10, a)]];\ [[= max(b/10, b)]];\ [[= max(c/10, c)]];\ [[= max(d/10, d)]]) \to [[= max(a/10, a) + max(b/10, b) + max(c/10, c) + max(d/10, d)]]'
+    paso_clave: '`np.maximum` compara elemento por elemento.'
+ejercicios_papel:
+  - id: ac-papel
+    enunciado: |
+      En papel:
+
+      1. Derivá $\sigma(z) = \frac{1}{1 + e^{-z}}$ y mostrá que $\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$.
+      2. Calculá $\sigma(\ln [[a]])$ como fracción.
+      3. Usá el punto 1 para calcular $\sigma'(\ln [[a]])$.
+    parametros:
+      a: {valores: [2, 3, 4, 5, 9]}
+    respuestas:
+      - {nombre: d, etiqueta: '$\sigma''(\ln [[a]])$', expr: a/(1 + a)**2}
+    pistas:
+      - '$\sigma(z) = (1 + e^{-z})^{-1}$: derivá con la regla de la cadena.'
+      - '$e^{-\ln [[a]]} = \frac{1}{[[a]]}$.'
+    solucion:
+      - formula: '\sigma''(z) = \frac{e^{-z}}{(1 + e^{-z})^2} = \frac{1}{1 + e^{-z}} \cdot \frac{e^{-z}}{1 + e^{-z}} = \sigma(z)\,(1 - \sigma(z))'
+      - formula: '\sigma(\ln [[a]]) = \frac{1}{1 + \frac{1}{[[a]]}} = \frac{[[a]]}{[[= a + 1]]} \qquad \sigma'' = \frac{[[a]]}{[[= a + 1]]} \cdot \frac{1}{[[= a + 1]]} = \frac{[[a]]}{[[= (a + 1)**2]]}'
+    paso_clave: '$1 - \sigma(z) = \frac{e^{-z}}{1 + e^{-z}}$.'

@@ -1,0 +1,363 @@
+id: embeddings
+titulo: 'Embeddings: representar palabras y objetos con vectores'
+objetivos:
+  - Entender por qué la codificación *one-hot* no sirve para medir parecidos.
+  - Ver una capa de embedding como una tabla de vectores aprendidos (y como un producto por una matriz).
+  - Calcular la similitud coseno y usarla para buscar vecinos.
+  - Hacer analogías con aritmética de vectores.
+  - Contar los parámetros de una tabla de embeddings y reconocer usos más allá del texto.
+intuicion: |
+  Una red trabaja con números, pero muchas cosas no lo son: palabras, productos de una tienda, usuarios, canciones. ¿Cómo se le da una palabra a una red?
+
+  La forma más simple es **one-hot**: con un vocabulario de 10 000 palabras, cada palabra es un vector de 10 000 componentes con un solo 1. Funciona, pero tiene dos problemas: es enorme, y **todas las palabras quedan a la misma distancia**. «Perro» está tan lejos de «gato» como de «avión»: el vector no dice nada sobre el significado.
+
+  Un **embedding** asigna a cada palabra un vector corto y denso, por ejemplo de 300 números, que **se aprende**. La idea es que palabras que se usan en contextos parecidos terminen con vectores parecidos («dime con quién andas...»). Después del entrenamiento, «perro» y «gato» quedan cerca, y además aparecen **direcciones con significado**: la diferencia entre «rey» y «reina» se parece a la diferencia entre «hombre» y «mujer».
+
+  Técnicamente, una capa de embedding es solo una **tabla**: una matriz $E$ con una fila por palabra. Buscar el vector de una palabra es leer su fila, que es lo mismo que multiplicar su one-hot por $E$. Las filas son parámetros como cualquier peso, y se ajustan con retropropagación. Es la primera capa de todo modelo de lenguaje, y la misma idea se usa para representar productos, usuarios o películas en un sistema de recomendación.
+bloques:
+  - tipo: formula
+    titulo: Una capa de embedding es una tabla
+    latex: '\cc{\mathbf{e}_w} = \cb{E}^{\top}\,\ca{\mathbf{u}_w} = \text{fila } w \text{ de } \cb{E}'
+    lectura: '«el embedding de la palabra w es la matriz E transpuesta por el one-hot de w, que es simplemente la fila w de E».'
+    partes:
+      - {simbolo: '\mathbf{u}_w', color: a, significado: 'El vector one-hot de la palabra $w$: $V$ componentes (una por palabra del vocabulario), todas 0 salvo un 1 en la posición de $w$.'}
+      - {simbolo: 'E', color: b, significado: 'La tabla de embeddings: $V$ filas y $d$ columnas. Son $V \cdot d$ parámetros que se aprenden.'}
+      - {simbolo: '\mathbf{e}_w', color: c, significado: 'El vector de $d$ números que representa a $w$ (típicamente $d$ entre 50 y 4096).'}
+    cuando: 'como primera capa cuando la entrada son símbolos (palabras, *tokens*, identificadores de productos). En código no se multiplica: se indexa, `E[w]`, que da lo mismo y es muchísimo más rápido.'
+  - tipo: formula
+    titulo: Similitud coseno
+    latex: '\cos(\mathbf{u}, \mathbf{v}) = \frac{\ca{\mathbf{u} \cdot \mathbf{v}}}{\cb{\|\mathbf{u}\|\,\|\mathbf{v}\|}}'
+    lectura: '«el coseno entre u y v es su producto escalar dividido por el producto de sus normas».'
+    partes:
+      - {simbolo: '\mathbf{u} \cdot \mathbf{v}', color: a, significado: 'Producto escalar: grande y positivo si los vectores apuntan para el mismo lado.'}
+      - {simbolo: '\|\mathbf{u}\|\,\|\mathbf{v}\|', color: b, significado: 'El producto de los largos: al dividir, solo importa la dirección, no el tamaño.'}
+    cuando: 'para comparar embeddings. Vale 1 si apuntan igual, 0 si son perpendiculares (no tienen nada que ver) y $-1$ si son opuestos. Los buscadores semánticos y los sistemas de recomendación ordenan resultados por coseno.'
+  - tipo: tabla
+    titulo: Un embedding de juguete
+    columnas: ['Palabra', 'realeza', 'género', 'animal', 'ladra']
+    filas:
+      - ['rey', '2', '$g$', '0', '0']
+      - ['reina', '2', '$-g$', '0', '0']
+      - ['hombre', '0', '$g$', '0', '0']
+      - ['mujer', '0', '$-g$', '0', '0']
+      - ['perro', '0', '0', '2', '1']
+      - ['gato', '0', '0', '2', '$-1$']
+    nota: 'En un embedding real las dimensiones no tienen nombres: son 300 números que la red eligió. Pero muchas veces se encuentran **direcciones** con significado, como la del género, combinando varias dimensiones.'
+  - tipo: calor
+    titulo: Productos escalares entre palabras
+    texto: 'Cada celda es el producto escalar entre el vector de la fila y el de la columna, con los vectores de la tabla. Elegí cuánto pesa la dimensión del género.'
+    filas: ['rey', 'reina', 'hombre', 'mujer', 'perro', 'gato']
+    consultas: [[2, 'g', 0, 0], [2, '-g', 0, 0], [0, 'g', 0, 0], [0, '-g', 0, 0], [0, 0, 2, 1], [0, 0, 2, -1]]
+    escalar: false
+    softmax: false
+    parametros:
+      - {nombre: g, etiqueta: 'g (peso del género)', min: 0, max: 3, paso: 0.1, valor: 1}
+    consigna: 'Con $g = 1$, «rey» se parece mucho a «reina» (producto 3) y nada a «perro» (0). «Perro» y «gato» se parecen (3) por ser animales, aunque difieran en «ladra». Subí $g$ a 3: ahora «rey» y «reina» dan $4 - 9 = -5$, como si fueran opuestos, y «rey» se parece más a «hombre» (9). El embedding decide **qué** cuenta como parecido. Por eso se aprende de los datos, en vez de definirlo a mano.'
+  - tipo: ejemplo_resuelto
+    titulo: Una analogía con vectores
+    enunciado: 'Con la tabla de juguete y $g = 1$: calculá $\mathbf{v} = \text{rey} - \text{hombre} + \text{mujer}$ y su coseno con «reina» y con «rey».'
+    pasos:
+      - texto: 'Restamos y sumamos componente a componente:'
+        formula: '(2, 1, 0, 0) - (0, 1, 0, 0) + (0, -1, 0, 0) = (2, -1, 0, 0)'
+        por_que: 'Restar «hombre» saca lo masculino; sumar «mujer» pone lo femenino. La realeza queda.'
+      - texto: 'El resultado coincide exactamente con «reina». Su coseno con «reina» es 1.'
+        formula: '\cos(\mathbf{v}, \text{reina}) = \frac{4 + 1}{\sqrt{5}\,\sqrt{5}} = 1'
+      - texto: 'Con «rey»:'
+        formula: '\cos(\mathbf{v}, \text{rey}) = \frac{4 - 1}{\sqrt{5}\,\sqrt{5}} = \frac{3}{5} = 0{,}6'
+    resultado: 'El vecino más cercano de $\text{rey} - \text{hombre} + \text{mujer}$ es «reina». Con embeddings reales (word2vec, entrenado con miles de millones de palabras) pasa algo muy parecido, aunque no exacto: hay que buscar el vecino más cercano excluyendo las palabras de la pregunta.'
+  - tipo: grafico
+    titulo: El coseno y el ángulo
+    texto: 'Dos vectores de largo fijo que forman un ángulo $\theta$. El coseno solo depende del ángulo, no de los largos.'
+    x: [0, 3.2]
+    y: [-1.2, 1.2]
+    parametros:
+      - {nombre: t, etiqueta: 'θ (ángulo, en radianes)', min: 0, max: 3.14, paso: 0.01, valor: 0.8}
+    funciones:
+      - {expr: 'cos(x)', etiqueta: 'cos θ'}
+    puntos:
+      - {x: 't', y: 'cos(t)'}
+    formula: '\theta = [[= t*180/pi | 0]]^{\circ} \qquad \cos\theta = [[= cos(t) | 3]]'
+    consigna: 'A $0^{\circ}$ los vectores son iguales en dirección: coseno 1. A $90^{\circ}$ son perpendiculares: 0, no comparten nada. A $180^{\circ}$, opuestos: $-1$. En espacios de 300 dimensiones, dos vectores al azar son casi siempre casi perpendiculares: por eso un coseno de $0{,}5$ entre embeddings ya indica bastante parecido.'
+  - tipo: codigo
+    titulo: Coseno a mano
+    texto: 'El coseno entre los vectores de juguete, en Python puro.'
+    codigo: |
+      import math
+
+      def coseno(u, v):
+          producto = sum(a * b for a, b in zip(u, v))
+          largo_u = math.sqrt(sum(a * a for a in u))
+          largo_v = math.sqrt(sum(b * b for b in v))
+          return producto / (largo_u * largo_v)
+
+      rey = [2, 1, 0, 0]
+      reina = [2, -1, 0, 0]
+      perro = [0, 0, 2, 1]
+      gato = [0, 0, 2, -1]
+      print("rey-reina:", round(coseno(rey, reina), 3))
+      print("perro-gato:", round(coseno(perro, gato), 3))
+      print("rey-perro:", round(coseno(rey, perro), 3))
+    consigna: '`zip(u, v)` recorre las dos listas a la vez. «Rey» y «perro» no comparten ninguna dimensión: coseno 0. Probá definir `hombre = [0, 1, 0, 0]` y calcular el coseno con `rey`.'
+  - tipo: codigo
+    titulo: Una tabla de embeddings con NumPy
+    texto: 'Siete palabras en 4 dimensiones, con un poco de ruido como si los vectores se hubieran aprendido. Comprobamos que el one-hot por $E$ es una fila, calculamos cosenos y resolvemos la analogía.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      palabras = ["rey", "reina", "hombre", "mujer", "perro", "gato", "manzana"]
+      indice = {p: i for i, p in enumerate(palabras)}
+      rng = np.random.default_rng(0)
+      #              realeza  género  animal  fruta
+      E = np.array([[0.9,    0.4,    0.0,    0.0],    # rey
+                    [0.9,   -0.4,    0.0,    0.0],    # reina
+                    [0.1,    0.4,    0.1,    0.0],    # hombre
+                    [0.1,   -0.4,    0.1,    0.0],    # mujer
+                    [0.0,    0.1,    0.9,    0.1],    # perro
+                    [0.0,   -0.1,    0.9,    0.1],    # gato
+                    [0.0,    0.0,    0.1,    0.9]])   # manzana
+      E = E + rng.normal(0, 0.05, E.shape)          # un poco de ruido, como si fuera aprendido
+
+      def coseno(u, v):
+          return u @ v / (np.linalg.norm(u) * np.linalg.norm(v))
+
+      uno = np.zeros(len(palabras))
+      uno[indice["gato"]] = 1
+      print("one-hot @ E es la fila de 'gato':", np.allclose(uno @ E, E[indice["gato"]]))
+
+      for a, b in [("rey", "reina"), ("perro", "gato"), ("rey", "manzana")]:
+          print(f"coseno({a}, {b}) = {coseno(E[indice[a]], E[indice[b]]):.3f}")
+
+      v = E[indice["rey"]] - E[indice["hombre"]] + E[indice["mujer"]]
+      cand = [p for p in palabras if p not in ("rey", "hombre", "mujer")]
+      mejor = max(cand, key=lambda p: coseno(v, E[indice[p]]))
+      print("rey - hombre + mujer ≈", mejor)
+    consigna: '`E[indice["gato"]]` lee una fila: es lo que hace `nn.Embedding` en PyTorch. Para la analogía se excluyen las palabras de la pregunta (si no, el vecino más cercano suele ser «rey» mismo). Con un modelo de verdad, $E$ tendría decenas de miles de filas y se aprendería prediciendo palabras a partir de su contexto.'
+ejemplo_vida:
+  titulo: Un mapa de sabores
+  texto: 'Imaginá que ponés cada comida en un mapa con dos ejes: dulce–salado y liviano–pesado. El helado y la torta quedan cerca; la pizza y la hamburguesa, cerca entre sí y lejos de los postres. Ese mapa es un embedding de dos dimensiones: convierte «comidas» en puntos donde la distancia significa algo. Una aplicación de recetas que sabe que te gustó la torta puede recomendarte lo que está cerca en el mapa. Los embeddings reales tienen cientos de ejes, y nadie los elige: aparecen solos al entrenar.'
+  calculo: '\text{torta} = (0{,}9;\ 0{,}7) \quad \text{helado} = (0{,}9;\ 0{,}4) \quad \text{pizza} = (-0{,}8;\ 0{,}8) \qquad \cos(\text{torta}, \text{helado}) \approx 0{,}96'
+ejemplo_empresa:
+  titulo: Recomendaciones en una tienda online
+  texto: 'Una tienda con 50 000 productos entrena embeddings de 64 dimensiones a partir de qué productos se compran juntos en la misma sesión (la misma idea que word2vec, con «sesiones» en lugar de frases y «productos» en lugar de palabras). Productos que se compran juntos terminan cerca. Para el carrito actual se promedian los vectores de lo que hay adentro y se recomiendan los 10 productos con mayor coseno. La tabla tiene $50\,000 \cdot 64 = 3{,}2$ millones de parámetros, y la búsqueda de vecinos se hace en milisegundos con un índice especializado.'
+  calculo: 'V \cdot d = 50\,000 \cdot 64 = 3\,200\,000 \text{ parámetros}'
+errores_comunes:
+  - error: 'Pensar que los vectores one-hot capturan parecidos.'
+    correccion: 'Dos one-hot distintos siempre tienen producto escalar 0: todas las palabras quedan a la misma distancia.'
+  - error: 'Comparar embeddings con la distancia euclídea cuando tienen largos muy distintos.'
+    correccion: 'El largo suele reflejar la frecuencia de la palabra, no el significado. El coseno compara solo la dirección.'
+  - error: 'Creer que cada dimensión de un embedding tiene un significado claro.'
+    correccion: 'Las direcciones con significado suelen ser combinaciones de muchas dimensiones; las coordenadas sueltas casi nunca se interpretan.'
+  - error: 'Esperar que las analogías funcionen siempre exactamente.'
+    correccion: 'Funcionan en promedio y para relaciones frecuentes. Además reflejan los sesgos del texto con el que se entrenaron.'
+  - error: 'Implementar la capa de embedding multiplicando por un one-hot gigante.'
+    correccion: 'Da el mismo resultado, pero indexar la fila es muchísimo más eficiente.'
+resumen:
+  - 'One-hot: un vector de $V$ componentes con un 1; no mide parecidos.'
+  - 'Embedding: una tabla $E$ de $V \times d$; el vector de una palabra es su fila (one-hot por $E$).'
+  - 'Los vectores se aprenden: palabras de contextos parecidos terminan con vectores parecidos.'
+  - 'Similitud coseno: $\frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\|\mathbf{v}\|}$, entre $-1$ y 1, solo depende de la dirección.'
+  - 'Aparecen direcciones con significado: $\text{rey} - \text{hombre} + \text{mujer} \approx \text{reina}$.'
+  - 'La misma idea representa productos, usuarios o canciones en sistemas de recomendación.'
+items_opcion_multiple:
+  - id: em-01
+    pregunta: 'Con un vocabulario de 30 000 palabras y embeddings de dimensión 256, ¿cuántos parámetros tiene la tabla?'
+    opciones:
+      - {id: a, texto: '$30\,000 \cdot 256 = 7\,680\,000$'}
+      - {id: b, texto: '$30\,000 + 256$', por_que: 'Hay un vector de 256 números por cada palabra.'}
+      - {id: c, texto: '$256 \cdot 256$', por_que: 'La tabla tiene una fila por palabra del vocabulario.'}
+      - {id: d, texto: '$30\,000$', por_que: 'Esa es la cantidad de filas; cada una tiene 256 números.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'En los modelos de lenguaje, la tabla de embeddings suele ser una parte grande del total de parámetros.'
+  - id: em-02
+    pregunta: '¿Cuál es el coseno entre los one-hot de dos palabras distintas?'
+    opciones:
+      - {id: a, texto: '0: son perpendiculares.'}
+      - {id: b, texto: '1', por_que: 'Eso sería para la misma palabra.'}
+      - {id: c, texto: 'Depende de qué tan parecidas sean.', por_que: 'Ese es el problema: con one-hot no depende de nada.'}
+      - {id: d, texto: '$-1$', por_que: 'Las componentes son 0 o 1: el producto escalar no puede ser negativo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los 1 están en posiciones distintas, así que el producto escalar es 0. Todas las palabras quedan igual de lejos.'
+  - id: em-03
+    pregunta: '¿Cómo se aprenden los vectores de una capa de embedding?'
+    opciones:
+      - {id: a, texto: 'Con retropropagación, como cualquier peso: solo se actualizan las filas de las palabras que aparecieron en el lote.'}
+      - {id: b, texto: 'Se calculan con un diccionario.', por_que: 'No usan definiciones: se aprenden del uso.'}
+      - {id: c, texto: 'Se eligen a mano, una dimensión por concepto.', por_que: 'Así es solo el ejemplo de juguete.'}
+      - {id: d, texto: 'Son fijos y aleatorios.', por_que: 'Arrancan aleatorios, pero se entrenan.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La lectura `E[w]` es diferenciable: el gradiente llega a la fila $w$ y se actualiza.'
+  - id: em-04
+    pregunta: 'Dos vectores tienen coseno $0{,}95$, pero uno es 10 veces más largo que el otro. ¿Qué podés decir?'
+    opciones:
+      - {id: a, texto: 'Apuntan casi en la misma dirección; el coseno ignora la diferencia de largo.'}
+      - {id: b, texto: 'Son muy distintos porque sus largos difieren.', por_que: 'El coseno solo mira la dirección.'}
+      - {id: c, texto: 'Su distancia euclídea es casi 0.', por_que: 'Con largos tan distintos, la distancia euclídea es grande.'}
+      - {id: d, texto: 'Están mal calculados: el coseno no puede ser tan alto con largos distintos.', por_que: 'Puede: $(1, 1)$ y $(10, 10{,}5)$, por ejemplo.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Por eso se usa el coseno para comparar significados: el largo suele reflejar otras cosas, como la frecuencia.'
+  - id: em-05
+    pregunta: 'Si $\text{París} - \text{Francia} + \text{Italia}$ da un vector, ¿qué palabra esperás que sea su vecino más cercano en un buen embedding?'
+    opciones:
+      - {id: a, texto: 'Roma'}
+      - {id: b, texto: 'París', por_que: 'Se excluye: es parte de la pregunta.'}
+      - {id: c, texto: 'Francia', por_que: 'Se restó.'}
+      - {id: d, texto: 'Europa', por_que: 'La dirección «capital de» se conserva: país Italia, capital Roma.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La diferencia $\text{París} - \text{Francia}$ codifica aproximadamente «capital de»; sumada a Italia, apunta a Roma.'
+ejercicios:
+  - id: em-tamanos
+    enunciado: 'Un modelo tiene un vocabulario de $V = [[V]]$ palabras y embeddings de dimensión $d = [[d]]$. ¿Cuántos parámetros tiene la tabla de embeddings? ¿Cuántos números tendría el vector one-hot de una palabra? ¿Cuántas veces más chico es el embedding que el one-hot?'
+    parametros:
+      V: {valores: [5000, 10000, 32000, 50000]}
+      d: {valores: [50, 100, 256, 512]}
+    respuestas:
+      - {nombre: p, etiqueta: 'parámetros', expr: V*d, formato: entero}
+      - {nombre: o, etiqueta: 'largo del one-hot', expr: V, formato: entero}
+      - {nombre: r, etiqueta: 'veces más chico', expr: V/d}
+    pistas:
+      - 'La tabla tiene una fila de $d$ números por cada palabra.'
+    solucion:
+      - formula: 'V \cdot d = [[V]] \cdot [[d]] = [[= V*d]] \qquad \text{one-hot: } [[V]] \qquad \frac{[[V]]}{[[d]]} = [[= V/d]]'
+    paso_clave: 'El embedding es corto y denso; el one-hot, largo y casi todo ceros.'
+  - id: em-coseno
+    enunciado: 'Calculá el producto escalar, las normas y el coseno entre $\mathbf{u} = ([[a]],\ [[b]],\ [[c]])$ y $\mathbf{v} = ([[p]],\ [[q]],\ [[r]])$. (Redondeá el coseno a 4 decimales.)'
+    parametros:
+      a: {min: -3, max: 3}
+      b: {min: -3, max: 3}
+      c: {min: -3, max: 3}
+      p: {min: -3, max: 3}
+      q: {min: -3, max: 3}
+      r: {min: -3, max: 3}
+    condicion: a*a + b*b + c*c > 0 and p*p + q*q + r*r > 0 and a*p + b*q + c*r != 0
+    respuestas:
+      - {nombre: s, etiqueta: '$\mathbf{u} \cdot \mathbf{v}$', expr: a*p + b*q + c*r}
+      - {nombre: k, etiqueta: 'coseno', expr: 'round((a*p + b*q + c*r)/sqrt((a*a + b*b + c*c)*(p*p + q*q + r*r)), 4)'}
+    pistas:
+      - '$\mathbf{u} \cdot \mathbf{v} = u_1 v_1 + u_2 v_2 + u_3 v_3$ y $\|\mathbf{u}\| = \sqrt{u_1^2 + u_2^2 + u_3^2}$.'
+    solucion:
+      - formula: '\mathbf{u} \cdot \mathbf{v} = [[= a*p]] [[= b*q|signo]] [[= c*r|signo]] = [[= a*p + b*q + c*r]] \qquad \|\mathbf{u}\| = \sqrt{[[= a*a + b*b + c*c]]} \qquad \|\mathbf{v}\| = \sqrt{[[= p*p + q*q + r*r]]}'
+      - formula: '\cos = \frac{[[= a*p + b*q + c*r]]}{\sqrt{[[= a*a + b*b + c*c]]} \cdot \sqrt{[[= p*p + q*q + r*r]]}} \approx [[= round((a*p + b*q + c*r)/sqrt((a*a + b*b + c*c)*(p*p + q*q + r*r)), 4)]]'
+    paso_clave: 'Producto escalar dividido por el producto de los largos.'
+  - id: em-tabla
+    enunciado: 'Una tabla de embeddings tiene las filas $E = \begin{pmatrix} [[a]] & [[b]] \\ [[c]] & [[d]] \\ [[f]] & [[g]] \\ [[h]] & [[k]] \end{pmatrix}$ (una por palabra, numeradas de 0 a 3). La frase tiene las palabras número [[i]] y [[j]]. ¿Cuál es el promedio de sus dos embeddings?'
+    parametros:
+      a: {min: -3, max: 3}
+      b: {min: -3, max: 3}
+      c: {min: -3, max: 3}
+      d: {min: -3, max: 3}
+      f: {min: -3, max: 3}
+      g: {min: -3, max: 3}
+      h: {min: -3, max: 3}
+      k: {min: -3, max: 3}
+      i: {valores: [0, 1]}
+      j: {valores: [2, 3]}
+    derivados:
+      x1: a if i == 0 else c
+      y1: b if i == 0 else d
+      x2: f if j == 2 else h
+      y2: g if j == 2 else k
+    respuestas:
+      - {nombre: m1, etiqueta: 'primera componente', expr: (x1 + x2)/2}
+      - {nombre: m2, etiqueta: 'segunda componente', expr: (y1 + y2)/2}
+    pistas:
+      - 'El embedding de la palabra número $n$ es la fila $n$ (contando desde 0).'
+    solucion:
+      - formula: '\mathbf{e}_{[[i]]} = ([[x1]];\ [[y1]]) \qquad \mathbf{e}_{[[j]]} = ([[x2]];\ [[y2]]) \qquad \frac{\mathbf{e}_{[[i]]} + \mathbf{e}_{[[j]]}}{2} = ([[= (x1 + x2)/2]];\ [[= (y1 + y2)/2]])'
+    paso_clave: 'Buscar un embedding es leer una fila; promediarlos es una forma simple de representar una frase.'
+  - id: em-analogia
+    enunciado: 'En un embedding de 3 dimensiones, $\mathbf{a} = ([[a1]],\ [[a2]],\ [[a3]])$, $\mathbf{b} = ([[b1]],\ [[b2]],\ [[b3]])$ y $\mathbf{c} = ([[c1]],\ [[c2]],\ [[c3]])$. Calculá $\mathbf{v} = \mathbf{b} - \mathbf{a} + \mathbf{c}$ (la respuesta a «$\mathbf{a}$ es a $\mathbf{b}$ como $\mathbf{c}$ es a...»).'
+    parametros:
+      a1: {min: -2, max: 3}
+      a2: {min: -2, max: 3}
+      a3: {min: -2, max: 3}
+      b1: {min: -2, max: 3}
+      b2: {min: -2, max: 3}
+      b3: {min: -2, max: 3}
+      c1: {min: -2, max: 3}
+      c2: {min: -2, max: 3}
+      c3: {min: -2, max: 3}
+    respuestas:
+      - {nombre: v1, etiqueta: '$v_1$', expr: b1 - a1 + c1}
+      - {nombre: v2, etiqueta: '$v_2$', expr: b2 - a2 + c2}
+      - {nombre: v3, etiqueta: '$v_3$', expr: b3 - a3 + c3}
+    pistas:
+      - 'Componente a componente: $v_k = b_k - a_k + c_k$.'
+    solucion:
+      - formula: '\mathbf{v} = ([[b1]] [[= -a1|signo]] [[c1|signo]],\ [[b2]] [[= -a2|signo]] [[c2|signo]],\ [[b3]] [[= -a3|signo]] [[c3|signo]]) = ([[= b1 - a1 + c1]],\ [[= b2 - a2 + c2]],\ [[= b3 - a3 + c3]])'
+    paso_clave: '$\mathbf{b} - \mathbf{a}$ es la «relación»; sumada a $\mathbf{c}$ da la respuesta (después se busca el vecino más cercano).'
+  - id: em-vecino
+    enunciado: 'La consulta es $\mathbf{q} = ([[q1]],\ [[q2]])$. Hay tres candidatos: $\mathbf{x} = (1,\ 0)$, $\mathbf{y} = (0,\ 1)$ y $\mathbf{z} = (1,\ 1)$. ¿Cuál es el coseno de $\mathbf{q}$ con cada uno, y cuál es el más parecido? (Redondeá a 4 decimales; para el más parecido, respondé 1, 2 o 3.)'
+    parametros:
+      q1: {min: -1, max: 4}
+      q2: {min: -1, max: 4}
+    condicion: q1*q1 + q2*q2 > 0 and q1 != q2 and q1 != 0 and q2 != 0 and q1 + q2 != 0
+    derivados:
+      n: sqrt(q1*q1 + q2*q2)
+      cx: q1/sqrt(q1*q1 + q2*q2)
+      cy: q2/sqrt(q1*q1 + q2*q2)
+      cz: (q1 + q2)/(sqrt(2)*sqrt(q1*q1 + q2*q2))
+    respuestas:
+      - {nombre: cx, etiqueta: 'coseno con $\mathbf{x}$', expr: 'round(cx, 4)'}
+      - {nombre: cy, etiqueta: 'coseno con $\mathbf{y}$', expr: 'round(cy, 4)'}
+      - {nombre: cz, etiqueta: 'coseno con $\mathbf{z}$', expr: 'round(cz, 4)'}
+      - {nombre: m, etiqueta: 'el más parecido (1, 2 o 3)', expr: '1 if cx >= cy and cx >= cz else (2 if cy >= cz else 3)', formato: entero}
+    pistas:
+      - '$\|\mathbf{q}\| = \sqrt{[[= q1*q1 + q2*q2]]}$, $\|\mathbf{x}\| = \|\mathbf{y}\| = 1$ y $\|\mathbf{z}\| = \sqrt{2}$.'
+    solucion:
+      - formula: '\cos(\mathbf{q}, \mathbf{x}) = \frac{[[q1]]}{\sqrt{[[= q1*q1 + q2*q2]]}} \approx [[= round(cx, 4)]] \qquad \cos(\mathbf{q}, \mathbf{y}) = \frac{[[q2]]}{\sqrt{[[= q1*q1 + q2*q2]]}} \approx [[= round(cy, 4)]] \qquad \cos(\mathbf{q}, \mathbf{z}) = \frac{[[= q1 + q2]]}{\sqrt{2}\,\sqrt{[[= q1*q1 + q2*q2]]}} \approx [[= round(cz, 4)]]'
+      - texto: 'El mayor coseno es el del candidato [[= "x" if cx >= cy and cx >= cz else ("y" if cy >= cz else "z")]].'
+    paso_clave: 'Buscar vecinos es calcular cosenos y quedarse con el mayor.'
+  - id: em-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      fila0 = [1, 0]
+      fila1 = [[[a]], [[b]]]
+      fila2 = [0, 2]
+      fila3 = [[[c]], [[d]]]
+      E = np.array([fila0, fila1, fila2, fila3])
+      frase = [1, 3, 1]
+      vectores = E[frase]
+      print(vectores.shape[0])
+      print(vectores.sum(axis=0)[0])
+      print(vectores.sum(axis=0)[1])
+      ```
+    parametros:
+      a: {min: -3, max: 3}
+      b: {min: -3, max: 3}
+      c: {min: -3, max: 3}
+      d: {min: -3, max: 3}
+    respuestas:
+      - {nombre: n, etiqueta: 'Primera línea', expr: '3', formato: entero}
+      - {nombre: s1, etiqueta: 'Segunda línea', expr: 2*a + c, formato: entero}
+      - {nombre: s2, etiqueta: 'Tercera línea', expr: 2*b + d, formato: entero}
+    pistas:
+      - '`E[frase]` arma una matriz con las filas 1, 3 y 1 de `E` (la fila 1 aparece dos veces).'
+    solucion:
+      - formula: '\text{filas: } ([[a]], [[b]]),\ ([[c]], [[d]]),\ ([[a]], [[b]]) \Rightarrow \text{suma} = ([[= 2*a + c]],\ [[= 2*b + d]])'
+    paso_clave: 'Indexar con una lista de números lee varias filas a la vez: así se arma la entrada de un modelo de lenguaje.'
+ejercicios_papel:
+  - id: em-papel
+    enunciado: |
+      En papel. Sean $\mathbf{u}$ y $\mathbf{v}$ vectores de largo 1 (normalizados).
+
+      1. Desarrollá $\|\mathbf{u} - \mathbf{v}\|^2 = (\mathbf{u} - \mathbf{v}) \cdot (\mathbf{u} - \mathbf{v})$ y mostrá que es igual a $2 - 2\cos(\mathbf{u}, \mathbf{v})$.
+      2. ¿Por qué, para vectores normalizados, ordenar por coseno (de mayor a menor) da el mismo orden que ordenar por distancia (de menor a mayor)?
+      3. Si $\cos(\mathbf{u}, \mathbf{v}) = \frac{[[p]]}{[[q]]}$, ¿cuánto vale $\|\mathbf{u} - \mathbf{v}\|^2$?
+    parametros:
+      p: {valores: [1, 2, 3]}
+      q: {valores: [4, 5]}
+    respuestas:
+      - {nombre: d, etiqueta: '$\|\mathbf{u} - \mathbf{v}\|^2$', expr: 2 - 2*p/q}
+    pistas:
+      - '$\mathbf{u} \cdot \mathbf{u} = \|\mathbf{u}\|^2 = 1$, y con largo 1, $\cos(\mathbf{u}, \mathbf{v}) = \mathbf{u} \cdot \mathbf{v}$.'
+    solucion:
+      - formula: '\|\mathbf{u} - \mathbf{v}\|^2 = \mathbf{u} \cdot \mathbf{u} - 2\,\mathbf{u} \cdot \mathbf{v} + \mathbf{v} \cdot \mathbf{v} = 1 - 2\cos + 1 = 2 - 2\cos'
+      - texto: '2. La distancia al cuadrado es una función decreciente del coseno: a mayor coseno, menor distancia.'
+      - formula: '\|\mathbf{u} - \mathbf{v}\|^2 = 2 - 2 \cdot \frac{[[p]]}{[[q]]} = [[= 2 - 2*p/q]]'
+    paso_clave: 'Con vectores normalizados, coseno y distancia euclídea dan el mismo ranking.'

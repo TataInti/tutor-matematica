@@ -1,0 +1,433 @@
+id: svm
+titulo: Máquinas de vectores de soporte
+objetivos:
+  - Calcular la distancia de un punto a un hiperplano y el ancho del margen $\frac{2}{\|\mathbf{w}\|}$.
+  - Plantear la SVM de margen duro como un problema de optimización con restricciones.
+  - Entender la pérdida bisagra y el margen blando, y cómo $\lambda$ (o $C$) equilibra margen y errores.
+  - Reconocer los vectores de soporte, los únicos ejemplos que definen la frontera.
+  - Usar el truco del núcleo para obtener fronteras curvas sin calcular nuevas variables.
+intuicion: |
+  Hay que trazar una ruta entre dos barrios para separarlos. Muchas rectas separan las casas de un barrio de las del otro, pero algunas pasan rozando una casa: un pequeño error de medición y la casa queda del lado equivocado. La recta más segura es la que deja **la calle más ancha posible**, con la mayor distancia a las casas más cercanas de cada lado.
+
+  Eso busca una máquina de vectores de soporte (SVM): entre todas las fronteras que separan las clases, la del **margen máximo**. Lo sorprendente es que esa frontera depende solo de las pocas casas que tocan el borde de la calle: los **vectores de soporte**. Se pueden mover o borrar todas las demás y la frontera no cambia.
+
+  Con datos reales las clases se mezclan y ninguna recta las separa del todo. La SVM de **margen blando** acepta que algunos puntos invadan la calle, pero les cobra una multa (la pérdida **bisagra**). Y cuando la frontera tiene que ser curva, el **truco del núcleo** permite trabajar como si los datos vivieran en un espacio de muchas más dimensiones, sin calcularlo nunca.
+bloques:
+  - tipo: formula
+    titulo: Distancia de un punto a la frontera
+    latex: '\text{distancia}(\cc{\mathbf{x}}) = \frac{|\ca{\mathbf{w}}^\top \cc{\mathbf{x}} + \cb{b}|}{\|\ca{\mathbf{w}}\|}'
+    lectura: '«la distancia de un punto al hiperplano es el valor absoluto del puntaje dividido por la norma de w».'
+    partes:
+      - {simbolo: '\mathbf{w}', color: a, significado: 'El vector normal: perpendicular a la frontera. Su dirección dice hacia dónde está la clase $+1$.'}
+      - {simbolo: 'b', color: b, significado: 'El sesgo: corre la frontera $\mathbf{w}^\top\mathbf{x} + b = 0$ sin girarla.'}
+      - {simbolo: '\mathbf{x}', color: c, significado: 'El punto. El puntaje $\mathbf{w}^\top\mathbf{x} + b$ es proporcional a su distancia con signo.'}
+    cuando: 'en una SVM las clases se escriben $y = +1$ y $y = -1$ (no 0 y 1), así el producto $y\,(\mathbf{w}^\top\mathbf{x} + b)$ es positivo cuando el punto está bien clasificado.'
+  - tipo: formula
+    titulo: La SVM de margen duro
+    latex: '\min_{\mathbf{w},\,b}\ \frac{1}{2}\ca{\|\mathbf{w}\|^2} \quad \text{sujeto a} \quad \cb{y_i}\,(\mathbf{w}^\top \mathbf{x}_i + b) \ge \cc{1} \ \text{ para todo } i'
+    lectura: '«minimizar la mitad de la norma de w al cuadrado, con la condición de que cada punto tenga puntaje al menos 1 del lado de su clase».'
+    partes:
+      - {simbolo: '\|\mathbf{w}\|^2', color: a, significado: 'El ancho del margen es $\frac{2}{\|\mathbf{w}\|}$: hacer chica la norma es hacer ancha la calle. Se usa el cuadrado porque es más cómodo de derivar y tiene el mismo mínimo.'}
+      - {simbolo: 'y_i', color: b, significado: 'La clase del ejemplo, $+1$ o $-1$.'}
+      - {simbolo: '1', color: c, significado: 'Fija la escala: los bordes de la calle son las rectas $\mathbf{w}^\top\mathbf{x} + b = \pm 1$. Sin esta convención, multiplicar $\mathbf{w}$ y $b$ por 10 daría la misma frontera.'}
+    cuando: 'solo si las clases se pueden separar con una recta (o hiperplano). Es un problema convexo: tiene un único mínimo, y se resuelve con multiplicadores de Lagrange.'
+  - tipo: datos
+    titulo: Ensanchar la calle
+    texto: 'Dos clases separables. La línea llena es la frontera $w_1 x + w_2 y + b = 0$; las punteadas son los bordes de la calle, $w_1 x + w_2 y + b = \pm 1$. La flecha es la dirección de $\mathbf{w}$.'
+    datos:
+      grupos:
+        - {n: 30, mx: -1.6, my: -1.2, sx: 0.6, sy: 0.6, clase: 0}
+        - {n: 30, mx: 1.4, my: 1.5, sx: 0.6, sy: 0.6, clase: 1}
+      semilla: 11
+    clases: ['y = −1', 'y = +1']
+    parametros:
+      - {nombre: w1, etiqueta: 'w_1', min: -4, max: 4, paso: 0.05, valor: 2}
+      - {nombre: w2, etiqueta: 'w_2', min: -4, max: 4, paso: 0.05, valor: 0.5}
+      - {nombre: b, etiqueta: 'b', min: -4, max: 4, paso: 0.05, valor: 0.5}
+    modelo: {tipo: lineal, w: ['w1', 'w2'], b: 'b', margen: true, vector: true, probabilidad: false}
+    formula: '\|\mathbf{w}\| = [[norma_w|3]] \qquad \text{ancho de la calle} = \frac{2}{\|\mathbf{w}\|} = [[= 2*margen | 3]] \qquad \text{puntos dentro de la calle o mal clasificados: } [[violaciones]]'
+    consigna: 'Achicá $w_1$ y $w_2$ a la mitad: la calle se ensancha (la norma bajó) y algunos puntos quedan adentro. Buscá la calle más ancha que no tenga ningún punto adentro: queda aproximadamente perpendicular a la línea que une las dos nubes, con dos o tres puntos tocando los bordes. Esos son los vectores de soporte.'
+  - tipo: ejemplo_resuelto
+    titulo: Verificar una frontera
+    enunciado: 'Con $\mathbf{w} = (1;\ 1)$ y $b = -3$, revisá estos puntos: $A = (3;\ 2)$ con $y = +1$, $B = (2;\ 2)$ con $y = +1$, $C = (1;\ 1)$ con $y = -1$ y $D = (0;\ 1)$ con $y = -1$. ¿Cumplen las restricciones? ¿Cuál es el ancho de la calle y cuáles son vectores de soporte?'
+    pasos:
+      - texto: 'Puntajes $f(\mathbf{x}) = x_1 + x_2 - 3$ y márgenes funcionales $y\,f(\mathbf{x})$.'
+        formula: 'A:\ 2 \cdot (+1) = 2 \qquad B:\ 1 \cdot (+1) = 1 \qquad C:\ (-1)(-1) = 1 \qquad D:\ (-2)(-1) = 2'
+        por_que: 'Todos dan al menos 1: se cumplen las cuatro restricciones.'
+      - texto: 'Ancho de la calle.'
+        formula: '\frac{2}{\|\mathbf{w}\|} = \frac{2}{\sqrt{1^2 + 1^2}} = \sqrt{2} \approx 1{,}41'
+      - texto: 'Vectores de soporte: los que tienen margen funcional exactamente 1.'
+        formula: 'B \text{ y } C \quad (\text{están justo sobre los bordes } f = \pm 1)'
+        por_que: 'La distancia de $B$ a la frontera es $\frac{1}{\sqrt{2}} \approx 0{,}71$, la mitad del ancho.'
+    resultado: 'Todos los puntos están del lado correcto y fuera de la calle. Solo $B$ y $C$ sostienen la frontera: si se borran $A$ y $D$, la SVM da la misma recta.'
+  - tipo: formula
+    titulo: Margen blando y pérdida bisagra
+    latex: '\min_{\mathbf{w},\,b}\ \frac{\ca{\lambda}}{2}\|\mathbf{w}\|^2 + \frac{1}{n} \sum_{i=1}^{n} \cb{\max\big(0,\ 1 - y_i f(\mathbf{x}_i)\big)}'
+    lectura: '«minimizar lambda medios por la norma de w al cuadrado, más el promedio de las pérdidas bisagra».'
+    partes:
+      - {simbolo: '\lambda', color: a, significado: 'Cuánto importa una calle ancha frente a los errores. $\lambda$ grande: calle ancha aunque muchos puntos la invadan. $\lambda$ chico: casi margen duro. En muchas bibliotecas se usa $C$, que funciona al revés ($C \approx \frac{1}{\lambda n}$).'}
+      - {simbolo: '\max(0, 1 - y f)', color: b, significado: 'La **pérdida bisagra**: 0 si el punto está fuera de la calle y del lado correcto; crece en línea recta a medida que invade la calle o cruza al otro lado.'}
+    cuando: 'siempre en la práctica, porque los datos se mezclan. Es una regularización L2 (como ridge) sobre la pérdida bisagra: la misma estructura que la regresión logística regularizada, con otra pérdida.'
+  - tipo: grafico
+    titulo: Tres maneras de cobrar un error
+    texto: 'Cada pérdida en función del margen funcional $m = y\,f(\mathbf{x})$: positivo si el punto está bien clasificado, y más grande cuanto más lejos de la frontera.'
+    x: [-3, 3]
+    y: [0, 4]
+    parametros:
+      - {nombre: m, etiqueta: 'm (margen funcional)', min: -3, max: 3, paso: 0.1, valor: 0.5}
+    funciones:
+      - {expr: 'max(0, 1 - x)', etiqueta: 'bisagra (SVM)'}
+      - {expr: 'ln(1 + exp(-x))/ln(2)', etiqueta: 'logística (en bits)'}
+      - {expr: '(1 - x/abs(x))/2', etiqueta: 'cero-uno (contar errores)'}
+    puntos:
+      - {x: 'm', y: 'max(0, 1 - m)'}
+    formula: 'm = [[m|1]] \qquad \text{bisagra} = \max(0,\ 1 - [[m|1]]) = [[= max(0, 1 - m) | 2]] \qquad \text{logística} = [[= ln(1 + exp(-m))/ln(2) | 2]]'
+    consigna: 'La bisagra vale **exactamente 0** desde $m = 1$: los puntos bien clasificados y lejos no aportan nada, y por eso la solución depende solo de unos pocos (los vectores de soporte). La logística nunca llega a 0: todos los puntos aportan algo. Las dos son convexas y están por encima de la cero-uno, que es la que realmente queremos minimizar pero no se puede optimizar con gradientes.'
+  - tipo: datos
+    titulo: Entrenar una SVM de margen blando
+    texto: 'Ahora las clases se mezclan. El botón entrena con descenso por el (sub)gradiente usando el $\lambda$ elegido, y mueve los deslizadores.'
+    datos:
+      grupos:
+        - {n: 40, mx: -1, my: -0.8, sx: 0.9, sy: 0.9, clase: 0}
+        - {n: 40, mx: 1, my: 0.9, sx: 0.9, sy: 0.9, clase: 1}
+      semilla: 6
+    clases: ['y = −1', 'y = +1']
+    parametros:
+      - {nombre: w1, etiqueta: 'w_1', min: -4, max: 4, paso: 0.01, valor: 0.3}
+      - {nombre: w2, etiqueta: 'w_2', min: -4, max: 4, paso: 0.01, valor: -0.4}
+      - {nombre: b, etiqueta: 'b', min: -4, max: 4, paso: 0.01, valor: 0.5}
+      - {nombre: lam, etiqueta: 'λ (peso del margen)', min: 0.002, max: 1, paso: 0.002, valor: 0.05}
+    modelo: {tipo: lineal, w: ['w1', 'w2'], b: 'b', margen: true, probabilidad: false, ajustar: svm, lambda: 'lam'}
+    formula: '\frac{\lambda}{2}\|\mathbf{w}\|^2 + \text{bisagra} = [[= lam/2*norma_w^2 | 3]] + [[bisagra|3]] = [[= lam/2*norma_w^2 + bisagra | 3]] \qquad \frac{2}{\|\mathbf{w}\|} = [[= 2*margen | 2]] \qquad \text{exactitud} = [[exactitud|2]] \qquad \text{en la calle o mal: } [[violaciones]]'
+    consigna: 'Tocá «Ajustar» con $\lambda = 0{,}05$ y mirá cómo baja el objetivo. Después subí $\lambda$ a 0,8 y ajustá otra vez: la calle se ensancha y más puntos quedan adentro (todos ellos son vectores de soporte). Con $\lambda = 0{,}002$ la calle se angosta y casi no admite puntos adentro. La frontera cambia poco: lo que cambia es cuántos puntos la sostienen.'
+  - tipo: formula
+    titulo: La solución depende de pocos puntos
+    latex: '\mathbf{w} = \sum_{i=1}^{n} \ca{\alpha_i}\, y_i\, \mathbf{x}_i \qquad f(\mathbf{x}) = \sum_{i=1}^{n} \ca{\alpha_i}\, y_i\, \cb{\mathbf{x}_i^\top \mathbf{x}} + b'
+    lectura: '«w es una combinación de los ejemplos, con pesos alfa; para clasificar un punto nuevo solo hace falta su producto escalar con los ejemplos».'
+    partes:
+      - {simbolo: '\alpha_i', color: a, significado: 'Los multiplicadores de Lagrange de cada restricción. Son **cero** para los puntos fuera de la calle; solo los vectores de soporte tienen $\alpha_i > 0$.'}
+      - {simbolo: '\mathbf{x}_i^\top \mathbf{x}', color: b, significado: 'Los datos aparecen **solo** a través de productos escalares. Esta observación abre la puerta al truco del núcleo.'}
+    cuando: 'sale de las condiciones de Lagrange (KKT) del problema de margen duro: al derivar respecto de $\mathbf{w}$ e igualar a cero. Resolver el problema en las variables $\alpha_i$ se llama problema **dual**.'
+  - tipo: formula
+    titulo: El truco del núcleo
+    latex: 'f(\mathbf{x}) = \sum_{i} \alpha_i\, y_i\, \ca{K(\mathbf{x}_i, \mathbf{x})} + b \qquad \ca{K(\mathbf{x}, \mathbf{z})} = \cb{\varphi(\mathbf{x})}^\top \cb{\varphi(\mathbf{z})}'
+    lectura: '«se reemplaza el producto escalar por una función núcleo, que es el producto escalar en un espacio transformado, sin calcular la transformación».'
+    partes:
+      - {simbolo: 'K', color: a, significado: 'El **núcleo** (*kernel*): mide la similitud entre dos ejemplos. El más usado es el gaussiano o RBF, $K(\mathbf{x}, \mathbf{z}) = e^{-\gamma\|\mathbf{x} - \mathbf{z}\|^2}$.'}
+      - {simbolo: '\varphi', color: b, significado: 'Una transformación a un espacio de más dimensiones, donde las clases sí se separan con un hiperplano. Para el núcleo gaussiano, ese espacio tiene **infinitas** dimensiones, y aun así $K$ se calcula con una resta y una exponencial.'}
+    cuando: 'cuando la frontera tiene que ser curva. En el espacio original la frontera $f(\mathbf{x}) = 0$ es curva; en el espacio de $\varphi$ es un hiperplano.'
+  - tipo: ejemplo_resuelto
+    titulo: Un núcleo que es un producto escalar escondido
+    enunciado: 'Con $\mathbf{x} = (1;\ 2)$ y $\mathbf{z} = (3;\ 1)$, calculá el núcleo polinomial $K(\mathbf{x}, \mathbf{z}) = (\mathbf{x}^\top\mathbf{z})^2$ y comprobá que es el producto escalar de $\varphi(\mathbf{u}) = (u_1^2;\ \sqrt{2}\,u_1 u_2;\ u_2^2)$.'
+    pasos:
+      - texto: 'Con el núcleo: un producto escalar en dos dimensiones y un cuadrado.'
+        formula: '\mathbf{x}^\top\mathbf{z} = 1 \cdot 3 + 2 \cdot 1 = 5 \qquad K = 5^2 = 25'
+      - texto: 'Con la transformación: pasar a tres dimensiones.'
+        formula: '\varphi(\mathbf{x}) = (1;\ 2\sqrt{2};\ 4) \qquad \varphi(\mathbf{z}) = (9;\ 3\sqrt{2};\ 1)'
+      - texto: 'Producto escalar en tres dimensiones.'
+        formula: '\varphi(\mathbf{x})^\top \varphi(\mathbf{z}) = 9 + 2\sqrt{2} \cdot 3\sqrt{2} + 4 = 9 + 12 + 4 = 25'
+        por_que: 'En general, $(x_1 z_1 + x_2 z_2)^2 = x_1^2 z_1^2 + 2 x_1 x_2 z_1 z_2 + x_2^2 z_2^2$, que es justo $\varphi(\mathbf{x})^\top\varphi(\mathbf{z})$.'
+    resultado: 'Las dos cuentas dan 25. El núcleo trabaja «como si» los datos estuvieran en 3 dimensiones (con variables $x_1^2$, $x_1 x_2$, $x_2^2$) sin construirlas. Con grado alto o con el núcleo gaussiano, el ahorro es enorme.'
+  - tipo: campo
+    titulo: Una frontera curva con el núcleo gaussiano
+    texto: 'El problema «o exclusivo»: la clase $+1$ está en las esquinas $(1;\ 1)$ y $(-1;\ -1)$, y la clase $-1$ en $(-1;\ 1)$ y $(1;\ -1)$. Ninguna recta las separa. Con los cuatro puntos como vectores de soporte ($\alpha_i = 1$) y núcleo gaussiano, $f(\mathbf{x}) = \sum_i y_i\, e^{-\gamma\|\mathbf{x} - \mathbf{x}_i\|^2} + b$. El color es $f$; la curva del medio es la frontera $f = 0$.'
+    expr: 'exp(-g*((x - 1)^2 + (y - 1)^2)) + exp(-g*((x + 1)^2 + (y + 1)^2)) - exp(-g*((x + 1)^2 + (y - 1)^2)) - exp(-g*((x - 1)^2 + (y + 1)^2)) + b'
+    x: [-3, 3]
+    y: [-3, 3]
+    niveles: [-0.5, 0, 0.5]
+    parametros:
+      - {nombre: g, etiqueta: 'γ (qué tan local es cada punto)', min: 0.1, max: 4, paso: 0.05, valor: 0.5}
+      - {nombre: b, etiqueta: 'b', min: -0.5, max: 0.5, paso: 0.05, valor: 0}
+      - {nombre: px, etiqueta: 'x₁ (punto a clasificar)', min: -3, max: 3, paso: 0.1, valor: 0.8}
+      - {nombre: py, etiqueta: 'x₂ (punto a clasificar)', min: -3, max: 3, paso: 0.1, valor: 1.4}
+    punto: {x: 'px', y: 'py'}
+    formula: 'f([[px|1]];\ [[py|1]]) = [[f|3]]'
+    consigna: 'Con $\gamma = 0{,}5$ la frontera son dos rectas que se cruzan: separa las cuatro esquinas. Subí $\gamma$ a 3: cada vector de soporte solo influye muy cerca suyo y aparecen «islas» alrededor de cada punto, con $f \approx b$ lejos de todos. $\gamma$ grande sobreajusta; $\gamma$ chico da fronteras suaves. Con $b > 0$, las zonas lejanas pasan a la clase $+1$.'
+  - tipo: tabla
+    titulo: SVM y regresión logística
+    columnas: ['', 'SVM', 'Regresión logística']
+    filas:
+      - ['Pérdida', 'bisagra $\max(0, 1 - yf)$', 'logística $\ln(1 + e^{-yf})$']
+      - ['Qué puntos importan', 'solo los vectores de soporte', 'todos, con peso decreciente']
+      - ['Probabilidades', 'no da (hay que calibrarlas aparte)', 'sí: $\sigma(f)$']
+      - ['Fronteras curvas', 'con núcleos, de forma natural', 'agregando variables a mano']
+      - ['Con millones de datos', 'el dual con núcleo se vuelve lento ($n^2$ productos)', 'escala bien con descenso estocástico']
+    nota: 'Con núcleo lineal y bien regularizadas, suelen dar fronteras muy parecidas. Antes de una SVM hay que **estandarizar** las variables: el margen se mide con distancias.'
+  - tipo: codigo
+    titulo: Márgenes y bisagra, paso a paso
+    texto: 'Dada una frontera, calcular el margen funcional de cada punto, su pérdida bisagra y cuáles están sobre o dentro de la calle.'
+    codigo: |
+      import numpy as np
+
+      X = np.array([
+          [1, 1],
+          [2, 0],
+          [-1, -1],
+          [0, -2],
+          [0.5, 0.2],
+      ])
+      y = np.array([1, 1, -1, -1, 1])
+      w = np.array([1.0, 1.0])
+      b = 0.0
+
+      f = X @ w + b
+      m = y * f  # margen funcional de cada punto
+      bisagra = np.maximum(0, 1 - m)
+      print("y·f(x):", m)
+      print("bisagra:", bisagra, "promedio:", bisagra.mean())
+      print("sobre o dentro de la calle:", np.where(m <= 1)[0])
+      print("ancho de la calle:", 2 / np.linalg.norm(w))
+    consigna: 'El último punto está bien clasificado ($m = 0{,}7 > 0$) pero adentro de la calle ($m < 1$): paga una bisagra de $0{,}3$. Los otros cuatro no pagan nada y no influyen en la solución.'
+  - tipo: codigo
+    titulo: Entrenar una SVM lineal desde cero
+    texto: 'Descenso por el subgradiente del objetivo de margen blando, con varios valores de $\lambda$. Solo los puntos con $y\,f(\mathbf{x}) < 1$ empujan a $\mathbf{w}$.'
+    paso_a_paso: false
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(2)
+      X = np.vstack([rng.normal([-1.2, -1], 0.8, (50, 2)), rng.normal([1.2, 1], 0.8, (50, 2))])
+      y = np.array([-1] * 50 + [1] * 50)
+
+      def entrenar(lam, pasos=4000):
+          w, b = np.zeros(2), 0.0
+          for t in range(1, pasos + 1):
+              activos = y * (X @ w + b) < 1  # los que pagan bisagra
+              gw = lam * w - (y[activos, None] * X[activos]).sum(axis=0) / len(y)
+              gb = -y[activos].sum() / len(y)
+              eta = 1 / np.sqrt(t)
+              w, b = w - eta * gw, b - eta * gb
+          return w, b
+
+      for lam in [0.001, 0.01, 0.1, 1.0]:
+          w, b = entrenar(lam)
+          m = y * (X @ w + b)
+          print(f"λ = {lam:<5}: w = {np.round(w, 2)}, b = {b:.2f}, ancho de la calle {2 / np.linalg.norm(w):.2f}, "
+                f"puntos en la calle o mal {np.sum(m <= 1)}, exactitud {np.mean(m > 0):.2f}")
+    consigna: 'Al subir $\lambda$, la norma de $\mathbf{w}$ baja, la calle se ensancha (de 0,8 a 3,4) y cada vez más puntos quedan adentro. La exactitud casi no cambia: la dirección de la frontera es parecida. El $\lambda$ final se elige con validación.'
+ejemplo_vida:
+  titulo: La línea del arquero
+  texto: 'En un partido de fútbol en la plaza, para dividir la cancha en dos mitades, nadie la marca pegada a los jugadores de un equipo: se la pone en el lugar que deja el mayor espacio libre a cada lado. Si un jugador se acerca a la línea, es él quien la define; los que están lejos, en su arco, no influyen. Así razona una SVM: la frontera la deciden los más cercanos.'
+  calculo: '\text{ancho de la calle} = \frac{2}{\|\mathbf{w}\|}'
+ejemplo_empresa:
+  titulo: Detectar piezas defectuosas
+  texto: 'Una fábrica mide 12 características de cada pieza (dimensiones, temperatura de moldeo, vibración) y tiene pocos ejemplos de piezas defectuosas: 200 sobre 5000. Entrena una SVM con núcleo gaussiano sobre las variables estandarizadas, eligiendo $\gamma$ y $C$ con validación cruzada. El modelo final guarda solo 180 vectores de soporte: para clasificar una pieza nueva calcula 180 núcleos, rápido para la línea de producción.'
+  calculo: 'f(\mathbf{x}) = \sum_{i=1}^{180} \alpha_i\, y_i\, e^{-\gamma\|\mathbf{x} - \mathbf{x}_i\|^2} + b'
+errores_comunes:
+  - error: 'Usar etiquetas 0 y 1 en las fórmulas de la SVM.'
+    correccion: 'Las fórmulas usan $y \in \{-1, +1\}$, así $y\,f(\mathbf{x}) > 0$ significa «bien clasificado» para las dos clases.'
+  - error: 'Pensar que el margen es $\frac{1}{\|\mathbf{w}\|}$ o $\|\mathbf{w}\|$.'
+    correccion: 'Cada borde está a $\frac{1}{\|\mathbf{w}\|}$ de la frontera; el ancho total de la calle es $\frac{2}{\|\mathbf{w}\|}$. Una norma **chica** da una calle **ancha**.'
+  - error: 'No estandarizar las variables.'
+    correccion: 'El margen es una distancia: si una variable está en miles y otra en décimas, la calle se mide casi solo con la primera.'
+  - error: 'Confundir $C$ con $\lambda$.'
+    correccion: 'Van al revés: $C$ grande es poca regularización (calle angosta, pocos errores); $\lambda$ grande es mucha regularización.'
+  - error: 'Interpretar $f(\mathbf{x})$ como una probabilidad.'
+    correccion: 'Es un puntaje sin escala de probabilidad. Si hacen falta probabilidades, se calibran aparte (por ejemplo, ajustando una logística sobre $f$).'
+resumen:
+  - 'Distancia a la frontera: $\frac{|\mathbf{w}^\top\mathbf{x} + b|}{\|\mathbf{w}\|}$. Ancho de la calle: $\frac{2}{\|\mathbf{w}\|}$.'
+  - 'Margen duro: minimizar $\frac{1}{2}\|\mathbf{w}\|^2$ con $y_i(\mathbf{w}^\top\mathbf{x}_i + b) \ge 1$.'
+  - 'Margen blando: $\frac{\lambda}{2}\|\mathbf{w}\|^2 + \frac{1}{n}\sum \max(0,\ 1 - y_i f(\mathbf{x}_i))$.'
+  - 'Solo los vectores de soporte (sobre o dentro de la calle) tienen $\alpha_i > 0$ y definen la frontera.'
+  - 'Truco del núcleo: reemplazar $\mathbf{x}_i^\top\mathbf{x}$ por $K(\mathbf{x}_i, \mathbf{x})$; el gaussiano $e^{-\gamma\|\mathbf{x} - \mathbf{z}\|^2}$ da fronteras curvas.'
+  - 'Hay que estandarizar y elegir $\lambda$ (o $C$) y $\gamma$ con validación.'
+items_opcion_multiple:
+  - id: sv-01
+    pregunta: 'Si $\mathbf{w} = (3;\ 4)$, ¿cuánto mide el ancho de la calle de la SVM?'
+    opciones:
+      - {id: a, texto: '0,4'}
+      - {id: b, texto: '0,2', por_que: 'Esa es la distancia de la frontera a cada borde, $\frac{1}{\|\mathbf{w}\|}$; el ancho total es el doble.'}
+      - {id: c, texto: '10', por_que: 'Es al revés: el ancho es $\frac{2}{\|\mathbf{w}\|}$, no $2\|\mathbf{w}\|$.'}
+      - {id: d, texto: '5', por_que: 'Esa es la norma de $\mathbf{w}$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\|\mathbf{w}\| = 5$ y el ancho es $\frac{2}{5} = 0{,}4$.'
+  - id: sv-02
+    pregunta: 'Se borra un punto que está bien clasificado y lejos de la calle. ¿Qué le pasa a la frontera de la SVM?'
+    opciones:
+      - {id: a, texto: 'No cambia: ese punto no es vector de soporte.'}
+      - {id: b, texto: 'Se mueve un poco.', por_que: 'Su pérdida bisagra es 0 y su $\alpha$ también: no influye.'}
+      - {id: c, texto: 'Se vuelve a calcular desde cero y cambia mucho.', por_que: 'La solución depende solo de los vectores de soporte.'}
+      - {id: d, texto: 'El margen se achica.', por_que: 'Ese punto no tocaba la calle.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Solo los puntos con $y\,f(\mathbf{x}) \le 1$ tienen $\alpha_i > 0$. Los demás pueden desaparecer sin cambiar nada.'
+  - id: sv-03
+    pregunta: 'Un punto tiene $y = +1$ y $f(\mathbf{x}) = 0{,}4$. ¿Cuánto vale su pérdida bisagra?'
+    opciones:
+      - {id: a, texto: '0,6'}
+      - {id: b, texto: '0', por_que: 'Está bien clasificado, pero dentro de la calle ($m < 1$): igual paga.'}
+      - {id: c, texto: '1,4', por_que: 'Sería $1 + 0{,}4$; es $1 - y f$.'}
+      - {id: d, texto: '0,4', por_que: 'La bisagra es $1 - 0{,}4$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\max(0,\ 1 - 1 \cdot 0{,}4) = 0{,}6$.'
+  - id: sv-04
+    pregunta: 'Con núcleo gaussiano, un $\gamma$ muy grande tiende a'
+    opciones:
+      - {id: a, texto: 'sobreajustar: cada vector de soporte solo influye muy cerca suyo.'}
+      - {id: b, texto: 'dar una frontera casi recta.', por_que: 'Eso pasa con $\gamma$ chico.'}
+      - {id: c, texto: 'ensanchar el margen.', por_que: 'El margen lo controla $\lambda$ (o $C$); $\gamma$ controla qué tan local es la similitud.'}
+      - {id: d, texto: 'no cambiar nada.', por_que: '$\gamma$ cambia mucho la forma de la frontera.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$e^{-\gamma\|\mathbf{x} - \mathbf{x}_i\|^2}$ cae muy rápido si $\gamma$ es grande: la frontera se arma con «islas» alrededor de cada ejemplo.'
+  - id: sv-05
+    pregunta: '¿Por qué los datos aparecen solo a través de productos escalares en la SVM?'
+    opciones:
+      - {id: a, texto: 'Porque $\mathbf{w}$ resulta una combinación lineal de los ejemplos, y entonces $\mathbf{w}^\top\mathbf{x} = \sum_i \alpha_i y_i\, \mathbf{x}_i^\top\mathbf{x}$.'}
+      - {id: b, texto: 'Porque la SVM usa la distancia euclídea.', por_que: 'La razón está en la forma de la solución, $\mathbf{w} = \sum \alpha_i y_i \mathbf{x}_i$.'}
+      - {id: c, texto: 'Porque los datos están estandarizados.', por_que: 'Estandarizar no cambia la estructura de la solución.'}
+      - {id: d, texto: 'Es una aproximación.', por_que: 'Es exacto: sale de las condiciones de Lagrange.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Al reemplazar $\mathbf{x}_i^\top\mathbf{x}$ por $K(\mathbf{x}_i, \mathbf{x})$ se obtiene la SVM con núcleo, sin tocar nada más.'
+ejercicios:
+  - id: sv-distancia
+    enunciado: 'La frontera es $[[w1]]\,x_1 [[w2|signo]]\,x_2 [[b|signo]] = 0$. Calculá el puntaje y la distancia a la frontera del punto $([[p1]];\ [[p2]])$.'
+    parametros:
+      w1: {valores: [3, 4, 5, 6, 8]}
+      w2: {valores: [-4, -3, 4, 6, 8]}
+      b: {valores: [-5, -3, -2, 1, 2, 4]}
+      p1: {min: -3, max: 3}
+      p2: {min: -3, max: 3}
+    derivados:
+      f: w1*p1 + w2*p2 + b
+    respuestas:
+      - {nombre: f, etiqueta: 'puntaje', expr: f, formato: entero}
+      - {nombre: d, etiqueta: 'distancia', expr: abs(f) / sqrt(w1**2 + w2**2)}
+    pistas:
+      - 'Puntaje: $\mathbf{w}^\top\mathbf{x} + b$. Distancia: su valor absoluto dividido por $\|\mathbf{w}\| = \sqrt{[[w1]]^2 + [[w2]]^2}$.'
+    solucion:
+      - formula: 'f = [[w1]] \cdot ([[p1]]) + ([[w2]]) \cdot ([[p2]]) + ([[b]]) = [[f]]'
+      - formula: '\text{distancia} = \frac{|[[f]]|}{\sqrt{[[= w1**2 + w2**2]]}} \approx [[= round(abs(f)/sqrt(w1**2 + w2**2), 4)]]'
+    paso_clave: 'El puntaje dividido por la norma de $\mathbf{w}$ es la distancia con signo.'
+  - id: sv-margen
+    enunciado: 'Una SVM entrenada tiene $\mathbf{w} = ([[w1]];\ [[w2]])$. ¿Cuál es el ancho de la calle? Si se multiplicaran $\mathbf{w}$ y $b$ por $[[k]]$, ¿la frontera cambiaría? ¿Cuál sería el nuevo ancho entre las rectas $f = \pm 1$?'
+    parametros:
+      w1: {valores: [0.6, 1, 2, 3]}
+      w2: {valores: [0.8, 1, 2, 4]}
+      k: {valores: [2, 4, 10]}
+    derivados:
+      nw: sqrt(w1**2 + w2**2)
+    respuestas:
+      - {nombre: a, etiqueta: 'ancho de la calle', expr: 2 / nw}
+      - {nombre: a2, etiqueta: 'ancho con w multiplicado', expr: 2 / (k*nw)}
+    pistas:
+      - 'Ancho $= \frac{2}{\|\mathbf{w}\|}$. Multiplicar $\mathbf{w}$ y $b$ por la misma constante no mueve la recta $\mathbf{w}^\top\mathbf{x} + b = 0$, pero sí acerca las rectas $f = \pm 1$.'
+    solucion:
+      - formula: '\|\mathbf{w}\| = \sqrt{[[w1]]^2 + [[w2]]^2} \approx [[= round(nw, 4)]] \qquad \frac{2}{\|\mathbf{w}\|} \approx [[= round(2/nw, 4)]]'
+      - texto: 'La frontera no cambia, pero el nuevo ancho es $\frac{2}{[[k]] \cdot [[= round(nw, 4)]]} \approx [[= round(2/(k*nw), 4)]]$. Por eso la SVM fija la escala con la condición $y_i f(\mathbf{x}_i) \ge 1$ y después minimiza $\|\mathbf{w}\|$.'
+    paso_clave: 'La misma frontera tiene infinitas escalas; la condición $\ge 1$ elige una.'
+  - id: sv-bisagra
+    enunciado: 'Cuatro puntos tienen clases $y = +1, +1, -1, -1$ y puntajes $f = [[= a/10]];\ [[= c/10]];\ [[= -d/10]];\ [[= e/10]]$. Calculá la pérdida bisagra promedio y cuántos puntos están sobre o dentro de la calle o mal clasificados ($y f < 1$).'
+    parametros:
+      a: {valores: [15, 20, 30]}
+      c: {valores: [-5, 3, 6, 9]}
+      d: {valores: [12, 25]}
+      e: {valores: [-4, 2, 5]}
+    derivados:
+      h1: max(0, 1 - a/10)
+      h2: max(0, 1 - c/10)
+      h3: max(0, 1 - d/10)
+      h4: max(0, 1 + e/10)
+    respuestas:
+      - {nombre: h, etiqueta: 'bisagra promedio', expr: (h1 + h2 + h3 + h4)/4}
+      - {nombre: v, etiqueta: 'puntos con y·f < 1', expr: (1 if a < 10 else 0) + (1 if c < 10 else 0) + (1 if d < 10 else 0) + (1 if -e < 10 else 0), formato: entero}
+    pistas:
+      - 'Primero calculá $m = y f$ de cada punto: para los de clase $-1$, cambiá el signo del puntaje.'
+      - 'La bisagra de cada uno es $\max(0,\ 1 - m)$.'
+    solucion:
+      - texto: 'Márgenes: $[[= a/10]]$, $[[= c/10]]$, $[[= d/10]]$ y $[[= -e/10]]$.'
+      - formula: '\text{bisagras: } [[h1]];\ [[h2]];\ [[h3]];\ [[h4]] \qquad \text{promedio} = [[= (h1 + h2 + h3 + h4)/4]]'
+      - texto: 'Los puntos con margen menor que 1 pagan bisagra: son los que definen la frontera.'
+    paso_clave: 'La bisagra es 0 solo para los puntos con $y f \ge 1$.'
+  - id: sv-objetivo
+    enunciado: 'Para una SVM con $\mathbf{w} = ([[w1]];\ [[w2]])$ y $\lambda = [[= l/100]]$, la pérdida bisagra promedio en los datos es $[[= h/100]]$. Calculá el valor del objetivo $\frac{\lambda}{2}\|\mathbf{w}\|^2 + \text{bisagra}$.'
+    parametros:
+      w1: {min: -3, max: 3}
+      w2: {min: 1, max: 4}
+      l: {valores: [1, 5, 10, 20]}
+      h: {valores: [12, 25, 40, 60]}
+    respuestas:
+      - {nombre: o, etiqueta: 'objetivo', expr: l/100/2*(w1**2 + w2**2) + h/100}
+    pistas:
+      - '$\|\mathbf{w}\|^2 = [[w1]]^2 + [[w2]]^2 = [[= w1**2 + w2**2]]$.'
+    solucion:
+      - formula: '\frac{[[= l/100]]}{2} \cdot [[= w1**2 + w2**2]] + [[= h/100]] = [[= l/200*(w1**2 + w2**2)]] + [[= h/100]] = [[= l/200*(w1**2 + w2**2) + h/100]]'
+      - texto: 'Achicar $\mathbf{w}$ baja el primer término pero suele subir la bisagra: el mínimo equilibra los dos.'
+    paso_clave: 'El objetivo suma una penalización de la norma y el promedio de las bisagras.'
+  - id: sv-nucleo
+    enunciado: 'Con $\mathbf{x} = ([[x1]];\ [[x2]])$ y $\mathbf{z} = ([[z1]];\ [[z2]])$, calculá el núcleo polinomial $K(\mathbf{x}, \mathbf{z}) = (\mathbf{x}^\top\mathbf{z} + 1)^2$ y el núcleo gaussiano $K(\mathbf{x}, \mathbf{z}) = e^{-\gamma\|\mathbf{x} - \mathbf{z}\|^2}$ con $\gamma = [[= g/10]]$.'
+    parametros:
+      x1: {min: -1, max: 2}
+      x2: {min: 0, max: 2}
+      z1: {min: 0, max: 2}
+      z2: {min: -1, max: 2}
+      g: {valores: [1, 2, 5]}
+    derivados:
+      pe: x1*z1 + x2*z2
+      d2: (x1 - z1)**2 + (x2 - z2)**2
+    respuestas:
+      - {nombre: kp, etiqueta: 'núcleo polinomial', expr: (pe + 1)**2, formato: entero}
+      - {nombre: kg, etiqueta: 'núcleo gaussiano', expr: exp(-g/10*d2)}
+    pistas:
+      - 'Producto escalar: $\mathbf{x}^\top\mathbf{z} = [[pe]]$. Distancia al cuadrado: $\|\mathbf{x} - \mathbf{z}\|^2 = [[d2]]$.'
+    solucion:
+      - formula: '(\mathbf{x}^\top\mathbf{z} + 1)^2 = ([[pe]] + 1)^2 = [[= (pe + 1)**2]]'
+      - formula: 'e^{-[[= g/10]] \cdot [[d2]]} \approx [[= round(exp(-g/10*d2), 4)]]'
+      - texto: 'El gaussiano vale 1 si los puntos coinciden y se acerca a 0 cuando se alejan: es una medida de similitud.'
+    paso_clave: 'Un núcleo es una similitud que equivale a un producto escalar en otro espacio.'
+  - id: sv-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa?
+
+      ```python
+      import numpy as np
+
+      f = np.array([[[f1]], [[f2]], [[f3]], [[f4]]]) / 10
+      y = np.array([1, -1, 1, -1])
+      m = y * f
+      print(np.maximum(0, 1 - m).sum())
+      print(np.sum(m < 1))
+      ```
+    parametros:
+      f1: {valores: [-5, 5, 20, 30]}
+      f2: {valores: [-30, -15, -2, 4]}
+      f3: {valores: [8, 15, 40]}
+      f4: {valores: [-20, -6, 10]}
+    derivados:
+      m1: f1/10
+      m2: -f2/10
+      m3: f3/10
+      m4: -f4/10
+    respuestas:
+      - {nombre: s, etiqueta: 'Primera línea', expr: 'max(0, 1 - m1) + max(0, 1 - m2) + max(0, 1 - m3) + max(0, 1 - m4)'}
+      - {nombre: c, etiqueta: 'Segunda línea', expr: (1 if m1 < 1 else 0) + (1 if m2 < 1 else 0) + (1 if m3 < 1 else 0) + (1 if m4 < 1 else 0), formato: entero}
+    pistas:
+      - 'Después de dividir por 10, `y * f` multiplica elemento por elemento: los márgenes son $[[m1]]$, $[[m2]]$, $[[m3]]$ y $[[m4]]$.'
+    solucion:
+      - texto: 'Bisagras: $\max(0, 1 - m)$ para cada margen; su suma es $[[= max(0, 1 - m1) + max(0, 1 - m2) + max(0, 1 - m3) + max(0, 1 - m4)]]$.'
+      - texto: '`np.sum(m < 1)` cuenta los márgenes menores que 1: $[[= (1 if m1 < 1 else 0) + (1 if m2 < 1 else 0) + (1 if m3 < 1 else 0) + (1 if m4 < 1 else 0)]]$.'
+    paso_clave: 'Primero el margen $y f$; después la bisagra.'
+ejercicios_papel:
+  - id: sv-papel-margen
+    enunciado: |
+      Considerá la frontera $\mathbf{w}^\top\mathbf{x} + b = 0$ y los bordes de la calle $\mathbf{w}^\top\mathbf{x} + b = \pm 1$.
+
+      1. Tomá un punto $\mathbf{x}_0$ sobre el borde $+1$ y otro $\mathbf{x}_1$ sobre el borde $-1$, de modo que $\mathbf{x}_0 - \mathbf{x}_1$ sea paralelo a $\mathbf{w}$. Mostrá que $\mathbf{w}^\top(\mathbf{x}_0 - \mathbf{x}_1) = 2$.
+      2. Deducí que el ancho de la calle es $\frac{2}{\|\mathbf{w}\|}$.
+      3. Explicá por qué maximizar el ancho equivale a minimizar $\frac{1}{2}\|\mathbf{w}\|^2$.
+      4. Con $\mathbf{w} = ([[w1]];\ [[w2]])$, calculá el ancho.
+
+      Escribí el ancho de la calle.
+    parametros:
+      w1: {valores: [3, 5, 6, 8]}
+      w2: {valores: [4, 12, 8, 6]}
+    respuestas:
+      - {nombre: a, etiqueta: 'ancho', expr: 2 / sqrt(w1**2 + w2**2)}
+    pistas:
+      - 'Restá las dos ecuaciones de los bordes: $b$ se cancela.'
+      - 'Si $\mathbf{x}_0 - \mathbf{x}_1 = t\,\mathbf{w}$, entonces $\mathbf{w}^\top(t\mathbf{w}) = t\|\mathbf{w}\|^2 = 2$.'
+    solucion:
+      - texto: 'Restando $(\mathbf{w}^\top\mathbf{x}_0 + b) - (\mathbf{w}^\top\mathbf{x}_1 + b) = 1 - (-1) = 2$.'
+      - texto: 'Con $\mathbf{x}_0 - \mathbf{x}_1 = t\mathbf{w}$: $t = \frac{2}{\|\mathbf{w}\|^2}$, y el ancho es $\|t\mathbf{w}\| = t\|\mathbf{w}\| = \frac{2}{\|\mathbf{w}\|}$.'
+      - texto: 'Maximizar $\frac{2}{\|\mathbf{w}\|}$ es minimizar $\|\mathbf{w}\|$, y como el cuadrado es creciente para valores positivos, es lo mismo que minimizar $\frac{1}{2}\|\mathbf{w}\|^2$, que es derivable y convexa.'
+      - texto: 'Con los datos: $\frac{2}{\sqrt{[[w1]]^2 + [[w2]]^2}} = [[= 2/sqrt(w1**2 + w2**2)]]$.'
+    paso_clave: 'El ancho de la calle es $\frac{2}{\|\mathbf{w}\|}$: margen grande es norma chica.'

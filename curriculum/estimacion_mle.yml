@@ -1,0 +1,323 @@
+id: estimacion_mle
+titulo: Estimación por máxima verosimilitud
+objetivos:
+  - Escribir la verosimilitud y la log-verosimilitud de unos datos.
+  - Encontrar el estimador de máxima verosimilitud derivando e igualando a 0.
+  - Conocer los estimadores de la Bernoulli, la Poisson, la exponencial y la normal.
+  - Ver que minimizar el ECM o la entropía cruzada es maximizar una verosimilitud.
+intuicion: |
+  Hasta ahora conocías la distribución y calculabas probabilidades de los datos. En la práctica pasa al revés: **tenés los datos** y no conocés el parámetro. Tiraste una moneda 20 veces y salieron 14 caras: ¿cuánto vale $p$?
+
+  La idea de la **máxima verosimilitud** es muy natural: probá cada valor posible del parámetro y preguntate «si el parámetro fuera este, ¿qué tan probable sería ver exactamente estos datos?». Elegí el valor que hace a los datos **más probables**. Con 14 caras de 20, $p = 0{,}1$ hace casi imposible lo que viste; $p = 0{,}7$ lo hace bastante esperable. Gana $p = 0{,}7$.
+
+  Esta idea está detrás de casi todo el entrenamiento en ML. Cuando una red neuronal minimiza el error cuadrático medio o la entropía cruzada, en realidad está maximizando una verosimilitud. Entender esto te dice **qué supone** cada función de pérdida sobre los datos.
+bloques:
+  - tipo: formula
+    titulo: Verosimilitud y log-verosimilitud
+    latex: 'L(\theta) = \prod_{i=1}^{n} p(x_i \mid \ca{\theta}) \qquad \ell(\theta) = \ln L(\theta) = \sum_{i=1}^{n} \ln p(x_i \mid \ca{\theta}) \qquad \hat{\theta} = \arg\max_{\theta}\ \cb{\ell(\theta)}'
+    lectura: '«la verosimilitud es el producto de las probabilidades de los datos; el estimador es el theta que la hace máxima».'
+    partes:
+      - {simbolo: '\theta', color: a, significado: 'El parámetro desconocido ($p$, $\lambda$, $\mu$…). Ahora es la variable.'}
+      - {simbolo: 'p(x_i \mid \theta)', significado: 'La probabilidad (o densidad) de cada dato si el parámetro fuera $\theta$. Se multiplican porque los datos son independientes.'}
+      - {simbolo: '\ell(\theta)', color: b, significado: 'El logaritmo vuelve el producto una suma: más fácil de derivar y sin números diminutos. Como $\ln$ es creciente, tiene el máximo en el mismo lugar.'}
+      - {simbolo: '\hat{\theta}', significado: 'El **estimador de máxima verosimilitud** (MLE, por sus siglas en inglés).'}
+    cuando: 'para estimar parámetros a partir de datos. Receta: (1) escribir $\ell(\theta)$, (2) derivar, (3) igualar a 0 y despejar, (4) verificar que es un máximo.'
+  - tipo: grafico
+    titulo: La verosimilitud de una moneda
+    texto: 'Observaste una proporción $q$ de caras en $n$ tiradas. La curva azul es la verosimilitud relativa $L(p)/L(\hat{p})$ con $n$ tiradas; la naranja, con diez veces más tiradas y la misma proporción.'
+    x: [0, 1]
+    y: [0, 1.1]
+    parametros:
+      - {nombre: q, etiqueta: 'q (proporción de caras)', min: 0.05, max: 0.95, paso: 0.05, valor: 0.7}
+      - {nombre: n, etiqueta: 'n (tiradas)', min: 2, max: 60, paso: 1, valor: 20}
+    funciones:
+      - {expr: 'exp(n*(q*ln(x/q) + (1 - q)*ln((1 - x)/(1 - q))))', etiqueta: 'n tiradas', desde: 0.001, hasta: 0.999}
+      - {expr: 'exp(10*n*(q*ln(x/q) + (1 - q)*ln((1 - x)/(1 - q))))', etiqueta: '10n tiradas', desde: 0.001, hasta: 0.999}
+    puntos:
+      - {x: 'q', y: '1', etiqueta: 'p̂'}
+    formula: '\hat{p} = [[q]] \qquad \frac{L(0{,}5)}{L(\hat{p})} = [[= exp(n*(q*ln(0.5/q) + (1 - q)*ln(0.5/(1 - q)))) | 4]] \text{ con } n = [[n]]'
+    consigna: 'La cima está siempre en $p = q$: la proporción observada. Con más datos la curva se angosta: los valores de $p$ alejados de $q$ se vuelven muy poco creíbles. Fijate cuánto baja la verosimilitud de $p = 0{,}5$ (moneda justa) cuando subís $n$.'
+  - tipo: ejemplo_resuelto
+    titulo: El estimador de la Bernoulli
+    enunciado: 'En $n$ tiradas salieron $k$ caras. Encontrá el $\hat{p}$ de máxima verosimilitud.'
+    pasos:
+      - texto: Verosimilitud y log-verosimilitud.
+        formula: 'L(p) = p^k (1 - p)^{n - k} \qquad \ell(p) = k \ln p + (n - k)\ln(1 - p)'
+      - texto: Derivo.
+        formula: '\ell''(p) = \frac{k}{p} - \frac{n - k}{1 - p}'
+      - texto: Igualo a 0.
+        formula: 'k(1 - p) = (n - k)\,p \;\Rightarrow\; k = np \;\Rightarrow\; \hat{p} = \frac{k}{n}'
+        por_que: 'La derivada segunda $-\frac{k}{p^2} - \frac{n - k}{(1 - p)^2}$ es negativa: es un máximo.'
+    resultado: 'El MLE es la proporción observada, $\hat{p} = k/n$. La matemática confirma la intuición.'
+  - tipo: tabla
+    titulo: Estimadores de máxima verosimilitud conocidos
+    columnas: ['Modelo', 'Parámetro', 'MLE', 'Comentario']
+    filas:
+      - ['Bernoulli($p$)', '$p$', '$\hat{p} = \frac{k}{n}$', 'proporción de éxitos']
+      - ['Poisson($\lambda$)', '$\lambda$', '$\hat{\lambda} = \bar{x}$', 'el promedio de los conteos']
+      - ['Exponencial($\lambda$)', '$\lambda$', '$\hat{\lambda} = \frac{1}{\bar{x}}$', 'la media es $1/\lambda$']
+      - ['Normal($\mu, \sigma^2$)', '$\mu$', '$\hat{\mu} = \bar{x}$', 'el promedio']
+      - ['Normal($\mu, \sigma^2$)', '$\sigma^2$', '$\hat{\sigma}^2 = \frac{1}{n}\sum (x_i - \bar{x})^2$', 'divide por $n$, no por $n - 1$']
+      - ['Uniforme($0, \theta$)', '$\theta$', '$\hat{\theta} = \max_i x_i$', 'no se obtiene derivando']
+  - tipo: grafico
+    titulo: Media normal = mínimos cuadrados
+    texto: 'Datos $2$, $3$ y $7$, modelo normal con $\sigma = 1$. La curva es $-\ell(\mu)$ sin las constantes: $\frac{1}{2}\sum (x_i - \mu)^2$. Mové $\mu$.'
+    x: [0, 9]
+    y: [0, 30]
+    parametros:
+      - {nombre: m, etiqueta: 'μ', min: 0, max: 9, paso: 0.1, valor: 2}
+    funciones:
+      - {expr: '((2 - x)^2 + (3 - x)^2 + (7 - x)^2) / 2', etiqueta: '−ℓ(μ) + cte.'}
+    puntos:
+      - {x: 'm', y: '((2 - m)^2 + (3 - m)^2 + (7 - m)^2) / 2'}
+    formula: '-\ell([[m]]) + \text{cte.} = \tfrac{1}{2}\left[([[= 2 - m|1]])^2 + ([[= 3 - m|1]])^2 + ([[= 7 - m|1]])^2\right] = [[= ((2 - m)^2 + (3 - m)^2 + (7 - m)^2)/2 | 2]]'
+    consigna: 'El mínimo está en $\mu = 4$, el promedio de los datos. Maximizar la verosimilitud normal es lo mismo que **minimizar la suma de errores al cuadrado**: por eso la regresión lineal usa el ECM.'
+  - tipo: formula
+    titulo: Pérdidas que son verosimilitudes
+    latex: '\underbrace{\tfrac{1}{n}\sum (y_i - \hat{y}_i)^2}_{\ca{\text{ECM}}} \;\leftrightarrow\; \text{ruido normal} \qquad \underbrace{-\tfrac{1}{n}\sum \big[y_i\ln\hat{p}_i + (1 - y_i)\ln(1 - \hat{p}_i)\big]}_{\cb{\text{entropía cruzada}}} \;\leftrightarrow\; \text{Bernoulli}'
+    lectura: '«minimizar el ECM es maximizar una verosimilitud normal; minimizar la entropía cruzada es maximizar una verosimilitud de Bernoulli».'
+    partes:
+      - {simbolo: '\text{ECM}', color: a, significado: 'Si $y_i = \hat{y}_i + $ ruido $N(0, \sigma^2)$, entonces $-\ell = \frac{1}{2\sigma^2}\sum (y_i - \hat{y}_i)^2 + $ cte.'}
+      - {simbolo: '\text{entropía cruzada}', color: b, significado: 'Si $y_i \in \{0, 1\}$ con probabilidad $\hat{p}_i$, $-\ell$ es exactamente esta suma. Es la pérdida de la regresión logística y de la clasificación.'}
+    cuando: 'para elegir (o entender) la función de pérdida de un modelo: cada pérdida corresponde a una suposición sobre cómo se generan los datos.'
+  - tipo: codigo
+    titulo: Buscar el máximo numéricamente
+    texto: 'Cuando no hay fórmula cerrada, se calcula la log-verosimilitud en una grilla (o con un optimizador) y se toma el máximo.'
+    codigo: |
+      import numpy as np
+
+      llegadas = np.array([3, 5, 2, 4, 6, 3, 4, 5])   # clientes por hora (Poisson)
+
+      # ln P(X = k) = k ln λ − λ − ln k!  (el último término no depende de λ)
+      # Sumando sobre los datos: ℓ(λ) = (Σk) ln λ − n λ + cte.
+      grilla = np.linspace(0.1, 10, 991)
+      valores = llegadas.sum() * np.log(grilla) - len(llegadas) * grilla
+      print("MLE por grilla:", grilla[np.argmax(valores)].round(3))
+      print("fórmula (promedio):", llegadas.mean())
+
+      # Normal: μ y σ² de máxima verosimilitud
+      x = np.array([2.1, 2.9, 3.4, 2.5, 3.1])
+      print("μ̂ =", x.mean(), " σ̂² (MLE) =", x.var().round(4), " (con n − 1:", x.var(ddof=1).round(4), ")")
+    consigna: '`x.var()` divide por $n$ (el MLE); `x.var(ddof=1)` divide por $n - 1$. En la unidad de sesgo y varianza vas a ver por qué existen las dos.'
+ejemplo_vida:
+  titulo: ¿Cuántos mensajes por hora?
+  texto: 'Contaste los mensajes que recibiste en 5 horas: 4, 7, 3, 6 y 5. Si el conteo es Poisson, el MLE de $\lambda$ es el promedio. Con eso podés estimar la probabilidad de una hora sin mensajes.'
+  calculo: '\hat{\lambda} = \frac{4 + 7 + 3 + 6 + 5}{5} = 5 \qquad P(X = 0) = e^{-5} \approx 0{,}0067'
+ejemplo_empresa:
+  titulo: La tasa de conversión de una campaña
+  texto: 'De 2500 personas que vieron un anuncio, 85 compraron. El MLE de la probabilidad de compra es la proporción. La curva de verosimilitud es muy angosta con tantos datos: valores como 0,05 son muy poco creíbles.'
+  calculo: '\hat{p} = \frac{85}{2500} = 0{,}034 \qquad \frac{L(0{,}05)}{L(0{,}034)} \approx e^{-7{,}6} \approx 5 \cdot 10^{-4}'
+errores_comunes:
+  - error: 'Pensar que la verosimilitud $L(\theta)$ es la probabilidad de que el parámetro valga $\theta$.'
+    correccion: 'Es la probabilidad de los **datos** si el parámetro valiera $\theta$. No suma 1 sobre $\theta$. Hablar de la probabilidad de $\theta$ requiere el enfoque bayesiano (próxima unidad).'
+  - error: 'Derivar el producto $L(\theta)$ directamente.'
+    correccion: 'Tomá logaritmo primero: el producto se vuelve suma y la derivada es mucho más simple.'
+  - error: 'Olvidar verificar que el punto crítico es un máximo, o que está dentro del rango permitido.'
+    correccion: 'Mirá la derivada segunda o el signo de la derivada. En casos como la uniforme el máximo está en un borde y no se encuentra derivando.'
+  - error: 'Usar $\frac{1}{n - 1}$ y decir que es el MLE de la varianza normal.'
+    correccion: 'El MLE divide por $n$. La versión con $n - 1$ es otra (insesgada).'
+resumen:
+  - 'Verosimilitud: $L(\theta) = \prod p(x_i \mid \theta)$; se trabaja con $\ell = \ln L$.'
+  - 'MLE: $\hat{\theta} = \arg\max \ell(\theta)$; derivar, igualar a 0, verificar.'
+  - 'Bernoulli: $k/n$. Poisson y normal ($\mu$): el promedio. Exponencial: $1/\bar{x}$.'
+  - 'Con más datos la verosimilitud se angosta: el estimador es más preciso.'
+  - 'ECM ↔ ruido normal; entropía cruzada ↔ Bernoulli.'
+items_opcion_multiple:
+  - id: ml-01
+    pregunta: 'En 50 tiradas de una chinche salió «punta arriba» 18 veces. El MLE de $p$ es'
+    opciones:
+      - {id: a, texto: '0,36'}
+      - {id: b, texto: '0,5', por_que: 'Eso supone el resultado sin mirar los datos.'}
+      - {id: c, texto: '18', por_que: 'Esa es la cantidad, no la proporción.'}
+      - {id: d, texto: '0,64', por_que: 'Esa es la proporción de la otra cara.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\hat{p} = 18/50 = 0{,}36$.'
+  - id: ml-02
+    pregunta: '¿Por qué se maximiza $\ln L(\theta)$ en lugar de $L(\theta)$?'
+    opciones:
+      - {id: a, texto: 'Porque tiene el máximo en el mismo lugar y convierte el producto en suma'}
+      - {id: b, texto: 'Porque da un estimador distinto y mejor', por_que: '$\ln$ es creciente: el máximo no se mueve.'}
+      - {id: c, texto: 'Porque $L$ siempre es negativa', por_que: '$L$ es positiva; $\ln L$ suele ser negativa.'}
+      - {id: d, texto: 'Porque así suma 1', por_que: 'Ni $L$ ni $\ln L$ suman 1 sobre $\theta$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Además evita multiplicar miles de números chicos, que en la computadora dan 0.'
+  - id: ml-03
+    pregunta: 'Si suponés que el ruido de una regresión es normal, maximizar la verosimilitud equivale a'
+    opciones:
+      - {id: a, texto: 'minimizar la suma de errores al cuadrado'}
+      - {id: b, texto: 'minimizar la suma de errores absolutos', por_que: 'Eso corresponde a ruido de Laplace.'}
+      - {id: c, texto: 'maximizar la entropía cruzada', por_que: 'La entropía cruzada se minimiza, y corresponde a etiquetas 0/1.'}
+      - {id: d, texto: 'minimizar el mayor error', por_que: 'No sale de una verosimilitud normal.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'La densidad normal tiene $e^{-(y - \hat{y})^2/(2\sigma^2)}$: su logaritmo es menos un error cuadrático.'
+  - id: ml-04
+    pregunta: 'Tiempos de espera: 2, 4 y 6 minutos. Con un modelo exponencial, $\hat{\lambda}$ es'
+    opciones:
+      - {id: a, texto: '0,25 por minuto'}
+      - {id: b, texto: '4 por minuto', por_que: 'Esa es la media; $\lambda$ es su inversa.'}
+      - {id: c, texto: '12', por_que: 'Esa es la suma.'}
+      - {id: d, texto: '0,5 por minuto', por_que: 'Revisá el promedio: es 4.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$\hat{\lambda} = 1/\bar{x} = 1/4$.'
+  - id: ml-05
+    pregunta: 'Con más datos, la curva de verosimilitud alrededor del MLE'
+    opciones:
+      - {id: a, texto: 'se vuelve más angosta'}
+      - {id: b, texto: 'se vuelve más ancha', por_que: 'Más datos = más información = menos valores compatibles.'}
+      - {id: c, texto: 'no cambia', por_que: 'Cada dato nuevo multiplica otra probabilidad.'}
+      - {id: d, texto: 'se corre siempre hacia 0,5', por_que: 'Se centra en lo que dicen los datos.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Los valores de $\theta$ que explican mal los datos pierden credibilidad muy rápido.'
+ejercicios:
+  - id: ml-bernoulli
+    enunciado: 'Un modelo de spam se probó con $[[n]]$ correos y acertó en $[[k]]$. Con un modelo de Bernoulli, ¿cuál es el MLE de la probabilidad de acierto? ¿Cuánto vale la log-verosimilitud en ese punto?'
+    parametros:
+      n: {valores: [10, 20, 40, 50]}
+      f: {valores: [0.2, 0.3, 0.4, 0.6, 0.75, 0.8, 0.9]}
+    derivados:
+      k: n*f
+    condicion: den(k) == 1
+    respuestas:
+      - {nombre: p, etiqueta: '$\hat{p}$', expr: k / n}
+      - {nombre: l, etiqueta: '$\ell(\hat{p})$', expr: k*ln(k/n) + (n - k)*ln(1 - k/n)}
+    pistas:
+      - '$\hat{p} = k/n$ y $\ell(p) = k\ln p + (n - k)\ln(1 - p)$.'
+    solucion:
+      - texto: 'MLE.'
+        formula: '\hat{p} = \frac{[[k]]}{[[n]]} = [[= k/n]]'
+      - texto: 'Log-verosimilitud.'
+        formula: '\ell(\hat{p}) = [[k]] \ln [[= k/n]] + [[= n - k]] \ln [[= 1 - k/n]] \approx [[= k*ln(k/n) + (n - k)*ln(1 - k/n) | 3]]'
+      - texto: 'Es negativa porque $L < 1$: la probabilidad de **esa** secuencia exacta de aciertos y errores es chica.'
+    paso_clave: '$\hat{p} = k/n$.'
+  - id: ml-poisson
+    enunciado: 'Contaste los autos que pasan por una esquina en 4 minutos distintos: $[[a]]$, $[[b]]$, $[[c]]$ y $[[d]]$. Con un modelo de Poisson, calculá $\hat{\lambda}$ y, con ese valor, $P(X = 0)$.'
+    parametros:
+      a: {min: 0, max: 8}
+      b: {min: 0, max: 8}
+      c: {min: 0, max: 8}
+      d: {min: 0, max: 8}
+    derivados:
+      lam: (a + b + c + d) / 4
+    condicion: lam > 0
+    respuestas:
+      - {nombre: lam, etiqueta: '$\hat{\lambda}$', expr: lam}
+      - {nombre: p0, etiqueta: '$P(X = 0)$', expr: exp(-lam)}
+    pistas:
+      - 'El MLE de la Poisson es el promedio de los conteos.'
+    solucion:
+      - texto: 'Promedio.'
+        formula: '\hat{\lambda} = \frac{[[a]] + [[b]] + [[c]] + [[d]]}{4} = [[lam]]'
+      - texto: 'Probabilidad de cero autos.'
+        formula: 'P(X = 0) = e^{-[[lam]]} \approx [[= exp(-lam) | 4]]'
+    paso_clave: 'Poisson: $\hat{\lambda} = \bar{x}$.'
+  - id: ml-exponencial
+    enunciado: 'Los tiempos (en días) entre fallas de un equipo fueron $[[a]]$, $[[b]]$, $[[c]]$ y $[[d]]$. Con un modelo exponencial, calculá el MLE de $\lambda$ y la probabilidad estimada de pasar más de $[[t]]$ días sin fallas.'
+    parametros:
+      a: {min: 2, max: 30}
+      b: {min: 2, max: 30}
+      c: {min: 2, max: 30}
+      d: {min: 2, max: 30}
+      t: {valores: [5, 10, 15]}
+    derivados:
+      m: (a + b + c + d) / 4
+    condicion: (a + b + c + d) % 4 == 0
+    respuestas:
+      - {nombre: lam, etiqueta: '$\hat{\lambda}$', expr: 1 / m}
+      - {nombre: p, etiqueta: '$P(X > [[t]])$', expr: exp(-t/m)}
+    pistas:
+      - '$\hat{\lambda} = 1/\bar{x}$ y $P(X > t) = e^{-\lambda t}$.'
+    solucion:
+      - texto: 'Promedio e inversa.'
+        formula: '\bar{x} = [[m]] \qquad \hat{\lambda} = \frac{1}{[[m]]} \approx [[= round(1/m, 4)]]'
+      - texto: 'Cola de la exponencial.'
+        formula: 'P(X > [[t]]) = e^{-[[t]]/[[m]]} \approx [[= exp(-t/m) | 4]]'
+    paso_clave: 'Exponencial: $\hat{\lambda} = 1/\bar{x}$.'
+  - id: ml-normal
+    enunciado: 'Con un modelo normal y los datos $[[a]]$, $[[b]]$, $[[c]]$ y $[[d]]$, calculá los estimadores de máxima verosimilitud $\hat{\mu}$ y $\hat{\sigma}^2$.'
+    parametros:
+      a: {min: 0, max: 12}
+      b: {min: 0, max: 12}
+      c: {min: 0, max: 12}
+      d: {min: 0, max: 12}
+    derivados:
+      m: (a + b + c + d) / 4
+      v: ((a - m)**2 + (b - m)**2 + (c - m)**2 + (d - m)**2) / 4
+    condicion: (a + b + c + d) % 4 == 0 and v > 0
+    respuestas:
+      - {nombre: mu, etiqueta: '$\hat{\mu}$', expr: m}
+      - {nombre: var, etiqueta: '$\hat{\sigma}^2$', expr: v}
+    pistas:
+      - '$\hat{\mu} = \bar{x}$ y $\hat{\sigma}^2 = \frac{1}{n}\sum (x_i - \bar{x})^2$, dividiendo por $n = 4$.'
+    solucion:
+      - texto: 'Promedio.'
+        formula: '\hat{\mu} = \frac{[[a]] + [[b]] + [[c]] + [[d]]}{4} = [[m]]'
+      - texto: 'Desvíos al cuadrado y promedio (dividiendo por 4).'
+        formula: '\hat{\sigma}^2 = \frac{[[= (a - m)**2]] + [[= (b - m)**2]] + [[= (c - m)**2]] + [[= (d - m)**2]]}{4} = [[v]]'
+    paso_clave: 'El MLE de la varianza normal divide por $n$.'
+  - id: ml-uniforme
+    enunciado: 'Un generador da números uniformes entre 0 y un $\theta$ desconocido. Salieron $[[a]]$, $[[b]]$, $[[c]]$ y $[[d]]$. ¿Cuál es el MLE de $\theta$?'
+    parametros:
+      a: {min: 1, max: 40}
+      b: {min: 1, max: 40}
+      c: {min: 1, max: 40}
+      d: {min: 1, max: 40}
+    respuestas:
+      - {nombre: t, etiqueta: '$\hat{\theta}$', expr: 'max(a, b, c, d)', formato: entero}
+    pistas:
+      - 'La verosimilitud es $L(\theta) = \frac{1}{\theta^4}$ si **todos** los datos son $\leq \theta$, y 0 si alguno es mayor.'
+    solucion:
+      - texto: '$\theta$ tiene que ser al menos el dato más grande: si no, ese dato sería imposible y $L = 0$.'
+      - texto: 'Entre los valores permitidos, $\frac{1}{\theta^4}$ es más grande cuanto más chico es $\theta$.'
+      - texto: 'Así que el máximo está en el borde: $\hat{\theta} = \max(x_i) = [[= max(a, b, c, d)]]$.'
+    paso_clave: 'No siempre se deriva: acá el máximo está en un borde.'
+  - id: ml-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      x = np.array([[[a]], [[b]], [[c]], [[d]], [[e]]])
+      grilla = np.linspace(0, 10, 101)
+      nll = np.array([np.sum((x - m) ** 2) for m in grilla])
+      print(grilla[np.argmin(nll)])
+      print(x.mean())
+      ```
+    parametros:
+      a: {min: 0, max: 10}
+      b: {min: 0, max: 10}
+      c: {min: 0, max: 10}
+      d: {min: 0, max: 10}
+      e: {min: 0, max: 10}
+    respuestas:
+      - {nombre: g, etiqueta: 'Primera línea', expr: (a + b + c + d + e) / 5}
+      - {nombre: m, etiqueta: 'Segunda línea', expr: (a + b + c + d + e) / 5}
+    pistas:
+      - '`nll` es (salvo constantes) menos la log-verosimilitud normal: la suma de errores al cuadrado.'
+    solucion:
+      - texto: 'La suma de cuadrados se minimiza en el promedio: $\bar{x} = [[= (a + b + c + d + e)/5]]$.'
+      - texto: 'Como el promedio de 5 enteros es múltiplo de 0,2, cae justo en la grilla de paso 0,1: las dos líneas dan lo mismo.'
+    paso_clave: 'El MLE de la media normal es el promedio; la búsqueda en grilla lo confirma.'
+ejercicios_papel:
+  - id: ml-papel-theta
+    enunciado: |
+      Una variable en $(0;\ 1)$ tiene densidad $f(x \mid \theta) = \theta\,x^{\theta - 1}$, con $\theta > 0$. Tenés $n = [[n]]$ datos con $\sum \ln x_i = -[[s]]$.
+
+      1. Escribí $\ell(\theta) = \sum \ln f(x_i \mid \theta)$.
+      2. Derivá respecto de $\theta$ e igualá a 0.
+      3. Verificá con la derivada segunda que es un máximo.
+
+      ¿Cuánto vale $\hat{\theta}$?
+    parametros:
+      n: {valores: [5, 10, 20]}
+      s: {valores: [2, 4, 5, 8, 10]}
+    respuestas:
+      - {nombre: t, etiqueta: '$\hat{\theta}$', expr: n / s}
+    pistas:
+      - '$\ln f(x \mid \theta) = \ln\theta + (\theta - 1)\ln x$.'
+    solucion:
+      - texto: '$\ell(\theta) = n\ln\theta + (\theta - 1)\sum\ln x_i = [[n]]\ln\theta - [[s]](\theta - 1)$.'
+      - texto: '$\ell''(\theta) = \frac{[[n]]}{\theta} - [[s]] = 0 \Rightarrow \hat{\theta} = \frac{[[n]]}{[[s]]} = [[= n/s]]$.'
+      - texto: '$\ell''''(\theta) = -\frac{[[n]]}{\theta^2} < 0$: es un máximo.'
+    paso_clave: 'Logaritmo, derivada, igualar a 0, despejar.'

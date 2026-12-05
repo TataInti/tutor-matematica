@@ -1,0 +1,323 @@
+id: sesgo_varianza
+titulo: Sesgo y varianza de un estimador
+objetivos:
+  - Pensar un estimador como una variable aleatoria, con su propia media y varianza.
+  - Calcular el sesgo, la varianza y el error cuadrático medio de un estimador.
+  - Entender por qué la varianza muestral divide por $n - 1$.
+  - Reconocer el equilibrio entre sesgo y varianza, también en modelos de ML.
+intuicion: |
+  Imaginá tiradores apuntando a un blanco. Uno tira todas las flechas juntitas, pero corridas a la izquierda del centro: tiene **poca varianza** y mucho **sesgo**. Otro las reparte por todo el blanco, alrededor del centro: **sin sesgo** pero con mucha **varianza**. ¿Cuál es mejor? Depende de cuánto se equivoca cada uno **en promedio**.
+
+  Un estimador (el promedio, la proporción, el MLE…) es como un tirador: con cada muestra nueva da un valor distinto. Su **sesgo** es si apunta, en promedio, al valor verdadero. Su **varianza** es cuánto se dispersan sus tiros. El **error cuadrático medio** junta las dos cosas: $\text{ECM} = \text{sesgo}^2 + \text{varianza}$.
+
+  La sorpresa es que a veces conviene **aceptar un poco de sesgo** para reducir mucho la varianza. La regularización, que viste como MAP, hace justamente eso. Y en ML el mismo equilibrio aparece al elegir la complejidad de un modelo: muy simple, se equivoca siempre igual (sesgo); muy complejo, cambia muchísimo con cada conjunto de datos (varianza).
+bloques:
+  - tipo: formula
+    titulo: Sesgo, varianza y ECM
+    latex: '\text{ECM}(\hat{\theta}) = E\big[(\hat{\theta} - \theta)^2\big] = \ca{\big(E[\hat{\theta}] - \theta\big)^2} + \cb{\operatorname{Var}(\hat{\theta})}'
+    lectura: '«el error cuadrático medio es el sesgo al cuadrado más la varianza».'
+    partes:
+      - {simbolo: '\hat{\theta}', significado: 'El estimador: una fórmula aplicada a una muestra aleatoria, así que es aleatorio.'}
+      - {simbolo: 'E[\hat{\theta}] - \theta', color: a, significado: 'El **sesgo**: cuánto se corre en promedio. Si es 0, el estimador es **insesgado**.'}
+      - {simbolo: '\operatorname{Var}(\hat{\theta})', color: b, significado: 'La **varianza**: cuánto cambia de una muestra a otra. Su raíz es el error estándar.'}
+    cuando: 'para comparar estimadores. Un estimador es **consistente** si su ECM tiende a 0 cuando $n$ crece: con datos infinitos, acierta.'
+  - tipo: ejemplo_resuelto
+    titulo: La varianza dividida por n está sesgada
+    enunciado: 'Con datos $X_1, \dots, X_n$ de varianza $\sigma^2$, el MLE de la varianza es $\hat{\sigma}^2 = \frac{1}{n}\sum (X_i - \bar{X})^2$. Calculá su esperanza.'
+    pasos:
+      - texto: 'Uso una identidad: la suma de cuadrados alrededor de $\bar{X}$ es la suma alrededor de $\mu$ menos lo que «se come» $\bar{X}$.'
+        formula: '\sum (X_i - \bar{X})^2 = \sum (X_i - \mu)^2 - n(\bar{X} - \mu)^2'
+      - texto: Tomo esperanza término a término.
+        formula: 'E\Big[\sum (X_i - \bar{X})^2\Big] = n\sigma^2 - n \cdot \frac{\sigma^2}{n} = (n - 1)\,\sigma^2'
+        por_que: '$E[(X_i - \mu)^2] = \sigma^2$ y $E[(\bar{X} - \mu)^2] = \operatorname{Var}(\bar{X}) = \sigma^2/n$.'
+      - texto: Divido por $n$.
+        formula: 'E[\hat{\sigma}^2] = \frac{n - 1}{n}\,\sigma^2 \qquad \text{sesgo} = -\frac{\sigma^2}{n}'
+    resultado: 'Subestima la varianza: los datos están más cerca de su propio promedio que de la media verdadera. Dividir por $n - 1$ (corrección de Bessel) da $s^2$, que es insesgado.'
+  - tipo: formula
+    titulo: Encoger un estimador
+    latex: '\hat{\mu}_c = c\,\bar{X} \qquad \text{ECM}(c) = \ca{(c - 1)^2\mu^2} + \cb{c^2\,\frac{\sigma^2}{n}} \qquad c^* = \frac{\mu^2}{\mu^2 + \sigma^2/n}'
+    lectura: '«multiplicar el promedio por un c menor que 1 agrega sesgo y quita varianza».'
+    partes:
+      - {simbolo: '(c - 1)^2\mu^2', color: a, significado: 'El sesgo al cuadrado: aparece si $c \neq 1$.'}
+      - {simbolo: 'c^2\sigma^2/n', color: b, significado: 'La varianza: se achica con $c$ chico.'}
+      - {simbolo: 'c^*', significado: 'El $c$ que minimiza el ECM. Siempre es menor que 1: un poco de encogimiento siempre ayuda (aunque el $c^*$ exacto depende de $\mu$, que no conocés).'}
+    cuando: 'es la idea detrás de ridge, del promedio con previa y de muchas técnicas de regularización: «encoger» las estimaciones hacia un valor razonable.'
+  - tipo: grafico
+    titulo: El equilibrio sesgo–varianza
+    texto: 'Sesgo² (azul), varianza (naranja) y ECM (verde) del estimador $c\bar{X}$, en función de $c$. Mové $\mu$, $\sigma$ y $n$.'
+    x: [0, 1.4]
+    y: [0, 3]
+    parametros:
+      - {nombre: mu, etiqueta: 'μ (valor verdadero)', min: 0.2, max: 3, paso: 0.1, valor: 1}
+      - {nombre: s, etiqueta: 'σ', min: 0.5, max: 5, paso: 0.1, valor: 2}
+      - {nombre: n, etiqueta: 'n', min: 1, max: 50, paso: 1, valor: 4}
+    funciones:
+      - {expr: '(x - 1)^2 * mu^2', etiqueta: 'sesgo²'}
+      - {expr: 'x^2 * s^2 / n', etiqueta: 'varianza'}
+      - {expr: '(x - 1)^2 * mu^2 + x^2 * s^2 / n', etiqueta: 'ECM'}
+    puntos:
+      - {x: 'mu^2 / (mu^2 + s^2/n)', y: '(mu^2/(mu^2 + s^2/n) - 1)^2 * mu^2 + (mu^2/(mu^2 + s^2/n))^2 * s^2 / n', etiqueta: 'c*'}
+    formula: 'c^* = [[= mu^2/(mu^2 + s^2/n) | 3]] \qquad \text{ECM}(c^*) = [[= mu^2*(s^2/n)/(mu^2 + s^2/n) | 3]] \qquad \text{ECM}(1) = [[= s^2/n | 3]]'
+    consigna: 'Con pocos datos y mucho ruido, $c^*$ es bastante menor que 1 y el ECM baja mucho respecto del promedio común ($c = 1$). Subí $n$: $c^*$ se acerca a 1 y el encogimiento deja de importar.'
+  - tipo: formula
+    titulo: Sesgo y varianza de un modelo de ML
+    latex: 'E\big[(y - \hat{f}(x))^2\big] = \ca{\text{sesgo}^2} + \cb{\text{varianza}} + \cc{\sigma^2_{\text{ruido}}}'
+    lectura: '«el error de predicción esperado se reparte en sesgo, varianza y un ruido que no se puede eliminar».'
+    partes:
+      - {simbolo: '\text{sesgo}^2', color: a, significado: 'Error por un modelo demasiado simple (**subajuste**): una recta para datos curvos se equivoca siempre igual.'}
+      - {simbolo: '\text{varianza}', color: b, significado: 'Error por un modelo demasiado flexible (**sobreajuste**): con otro conjunto de entrenamiento daría predicciones muy distintas.'}
+      - {simbolo: '\sigma^2_{\text{ruido}}', color: c, significado: 'El ruido propio de los datos: ningún modelo lo baja.'}
+    cuando: 'para elegir la complejidad de un modelo (grado de un polinomio, profundidad de un árbol, cantidad de capas). Se busca el punto medio con validación cruzada.'
+  - tipo: grafico
+    titulo: La curva en U de la complejidad
+    texto: 'Una versión idealizada: al aumentar la complejidad, el sesgo² baja y la varianza sube. El error total tiene forma de U.'
+    x: [0, 10]
+    y: [0, 5]
+    parametros:
+      - {nombre: r, etiqueta: 'σ² (ruido)', min: 0, max: 1.5, paso: 0.1, valor: 0.5}
+      - {nombre: d, etiqueta: 'n (escala de la cantidad de datos)', min: 1, max: 5, paso: 0.5, valor: 2}
+    funciones:
+      - {expr: '4 / (1 + x)', etiqueta: 'sesgo²', desde: 0, hasta: 10}
+      - {expr: '0.06 * x^2 / d', etiqueta: 'varianza', desde: 0, hasta: 10}
+      - {expr: '4 / (1 + x) + 0.06 * x^2 / d + r', etiqueta: 'error total', desde: 0, hasta: 10}
+    consigna: 'Con más datos (subí la escala) la varianza crece más despacio y la complejidad óptima se corre a la derecha: con más datos podés usar modelos más complejos. El ruido sube toda la curva por igual.'
+  - tipo: codigo
+    titulo: Simular estimadores
+    texto: 'Repetimos el experimento muchas veces para ver la distribución de cada estimador: sesgo = promedio − verdadero; varianza = dispersión.'
+    codigo: |
+      import numpy as np
+
+      rng = np.random.default_rng(5)
+      sigma2, n = 4.0, 5
+      muestras = rng.normal(10, np.sqrt(sigma2), size=(50_000, n))
+
+      v_n = muestras.var(axis=1)              # divide por n (MLE)
+      v_n1 = muestras.var(axis=1, ddof=1)     # divide por n − 1
+      print("E[var con n]   ≈", v_n.mean().round(3), " (teoría:", (n - 1) / n * sigma2, ")")
+      print("E[var con n−1] ≈", v_n1.mean().round(3), " (teoría:", sigma2, ")")
+
+      for nombre, est in (("n", v_n), ("n−1", v_n1)):
+          ecm = np.mean((est - sigma2) ** 2)
+          print("ECM dividiendo por", nombre, ":", ecm.round(3))
+    consigna: 'Sorpresa: el estimador con $n$ (sesgado) tiene **menor** ECM que el insesgado. Su sesgo es chico y su varianza es menor. Ser insesgado no es lo mismo que ser mejor.'
+ejemplo_vida:
+  titulo: El promedio de un jugador nuevo
+  texto: 'Un jugador de básquet nuevo metió 4 de 5 tiros libres (80 %). El promedio de la liga es 72 %. Usar 80 % como estimación tiene sesgo 0 pero muchísima varianza (con 5 tiros podía salir cualquier cosa). Encoger hacia el 72 % agrega algo de sesgo y baja mucho el error esperado.'
+  calculo: '\text{estimación encogida} = \frac{5 \cdot 0{,}80 + 20 \cdot 0{,}72}{25} = 0{,}736'
+ejemplo_empresa:
+  titulo: Elegir la complejidad de un modelo
+  texto: 'Un equipo ajusta polinomios de grado 1 a 15 para predecir la demanda. El error en entrenamiento baja siempre, pero el error en datos nuevos (validación) baja hasta grado 4 y después sube: a partir de ahí, el modelo empieza a memorizar el ruido.'
+  calculo: '\text{grado } 1: 18{,}2 \quad \text{grado } 4: 9{,}7 \quad \text{grado } 15: 31{,}5 \quad (\text{ECM en validación})'
+errores_comunes:
+  - error: 'Pensar que un estimador insesgado es siempre el mejor.'
+    correccion: 'Lo que importa es el ECM. Un estimador con un poco de sesgo y mucha menos varianza puede equivocarse menos.'
+  - error: 'Confundir la varianza de los datos con la varianza del estimador.'
+    correccion: 'Los datos tienen varianza $\sigma^2$; el promedio, $\sigma^2/n$. Son cosas distintas.'
+  - error: 'Olvidar elevar al cuadrado el sesgo en el ECM.'
+    correccion: '$\text{ECM} = \text{sesgo}^2 + \text{varianza}$; las unidades tienen que coincidir.'
+  - error: 'Medir el sobreajuste con el error en los datos de entrenamiento.'
+    correccion: 'El error de entrenamiento siempre baja con la complejidad. La varianza se ve en datos nuevos: validación o validación cruzada.'
+resumen:
+  - 'Un estimador es aleatorio: tiene media y varianza.'
+  - 'Sesgo $= E[\hat{\theta}] - \theta$; ECM $=$ sesgo² $+$ varianza.'
+  - '$\frac{1}{n}\sum(X_i - \bar{X})^2$ tiene esperanza $\frac{n - 1}{n}\sigma^2$; con $n - 1$ es insesgado.'
+  - 'Encoger agrega sesgo y quita varianza; con pocos datos suele convenir.'
+  - 'En ML: modelo simple → sesgo; modelo complejo → varianza. Se elige con validación.'
+items_opcion_multiple:
+  - id: sg-01
+    pregunta: 'Un estimador tiene sesgo 2 y varianza 5. Su ECM es'
+    opciones:
+      - {id: a, texto: '9'}
+      - {id: b, texto: '7', por_que: 'El sesgo va al cuadrado.'}
+      - {id: c, texto: '29', por_que: 'La varianza no se eleva: ya es un cuadrado.'}
+      - {id: d, texto: '3', por_que: 'Se suman, no se restan.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$2^2 + 5 = 9$.'
+  - id: sg-02
+    pregunta: '¿Por qué la varianza muestral se divide por $n - 1$?'
+    opciones:
+      - {id: a, texto: 'para que su esperanza sea exactamente $\sigma^2$'}
+      - {id: b, texto: 'para que tenga menor ECM', por_que: 'De hecho, dividir por $n$ suele dar menor ECM.'}
+      - {id: c, texto: 'porque es el MLE', por_que: 'El MLE divide por $n$.'}
+      - {id: d, texto: 'por costumbre, no cambia nada', por_que: 'Con $n$ chico la diferencia es importante.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Corrige el sesgo $-\sigma^2/n$ que aparece por usar $\bar{X}$ en lugar de $\mu$.'
+  - id: sg-03
+    pregunta: 'Un modelo tiene error bajo en entrenamiento y alto en validación. Probablemente tiene'
+    opciones:
+      - {id: a, texto: 'mucha varianza (sobreajuste)'}
+      - {id: b, texto: 'mucho sesgo (subajuste)', por_que: 'Con subajuste el error de entrenamiento también sería alto.'}
+      - {id: c, texto: 'poco ruido en los datos', por_que: 'El ruido no explica la diferencia entre entrenamiento y validación.'}
+      - {id: d, texto: 'el tamaño justo', por_que: 'La diferencia grande indica que memoriza.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Se ajusta demasiado a los datos de entrenamiento y no generaliza.'
+  - id: sg-04
+    pregunta: 'Con $\bar{X}$ de $n$ datos de varianza $\sigma^2$, el estimador $0{,}9\bar{X}$ de $\mu$'
+    opciones:
+      - {id: a, texto: 'tiene sesgo $-0{,}1\mu$ y varianza $0{,}81\sigma^2/n$'}
+      - {id: b, texto: 'es insesgado', por_que: 'Su esperanza es $0{,}9\mu$.'}
+      - {id: c, texto: 'tiene varianza $0{,}9\sigma^2/n$', por_que: 'La constante sale al cuadrado de la varianza.'}
+      - {id: d, texto: 'tiene mayor varianza que $\bar{X}$', por_que: 'La achica: $0{,}81 < 1$.'}
+    respuesta_correcta: a
+    explicacion_respuesta: '$E[0{,}9\bar{X}] = 0{,}9\mu$ y $\operatorname{Var}(0{,}9\bar{X}) = 0{,}81\operatorname{Var}(\bar{X})$.'
+  - id: sg-05
+    pregunta: 'Si un estimador es insesgado y su varianza tiende a 0 cuando $n \to \infty$, entonces'
+    opciones:
+      - {id: a, texto: 'es consistente'}
+      - {id: b, texto: 'es el de menor ECM posible', por_que: 'Puede haber otros mejores para cada $n$.'}
+      - {id: c, texto: 'tiene sesgo positivo', por_que: 'Dijimos que es insesgado.'}
+      - {id: d, texto: 'no sirve con muestras grandes', por_que: 'Justamente mejora con muestras grandes.'}
+    respuesta_correcta: a
+    explicacion_respuesta: 'Su ECM ($0 + $ varianza) tiende a 0.'
+ejercicios:
+  - id: sg-comparar
+    enunciado: 'El estimador A tiene sesgo $[[ba]]$ y varianza $[[va]]$; el B es insesgado y tiene varianza $[[vb]]$. Calculá el ECM de cada uno. ¿Cuál conviene?'
+    parametros:
+      ba: {valores: [-2, -1, 1, 2, 3]}
+      va: {min: 1, max: 6}
+      vb: {min: 3, max: 15}
+    derivados:
+      ea: ba**2 + va
+      mejor: "'A' if ea < vb else ('B' if vb < ea else 'cualquiera')"
+    condicion: ea != vb
+    respuestas:
+      - {nombre: ea, etiqueta: 'ECM de A', expr: ea, formato: entero}
+      - {nombre: eb, etiqueta: 'ECM de B', expr: vb, formato: entero}
+      - {nombre: mejor, etiqueta: 'Conviene', expr: mejor, formato: opcion, opciones: ['A', 'B']}
+    pistas:
+      - 'ECM = sesgo² + varianza.'
+    solucion:
+      - texto: ECM de cada uno.
+        formula: '\text{ECM}_A = ([[ba]])^2 + [[va]] = [[ea]] \qquad \text{ECM}_B = 0 + [[vb]] = [[vb]]'
+      - texto: 'Conviene **[[mejor]]**, el de menor ECM, aunque [[= "tenga sesgo" if ea < vb else "A tenga menos varianza"]].'
+    paso_clave: 'Se compara el ECM, no solo el sesgo.'
+  - id: sg-muestral
+    enunciado: 'Con los datos $[[a]]$, $[[b]]$, $[[c]]$ y $[[d]]$, calculá la varianza dividiendo por $n$ y la varianza muestral $s^2$ (dividiendo por $n - 1$).'
+    parametros:
+      a: {min: 0, max: 12}
+      b: {min: 0, max: 12}
+      c: {min: 0, max: 12}
+      d: {min: 0, max: 12}
+    derivados:
+      m: (a + b + c + d) / 4
+      ss: (a - m)**2 + (b - m)**2 + (c - m)**2 + (d - m)**2
+    condicion: (a + b + c + d) % 4 == 0 and ss > 0
+    respuestas:
+      - {nombre: vn, etiqueta: 'Dividiendo por $n$', expr: ss / 4}
+      - {nombre: vn1, etiqueta: '$s^2$ (dividiendo por $n - 1$)', expr: ss / 3}
+    pistas:
+      - 'Promedio $[[m]]$; sumá los desvíos al cuadrado.'
+    solucion:
+      - texto: 'Suma de cuadrados alrededor del promedio $[[m]]$.'
+        formula: '\sum (x_i - \bar{x})^2 = [[= (a - m)**2]] + [[= (b - m)**2]] + [[= (c - m)**2]] + [[= (d - m)**2]] = [[ss]]'
+      - texto: 'Dividiendo por 4 y por 3.'
+        formula: '\hat{\sigma}^2 = \frac{[[ss]]}{4} = [[= ss/4]] \qquad s^2 = \frac{[[ss]]}{3} \approx [[= round(ss/3, 4)]]'
+    paso_clave: 'La diferencia es solo el denominador; con $n$ chico pesa.'
+  - id: sg-sesgo-mle
+    enunciado: 'Los datos tienen varianza verdadera $\sigma^2 = [[v]]$ y usás $n = [[n]]$ datos. ¿Cuál es la esperanza del estimador $\hat{\sigma}^2 = \frac{1}{n}\sum (X_i - \bar{X})^2$ y cuál es su sesgo?'
+    parametros:
+      v: {valores: [4, 9, 10, 12, 20]}
+      n: {valores: [2, 3, 4, 5, 10]}
+    respuestas:
+      - {nombre: e, etiqueta: '$E[\hat{\sigma}^2]$', expr: (n - 1) / n * v}
+      - {nombre: s, etiqueta: 'Sesgo', expr: -v / n}
+    pistas:
+      - '$E[\hat{\sigma}^2] = \frac{n - 1}{n}\sigma^2$.'
+    solucion:
+      - texto: 'Esperanza.'
+        formula: 'E[\hat{\sigma}^2] = \frac{[[= n - 1]]}{[[n]]} \cdot [[v]] = [[= round((n - 1)/n*v, 4)]]'
+      - texto: 'Sesgo.'
+        formula: '[[= round((n - 1)/n*v, 4)]] - [[v]] = [[= round(-v/n, 4)]] = -\frac{\sigma^2}{n}'
+    paso_clave: 'El MLE de la varianza subestima en $\sigma^2/n$.'
+  - id: sg-encoger
+    enunciado: 'Estimás $\mu = [[mu]]$ con $c\,\bar{X}$, donde $\bar{X}$ es el promedio de $n = [[n]]$ datos con $\sigma = [[s]]$. Para $c = [[c]]$, calculá el sesgo, la varianza y el ECM. Compará con el ECM de $\bar{X}$.'
+    parametros:
+      mu: {valores: [1, 2, 3]}
+      s: {valores: [2, 3, 4]}
+      n: {valores: [4, 9, 16]}
+      c: {valores: [0.5, 0.6, 0.8, 0.9]}
+    derivados:
+      vx: s**2 / n
+      sesgo: (c - 1)*mu
+      var: c**2 * vx
+    respuestas:
+      - {nombre: sesgo, etiqueta: 'Sesgo', expr: sesgo}
+      - {nombre: var, etiqueta: 'Varianza', expr: var}
+      - {nombre: ecm, etiqueta: 'ECM', expr: sesgo**2 + var}
+    pistas:
+      - '$E[c\bar{X}] = c\mu$ y $\operatorname{Var}(c\bar{X}) = c^2\sigma^2/n$.'
+    solucion:
+      - texto: 'Sesgo: $([[c]] - 1) \cdot [[mu]] = [[sesgo]]$.'
+      - texto: 'Varianza: $[[c]]^2 \cdot \frac{[[= s**2]]}{[[n]]} \approx [[= round(var, 4)]]$.'
+      - texto: 'ECM: $([[sesgo]])^2 + [[= round(var, 4)]] \approx [[= round(sesgo**2 + var, 4)]]$. El de $\bar{X}$ es $\frac{[[= s**2]]}{[[n]]} \approx [[= round(vx, 4)]]$: [[= "encoger mejora" if sesgo**2 + var < vx else "acá encoger empeora"]].'
+    paso_clave: 'Encoger: sesgo $(c - 1)\mu$, varianza $c^2\sigma^2/n$.'
+  - id: sg-ponderado
+    enunciado: '$X_1$ y $X_2$ son independientes, con media $\mu$ y varianza $\sigma^2 = [[v]]$. Considerá $T = [[w]]\,X_1 + [[= 1 - w]]\,X_2$. ¿Es insesgado? Calculá su varianza y comparala con la del promedio común.'
+    parametros:
+      v: {valores: [4, 8, 10, 12]}
+      w: {valores: [0.2, 0.25, 0.3, 0.7, 0.75, 0.8]}
+    respuestas:
+      - {nombre: ins, etiqueta: '¿Insesgado?', expr: "'sí'", formato: opcion, opciones: ['sí', 'no']}
+      - {nombre: vt, etiqueta: 'Varianza de $T$', expr: (w**2 + (1 - w)**2) * v}
+      - {nombre: vm, etiqueta: 'Varianza del promedio', expr: v / 2}
+    pistas:
+      - 'Los pesos suman 1. $\operatorname{Var}(aX_1 + bX_2) = (a^2 + b^2)\sigma^2$ si son independientes.'
+    solucion:
+      - texto: '$E[T] = ([[w]] + [[= 1 - w]])\mu = \mu$: insesgado.'
+      - texto: 'Varianzas.'
+        formula: '\operatorname{Var}(T) = ([[w]]^2 + [[= 1 - w]]^2) \cdot [[v]] = [[= (w**2 + (1 - w)**2)*v]] \qquad \operatorname{Var}\left(\tfrac{X_1 + X_2}{2}\right) = \frac{[[v]]}{2} = [[= v/2]]'
+      - texto: 'Entre todos los promedios ponderados insesgados, el de pesos iguales tiene la menor varianza.'
+    paso_clave: 'Pesos que suman 1 dan insesgado; pesos iguales dan la menor varianza.'
+  - id: sg-programa
+    ejecutar: true
+    enunciado: |
+      ¿Qué imprime este programa? (Las dos líneas.)
+
+      ```python
+      import numpy as np
+
+      x = np.array([[[a]], [[b]], [[c]]])
+      print(np.var(x))
+      print(np.var(x, ddof=1))
+      ```
+    parametros:
+      a: {min: 0, max: 9}
+      b: {min: 0, max: 9}
+      c: {min: 0, max: 9}
+    derivados:
+      m: (a + b + c) / 3
+      ss: (a - m)**2 + (b - m)**2 + (c - m)**2
+    condicion: (a + b + c) % 3 == 0 and ss > 0
+    respuestas:
+      - {nombre: v3, etiqueta: 'Primera línea', expr: ss / 3}
+      - {nombre: v2, etiqueta: 'Segunda línea', expr: ss / 2}
+    pistas:
+      - '`np.var` divide por $n$; con `ddof=1` divide por $n - 1$.'
+    solucion:
+      - texto: 'Promedio $[[m]]$ y suma de cuadrados $[[ss]]$.'
+      - texto: 'Primera línea: $[[ss]]/3 \approx [[= round(ss/3, 4)]]$. Segunda: $[[ss]]/2 = [[= ss/2]]$.'
+    paso_clave: '`ddof` = cuántos grados de libertad se restan al denominador.'
+ejercicios_papel:
+  - id: sg-papel-optimo
+    enunciado: |
+      Querés estimar $\mu$ con $c\,\bar{X}$, usando $n = [[n]]$ datos de desvío $\sigma = [[s]]$. Por experiencia, sabés que $\mu$ ronda $[[mu]]$.
+
+      1. Escribí $\text{ECM}(c) = (c - 1)^2\mu^2 + c^2\sigma^2/n$.
+      2. Derivá respecto de $c$ e igualá a 0.
+      3. Mostrá que $c^* = \frac{\mu^2}{\mu^2 + \sigma^2/n}$.
+      4. Calculá el ECM en $c^*$ y comparalo con el de $c = 1$.
+
+      ¿Cuánto vale $c^*$?
+    parametros:
+      n: {valores: [4, 9, 16]}
+      s: {valores: [2, 3, 6]}
+      mu: {valores: [1, 2, 3]}
+    respuestas:
+      - {nombre: c, etiqueta: '$c^*$', expr: mu**2 / (mu**2 + s**2/n)}
+    pistas:
+      - 'La derivada es $2(c - 1)\mu^2 + 2c\sigma^2/n$.'
+    solucion:
+      - texto: '$(c - 1)\mu^2 + c\,\sigma^2/n = 0 \Rightarrow c(\mu^2 + \sigma^2/n) = \mu^2$.'
+      - texto: '$c^* = \frac{[[= mu**2]]}{[[= mu**2]] + [[= s**2]]/[[n]]} \approx [[= round(mu**2/(mu**2 + s**2/n), 4)]]$.'
+      - texto: '$\text{ECM}(c^*) \approx [[= round(mu**2*(s**2/n)/(mu**2 + s**2/n), 4)]]$, contra $\frac{\sigma^2}{n} = [[= round(s**2/n, 4)]]$ con $c = 1$.'
+    paso_clave: 'Minimizar el ECM en $c$: un problema de optimización de una variable.'

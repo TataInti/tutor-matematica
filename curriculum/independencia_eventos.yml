@@ -1,0 +1,201 @@
+id: independencia_eventos
+titulo: Eventos independientes y regla del producto
+objetivos:
+  - Entender la independencia como «saber que pasó uno no cambia la probabilidad del otro».
+  - Usar la regla del producto $P(A \cap B) = P(A) \cdot P(B)$ para eventos independientes.
+  - Recorrer árboles de probabilidad multiplicando por las ramas.
+  - Calcular «al menos uno» en repeticiones independientes.
+intuicion: |
+  Dos eventos son **independientes** si uno **no da información** sobre el otro. Tirar una moneda y después un dado: lo que salga en la moneda no cambia nada del dado.
+
+  Para eventos independientes, la probabilidad de que pasen **los dos** es el **producto**:
+
+  $$P(\text{cara y 6}) = \frac{1}{2} \cdot \frac{1}{6} = \frac{1}{12}$$
+
+  ¿Por qué multiplicar? Porque de cada 2 veces, 1 sale cara; y de esas, 1 de cada 6 sale 6. Es «una fracción de una fracción», como $\frac{1}{6}$ de $\frac{1}{2}$.
+
+  En ML, muchos modelos suponen independencia para simplificar (el clasificador **Naive Bayes** se llama «ingenuo» justamente por eso).
+bloques:
+  - tipo: arbol
+    titulo: Un árbol de probabilidades
+    texto: 'Dos tiros de una moneda **cargada** que sale cara el 60 % de las veces. Tocá las hojas para sumar caminos.'
+    ramas:
+      - etiqueta: Cara
+        p: 0.6
+        hijos:
+          - {etiqueta: Cara, p: 0.6}
+          - {etiqueta: Cruz, p: 0.4}
+      - etiqueta: Cruz
+        p: 0.4
+        hijos:
+          - {etiqueta: Cara, p: 0.6}
+          - {etiqueta: Cruz, p: 0.4}
+    marcadas: ['Cara|Cruz', 'Cruz|Cara']
+    consigna: 'Ya están marcados los dos caminos con exactamente una cara. Probá marcar todas las hojas: la suma tiene que dar 1.'
+  - tipo: formula
+    titulo: Regla del producto (eventos independientes)
+    latex: 'P(\ca{A} \cap \cb{B}) = P(\ca{A}) \cdot P(\cb{B})'
+    lectura: «la probabilidad de A y B es la de A por la de B».
+    partes:
+      - {simbolo: 'A \cap B', significado: 'Pasan los dos.'}
+      - {simbolo: 'P(A) \cdot P(B)', significado: 'Solo vale si son **independientes**. Si no lo son, hay que usar probabilidad condicional (próxima unidad).'}
+    cuando: 'en repeticiones de un experimento (tiros, piezas de una máquina, preguntas al azar) o en eventos que no se afectan.'
+    texto: |
+      Esta igualdad también sirve como **prueba**: si $P(A \cap B)$ coincide con $P(A) \cdot P(B)$, los eventos son independientes; si no, no lo son.
+  - tipo: ejemplo_resuelto
+    titulo: ¿Son independientes? Una prueba con datos
+    enunciado: 'En 200 clientes: 120 compran online ($O$), 80 son jóvenes ($J$) y 48 son jóvenes que compran online. ¿Ser joven y comprar online son independientes?'
+    pasos:
+      - texto: Calculo las probabilidades.
+        formula: 'P(O) = \frac{120}{200} = 0{,}6 \qquad P(J) = \frac{80}{200} = 0{,}4 \qquad P(O \cap J) = \frac{48}{200} = 0{,}24'
+      - texto: Comparo con el producto.
+        formula: 'P(O) \cdot P(J) = 0{,}6 \cdot 0{,}4 = 0{,}24'
+      - texto: 'Coinciden: son independientes. Entre los jóvenes, la proporción que compra online ($\frac{48}{80} = 0{,}6$) es la misma que en todos.'
+        por_que: 'Independencia significa que saber que alguien es joven no cambia la probabilidad de que compre online.'
+    resultado: 'Sí, son independientes.'
+  - tipo: ejemplo_resuelto
+    titulo: Al menos una falla
+    enunciado: 'Un sistema tiene 3 componentes independientes, cada uno con probabilidad 0,1 de fallar. ¿Cuál es la probabilidad de que falle al menos uno?'
+    pasos:
+      - texto: 'Lo contrario de «al menos uno falla» es «ninguno falla».'
+      - texto: 'Cada uno funciona con probabilidad 0,9. Como son independientes, multiplico.'
+        formula: 'P(\text{ninguno falla}) = 0{,}9 \cdot 0{,}9 \cdot 0{,}9 = 0{,}729'
+      - texto: Complemento.
+        formula: 'P(\text{al menos uno}) = 1 - 0{,}729 = 0{,}271'
+        por_que: 'Sumar $0{,}1 + 0{,}1 + 0{,}1 = 0{,}3$ estaría mal: contaría dos veces los casos en que fallan dos o tres.'
+    resultado: '0,271'
+ejemplo_vida:
+  titulo: Semáforos en verde
+  texto: 'Si cada semáforo de tu camino está en verde con probabilidad 0,5 y funcionan de forma independiente, encontrar los 4 en verde es poco probable:'
+  calculo: '0{,}5^4 = 0{,}0625'
+ejemplo_empresa:
+  titulo: Respaldo de datos
+  texto: 'Un dato se guarda en 2 discos independientes; cada uno falla con probabilidad 0,01 al año. Se pierde solo si fallan los dos:'
+  calculo: '0{,}01 \cdot 0{,}01 = 0{,}0001'
+errores_comunes:
+  - error: 'Multiplicar probabilidades de eventos que no son independientes.'
+    correccion: 'Sacar dos cartas **sin reponer** no es independiente: la segunda depende de la primera. Verificá antes de multiplicar.'
+  - error: 'Confundir independientes con excluyentes.'
+    correccion: 'Si $A$ y $B$ son excluyentes y pasó $A$, seguro no pasó $B$: ¡eso es información! Excluyentes (con probabilidad positiva) nunca son independientes.'
+  - error: 'Pensar que después de 5 caras «toca» cruz.'
+    correccion: 'La moneda no tiene memoria: el sexto tiro sigue siendo 50 % (la «falacia del jugador»).'
+resumen:
+  - 'Independientes: saber que pasó uno no cambia la probabilidad del otro.'
+  - 'Si son independientes: $P(A \cap B) = P(A) \cdot P(B)$.'
+  - 'En un árbol: se multiplica a lo largo de un camino y se suman caminos distintos.'
+  - '$P(\text{al menos uno en } n) = 1 - (1 - p)^n$.'
+items_opcion_multiple:
+  - id: ie-01
+    pregunta: 'Se tira un dado dos veces. ¿Cuál es la probabilidad de sacar dos 6?'
+    opciones:
+      - {id: a, texto: '$\frac{2}{6}$', por_que: 'Sumaste. Para que pasen los dos se multiplica.'}
+      - {id: b, texto: '$\frac{1}{36}$'}
+      - {id: c, texto: '$\frac{1}{12}$', por_que: 'Eso es $\frac{1}{2} \cdot \frac{1}{6}$, la de una moneda y un dado.'}
+      - {id: d, texto: '$\frac{1}{6}$', por_que: 'Esa es la de un solo 6.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{1}{6} \cdot \frac{1}{6} = \frac{1}{36}$.'
+  - id: ie-02
+    pregunta: '$P(A) = 0{,}5$, $P(B) = 0{,}4$ y $P(A \cap B) = 0{,}3$. ¿Son independientes?'
+    opciones:
+      - {id: a, texto: 'Sí', por_que: 'Para serlo, $P(A \cap B)$ debería ser $0{,}5 \cdot 0{,}4 = 0{,}2$.'}
+      - {id: b, texto: 'No'}
+      - {id: c, texto: 'No se puede saber', por_que: 'Con esos tres números alcanza: se compara con el producto.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$0{,}5 \cdot 0{,}4 = 0{,}2 \neq 0{,}3$.'
+  - id: ie-03
+    pregunta: 'Una moneda justa salió cara 5 veces seguidas. ¿Cuál es la probabilidad de cara en el sexto tiro?'
+    opciones:
+      - {id: a, texto: 'Menos de 0,5, porque ya salieron muchas caras', por_que: 'Esa es la falacia del jugador: la moneda no tiene memoria.'}
+      - {id: b, texto: '0,5'}
+      - {id: c, texto: '$\frac{1}{64}$', por_que: 'Esa es la probabilidad de 6 caras seguidas **antes** de empezar, no la del sexto tiro.'}
+      - {id: d, texto: 'Más de 0,5, porque viene en racha', por_que: 'Los tiros son independientes.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Los tiros son independientes: cada uno es 0,5.'
+  - id: ie-04
+    pregunta: 'En el árbol de dos tiros de una moneda con P(cara) = 0,6, ¿cuál es P(exactamente una cara)?'
+    opciones:
+      - {id: a, texto: '0,24', por_que: 'Es un solo camino; hay dos (cara-cruz y cruz-cara).'}
+      - {id: b, texto: '0,48'}
+      - {id: c, texto: '0,36', por_que: 'Eso es P(dos caras).'}
+      - {id: d, texto: '1', por_que: 'Esa es la suma de todas las hojas.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$0{,}6 \cdot 0{,}4 + 0{,}4 \cdot 0{,}6 = 0{,}48$.'
+ejercicios:
+  - id: id-producto
+    enunciado: 'Una máquina produce piezas defectuosas con probabilidad [[p]], de forma independiente. Si se toman [[n]] piezas, ¿cuál es la probabilidad de que **todas** estén bien? (Redondeá a 4 decimales.)'
+    parametros:
+      p: {valores: [0.01, 0.02, 0.05, 0.1, 0.2]}
+      n: {min: 2, max: 6}
+    respuestas:
+      - {nombre: r, etiqueta: Probabilidad, expr: (1 - p)**n}
+    pistas:
+      - 'Cada pieza está bien con probabilidad $1 - [[p]] = [[= 1 - p]]$.'
+      - 'Son independientes: multiplicá [[n]] veces.'
+    solucion:
+      - texto: Probabilidad de que una pieza esté bien.
+        formula: '1 - [[p]] = [[= 1 - p]]'
+      - texto: Regla del producto para [[n]] piezas independientes.
+        formula: '[[= 1 - p]]^{[[n]]} \approx [[= (1 - p)**n | 4]]'
+    paso_clave: 'Multiplicar las probabilidades de cada pieza, porque son independientes.'
+  - id: id-al-menos
+    enunciado: 'Cada intento de un juego se gana con probabilidad [[p]], independiente de los demás. Si jugás [[n]] veces, ¿cuál es la probabilidad de ganar al menos una vez? (Redondeá a 4 decimales.)'
+    parametros:
+      p: {valores: [0.1, 0.2, 0.25, 0.3, 0.4, 0.5]}
+      n: {min: 2, max: 6}
+    respuestas:
+      - {nombre: r, etiqueta: Probabilidad, expr: 1 - (1 - p)**n}
+    pistas:
+      - 'Calculá primero la probabilidad de **no** ganar ninguna vez.'
+      - 'P(perder todas) $= [[= 1 - p]]^{[[n]]}$.'
+    solucion:
+      - texto: Perder todas.
+        formula: '[[= 1 - p]]^{[[n]]} \approx [[= (1 - p)**n | 4]]'
+      - texto: Complemento.
+        formula: '1 - [[= (1 - p)**n | 4]] \approx [[= 1 - (1 - p)**n | 4]]'
+    paso_clave: '«Al menos una» = 1 − «ninguna», y «ninguna» es un producto.'
+  - id: id-prueba
+    enunciado: 'En un estudio, $P(A) = [[pa]]$, $P(B) = [[pb]]$ y $P(A \cap B) = [[pab]]$. ¿Son independientes? Calculá $P(A) \cdot P(B)$ y elegí la respuesta.'
+    parametros:
+      pa: {valores: [0.2, 0.3, 0.4, 0.5, 0.6]}
+      pb: {valores: [0.2, 0.3, 0.5, 0.7]}
+      ind: {valores: [0, 1]}
+      delta: {valores: [-0.04, -0.02, 0.02, 0.05]}
+    derivados:
+      pab: 'pa * pb + (0 if ind == 1 else delta)'
+    condicion: pab > 0
+    respuestas:
+      - {nombre: prod, etiqueta: '$P(A) \cdot P(B)$', expr: pa * pb}
+      - nombre: r
+        etiqueta: ¿Independientes?
+        expr: "'sí' if ind == 1 else 'no'"
+        formato: opcion
+        opciones: ['sí', 'no']
+    pistas:
+      - 'Multiplicá $[[pa]] \cdot [[pb]]$ y comparalo con [[pab]].'
+    solucion:
+      - texto: Producto.
+        formula: 'P(A) \cdot P(B) = [[pa]] \cdot [[pb]] = [[= pa * pb]]'
+      - texto: '[[= "Coincide con P(A y B): son independientes." if ind == 1 else "No coincide con P(A y B): no son independientes."]]'
+    paso_clave: 'Independientes si y solo si $P(A \cap B) = P(A) \cdot P(B)$.'
+ejercicios_papel:
+  - id: id-papel-confiabilidad
+    enunciado: |
+      Un sistema tiene dos componentes independientes, A y B. A funciona con probabilidad [[pa]] y B con probabilidad [[pb]].
+
+      1. **En serie** (el sistema funciona solo si funcionan los dos): ¿cuál es la probabilidad de que funcione?
+      2. **En paralelo** (funciona si funciona al menos uno): ¿cuál es la probabilidad de que funcione?
+      3. Dibujá el árbol de probabilidades y marcá los caminos de cada caso.
+
+      Escribí la probabilidad del sistema en paralelo.
+    parametros:
+      pa: {valores: [0.8, 0.85, 0.9, 0.95]}
+      pb: {valores: [0.7, 0.8, 0.9]}
+    respuestas:
+      - {nombre: r, etiqueta: Paralelo, expr: 1 - (1 - pa) * (1 - pb)}
+    pistas:
+      - 'En paralelo falla solo si fallan los dos.'
+    solucion:
+      - texto: 'Serie: $[[pa]] \cdot [[pb]] = [[= pa * pb]]$.'
+      - texto: 'Paralelo: falla solo si fallan los dos, con probabilidad $[[= 1 - pa]] \cdot [[= 1 - pb]] = [[= (1 - pa) * (1 - pb)]]$.'
+        formula: '1 - [[= (1 - pa) * (1 - pb)]] = [[= 1 - (1 - pa) * (1 - pb)]]'
+    paso_clave: 'Serie: producto. Paralelo: complemento de «fallan los dos».'

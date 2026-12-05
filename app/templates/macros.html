@@ -1,0 +1,152 @@
+{# ---------------------------------------------------------------- texto #}
+
+{% macro formula(latex, display=True) -%}
+<span class="tex{% if display %} tex-bloque{% endif %}" {% if display %}data-display="1"{% endif %}>{{ latex | tex }}</span>
+{%- endmacro %}
+
+{# --------------------------------------------------------- bloques teoría #}
+
+{% macro bloque(b, unidad_id) %}
+  {% if b.tipo == "texto" %}
+    <section class="bloque bloque-texto">
+      {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+      {{ b.texto | md }}
+    </section>
+
+  {% elif b.tipo == "formula" %}
+    <section class="bloque bloque-formula">
+      <h2>{{ b.titulo or "La fórmula, parte por parte" }}</h2>
+      <div class="formula-grande">{{ formula(b.latex) }}</div>
+      {% if b.lectura %}<p class="lectura"><span class="etiqueta">Se lee</span> {{ b.lectura | md_inline }}</p>{% endif %}
+      <ul class="partes">
+        {% for p in b.partes %}
+          <li class="parte parte-{{ p.color or 'n' }}">
+            <span class="parte-simbolo">{{ formula(p.simbolo, display=False) }}</span>
+            <span class="parte-significado">{{ p.significado | md_inline }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if b.cuando %}<p class="cuando"><span class="etiqueta">Cuándo la uso</span> {{ b.cuando | md_inline }}</p>{% endif %}
+      {% if b.texto %}{{ b.texto | md }}{% endif %}
+      {% if ia %}
+        <form method="get" action="/unidad/{{ unidad_id }}/tutor" class="pedir-ia">
+          <input type="hidden" name="pregunta" value="Explicame la fórmula {{ b.latex }} con otras palabras, parte por parte, y con un ejemplo con números chicos.">
+          <button type="submit" class="boton-secundario">Pedile al tutor otra explicación</button>
+        </form>
+      {% endif %}
+    </section>
+
+  {% elif b.tipo == "ejemplo_resuelto" %}
+    <section class="bloque bloque-ejemplo">
+      <h2>{{ b.titulo or "Ejemplo resuelto, paso a paso" }}</h2>
+      <div class="enunciado">{{ b.enunciado | md }}</div>
+      {{ pasos(b.pasos) }}
+      {% if b.resultado %}<p class="resultado-final"><span class="etiqueta">Resultado</span> {{ b.resultado | md_inline }}</p>{% endif %}
+    </section>
+
+  {% elif b.tipo == "tabla" %}
+    <section class="bloque bloque-tabla">
+      {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+      {% if b.texto %}{{ b.texto | md }}{% endif %}
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr>{% for c in b.columnas %}<th scope="col">{{ c | md_inline }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for fila in b.filas %}
+              <tr>{% for celda in fila %}{% if loop.first %}<th scope="row">{{ celda | md_inline }}</th>{% else %}<td>{{ celda | md_inline }}</td>{% endif %}{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if b.nota %}<p class="nota">{{ b.nota | md_inline }}</p>{% endif %}
+    </section>
+
+  {% else %}
+    {# Bloques interactivos: los dibuja tutor.js a partir de la configuración. #}
+    <section class="bloque bloque-widget">
+      {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+      {% if b.texto %}{{ b.texto | md }}{% endif %}
+      <div class="widget" data-widget="{{ b.tipo }}" data-config='{{ b | tojson }}'>
+        {% if b.tipo == "codigo" %}
+          <pre class="codigo"><code>{{ b.lineas | join("\n") | safe }}</code></pre>
+        {% else %}
+          <p class="sin-js">Este gráfico interactivo necesita JavaScript.</p>
+        {% endif %}
+      </div>
+      {% if b.consigna %}<p class="consigna"><span class="etiqueta">Probá</span> {{ b.consigna | md_inline }}</p>{% endif %}
+    </section>
+  {% endif %}
+{% endmacro %}
+
+{# --------------------------------------------------------- paso a paso #}
+
+{% macro pasos(lista, revelar=True) %}
+  <ol class="pasos" {% if revelar and lista|length > 1 %}data-revelar{% endif %}>
+    {% for paso in lista %}
+      <li class="paso">
+        {% if paso.texto %}<div class="paso-texto">{{ paso.texto | md }}</div>{% endif %}
+        {% if paso.formula %}<div class="paso-formula">{{ formula(paso.formula) }}</div>{% endif %}
+        {% if paso.por_que %}
+          <details class="por-que"><summary>¿Por qué?</summary>{{ paso.por_que | md }}</details>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{% endmacro %}
+
+{# ------------------------------------------------------------- ejercicio #}
+
+{% macro campos(instancia, respuestas, correccion=None, deshabilitado=False) %}
+  <div class="campos">
+    {% for c in instancia.campos %}
+      {% set v = correccion.veredictos.get(c.nombre) if correccion else None %}
+      <div class="campo {% if v %}{{ 'campo-ok' if v.correcto else 'campo-mal' }}{% endif %}">
+        <label for="r_{{ c.nombre }}">{{ c.etiqueta | md_inline }}</label>
+        {% if c.formato == "opcion" %}
+          <select id="r_{{ c.nombre }}" name="r_{{ c.nombre }}" {% if deshabilitado %}disabled{% endif %}>
+            <option value="">Elegí…</option>
+            {% for o in c.opciones %}<option value="{{ o }}" {% if respuestas.get(c.nombre) == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+          </select>
+        {% else %}
+          <input id="r_{{ c.nombre }}" name="r_{{ c.nombre }}" type="text" inputmode="decimal" autocomplete="off"
+                 value="{{ respuestas.get(c.nombre, '') }}" {% if deshabilitado %}disabled{% endif %}
+                 aria-describedby="ayuda-formato-{{ c.nombre }}">
+          <small id="ayuda-formato-{{ c.nombre }}" class="ayuda-formato">
+            {% if c.formato == "fraccion_irreducible" %}Escribilo como fracción, por ejemplo 2/3.
+            {% elif c.formato == "porcentaje" %}Podés escribir 75 o 75 %.
+            {% elif c.formato == "entero" %}Un número entero.
+            {% else %}Podés usar coma o punto: 0,75 · 3/4 · 75 %.{% endif %}
+          </small>
+        {% endif %}
+        {% if v and v.observacion %}<p class="observacion">{{ v.observacion }}</p>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro solucion(instancia, revelar=True) %}
+  <section class="solucion" aria-labelledby="sol-{{ instancia.ejercicio_id }}">
+    <h3 id="sol-{{ instancia.ejercicio_id }}">Solución paso a paso</h3>
+    {{ pasos(instancia.solucion, revelar) }}
+    <p class="resultado-final"><span class="etiqueta">Resultado</span>
+      {% for c in instancia.campos %}{{ c.etiqueta | md_inline }}: <strong>{{ c.esperado_texto }}</strong>{% if not loop.last %} · {% endif %}{% endfor %}
+    </p>
+    <p class="paso-clave"><span class="etiqueta">La clave</span> {{ instancia.paso_clave | md_inline }}</p>
+  </section>
+{% endmacro %}
+
+{% macro ayuda_ia_bloque(ayuda) %}
+  {% if ayuda %}
+    <section class="ayuda-ia" aria-live="polite">
+      {% if ayuda.modelo_llamado %}
+        <h3>{{ "Otra perspectiva" if ayuda.otra_perspectiva else "Pista del tutor" }}: {{ ayuda.perspectiva_nombre }}</h3>
+        {{ ayuda.texto | md }}
+      {% endif %}
+      {% if ayuda.mostrar_paso_clave %}
+        <h3>La clave del ejercicio</h3>
+        <p>{{ ayuda.paso_clave | md_inline }}</p>
+        <p class="nota">Ya probamos dos maneras de explicarlo. Si seguís con dudas, mirá la solución completa o volvé a la teoría.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endmacro %}

@@ -1,0 +1,249 @@
+id: potencias_raices
+titulo: Potencias y raíces
+objetivos:
+  - Leer una potencia como multiplicación repetida.
+  - Usar las propiedades de las potencias para simplificar.
+  - Entender exponentes cero, negativos y fraccionarios.
+  - Calcular raíces como la operación inversa de la potencia.
+intuicion: |
+  Una potencia es una forma corta de escribir **multiplicaciones repetidas**:
+
+  $$2^5 = 2 \cdot 2 \cdot 2 \cdot 2 \cdot 2 = 32$$
+
+  - La **base** (2) es el número que se multiplica.
+  - El **exponente** (5) dice cuántas veces aparece.
+
+  La raíz hace el camino inverso: $\sqrt[3]{8}$ pregunta «¿qué número, multiplicado 3 veces por sí mismo, da 8?». La respuesta es 2.
+bloques:
+  - tipo: formula
+    titulo: Qué es una potencia
+    latex: '\ca{a}^{\cb{n}} = \underbrace{\ca{a} \cdot \ca{a} \cdots \ca{a}}_{\cb{n} \text{ veces}}'
+    lectura: «a elevado a la n».
+    partes:
+      - {simbolo: 'a', color: a, significado: 'La base: el número que se repite.'}
+      - {simbolo: 'n', color: b, significado: 'El exponente: cuántas veces se multiplica la base.'}
+    cuando: 'para escribir crecimientos que se multiplican (bacterias, intereses) y en casi todas las fórmulas de ML.'
+  - tipo: grafico
+    titulo: 'Mirá cómo cambia $y = x^n$'
+    texto: Con exponente par la curva queda siempre arriba (los negativos al cuadrado dan positivo). Con exponente impar, los negativos quedan negativos.
+    x: [-3, 3]
+    y: [-10, 10]
+    parametros:
+      - {nombre: n, etiqueta: 'n', min: 1, max: 5, paso: 1, valor: 2}
+    animar: n
+    recorrer: true
+    funciones:
+      - {expr: 'x^n', etiqueta: 'y = x^n'}
+    formula: 'y = x^{[[n]]}'
+    consigna: Tocá «Animar» y mirá cómo se alterna la forma entre exponentes pares e impares. Pasá el mouse para leer valores.
+  - tipo: tabla
+    titulo: Propiedades de las potencias
+    texto: Todas salen de contar cuántas veces se multiplica la base.
+    columnas: ['Propiedad', 'Regla', 'Ejemplo', 'Por qué']
+    filas:
+      - ['Producto de igual base', '$a^m \cdot a^n = a^{m+n}$', '$2^3 \cdot 2^2 = 2^5$', '3 doses por 2 doses son 5 doses']
+      - ['Cociente de igual base', '$\frac{a^m}{a^n} = a^{m-n}$', '$\frac{5^6}{5^4} = 5^2$', 'Se simplifican 4 cincos']
+      - ['Potencia de potencia', '$(a^m)^n = a^{m \cdot n}$', '$(3^2)^3 = 3^6$', 'Tres grupos de 2 treses']
+      - ['Exponente cero', '$a^0 = 1$', '$7^0 = 1$', '$\frac{7^2}{7^2} = 7^0$ y también es 1']
+      - ['Exponente negativo', '$a^{-n} = \frac{1}{a^n}$', '$2^{-3} = \frac{1}{8}$', 'Cada paso hacia abajo divide por la base']
+      - ['Exponente fraccionario', '$a^{1/n} = \sqrt[n]{a}$', '$9^{1/2} = 3$', '$(9^{1/2})^2 = 9^1$']
+  - tipo: ejemplo_resuelto
+    titulo: ¿Por qué $2^{-3}$ es $\frac{1}{8}$?
+    enunciado: Entendé el exponente negativo bajando de a un escalón.
+    pasos:
+      - texto: Empiezo por potencias que conozco.
+        formula: '2^3 = 8 \qquad 2^2 = 4 \qquad 2^1 = 2'
+      - texto: Cada vez que el exponente baja 1, el resultado se **divide por 2**.
+        formula: '2^0 = \frac{2}{2} = 1'
+        por_que: 'Esto explica por qué cualquier número (distinto de 0) elevado a 0 da 1: es lo que queda antes de empezar a multiplicar.'
+      - texto: Sigo dividiendo por 2.
+        formula: '2^{-1} = \frac{1}{2} \qquad 2^{-2} = \frac{1}{4} \qquad 2^{-3} = \frac{1}{8}'
+      - texto: 'El exponente negativo no hace negativo al número: lo convierte en «uno sobre».'
+    resultado: '$2^{-3} = \frac{1}{2^3} = \frac{1}{8}$'
+  - tipo: formula
+    titulo: Raíz enésima
+    latex: '\sqrt[\cb{n}]{\ca{a}} = \cc{r} \iff \cc{r}^{\cb{n}} = \ca{a}'
+    lectura: «la raíz n-ésima de a es r si r elevado a la n da a».
+    partes:
+      - {simbolo: 'a', color: a, significado: 'El radicando: el número del que saco la raíz.'}
+      - {simbolo: 'n', color: b, significado: 'El índice: si no aparece, es 2 (raíz cuadrada).'}
+      - {simbolo: 'r', color: c, significado: 'La raíz: el número que, multiplicado n veces, da a.'}
+    cuando: para deshacer una potencia, por ejemplo para despejar x en $x^2 = 49$.
+  - tipo: ejemplo_resuelto
+    titulo: Simplificar con propiedades
+    enunciado: 'Simplificá $\frac{3^5 \cdot 3^2}{3^4}$.'
+    pasos:
+      - texto: Arriba hay producto de igual base, así que sumo exponentes.
+        formula: '3^5 \cdot 3^2 = 3^{5+2} = 3^7'
+      - texto: Ahora es un cociente de igual base, así que resto exponentes.
+        formula: '\frac{3^7}{3^4} = 3^{7-4} = 3^3'
+      - texto: Calculo.
+        formula: '3^3 = 27'
+    resultado: '27'
+ejemplo_vida:
+  titulo: Una cadena de mensajes
+  texto: Si le mandás un mensaje a 3 personas, y cada una lo reenvía a 3 más, en la quinta ronda lo reciben $3^5$ personas.
+  calculo: '3^5 = 3 \cdot 3 \cdot 3 \cdot 3 \cdot 3 = 243'
+ejemplo_empresa:
+  titulo: Combinaciones de una contraseña
+  texto: Un código de 4 dígitos, donde cada dígito puede ser del 0 al 9, tiene $10^4$ combinaciones posibles.
+  calculo: '10^4 = 10\,000'
+errores_comunes:
+  - error: 'Pensar que $2^3 = 6$ (multiplicar base por exponente).'
+    correccion: '$2^3 = 2 \cdot 2 \cdot 2 = 8$. El exponente cuenta cuántas veces se multiplica la base.'
+  - error: 'Creer que $(a + b)^2 = a^2 + b^2$.'
+    correccion: 'Falta el doble producto: $(a+b)^2 = a^2 + 2ab + b^2$. Probalo con $a = b = 1$: $(1+1)^2 = 4$, no 2.'
+  - error: 'Pensar que $2^{-3}$ es negativo.'
+    correccion: 'El signo del exponente indica «uno sobre»: $2^{-3} = \frac{1}{8}$, que es positivo.'
+  - error: 'Confundir $-3^2$ con $(-3)^2$.'
+    correccion: 'Sin paréntesis la potencia se hace primero: $-3^2 = -9$, mientras que $(-3)^2 = 9$.'
+resumen:
+  - '$a^n$ es multiplicar $a$ por sí mismo $n$ veces.'
+  - 'Igual base: al multiplicar se suman exponentes, al dividir se restan.'
+  - '$a^0 = 1$ y $a^{-n} = \frac{1}{a^n}$.'
+  - 'La raíz enésima deshace la potencia: $\sqrt[n]{a} = a^{1/n}$.'
+items_opcion_multiple:
+  - id: po-01
+    pregunta: ¿Cuánto es $2^5$?
+    opciones:
+      - {id: a, texto: '10', por_que: 'Multiplicaste 2 por 5. La potencia es multiplicar el 2 cinco veces.'}
+      - {id: b, texto: '25', por_que: 'Eso es $5^2$: cambiaste base y exponente.'}
+      - {id: c, texto: '32'}
+      - {id: d, texto: '7', por_que: Sumaste base y exponente.}
+    respuesta_correcta: c
+    explicacion_respuesta: '$2 \cdot 2 \cdot 2 \cdot 2 \cdot 2 = 32$.'
+  - id: po-02
+    pregunta: '$5^3 \cdot 5^4$ es igual a'
+    opciones:
+      - {id: a, texto: '$5^{12}$', por_que: 'Multiplicaste exponentes. Eso corresponde a potencia de potencia, no a producto.'}
+      - {id: b, texto: '$5^7$'}
+      - {id: c, texto: '$25^7$', por_que: 'La base no cambia: se siguen multiplicando cincos.'}
+      - {id: d, texto: '$25^{12}$', por_que: 'Ni la base se multiplica ni los exponentes se multiplican.'}
+    respuesta_correcta: b
+    explicacion_respuesta: 'Tres cincos por cuatro cincos son siete cincos: $5^{3+4} = 5^7$.'
+  - id: po-03
+    pregunta: ¿Cuánto es $10^{-2}$?
+    opciones:
+      - {id: a, texto: '-100', por_que: 'El exponente negativo no da un número negativo: indica «uno sobre».'}
+      - {id: b, texto: '-20', por_que: 'Multiplicaste base por exponente.'}
+      - {id: c, texto: '0,01'}
+      - {id: d, texto: '0,2', por_que: 'Revisá: $10^{-2} = \frac{1}{10^2} = \frac{1}{100}$.'}
+    respuesta_correcta: c
+    explicacion_respuesta: '$10^{-2} = \frac{1}{100} = 0{,}01$.'
+  - id: po-04
+    pregunta: ¿Cuánto es $\sqrt[3]{64}$?
+    opciones:
+      - {id: a, texto: '8', por_que: 'Esa es la raíz cuadrada: $8 \cdot 8 = 64$. Acá el índice es 3.'}
+      - {id: b, texto: '4'}
+      - {id: c, texto: '21,3', por_que: 'Dividiste por 3. La raíz cúbica busca un número que multiplicado 3 veces dé 64.'}
+      - {id: d, texto: '16', por_que: '$16 \cdot 16 \cdot 16$ es mucho más que 64.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$4 \cdot 4 \cdot 4 = 64$.'
+  - id: po-05
+    pregunta: ¿Cuánto vale $7^0$?
+    opciones:
+      - {id: a, texto: '0', por_que: 'Es tentador, pero $7^0 = \frac{7^1}{7^1} = 1$.'}
+      - {id: b, texto: '7', por_que: 'Eso es $7^1$.'}
+      - {id: c, texto: '1'}
+      - {id: d, texto: 'No está definido', por_que: 'Solo $0^0$ trae discusión. Cualquier otro número a la 0 da 1.'}
+    respuesta_correcta: c
+    explicacion_respuesta: 'Cualquier número distinto de 0 elevado a 0 da 1.'
+ejercicios:
+  - id: po-propiedades
+    enunciado: 'Escribí $\frac{[[b]]^{[[m]]} \cdot [[b]]^{[[n]]}}{[[b]]^{[[k]]}}$ como una sola potencia $[[b]]^x$. ¿Cuánto vale el exponente $x$?'
+    parametros:
+      b: {valores: [2, 3, 5, 7, 10]}
+      m: {min: 2, max: 9}
+      n: {min: 1, max: 8}
+      k: {min: 1, max: 9}
+    condicion: k != m + n
+    respuestas:
+      - {nombre: x, etiqueta: 'Exponente $x$', expr: m + n - k, formato: entero}
+    pistas:
+      - Arriba hay un producto de potencias de igual base. ¿Qué pasa con los exponentes?
+      - 'Arriba queda $[[b]]^{[[= m + n]]}$. Al dividir por $[[b]]^{[[k]]}$, los exponentes se restan.'
+    solucion:
+      - texto: Producto de igual base, sumo exponentes.
+        formula: '[[b]]^{[[m]]} \cdot [[b]]^{[[n]]} = [[b]]^{[[= m + n]]}'
+      - texto: Cociente de igual base, resto exponentes.
+        formula: '\frac{[[b]]^{[[= m + n]]}}{[[b]]^{[[k]]}} = [[b]]^{[[= m + n]] - [[k]]} = [[b]]^{[[= m + n - k]]}'
+    paso_clave: Sumar exponentes al multiplicar y restarlos al dividir (con la misma base).
+  - id: po-negativo
+    enunciado: 'Calculá $[[b]]^{-[[n]]}$. Podés escribirlo como fracción o como decimal.'
+    parametros:
+      b: {valores: [2, 3, 4, 5, 10]}
+      n: {min: 1, max: 3}
+    respuestas:
+      - {nombre: r, etiqueta: Resultado, expr: b ** (-n)}
+    pistas:
+      - 'Un exponente negativo significa «uno sobre» la potencia positiva.'
+      - '$[[b]]^{-[[n]]} = \frac{1}{[[b]]^{[[n]]}}$. ¿Cuánto es $[[b]]^{[[n]]}$?'
+    solucion:
+      - texto: Paso el exponente negativo a «uno sobre».
+        formula: '[[b]]^{-[[n]]} = \frac{1}{[[b]]^{[[n]]}}'
+      - texto: Calculo la potencia de abajo.
+        formula: '\frac{1}{[[b]]^{[[n]]}} = \frac{1}{[[= b ** n]]} = [[= b ** (-n)]]'
+    paso_clave: '$a^{-n} = \frac{1}{a^n}$.'
+  - id: po-raiz
+    enunciado: 'Calculá $\sqrt[ [[n]] ]{[[a]]}$.'
+    parametros:
+      n: {valores: [2, 3, 4]}
+      r: {min: 2, max: 10}
+    derivados:
+      a: r ** n
+    condicion: a <= 10000
+    respuestas:
+      - {nombre: r, etiqueta: Raíz, expr: r, formato: entero}
+    pistas:
+      - 'Buscá un número que, multiplicado [[n]] veces por sí mismo, dé [[a]].'
+      - 'Probá con números chicos: $2^{[[n]]} = [[= 2 ** n]]$, $3^{[[n]]} = [[= 3 ** n]]$, …'
+    solucion:
+      - texto: Busco $r$ tal que $r^{[[n]]} = [[a]]$.
+      - texto: 'Pruebo con [[r]].'
+        formula: '[[r]]^{[[n]]} = [[a]]'
+      - texto: Coincide, así que la raíz es [[r]].
+    paso_clave: La raíz deshace la potencia.
+  - id: po-fraccionario
+    enunciado: 'Calculá $[[a]]^{[[m]]/[[n]]}$.'
+    parametros:
+      n: {valores: [2, 3]}
+      m: {min: 2, max: 3}
+      r: {min: 2, max: 5}
+    derivados:
+      a: r ** n
+    condicion: gcd(m, n) == 1
+    respuestas:
+      - {nombre: r, etiqueta: Resultado, expr: r ** m, formato: entero}
+    pistas:
+      - 'El denominador del exponente es una raíz: primero calculá $\sqrt[ [[n]] ]{[[a]]}$.'
+      - '$\sqrt[ [[n]] ]{[[a]]} = [[r]]$. Ahora elevalo a la [[m]].'
+    solucion:
+      - texto: Separo el exponente en una raíz y una potencia.
+        formula: '[[a]]^{[[m]]/[[n]]} = \left(\sqrt[ [[n]] ]{[[a]]}\right)^{[[m]]}'
+      - texto: Calculo la raíz.
+        formula: '\sqrt[ [[n]] ]{[[a]]} = [[r]]'
+      - texto: Elevo a la [[m]].
+        formula: '[[r]]^{[[m]]} = [[= r ** m]]'
+    paso_clave: 'Primero la raíz (denominador), después la potencia (numerador): es más fácil con números chicos.'
+ejercicios_papel:
+  - id: po-papel-bacterias
+    enunciado: |
+      Una colonia de bacterias empieza con [[c]] bacterias y se duplica cada hora.
+
+      1. Armá una tabla con la cantidad de bacterias en las horas 0, 1, 2, 3 y 4.
+      2. Escribí una fórmula para la cantidad después de $h$ horas.
+      3. ¿Cuántas bacterias hay después de [[h]] horas?
+    parametros:
+      c: {valores: [3, 5, 10, 50, 100]}
+      h: {min: 5, max: 10}
+    respuestas:
+      - {nombre: r, etiqueta: 'Bacterias después de [[h]] horas', expr: c * 2 ** h, formato: entero}
+    pistas:
+      - Cada hora se multiplica por 2. Después de $h$ horas se multiplicó $h$ veces por 2.
+    solucion:
+      - texto: 'La tabla: [[c]], [[= c * 2]], [[= c * 4]], [[= c * 8]], [[= c * 16]].'
+      - texto: Cada hora multiplico por 2, así que después de $h$ horas multipliqué por $2^h$.
+        formula: 'N(h) = [[c]] \cdot 2^h'
+      - texto: Reemplazo $h = [[h]]$.
+        formula: 'N([[h]]) = [[c]] \cdot 2^{[[h]]} = [[c]] \cdot [[= 2 ** h]] = [[= c * 2 ** h]]'
+    paso_clave: 'Duplicar $h$ veces es multiplicar por $2^h$.'

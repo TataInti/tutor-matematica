@@ -1,103 +1,227 @@
 id: probabilidad_condicional
-prerrequisito: "Manejar fracciones, porcentajes y la idea de contar casos posibles."
-explicacion:
-  titulo: "Probabilidad condicional"
-  texto: >-
-    La probabilidad condicional responde qué chance hay de que ocurra A cuando
-    ya sabemos que ocurrió B. Miramos solamente los casos donde pasó B y, dentro
-    de ese grupo, contamos cuántos también cumplen A. La condición tiene que
-    tener probabilidad mayor que cero.
-  formula: "P(A | B) = P(A ∩ B) / P(B), con P(B) > 0"
+titulo: Probabilidad condicional
+objetivos:
+  - Explicar con tus palabras qué significa $P(A \mid B)$.
+  - Calcular una probabilidad condicional a partir de conteos o de probabilidades.
+  - Distinguir $P(A \mid B)$ de $P(B \mid A)$ y de $P(A \cap B)$.
+intuicion: |
+  A veces **ya sabemos algo** que cambia el panorama. Si sabés que hoy llueve, la chance de que el colectivo se demore no es la misma que en un día cualquiera.
+
+  La probabilidad condicional hace exactamente eso: **achica el mundo** a los casos donde pasó lo que ya sabemos, y dentro de ese mundo más chico vuelve a contar.
+
+  Se escribe $P(A \mid B)$ y se lee «probabilidad de A **dado** B» (o «sabiendo que pasó B»).
+bloques:
+  - tipo: venn
+    titulo: Achicar el mundo
+    texto: |
+      En 100 días observados, llovió 20 días y el colectivo se demoró 30 días. En 15 días pasaron las dos cosas.
+      Tocá **«Demora sabiendo Lluvia»**: todo lo que no es lluvia se apaga, porque ya sabemos que llovió.
+    total: 100
+    a: 30
+    b: 20
+    ab: 15
+    etiquetas: {a: Demora, b: Lluvia}
+    regiones: ["A", "B", "A∩B", "A|B", "B|A"]
+    inicial: "A|B"
+    consigna: Compará «Demora» (30 de 100) con «Demora sabiendo Lluvia» (15 de 20). Saber que llovió **cambia** la probabilidad.
+  - tipo: formula
+    latex: '\ca{P(A \mid B)} = \frac{\cb{P(A \cap B)}}{\cc{P(B)}}, \quad \text{con } \cc{P(B)} > 0'
+    lectura: «la probabilidad de A dado B es la probabilidad de A y B, dividida la probabilidad de B».
+    partes:
+      - {simbolo: 'P(A \mid B)', color: a, significado: 'Lo que queremos: la chance de A **sabiendo** que B pasó. La barra $\mid$ se lee «dado».'}
+      - {simbolo: 'P(A \cap B)', color: b, significado: 'La chance de que pasen **las dos cosas a la vez** (la parte compartida del diagrama).'}
+      - {simbolo: 'P(B)', color: c, significado: 'La chance de lo que ya sabemos. Es el **nuevo total**: por eso va abajo.'}
+    cuando: cuando el enunciado dice «sabiendo que», «dado que», «entre los que…», «si ya ocurrió…».
+    texto: |
+      Con conteos es todavía más simple: $P(A \mid B) = \dfrac{\text{casos con A y B}}{\text{casos con B}}$.
+  - tipo: ejemplo_resuelto
+    enunciado: En 100 días, llovió en 20 y en 15 de esos días lluviosos el colectivo se demoró. ¿Cuál es la probabilidad de demora **sabiendo que llovió**?
+    pasos:
+      - texto: Identifico lo que ya sé (la condición). Ya sé que **llovió**.
+        por_que: La palabra «sabiendo» marca la condición. Va siempre del lado derecho de la barra.
+      - texto: Achico el mundo a los días de lluvia. El nuevo total es 20, no 100.
+        formula: 'n(\text{lluvia}) = 20'
+      - texto: Dentro de esos 20 días, cuento los que cumplen lo que me preguntan (demora).
+        formula: 'n(\text{demora} \cap \text{lluvia}) = 15'
+      - texto: Divido casos favorables por el nuevo total.
+        formula: 'P(\text{demora} \mid \text{lluvia}) = \frac{15}{20} = 0,75'
+      - texto: Interpreto. En 3 de cada 4 días de lluvia, el colectivo se demora.
+    resultado: '$0,75$, es decir, 75 %.'
+  - tipo: tabla
+    titulo: Tablas de doble entrada
+    texto: |
+      Muchos problemas traen los datos en una tabla. Para condicionar, **me quedo con una fila o una columna** y uso su total.
+    columnas: ['', 'Con reclamo', 'Sin reclamo', '**Total**']
+    filas:
+      - ['Llegó tarde', '10', '30', '**40**']
+      - ['A tiempo', '8', '152', '**160**']
+      - ['**Total**', '**18**', '**182**', '**200**']
+    nota: '$P(\text{reclamo} \mid \text{tarde}) = \frac{10}{40} = 0,25$ (uso solo la fila «Llegó tarde»). En cambio, $P(\text{tarde} \mid \text{reclamo}) = \frac{10}{18} \approx 0,56$ (uso solo la columna «Con reclamo»).'
+  - tipo: texto
+    titulo: El orden importa
+    texto: |
+      $P(A \mid B)$ y $P(B \mid A)$ **no son lo mismo**. En la tabla de arriba:
+
+      - De los pedidos tardíos, el 25 % tuvo reclamo.
+      - De los pedidos con reclamo, el 56 % había llegado tarde.
+
+      Cambia el grupo de referencia, así que cambia el denominador. Confundirlas es uno de los errores más frecuentes (¡incluso en diarios y juicios!).
 ejemplo_vida:
-  titulo: "Demoras del colectivo cuando llueve"
-  texto: >-
-    En 100 días observados, llovió en 20. En 15 de esos días el colectivo se
-    demoró. Si sabemos que llovió, la chance de demora se calcula usando solo
-    esos 20 días.
-  calculo: "P(demora | lluvia) = 15 / 20 = 0,75 (75 %)"
+  titulo: Demoras del colectivo cuando llueve
+  texto: En 100 días observados llovió en 20, y en 15 de esos días el colectivo se demoró. Si sabemos que llovió, miramos solo esos 20 días.
+  calculo: 'P(\text{demora} \mid \text{lluvia}) = \frac{15}{20} = 0,75'
 ejemplo_empresa:
-  titulo: "Reclamos en una tienda online ficticia"
-  texto: >-
-    En un proyecto genérico se revisan 200 pedidos: 40 llegaron tarde y 10 de
-    esos pedidos tuvieron un reclamo. Si la pregunta es por el reclamo dado que
-    el pedido llegó tarde, el grupo de referencia son esos 40 pedidos tardíos.
-  calculo: "P(reclamo | llegó tarde) = 10 / 40 = 0,25 (25 %)"
+  titulo: Reclamos en una tienda online ficticia
+  texto: Se revisan 200 pedidos; 40 llegaron tarde y 10 de esos tuvieron reclamo. Para la chance de reclamo dado que llegó tarde, el grupo de referencia son los 40 pedidos tardíos.
+  calculo: 'P(\text{reclamo} \mid \text{tarde}) = \frac{10}{40} = 0,25'
+errores_comunes:
+  - error: Dividir por el total general ($\frac{15}{100}$) en lugar del total de la condición.
+    correccion: Primero achicá el mundo. El denominador es la cantidad de casos donde pasó lo que ya sabés.
+  - error: Confundir $P(A \mid B)$ con $P(B \mid A)$.
+    correccion: Lo que está a la **derecha** de la barra es lo que ya sabés. Eso define el denominador.
+  - error: Confundir $P(A \mid B)$ con $P(A \cap B)$.
+    correccion: $P(A \cap B)$ mira todo el universo; $P(A \mid B)$ mira solo dentro de B. Por eso $P(A \mid B) \ge P(A \cap B)$.
+resumen:
+  - '$P(A \mid B)$: probabilidad de A sabiendo que pasó B.'
+  - 'Fórmula: $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}$, con $P(B) > 0$.'
+  - 'Con conteos: casos con A y B dividido casos con B.'
+  - 'Lo que está a la derecha de la barra es el nuevo total (el denominador).'
+  - '$P(A \mid B)$ y $P(B \mid A)$ en general son distintas.'
 items_opcion_multiple:
   - id: pc-01
-    pregunta: "Si P(A ∩ B) = 0,12 y P(B) = 0,30, ¿cuánto vale P(A | B)?"
+    pregunta: ¿Qué significa la notación $P(A \mid B)$?
     opciones:
-      - id: a
-        texto: "0,12"
-      - id: b
-        texto: "0,40"
-      - id: c
-        texto: "0,42"
-      - id: d
-        texto: "2,5"
+      - {id: a, texto: La probabilidad de que pasen A y B a la vez., por_que: 'Eso es $P(A \cap B)$: no hay ninguna información previa.'}
+      - {id: b, texto: La probabilidad de A sabiendo que pasó B.}
+      - {id: c, texto: La probabilidad de B sabiendo que pasó A., por_que: 'Lo que ya sabemos va a la derecha de la barra; acá eso es B, no A.'}
+      - {id: d, texto: La probabilidad de A dividida por la de B., por_que: 'Se parece a la fórmula, pero arriba va $P(A \cap B)$, no $P(A)$.'}
     respuesta_correcta: b
-    explicacion_respuesta: "Dividí la intersección por la probabilidad de la condición: 0,12 / 0,30 = 0,40."
+    explicacion_respuesta: La barra se lee «dado»; B es lo que ya sabemos que pasó.
   - id: pc-02
-    pregunta: "En 20 días de lluvia, el colectivo se demoró 15 veces. ¿Cuál es P(demora | lluvia)?"
+    pregunta: Si $P(A \cap B) = 0,12$ y $P(B) = 0,30$, ¿cuánto vale $P(A \mid B)$?
     opciones:
-      - id: a
-        texto: "0,15"
-      - id: b
-        texto: "0,20"
-      - id: c
-        texto: "0,75"
-      - id: d
-        texto: "0,80"
-    respuesta_correcta: c
-    explicacion_respuesta: "Entre los días con lluvia hubo 15 demoras de un total de 20: 15 / 20 = 0,75."
+      - {id: a, texto: '$0,036$', por_que: 'Multiplicaste. La fórmula divide por $P(B)$.'}
+      - {id: b, texto: '$0,40$'}
+      - {id: c, texto: '$0,42$', por_que: 'Sumaste. La fórmula divide.'}
+      - {id: d, texto: '$2,5$', por_que: 'Dividiste al revés: $P(B)$ va abajo.'}
+    respuesta_correcta: b
+    explicacion_respuesta: '$\frac{0,12}{0,30} = 0,40$.'
   - id: pc-03
-    pregunta: "En P(A | B), ¿qué representa el denominador de la fórmula?"
+    pregunta: En $P(A \mid B) = \dfrac{P(A \cap B)}{?}$, ¿qué va en el denominador?
     opciones:
-      - id: a
-        texto: "P(A), la probabilidad de A"
-      - id: b
-        texto: "P(B), la probabilidad de la condición conocida"
-      - id: c
-        texto: "P(A ∩ B), la probabilidad de que ocurran ambas"
-      - id: d
-        texto: "1 - P(B), la probabilidad de que no ocurra B"
+      - {id: a, texto: '$P(A)$', por_que: 'A es lo que queremos averiguar, no lo que ya sabemos.'}
+      - {id: b, texto: '$P(B)$'}
+      - {id: c, texto: '$P(A \cup B)$', por_que: La unión no es el nuevo total; el nuevo total es la condición.}
+      - {id: d, texto: '$1$', por_que: 'Dividir por 1 sería mirar todo el universo, como si no supiéramos nada.'}
     respuesta_correcta: b
-    explicacion_respuesta: "El denominador es P(B): nos quedamos con los casos donde ocurrió la condición B."
+    explicacion_respuesta: El denominador es la probabilidad de la condición (el nuevo total).
   - id: pc-04
-    pregunta: "¿Qué pasa con P(A | B) si P(B) = 0?"
+    pregunta: En una tabla, 40 pedidos llegaron tarde y 10 de ellos tuvieron reclamo. En total hubo 18 reclamos. ¿Cuánto vale $P(\text{tarde} \mid \text{reclamo})$?
     opciones:
-      - id: a
-        texto: "Vale 0 para cualquier A"
-      - id: b
-        texto: "Vale 1 para cualquier A"
-      - id: c
-        texto: "No está definida con esta fórmula"
-      - id: d
-        texto: "Vale P(A)"
-    respuesta_correcta: c
-    explicacion_respuesta: "No se puede dividir por P(B) cuando vale cero; además, B no ocurre en ningún caso."
-  - id: pc-05
-    pregunta: "Si A y B son independientes y P(A) = 0,40, ¿cuánto vale P(A | B)?"
-    opciones:
-      - id: a
-        texto: "0,20"
-      - id: b
-        texto: "0,40"
-      - id: c
-        texto: "0,50"
-      - id: d
-        texto: "No se puede saber"
+      - {id: a, texto: '$\frac{10}{40}$', por_que: 'Esa es $P(\text{reclamo} \mid \text{tarde})$: el orden está invertido.'}
+      - {id: b, texto: '$\frac{10}{18}$'}
+      - {id: c, texto: '$\frac{18}{40}$', por_que: Arriba van los casos que cumplen las dos cosas.}
+      - {id: d, texto: '$\frac{10}{200}$', por_que: 'Eso es $P(\text{tarde} \cap \text{reclamo})$, sin condicionar.'}
     respuesta_correcta: b
-    explicacion_respuesta: "Si A y B son independientes, saber que pasó B no cambia la probabilidad de A."
+    explicacion_respuesta: 'Sabemos que hubo reclamo: el nuevo total son los 18 reclamos, y de esos 10 llegaron tarde.'
+  - id: pc-05
+    pregunta: ¿Qué pasa con $P(A \mid B)$ si $P(B) = 0$?
+    opciones:
+      - {id: a, texto: Vale 0., por_que: No se puede dividir por cero; la expresión no da ningún número.}
+      - {id: b, texto: Vale 1., por_que: No se puede dividir por cero.}
+      - {id: c, texto: No está definida.}
+      - {id: d, texto: 'Vale $P(A)$.', por_que: 'Eso pasa con eventos independientes, no cuando B es imposible.'}
+    respuesta_correcta: c
+    explicacion_respuesta: Si B nunca ocurre, no tiene sentido «saber que ocurrió B», y la fórmula dividiría por cero.
+ejercicios:
+  - id: pc-formula
+    enunciado: Si $P(A \cap B) = [[i]]$ y $P(B) = [[b]]$, ¿cuánto vale $P(A \mid B)$?
+    parametros:
+      b: {valores: [0.2, 0.25, 0.4, 0.5, 0.6, 0.8]}
+      r: {valores: [0.25, 0.3, 0.4, 0.5, 0.6, 0.75]}
+    derivados:
+      i: b * r
+    respuestas:
+      - {nombre: p, etiqueta: '$P(A \mid B)$', expr: i / b}
+    pistas:
+      - La fórmula es $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}$.
+      - Arriba va $[[i]]$ y abajo va $[[b]]$.
+    solucion:
+      - texto: Escribo la fórmula.
+        formula: 'P(A \mid B) = \frac{P(A \cap B)}{P(B)}'
+      - texto: Reemplazo los datos.
+        formula: 'P(A \mid B) = \frac{[[i]]}{[[b]]}'
+      - texto: Hago la división.
+        formula: 'P(A \mid B) = [[= i / b]]'
+    paso_clave: Dividir la probabilidad de las dos cosas juntas por la probabilidad de la condición.
+  - id: pc-conteo
+    enunciado: En [[n]] días observados llovió en [[l]]. En [[d]] de esos días de lluvia, el colectivo se demoró. ¿Cuál es la probabilidad de que el colectivo se demore **sabiendo que llovió**?
+    parametros:
+      n: {valores: [60, 80, 100, 120, 200]}
+      l: {min: 10, max: 40, paso: 5}
+      f: {valores: [0.2, 0.4, 0.5, 0.6, 0.8]}
+    derivados:
+      d: l * f
+    condicion: d == round(d) and l < n
+    respuestas:
+      - {nombre: p, etiqueta: '$P(\text{demora} \mid \text{lluvia})$', expr: d / l}
+    pistas:
+      - ¿Qué es lo que ya sabés? Eso define el nuevo total.
+      - El nuevo total son los [[l]] días de lluvia, no los [[n]] días.
+    solucion:
+      - texto: La condición es «llovió». El nuevo total son los días de lluvia.
+        formula: 'n(\text{lluvia}) = [[l]]'
+      - texto: De esos días, cuento los que tuvieron demora.
+        formula: 'n(\text{demora} \cap \text{lluvia}) = [[d]]'
+      - texto: Divido.
+        formula: 'P(\text{demora} \mid \text{lluvia}) = \frac{[[d]]}{[[l]]} = [[= d / l]]'
+    paso_clave: Usar como total solo los días de lluvia ([[l]]) y dividir [[d]] por [[l]].
+  - id: pc-tabla
+    enunciado: |
+      En una tienda se revisaron pedidos y se armó esta tabla:
+
+      - Llegaron tarde: [[tr]] con reclamo y [[ts]] sin reclamo.
+      - Llegaron a tiempo: [[ar]] con reclamo y [[as_]] sin reclamo.
+
+      ¿Cuál es la probabilidad de que un pedido haya **llegado tarde, sabiendo que tuvo reclamo**?
+    parametros:
+      tr: {min: 4, max: 20, paso: 2}
+      ts: {min: 10, max: 40, paso: 5}
+      ar: {min: 2, max: 16, paso: 2}
+      as_: {min: 100, max: 180, paso: 20}
+    respuestas:
+      - {nombre: p, etiqueta: '$P(\text{tarde} \mid \text{reclamo})$', expr: tr / (tr + ar)}
+    pistas:
+      - Lo que ya sabés es que **hubo reclamo**. ¿Cuántos pedidos tuvieron reclamo en total?
+      - Hubo [[= tr + ar]] reclamos. ¿Cuántos de ellos llegaron tarde?
+    solucion:
+      - texto: 'La condición es «tuvo reclamo». Sumo todos los pedidos con reclamo:'
+        formula: 'n(\text{reclamo}) = [[tr]] + [[ar]] = [[= tr + ar]]'
+      - texto: 'De esos, llegaron tarde:'
+        formula: 'n(\text{tarde} \cap \text{reclamo}) = [[tr]]'
+      - texto: Divido.
+        formula: 'P(\text{tarde} \mid \text{reclamo}) = \frac{[[tr]]}{[[= tr + ar]]} \approx [[= tr / (tr + ar) | 4]]'
+    paso_clave: El nuevo total es la columna «con reclamo» ([[= tr + ar]]), no el total de pedidos.
 ejercicios_papel:
-  - id: papel-01
-    enunciado: "En 20 días de lluvia, el colectivo se demoró 15 veces. Calculá la probabilidad de demora dado que llovió."
-    resultado_esperado: "0,75"
-    paso_clave: "Usar los 20 días de lluvia como grupo condicionado y dividir 15 por 20."
-  - id: papel-02
-    enunciado: "Si P(A ∩ B) = 0,18 y P(B) = 0,60, calculá P(A | B)."
-    resultado_esperado: "0,30"
-    paso_clave: "Aplicar P(A | B) = P(A ∩ B) / P(B): 0,18 / 0,60."
-  - id: papel-03
-    enunciado: "En un proyecto genérico, 12 de 40 pedidos tardíos tuvieron un reclamo. Calculá P(reclamo | llegó tarde)."
-    resultado_esperado: "0,30"
-    paso_clave: "Tomar los 40 pedidos tardíos como grupo condicionado y dividir 12 por 40."
+  - id: pc-papel-pedidos
+    enunciado: |
+      De [[n]] pedidos, [[t]] llegaron tarde. De los tardíos, [[rt]] tuvieron reclamo. De los que llegaron a tiempo, [[ra]] tuvieron reclamo.
+
+      Armá la tabla de doble entrada completa y calculá la probabilidad de que un pedido haya llegado tarde **sabiendo que tuvo reclamo**.
+    parametros:
+      n: {valores: [200, 250, 300, 400]}
+      t: {min: 30, max: 80, paso: 10}
+      rt: {min: 6, max: 20, paso: 2}
+      ra: {min: 4, max: 24, paso: 4}
+    condicion: t < n
+    respuestas:
+      - {nombre: p, etiqueta: '$P(\text{tarde} \mid \text{reclamo})$', expr: rt / (rt + ra)}
+    pistas:
+      - Completá la tabla con filas «tarde / a tiempo» y columnas «con reclamo / sin reclamo».
+    solucion:
+      - texto: 'Completo la tabla. Fila «tarde»: [[rt]] con reclamo y [[= t - rt]] sin reclamo. Fila «a tiempo»: [[ra]] con reclamo y [[= n - t - ra]] sin reclamo.'
+      - texto: 'Total de reclamos:'
+        formula: '[[rt]] + [[ra]] = [[= rt + ra]]'
+      - texto: Condiciono a «tuvo reclamo».
+        formula: 'P(\text{tarde} \mid \text{reclamo}) = \frac{[[rt]]}{[[= rt + ra]]} \approx [[= rt / (rt + ra) | 4]]'
+    paso_clave: Condicionar a «tuvo reclamo» significa usar como denominador el total de reclamos.
